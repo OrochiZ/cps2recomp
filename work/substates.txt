@@ -1,0 +1,236 @@
+
+===== 关羽_A02B00C0C_浮空起跳_1B21E (1575 chars) =====
+
+        private static void 关羽_A02B00C0C_浮空起跳_1B21E(ref OBJ Obj)
+        {
+            SUB_2470(ref Obj);
+            if (Obj.AniStatCD != 0)
+            {
+                short xspd = 0;
+                ushort flagforai = 2;
+                byte input = Obj.Input;
+
+                if ((input & 0x01) != 0) { xspd = 2; flagforai = 4; }
+                if ((input & 0x02) != 0) { xspd = -2; flagforai = 4; }
+
+                Obj.ActStatD = 2;
+                Obj.VelX = xspd;
+                Obj.VelZ = 0x05D1;
+                Obj.AccelZ = -0x43;
+                Obj.AtkAnimId = flagforai;
+                Obj.HitTimer = 4;
+                // ROM 0x5EB0 段（此处的调用点对应 0x1B286 附近）：
+                //   5EB0 4A2D 0190  tst.b  (0x190,A5)
+                //   5EB4 6600 012C  bne.w  0x5FE2
+                //   5EB8 700D       moveq  #0x0D,D0
+                //   5EBA 6000 FBFA  bra.w  0x5AB6
+                // 旧实现「播放音效_5B80(0x5EB0)」是空函数。
+                // ★ [10-16 17:3x|A] (0x190,A5) 非零分支（0x5FE2 段）已直译：
+                //   0x5FE2 = `rts`（Ghidra 0x5FE2..0x5FE3 = 4E 75）⇒ 非零时
+                //   **跳过环记录，什么都不做**（0x5FE4 起的 0x25/0x28/… 是
+                //   其他调用点各自的入口，不是本 bne 的目标）。
+                //   实测 k400 f=1090：(0x190,A5)=0xFF（FBA/k4v5/k4v6 三侧一致）
+                //   ⇒ ROM 走 rts；原实现无条件调 5AB6 ⇒ 多写 1 条环记录
+                //   ⇒ 环写指针 CS 领先 1 格（f=1090 起）⇒ 0xFF7FE6 相位差
+                //   （f=1205 起 1995 帧，占当前 T2 去环 64%）。
+                if (Cps1Memory.rb(Cps1Memory.A5_BASE + 0x190) == 0)
+                    创建环记录_对应ASM_5AB6(ref Obj, 0x0D, 2);
+            }
+        }
+
+===== 关羽_A02B00C0C_浮空空中_1B26E (1099 chars) =====
+
+        private static void 关羽_A02B00C0C_浮空空中_1B26E(ref OBJ Obj)
+        {
+            if (Obj.NewBtnA != 0)
+            {
+                Obj.AtkType = 0x30;
+                攻击计数递增_1702(ref Obj);
+                if (Obj.VelX != 0) Obj.AtkType = 0x40;
+                Obj.NewBtnA = 0;
+                Cps1Subs.SUB_247C(ref Obj, 0x709BE);
+                Obj.ActStatD = 6;
+                // ★ 09-21 补（Ghidra 0x1B29C..0x1B2A6 + FBA c5c3c_20260921_142342）：
+                //   1B29C move.b #0x6,(0x2b,A0)   ; = 上面的 ActStatD = 6
+                //   1B2A2 move.w #0x7, D0w
+                //   1B2A6 bsr.w  0x1EBFA          ; ★ 环记录（此前宿主整条缺失）
+                //   1B2AA move.w (0x40,A0), D1w   ; ← 0x1B272 `beq` 的目标：
+                //         无输入时跳过 1B274..1B2A8，即**不写环**。
+                //   FBA 实证：Play 3055（f=1966）走 NewBtnA!=0 分支，
+                //   pc=0x5C3C cpu_pc=0x1EC0A d0=0x07 a0=FFFFBE1C ret0=0x1B2AA。
+                //   这正是 fix70 相对 FBA 少写的第 2 次环（第 1 次是 0x2980E）。
+                创建武器环记录_对应ASM_1EBFA(ref Obj, 0x07);
+            }
+            关羽_A02B00C0C_浮空踢_1B2AA(ref Obj);
+        }
+
+===== 关羽_A02B00C0C_浮空落地_1B2E8 (2101 chars) =====
+
+        private static void 关羽_A02B00C0C_浮空落地_1B2E8(ref OBJ Obj)
+        {
+            if ((Obj.Input & 0x3F) != 0)
+            {
+                Obj.ActStateCD = 0;
+                Cps1Subs.SUB_247C(ref Obj, 0x707FE);
+                // ROM 0x1B2DC..0x1B2F2（Ghidra 权威）：
+                //   1B2DC 4EB9 0000 247C  jsr 0x247C.l
+                //   1B2E2 4EB9 0000 5EBE  jsr 0x5EBE.l   ; ★ 本补
+                //   1B2E8 1C28 00A0       move.b (0xa0,A0),D6b
+                //   1B2EC 0246 003F       andi.w #0x3f,D6w
+                //   1B2F0 6718           beq.b  0x1B30A
+                //   1B2F2 4268 002A       clr.w  (0x2a,A0)
+                // 0x5EBE 段本身（同文件 :3180 处已注释）：
+                //   5EBE tst.b (0x190,A5) / 5EC2 bne 0x66DA
+                //   5EC6 moveq #0x0E,D0 / 5EC8 bra 0x5AB6
+                // ⚠ 09-25 06:10 更正：旧注释把 bne 目标写成 0x5FE2 —— 那是
+                //   **上一段 0x5EB0** 的（`5EB0 tst / 5EB4 bne 0x5FE2`，bytes
+                //   `6600 012C` = PC 0x5EB6 + 0x12C = 0x5FE2）。0x5EBE 的
+                //   bytes 是 `6600 0816` ⇒ PC 0x5EC4 + 0x816 = **0x66DA**。
+                //   0x66DA 段：`moveq #0x25,D0 / not.b (-0x1A,A5) / beq →
+                //   D0=0x125 / bra 0x5AB6`。
+                //   实测 0xFF8190（=(0x190,A5)）在 9161 帧**恒为 00** ⇒
+                //   0x66DA 分支窗口内不可达，故此处直接调 5AB6(0x0E) 与 ROM
+                //   等价；该等价**只在 (0x190,A5)==0 时成立**，已记录。
+                // FBA trace（ring2，frame 2132/2257/2984/3094/3300/3405/3570）
+                // 实测 ret0=00005ABA(←0x5AB6) ret1=0001B2E8(←0x1B2E2)
+                // ret2=0001AE24，d0=0000000E，a0=FFFFBE1C —— 共 7 次，
+                // 是宿主环记录缺口中最大的一族。
+                // 已知残差：(0x190,A5) 非零分支（0x5FE2 段）尚未实现，登记 QUARANTINE。
+                // ★ 09-25 08:29 修正：原在此处的 `创建环记录_对应ASM_5AB6(0x0E, 11)`
+                //   已上移到 `浮空踢_1B2AA` 的 1B2DC 之后 —— ROM 1B2E2 是无条件
+                //   调用，不属于本 if 分支。此处保留说明，勿再放回。
+                关羽_A02B00C00_站立输入_1AE60(ref Obj);
+            }
+            else
+            {
+                SUB_2470(ref Obj);
+                if (Obj.AniStatCD != 0) Obj.ActStateCD = 0;
+            }
+        }
+
+===== 关羽_A02B00C0C_跳跃中踢_1B2AA (102 chars) =====
+
+        private static void 关羽_A02B00C0C_跳跃中踢_1B2AA(ref OBJ Obj) { 关羽_A02B00C0C_浮空踢_1B2AA(ref Obj); }
+
+===== 关羽_A02B00C08_出拳连击检查_1B400 (187 chars) =====
+
+        private static void 关羽_A02B00C08_出拳连击检查_1B400(ref OBJ Obj)
+        {
+            if (Obj.ComboLeft == 0) Obj.ComboLev = 0;
+            关羽_A02B00C08_出拳开始_1B412(ref Obj);
+        }
+
+===== 关羽_A02B00C08_出拳执行_1B45E (5895 chars) =====
+
+        private static void 关羽_A02B00C08_出拳执行_1B45E(ref OBJ Obj)
+        {
+            SUB_2470(ref Obj);
+            short anistat_cd = Obj.AniStatCD;
+
+            if (anistat_cd != 0)
+            {
+                if (anistat_cd < 0)
+                {
+                    Obj.Exist = 1; Obj.DispFlag = 1;
+                    // ROM 0x1B45E..0x1B4EA 逐指令（Ghidra 权威，含 1B474 那个门）：
+                    //   1B45E jsr     0x2470              ; 推进动画
+                    //   1B464 tst.w   (0x32,A0) / 1B468 beq 0x1B4EE（rts）
+                    //   1B46C bpl     0x1B4F0             ; >0 → 位移修正 + rts
+                    //   1B470 move.w  #0x101,(A0)         ; AniStatCD < 0
+                    //   1B474 tst.b   (0xAD,A0)           ; ★ ComboLeft
+                    //   1B478 beq     0x1B4EA             ; ==0 → 清 C 收招（**ROM 有此门**）
+                    //   1B47A clr.b   (0xAD,A0)           ; !=0 → 清空后继续
+                    //   1B47E tst.b   (0xA4,A0) / 1B482 beq 0x1B4EA
+                    //   1B484 cmpi.b  #0x1,(0xAE,A0) / 1B48A bne 0x1B4E2
+                    //   1B48C movea.w (0x68,A0),A1
+                    //   1B490 cmpa.w  (0x6A,A1),A0 / 1B494 bne 0x1B4E2
+                    //   1B498 cmpi.w  #0x8,(0x2,A1) / beq 0x1B4A8
+                    //   1B4A0 cmpi.w  #0x0,(0x2,A1) / bne 0x1B4E2
+                    //   1B4A8 tst.w   (0x82,A1) / bmi 0x1B4E2
+                    //   1B4AE cmpi.b  #0x10,(0x31,A1) / beq 0x1B4E2
+                    //   1B4B8 tst.b   (0x63,A1) / bne 0x1B4E2
+                    //   1B4BE cmpi.w  #0x204,(0x28,A1) / beq 0x1B4E2
+                    //   1B4C6 cmpi.w  #0xC,(-0x1CDE,A5) / beq 0x1B4E2  ← 旧实现漏掉，已补
+                    //   1B4CE move.b  (0xA0,A0),D0b / 1B4D2 andi.w #0xF,D0w
+                    //   1B4D6 ==8 / 1B4DC ==4 → 0x1B504（抓取链路）
+                    //   1B4E2 addq.b  #1,(0xAE,A0) / bra 0x1B418
+                    //   1B4EA clr.w   (0x2A,A0) / rts
+                    // ⚠ 09-25 06:52 教训（勿删本门）：我一度只反汇编 0x1B47A 起、
+                    //   漏看 1B474 的 `tst.b (0xAD,A0) / beq 0x1B4EA`，误判本门是
+                    //   "凭空加的 hacky"并删除 ⇒ T2 5140710 → **15070254**（+993 万）。
+                    //   已按 ROM 恢复。判据：**判"发明"之前必须反汇编到分支入口**，
+                    //   不能只从中间一条指令起看。
+                    if (Obj.ComboLeft == 0)
+                    {
+                        Obj.ActStateCD = 0;
+                        return;
+                    }
+                    Obj.ComboLeft = 0;
+                    if (Obj.NewBtnA != 0)
+                    {
+                        if (Obj.ComboLev == 1 && Obj.HitObj1 != 0)
+                        {
+                            uint hitobjAddr = Cps1Memory.extw2a(Obj.HitObj1);
+                            ushort enemyHitMe = Cps1Memory.rw(hitobjAddr + 0x6A);
+                            uint enemyHitMeAddr = Cps1Memory.extw2a(enemyHitMe);
+                            if (enemyHitMeAddr == Obj.Addr68K)
+                            {
+                                var eView = OBJ.FromWRAM((uint)(hitobjAddr - Cps1Memory.WRAM_BASE));
+                                if (eView.Type == 0 || eView.Type == 8)
+                                {
+                                    short eLife = (short)eView.Hp;
+                                    // ★ 09-25 06:52 补 ROM 0x1B4C6
+                                    //   `cmpi.w #0xC,(-0x1CDE,A5) / beq 0x1B4E2`
+                                    //   —— 旧实现漏掉这一门。实测 A5-0x1CDE
+                                    //   (0xFF6322)：FBA 有 **786 帧**为 0x0C、
+                                    //   CS 全窗口**无** 0x0C ⇒ 该门在窗口内可达，
+                                    //   缺了它宿主会在 FBA 明确不进抓取的时段进抓取。
+                                    if (eLife >= 0 && eView.AniStatB != 0x10 && eView.Mount == 0 && eView.ActStateAB != 0x0204 &&
+                                        Cps1Memory.rw(Cps1Memory.A5_BASE - 0x1CDE) != 0x0C)
+                                    {
+                                        byte input = Obj.Input;
+                                        if ((input & 0x0F) == 0x08 || (input & 0x0F) == 0x04)
+                                        {
+                                            Obj.HitObj2 = 0;
+                                            eView.HitObj1 = Obj.HitObj1;
+                                            Obj.ActStateABCD = 0x02040200;
+                                            eView.ActStateABCD = 0x02060000;
+                                            // 0x1B520-0x1B52C：连拳方向收尾抓不是无伤害放手。
+                                            // 与普通抓投同样先写 OBJ+88，交给 0x11DE0 的首次落地扣血。
+                                            short throwDamage = 计算抓取伤害_可能对应ASM_1BCA(
+                                                ref Obj, 0x0E, 0x20, 0x40);
+                                            写入抓取预备伤害_可能对应ASM_1684(
+                                                ref Obj, ref eView, throwDamage);
+                                            // 0x1B532: move.w #$200,(74,A1)
+                                            eView.OBJ74 = 0x0200;
+                                            eView.Exist = (byte)(eView.Exist | 0x80);
+                                            // 0x1B53C 直接 bra 0x1B552；同帧装载抓取动画，
+                                            // 否则上一拳遗留的 OBJ+0x32=-1 会让敌人立刻脱离被抓状态。
+                                            关羽_A02B04_抓取_1B552(ref Obj);
+                                            return;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Obj.ComboLev++;
+                        关羽_A02B00C08_出拳开始_1B412(ref Obj);
+                        return;
+                    }
+                    Obj.ActStateCD = 0;
+                    return;
+                }
+
+                if (Obj.Facing != 0) Obj.PosX_Hi -= 0x20;
+                else Obj.PosX_Hi += 0x20;
+            }
+        }
+
+===== 关羽_A02B00C08_出拳恢复_1B576 (171 chars) =====
+
+        private static void 关羽_A02B00C08_出拳恢复_1B576(ref OBJ Obj)
+        {
+            SUB_2470(ref Obj);
+            if (Obj.AniStatCD < 0) Obj.ActStateCD = 0;
+        }

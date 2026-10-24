@@ -1,0 +1,3 @@
+# Places the game's code was seen to reach in ways the translator cannot follow
+00018C
+000506

@@ -1,0 +1,138 @@
+
+===== 关羽_下上拳D00初始化_可能对应ASM_1B0B6 (1276 chars) =====
+
+        private static void 关羽_下上拳D00初始化_可能对应ASM_1B0B6(ref OBJ Obj)
+        {
+            SUB_2470(ref Obj);
+            if (Obj.AniStatCD == 0)
+            {
+                Obj.VelZ = 0x0500;
+                Obj.AccelZ = 0x0010;
+                Obj.ActStatD = 2;
+                Obj.HitObj1 = 0;
+                Obj.AtkType = 0x60;
+                攻击计数递增_1702(ref Obj);
+
+                short xspd = 3, xspd2 = 2;
+                if (Obj.Facing != 0) { xspd = (short)-xspd; xspd2 = (short)-xspd2; }
+                Obj.VelX = xspd;
+                Obj.VelX2 = (ushort)xspd2;
+                Obj.HitTimer = 4;
+
+                // ★ ROM 0x1B100..0x1B114：D00 初始化末尾不是 rts，而是带参数
+                //   尾调用跳进 0x5B80 创建特效记录。原始字节：
+                //     1B100 303c0033      move.w #0x33,D0w
+                //     1B104 323c00d0      move.w #0xd0,D1w
+                //     1B108 383c0003      move.w #0x3,D4w
+                //     1B10C 363c0000      move.w #0x0,D3w
+                //     1B110 3a3c0010      move.w #0x10,D5w
+                //     1B114 4ef900005b80  jmp 0x5b80.l
+                //   宿主原先在这里直接返回，漏掉这次环槽分配，少推进一次
+                //   A5-1CC6 写指针（实测差异段 0x633A / 0x633C）。
+                创建特效记录_对应ASM_5B80(ref Obj, 0x33, 0x00D0, 3, 0x10, 0);
+            }
+        }
+
+===== 关羽_下上拳D02上升_可能对应ASM_1B11C (685 chars) =====
+
+        private static void 关羽_下上拳D02上升_可能对应ASM_1B11C(ref OBJ Obj)
+        {
+            // 1B11C/1B122 是 signed word 比较：BGE 把 $8000.. 视为已到 $80。
+            if (unchecked((short)Obj.AtkType) < 0x80 && Obj.HitObj1 != 0)
+            {
+                Obj.HitObj1 = 0;
+                Obj.AtkType += 0x10;
+                攻击计数递增_1702(ref Obj);
+            }
+
+            Obj.PosX_Hi = (short)(Obj.PosX_Hi + Obj.VelX);
+            物理Y_10BC(ref Obj);
+            SUB_2470(ref Obj);
+
+            if (Obj.AniStatCD != 0)
+            {
+                Obj.FlyLeft = 8;
+                Obj.ActStatD = 4;
+                Obj.VelZ = 0;
+                Obj.AccelZ = -0x90;
+            }
+        }
+
+===== 关羽_下上拳D04下落_可能对应ASM_1B16E (2851 chars) =====
+
+        private static void 关羽_下上拳D04下落_可能对应ASM_1B16E(ref OBJ Obj)
+        {
+            SUB_2470(ref Obj);
+            // 1B174/1B17A 同上，也是 signed word 比较。
+            if (unchecked((short)Obj.AtkType) < 0x80 && Obj.HitObj1 != 0)
+            {
+                Obj.HitObj1 = 0;
+                Obj.AtkType += 0x10;
+                攻击计数递增_1702(ref Obj);
+            }
+
+            Obj.PosX_Hi = (short)(Obj.PosX_Hi + Obj.VelX2);
+
+            if (Obj.FlyLeft != 0) { Obj.FlyLeft--; return; }
+
+            物理Y_10BC(ref Obj);
+            if (Obj.PosZ_Hi <= 0)
+            {
+                Obj.PosZ = 0;
+                Obj.FlyLeft = 0;
+                Obj.AtkAnimId = 0;
+                Obj.ActStatD = 6;
+                Cps1Memory.ww(A5_BASE - 0x62, 0x16);
+                // ROM 0x11DDC jsr 0x6082（返回 0x11DE0）→ 0x6082 段：
+                //   6082 4A2D 0190  tst.b  (0x190,A5)
+                //   6086 6600 0652  bne.w  0x66DA      ; 非零 → D0 = 0x25/0x125
+                //   608A 7040       moveq  #0x40,D0
+                //   608C 462D FFE6  not.b  (-0x1a,A5)  ; Z 按新值
+                //   6090 6700 FA24  beq.w  0x5AB6      ; 新值 0 → D0 = 0x40
+                //   6094 303C 0040  move.w #0x40,D0w
+                //   6098 6000 FA1C  bra.w  0x5AB6
+                // 旧实现「播放音效_5B80(0x6082)」是空函数，整条环写被丢弃。
+                // FBA 证据（R:\Wof_tmp\t5d3c2_20260919_124704）：
+                //   宿主 f=542/731 的 0x5AB6 进入现场 ret1=0x11DE0（=0x11DDC+4）。
+                // 已知残差：(0x190,A5) 非零分支（0x66DA 段，D0=0x25/0x125）尚未实现，
+                // 本窗口内 0 次，登记在 QUARANTINE。
+                // 【09-20 已试并回退】此处原本漏了 `608C not.b (-0x1a,A5)`
+                // 那条**跨帧相位翻转**（实测 A5-0x1A 在 f=1003 起两侧分叉，
+                // 导致 f=1015 宿主落地音 d0 取 0x57 而 FBA 取 0x157）。
+                // 改成 `Cps1EnemyAI.落地音环记录_对应ASM_6082(ref Obj, 1)`
+                // 后 f<=1020 完全对齐（槽 0xFF6718 内容均为 0157 0000 0020），
+                // 但 3152 帧回归 T2 1273439 -> 1311662（**+38223**）、
+                // 全字段 1778859 -> 1817414，**恶化**：全窗口 FBA 推进 194
+                // 次 vs CS 131 次（仅 FBA 78 帧、仅 CS 15 帧），单点补一
+                // 处不足以让环指针轨迹同步。见 QUARANTINE 追加九。
+                // 【09-21 整批修正】本处对应 ROM 0x1AE20 分派的某个 case
+                //   （FBA 现场 ret0=0x1AE24，即 0x1AE1C 的 `jsr (0x0E,PC,D1w)`
+                //    返回地址；0x1AE20 是 8 项 PC 相对表 0x1AE30 的分派器），
+                //   而该路径在 ROM 里落到的是 **0x6082 段**。
+                //   旧实现直接调 5AB6 ⇒ 环写有了、**跨帧相位翻转丢了**：
+                //   实测 f=1003/1128/1855 宿主 A5-0x1A 与 FBA 相反
+                //   （FBA 2602 帧窗口内 0x608C 命中 13 次，宿主只有 8 次）。
+                //   改走 6082 段后 D0 仍为 0x40（608A moveq 与 6094 move.w
+                //   两条分支同值），环槽内容不变，只补相位。
+                //   ⚠️ 09-20 曾改成 6082 并回退（T2 +38223）—— 当时 0x614C 侧
+                //   还缺 16 次 0x11D06，整批不齐；本次与修复 B 同批落地。
+                Cps1EnemyAI.落地音环记录_对应ASM_6082(ref Obj, 1);
+            }
+        }
+
+===== 关羽_下上拳D06收尾_可能对应ASM_1B1D2 (476 chars) =====
+
+        private static void 关羽_下上拳D06收尾_可能对应ASM_1B1D2(ref OBJ Obj)
+        {
+            Obj.FlyLeft += 0x20;
+            if (Obj.FlyLeft == 0)
+            {
+                Obj.VelZ = 0x038E;
+                Obj.AccelZ = -0x38;
+                short xspd = 1;
+                if (Obj.Facing == 0) xspd = (short)-xspd;
+                Obj.VelX = xspd;
+                Obj.ActStateABCD = 0x02000C06;
+                Cps1Subs.SUB_247C(ref Obj, 0x708E0);
+            }
+        }

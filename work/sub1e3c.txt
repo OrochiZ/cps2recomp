@@ -1,0 +1,37 @@
+
+        public static void SUB_1E3C(ref OBJ Obj) => SUB_1E3C_外部(ref Obj);
+
+        // ====================================================================
+        // 闪烁
+        // ====================================================================
+        public static void 闪烁_1766(ref OBJ Obj)
+        {
+            if ((Cps1Memory.rb(A5_BASE - 0x1C6D) & 1) != 0) return;
+            byte flash = Obj.Flash;
+            if (flash == 0) return;
+            Obj.Flash = (byte)(flash - 1);
+            if (Obj.Flash == 0)
+            {
+                Obj.Exist = 1; Obj.DispFlag = 1; Obj.Palette = 0;
+            }
+            else
+            {
+                short gsFrame = (short)Cps1Memory.rws(A5_BASE - 0x1CCC);
+                int phase = gsFrame & 3;
+                // ★ [10-07 16:43|A] ROM 0x1784..0x17AE 逐条（dis68k 权威）：
+                //   1784 move.w -$1ccc(a5),d1 / 1788 andi.b #$3,d1
+                //   178C beq 0x17AA   ; phase==0 -> clr.b $1(a0)  (DispFlag=0)
+                //   178E subq.b #$2,d1
+                //   1790 bmi 0x17A2   ; phase==1 -> move.b #$1,$1(a0) (DispFlag=1)
+                //   1792 beq 0x179A   ; phase==2 -> move.b #$8b,$17(a0)(Palette=0x8B)
+                //   1794 clr.b $17(a0); phase==3 -> Palette=0
+                //   ⚠️ 旧代码把 phase 2/3 的 Palette 值**互换**（phase2 写 0、
+                //      phase3 写 0x8B）⇒ 4 帧周期方波整体反相。
+                //      f400 实测 0xFFBE33（玩家 +0x17）f=9066..9306 差 241 帧：
+                //      FBA 9066=8b/9067=00（8b 占 1/4），CS 9066=00/9067=8b（8b 占 3/4）。
+                if (phase == 0) Obj.DispFlag = 0;
+                else if (phase == 1) Obj.DispFlag = 1;
+                else if (phase == 2) Obj.Palette = 0x8B;
+                else Obj.Palette = 0;
+            }
+        }

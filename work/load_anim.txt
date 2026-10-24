@@ -1,0 +1,36 @@
+
+        private static void 加载动画帧_247C(ref OBJ Obj, uint data)
+        {
+            // 无对应ASM（临时只读诊断，CPS1_TRACE_247C=1）：抓「谁写了 OBJ+0x12」。
+            if (WofDiag.开关("CPS1_TRACE_247C"))
+            {
+                var st2 = new System.Diagnostics.StackTrace();
+                var fr2 = st2.GetFrame(1);
+                string who2 = fr2 == null ? "?" :
+                    (fr2.GetMethod().DeclaringType == null ? "" :
+                     fr2.GetMethod().DeclaringType.Name + ".") + fr2.GetMethod().Name;
+                Program.Log("[CPS1 A247C] f=" + Cps1Rng.诊断帧 +
+                    " obj=" + Obj.Addr68K.ToString("X6") +
+                    " data=" + data.ToString("X6") +
+                    " caller=" + who2);
+            }
+            A6影子 = Cps1Memory.rd(data);   // ★ 0x247C movea.l (a4)+,a6（A6 影子，见字段注释）
+            Obj.Spr = A6影子;
+            Obj.AniStat32 = Cps1Memory.rd(data + 4);
+            short duration = Cps1Memory.rws(data + 8);
+            if (duration >= 0)
+            {
+                Obj.AniLeft = (ushort)duration;
+                Obj.AniNext = data + 10;
+            }
+            else
+            {
+                Obj.AniLeft = (ushort)(duration & 0x7FFF);
+                Obj.AniNext = Cps1Memory.rd(data + 10);
+            }
+            uint spr = Obj.Spr;
+            Obj.BeheldBoxId = Cps1Memory.rw(spr - 2);
+            uint box = Cps1Memory.rd(spr - 6);
+            Obj.HurtBoxId = (ushort)(box >> 16);
+            Obj.AtkBoxId = (ushort)box;
+        }

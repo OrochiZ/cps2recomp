@@ -1,0 +1,24 @@
+=== \Cps1PlayerLogic.cs ===
+
+        public static void SUB_247C_外部(ref OBJ Obj, uint ani)
+        {
+            Cps1Subs.SUB_247C(ref Obj, ani);
+        }
+=== \Cps1Subs.cs ===
+
+        public static void SUB_247C(ref OBJ Obj, uint data,
+            [System.Runtime.CompilerServices.CallerMemberName] string caller = "",
+            [System.Runtime.CompilerServices.CallerFilePath] string callerFile = "",
+            [System.Runtime.CompilerServices.CallerLineNumber] int callerLine = 0)
+        {
+            // 无对应ASM（临时只读诊断，CPS1_TRACE_SUB247C=1）。
+            if (WofDiag.开关("CPS1_TRACE_SUB247C"))
+            {
+                Program.Log("[CPS1 S247C] f=" + Cps1Rng.诊断帧 +
+                    " obj=" + Obj.Addr68K.ToString("X6") +
+                    " data=" + data.ToString("X6") +
+                    " caller=" + caller +
+                    " @" + System.IO.Path.GetFileName(callerFile) + ":" + callerLine);
+            }
+            加载动画帧_247C(ref Obj, data);
+        }

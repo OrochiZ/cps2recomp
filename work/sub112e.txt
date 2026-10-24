@@ -1,0 +1,11 @@
+
+        public static void SUB_112E(ref OBJ Obj, byte dir)
+        {
+            dir = (byte)(dir & 7);
+            uint tbl = Obj.XySpeedTbl;
+            if (tbl == 0) return;
+            short xs = (short)Cps1Memory.rw(tbl + (uint)(dir * 4));
+            short ys = (short)Cps1Memory.rw(tbl + (uint)(dir * 4 + 2));
+            Obj.PosX += xs * 0x100;
+            Obj.PosY += ys * 0x100;
+        }

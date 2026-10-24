@@ -1,0 +1,28 @@
+
+===== 关羽_进入下上拳_可能对应ASM_1AE7C (591 chars) =====
+
+        private static void 关羽_进入下上拳_可能对应ASM_1AE7C(ref OBJ Obj)
+        {
+            // ★ ROM 0x1AE7C move.b #0x3,(0x78,A0)，原始字节 11 7c 00 03 00 78。
+            //   byte 写，不能借 Obj.Invincible 的 BS16 宽度写成 word：word 写会
+            //   把 0x00 写进 +0x78、0x03 写进 +0x79。实测（fs975 / cs975_b1）
+            //   f=946 起 FBA P1 OBJ+78 由 0x03 递减到 0、OBJ+79 恒 00；宿主按
+            //   word 赋值则 OBJ+78=00、OBJ+79=03，两个字节同时错。
+            Cps1Memory.wb(Obj.Addr68K + 0x78, 3);
+            Obj.AtkAnimId = 8;
+            Obj.ActStateABCD = 0x02000E00;
+            Cps1Subs.SUB_247C(ref Obj, 0x70ACC);
+        }
+
+===== 关羽_A02B00C0E_必杀_1B0A2 (414 chars) =====
+
+        private static void 关羽_A02B00C0E_必杀_1B0A2(ref OBJ Obj)
+        {
+            switch (Obj.ActStatD)
+            {
+                case 0: 关羽_下上拳D00初始化_可能对应ASM_1B0B6(ref Obj); break;
+                case 2: 关羽_下上拳D02上升_可能对应ASM_1B11C(ref Obj); break;
+                case 4: 关羽_下上拳D04下落_可能对应ASM_1B16E(ref Obj); break;
+                case 6: 关羽_下上拳D06收尾_可能对应ASM_1B1D2(ref Obj); break;
+            }
+        }

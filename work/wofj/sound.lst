@@ -1,0 +1,1292 @@
+>0000  di
+ 0001  im 1
+ 0003  ld sp,$FFFF
+ 0006  ld hl,$F000
+ 0009  ld de,$F001
+ 000C  ld bc,$0FFF
+ 000F  ld (hl),$00
+>0011  ldir
+ 0013  ld a,$77
+ 0015  ld ($CFFF),a
+ 0018  jp $0075
+>0038  di
+ 0039  ex af,af'
+ 003A  exx
+ 003B  ld hl,$F004
+ 003E  inc (hl)
+ 003F  ld a,($CFFD)
+ 0042  cp $88
+ 0044  jp nz,$0071
+ 0047  ld a,($C00F)
+ 004A  inc a
+ 004B  jp z,$006B
+ 004E  ld a,($F007)
+ 0051  ld h,$00
+ 0053  ld l,a
+ 0054  ld de,$F100
+ 0057  add hl,de
+ 0058  add a,$10
+ 005A  ld ($F007),a
+ 005D  ex de,hl
+ 005E  ld hl,$C000
+ 0061  ld bc,$0010
+>0064  ldir
+ 0066  ld a,$FF
+ 0068  ld ($C00F),a
+>006B  ld a,($CFFE)
+ 006E  ld ($F040),a
+>0071  ex af,af'
+ 0072  exx
+ 0073  ei
+>0074  ret
+>0075  ei
+>0076  ld b,$04
+>0078  ld a,$80
+ 007A  ld ($D003),a
+ 007D  ld hl,$F005
+ 0080  ld a,($F004)
+ 0083  cp (hl)
+ 0084  jr z,$0078
+ 0086  inc (hl)
+ 0087  djnz $0078
+ 0089  ld b,$04
+>008B  ld a,$00
+ 008D  ld ($D003),a
+ 0090  ld hl,$F005
+ 0093  ld a,($F004)
+ 0096  cp (hl)
+ 0097  jr z,$008B
+ 0099  inc (hl)
+ 009A  djnz $008B
+ 009C  ld a,$80
+ 009E  ld ($D003),a
+>00A1  ld a,($CFFF)
+ 00A4  cp $FF
+ 00A6  jp nz,$00A1
+ 00A9  call $0912
+>00AC  ld a,($8002)
+ 00AF  ld de,$24A9
+ 00B2  ld h,$00
+ 00B4  ld l,a
+ 00B5  add hl,hl
+ 00B6  add hl,de
+ 00B7  ld e,(hl)
+ 00B8  inc hl
+ 00B9  ld d,(hl)
+ 00BA  ld ($F016),de
+>00BE  ld hl,$F005
+ 00C1  ld a,($F004)
+ 00C4  cp (hl)
+ 00C5  jp z,$00BE
+ 00C8  inc (hl)
+ 00C9  call $017D
+>00CC  ld a,($F005)
+ 00CF  and $03
+ 00D1  jp nz,$00BE
+ 00D4  ld ix,$F200
+ 00D8  ld b,$10
+>00DA  push bc
+ 00DB  ld a,$10
+ 00DD  sub b
+ 00DE  ld ($F00D),a
+ 00E1  rlca
+ 00E2  rlca
+ 00E3  rlca
+ 00E4  ld ($F00E),a
+ 00E7  xor a
+ 00E8  ld ($F006),a
+ 00EB  ld ($F020),a
+ 00EE  ld a,(ix+32)
+ 00F1  or a
+ 00F2  jp z,$011E
+ 00F5  ld a,(ix+63)
+ 00F8  or a
+ 00F9  jr z,$010D
+ 00FB  dec (ix+63)
+ 00FE  jp nz,$011E
+ 0101  call $0981
+>0104  ld e,(ix+55)
+ 0107  call $09E7
+>010A  jp $0119
+>010D  ld h,(ix+49)
+ 0110  ld l,(ix+48)
+ 0113  ld ($F010),hl
+ 0116  call $0A28
+>0119  ld hl,$F020
+ 011C  ld (hl),$FF
+>011E  ld bc,$0400
+ 0121  add ix,bc
+ 0123  ld a,(ix+32)
+ 0126  or a
+ 0127  jp z,$013B
+ 012A  ld ($F006),a
+ 012D  ld hl,($F012)
+ 0130  ld de,($F014)
+ 0134  add hl,de
+ 0135  ld ($F010),hl
+ 0138  call $0A28
+>013B  ld bc,$FC40
+ 013E  add ix,bc
+ 0140  pop bc
+ 0141  djnz $00DA
+ 0143  call $212C
+>0146  ld a,($F030)
+ 0149  or a
+ 014A  jp z,$0160
+ 014D  ld hl,($F033)
+ 0150  ld de,($F031)
+ 0154  or a
+ 0155  sbc hl,de
+ 0157  jp nc,$015D
+ 015A  ld hl,$0000
+>015D  ld ($F033),hl
+>0160  ld a,($F035)
+ 0163  or a
+ 0164  jp z,$00BE
+ 0167  ld hl,($F038)
+ 016A  ld de,($F036)
+ 016E  or a
+ 016F  sbc hl,de
+ 0171  jp nc,$0177
+ 0174  ld hl,$0000
+>0177  ld ($F038),hl
+ 017A  jp $00BE
+>017D  ld hl,$F007
+ 0180  ld a,($F008)
+ 0183  cp (hl)
+ 0184  ret z
+ 0185  ld h,$00
+ 0187  ld l,a
+ 0188  ld de,$F100
+ 018B  add hl,de
+ 018C  add a,$10
+ 018E  ld ($F008),a
+ 0191  ld a,$80
+ 0193  ld ($D003),a
+ 0196  push hl
+ 0197  pop iy
+ 0199  ld a,(iy+0)
+ 019C  inc a
+ 019D  jp z,$0782
+ 01A0  ld hl,$8000
+ 01A3  ld d,(hl)
+ 01A4  inc hl
+ 01A5  ld e,(hl)
+ 01A6  ld h,(iy+0)
+ 01A9  ld l,(iy+1)
+>01AC  or a
+ 01AD  sbc hl,de
+ 01AF  jr nc,$01AC
+ 01B1  add hl,de
+ 01B2  add hl,hl
+ 01B3  add hl,hl
+ 01B4  ld de,$8006
+ 01B7  add hl,de
+ 01B8  ld b,(hl)
+ 01B9  inc hl
+ 01BA  ld d,(hl)
+ 01BB  inc hl
+ 01BC  ld e,(hl)
+ 01BD  ex de,hl
+ 01BE  ld a,b
+ 01BF  or a
+ 01C0  jr nz,$01C5
+ 01C2  ld a,h
+ 01C3  or l
+ 01C4  ret z
+>01C5  ld a,b
+ 01C6  ld ($F009),a
+ 01C9  ld ($F00A),hl
+ 01CC  call $09BC
+>01CF  or a
+ 01D0  jp z,$0449
+ 01D3  cp $80
+ 01D5  jp nc,$04F2
+ 01D8  ld ($F00C),a
+ 01DB  ld ix,$F200
+ 01DF  ld a,$10
+>01E1  push af
+ 01E2  ld c,a
+ 01E3  ld a,$10
+ 01E5  sub c
+ 01E6  ld ($F00D),a
+ 01E9  call $09BC
+>01EC  push af
+ 01ED  call $09BC
+>01F0  ld e,a
+ 01F1  pop af
+ 01F2  ld d,a
+ 01F3  or e
+ 01F4  jp z,$0246
+ 01F7  ld a,($F00C)
+ 01FA  cp (ix+50)
+ 01FD  jp c,$0246
+ 0200  push hl
+ 0201  push bc
+ 0202  push de
+ 0203  push ix
+ 0205  pop hl
+ 0206  ld d,h
+ 0207  ld e,l
+ 0208  inc de
+ 0209  ld bc,$003F
+ 020C  ld (hl),$00
+>020E  ldir
+ 0210  pop de
+ 0211  ld a,($F009)
+ 0214  ld hl,($F00A)
+ 0217  add hl,de
+ 0218  adc a,$00
+ 021A  ld (ix+2),a
+ 021D  ld (ix+1),h
+ 0220  ld (ix+0),l
+ 0223  ld a,($F00C)
+ 0226  ld (ix+50),a
+ 0229  ld (ix+32),$FF
+ 022D  ld (ix+23),$01
+ 0231  ld (ix+37),$05
+ 0235  call $0251
+>0238  ld a,($F00D)
+ 023B  call $0981
+>023E  ld e,(ix+55)
+ 0241  call $09E7
+>0244  pop bc
+ 0245  pop hl
+>0246  ld de,$0040
+ 0249  add ix,de
+ 024B  pop af
+ 024C  dec a
+ 024D  jp nz,$01E1
+ 0250  ret
+>0251  ld a,(iy+6)
+ 0254  and $07
+ 0256  inc a
+ 0257  ld (ix+54),a
+ 025A  dec a
+ 025B  sla a
+ 025D  ld h,$00
+ 025F  ld l,a
+ 0260  ld de,$0269
+ 0263  add hl,de
+ 0264  ld a,(hl)
+ 0265  inc hl
+ 0266  ld h,(hl)
+ 0267  ld l,a
+ 0268  jp (hl)
+>0449  push bc
+ 044A  push hl
+ 044B  xor a
+ 044C  ld hl,$0000
+ 044F  ld ($F012),hl
+ 0452  ld ($F01A),a
+ 0455  ld ($F035),a
+ 0458  ld ($F014),hl
+ 045B  ld ($F01B),hl
+ 045E  ld hl,($F016)
+ 0461  ld de,$FFFE
+ 0464  call $29CB
+>0467  ld ($F018),hl
+ 046A  pop hl
+ 046B  pop bc
+ 046C  ld ix,$F600
+ 0470  ld a,$10
+>0472  push af
+ 0473  ld c,a
+ 0474  ld a,$10
+ 0476  sub c
+ 0477  ld ($F00D),a
+ 047A  call $09BC
+>047D  push af
+ 047E  call $09BC
+>0481  ld e,a
+ 0482  pop af
+ 0483  ld d,a
+ 0484  push hl
+ 0485  push bc
+ 0486  ld a,d
+ 0487  or e
+ 0488  jp nz,$0499
+ 048B  ld a,(ix+32)
+ 048E  ld (ix+32),$00
+ 0492  or a
+ 0493  jp nz,$04CA
+ 0496  jp $04E5
+>0499  push de
+ 049A  push ix
+ 049C  pop hl
+ 049D  ld d,h
+ 049E  ld e,l
+ 049F  inc de
+ 04A0  ld bc,$002F
+ 04A3  ld (hl),$00
+>04A5  ldir
+ 04A7  pop de
+ 04A8  ld a,($F009)
+ 04AB  ld hl,($F00A)
+ 04AE  add hl,de
+ 04AF  adc a,$00
+ 04B1  ld (ix+2),a
+ 04B4  ld (ix+1),h
+ 04B7  ld (ix+0),l
+ 04BA  ld (ix+32),$FF
+ 04BE  ld (ix+23),$01
+ 04C2  ld (ix+37),$05
+ 04C6  ld (ix+55),$10
+>04CA  push ix
+ 04CC  ld bc,$FC00
+ 04CF  add ix,bc
+ 04D1  ld a,(ix+32)
+ 04D4  or a
+ 04D5  jp nz,$04E3
+ 04D8  ld a,($F00D)
+ 04DB  call $0981
+>04DE  ld e,$10
+ 04E0  call $09FE
+>04E3  pop ix
+>04E5  pop bc
+ 04E6  pop hl
+ 04E7  ld de,$0040
+ 04EA  add ix,de
+ 04EC  pop af
+ 04ED  dec a
+ 04EE  jp nz,$0472
+ 04F1  ret
+>04F2  and $7F
+ 04F4  ld ($F00C),a
+ 04F7  call $09BC
+>04FA  ld c,a
+ 04FB  and $03
+ 04FD  ld ($F00D),a
+ 0500  ld a,c
+ 0501  rrca
+ 0502  rrca
+ 0503  rrca
+ 0504  and $60
+ 0506  ld d,$00
+ 0508  ld e,a
+ 0509  ld ix,$FA00
+ 050D  add ix,de
+ 050F  ld a,($F00C)
+ 0512  cp (ix+18)
+ 0515  ret c
+ 0516  ld a,c
+ 0517  and $80
+ 0519  push af
+ 051A  call $09BC
+>051D  push af
+ 051E  call $09BC
+>0521  ld b,a
+ 0522  pop af
+ 0523  ld c,a
+ 0524  push bc
+ 0525  push ix
+ 0527  pop hl
+ 0528  ld d,h
+ 0529  ld e,l
+ 052A  inc de
+ 052B  ld bc,$001F
+ 052E  ld (hl),$00
+>0530  ldir
+ 0532  pop bc
+ 0533  ld (ix+0),$FF
+ 0537  pop af
+ 0538  ld (ix+1),a
+ 053B  ld a,($F00C)
+ 053E  ld (ix+18),a
+ 0541  push iy
+ 0543  ld de,$6A82
+ 0546  ld h,$00
+ 0548  ld l,b
+ 0549  add hl,hl
+ 054A  add hl,hl
+ 054B  add hl,hl
+ 054C  add hl,de
+ 054D  push hl
+ 054E  pop iy
+ 0550  ld a,(iy+0)
+ 0553  ld (ix+4),a
+ 0556  ld d,(iy+3)
+ 0559  ld e,(iy+2)
+ 055C  ld (ix+6),d
+ 055F  ld (ix+5),e
+ 0562  ld h,(iy+5)
+ 0565  ld l,(iy+4)
+ 0568  ld (ix+8),h
+ 056B  ld (ix+7),l
+ 056E  or a
+ 056F  sbc hl,de
+ 0571  ld (ix+10),h
+ 0574  ld (ix+9),l
+ 0577  ld (ix+17),h
+ 057A  ld (ix+16),l
+ 057D  pop iy
+ 057F  ld de,$23A9
+ 0582  ld h,$00
+ 0584  ld l,c
+ 0585  add hl,hl
+ 0586  add hl,de
+ 0587  ld a,(hl)
+ 0588  ld (ix+2),a
+ 058B  inc hl
+ 058C  ld a,(hl)
+ 058D  ld (ix+3),a
+ 0590  ld a,(iy+6)
+ 0593  and $07
+ 0595  inc a
+ 0596  ld (ix+22),a
+ 0599  dec a
+ 059A  sla a
+ 059C  ld h,$00
+ 059E  ld l,a
+ 059F  ld de,$05A8
+ 05A2  add hl,de
+ 05A3  ld a,(hl)
+ 05A4  inc hl
+ 05A5  ld h,(hl)
+ 05A6  ld l,a
+ 05A7  jp (hl)
+>0782  ld a,(iy+1)
+ 0785  cp $0C
+ 0787  ret nc
+ 0788  sla a
+ 078A  ld de,$0796
+ 078D  ld h,$00
+ 078F  ld l,a
+ 0790  add hl,de
+ 0791  ld a,(hl)
+ 0792  inc hl
+ 0793  ld h,(hl)
+ 0794  ld l,a
+ 0795  jp (hl)
+>0912  ld a,$DE
+ 0914  ld de,$0000
+ 0917  call $0A13
+>091A  ld a,$DF
+ 091C  ld de,$002E
+ 091F  call $0A13
+>0922  ld a,$E0
+ 0924  ld de,$0000
+ 0927  call $0A13
+>092A  ld a,$E1
+ 092C  ld de,$0030
+ 092F  call $0A13
+>0932  ld a,$E4
+ 0934  ld de,$3FFF
+ 0937  call $0A13
+>093A  ld a,$E5
+ 093C  ld de,$3FFF
+ 093F  call $0A13
+>0942  ld a,$E6
+ 0944  ld de,$3FFF
+ 0947  call $0A13
+>094A  ld a,$E7
+ 094C  ld de,$3FFF
+ 094F  call $0A13
+>0952  ld a,$E2
+ 0954  ld de,$FFFF
+ 0957  call $0A13
+>095A  ld a,$DA
+ 095C  ld de,$0DB2
+ 095F  call $0A13
+>0962  ld a,$DC
+ 0964  ld de,$0E11
+ 0967  call $0A13
+>096A  ld a,$E3
+ 096C  ld de,$0039
+ 096F  call $0A13
+>0972  ld hl,$099D
+ 0975  push hl
+ 0976  ld b,$10
+>0978  ld a,$10
+ 097A  sub b
+ 097B  call $0981
+>097E  djnz $0978
+ 0980  ret
+>0981  ld c,a
+ 0982  ld de,$0000
+ 0985  ld a,c
+ 0986  add a,$BA
+ 0988  call $0A13
+>098B  rlc c
+ 098D  rlc c
+ 098F  rlc c
+ 0991  ld a,c
+ 0992  add a,$06
+ 0994  call $0A13
+>0997  ld a,c
+ 0998  add a,$02
+ 099A  jp $0A13
+>09A8  ld c,a
+ 09A9  rlca
+ 09AA  rlca
+ 09AB  add a,$CD
+ 09AD  ld de,$0000
+ 09B0  call $0A13
+>09B3  ld a,c
+ 09B4  add a,$D6
+ 09B6  ld de,$0001
+ 09B9  jp $0A13
+>09BC  ld d,h
+ 09BD  ld e,l
+ 09BE  ld l,h
+ 09BF  ld h,b
+ 09C0  add hl,hl
+ 09C1  add hl,hl
+ 09C2  dec h
+ 09C3  dec h
+ 09C4  jr z,$09C9
+ 09C6  jp p,$09CF
+>09C9  xor a
+ 09CA  ld h,d
+ 09CB  ld l,e
+ 09CC  jp $09D8
+>09CF  ld c,h
+ 09D0  ld a,d
+ 09D1  and $3F
+ 09D3  add a,$80
+ 09D5  ld h,a
+ 09D6  ld l,e
+ 09D7  ld a,c
+>09D8  or $80
+ 09DA  ld ($D003),a
+ 09DD  ld a,(hl)
+ 09DE  ld hl,$0001
+ 09E1  or a
+ 09E2  adc hl,de
+ 09E4  ret nz
+ 09E5  inc b
+ 09E6  ret
+>09E7  ld a,($F040)
+ 09EA  or a
+ 09EB  jp nz,$09F0
+ 09EE  ld e,$10
+>09F0  ld a,($F041)
+ 09F3  or a
+ 09F4  jp z,$0A07
+ 09F7  ld a,e
+ 09F8  ld ($C005),a
+ 09FB  jp $0A07
+>09FE  ld a,($F040)
+ 0A01  or a
+ 0A02  jp nz,$0A07
+ 0A05  ld e,$10
+>0A07  ld d,$00
+ 0A09  ld hl,$0110
+ 0A0C  add hl,de
+ 0A0D  ex de,hl
+ 0A0E  ld a,($F00D)
+ 0A11  add a,$80
+>0A13  push af
+>0A14  ld a,($D007)
+ 0A17  rlca
+ 0A18  jr nc,$0A14
+ 0A1A  ld a,e
+ 0A1B  ld ($D001),a
+ 0A1E  ld a,d
+ 0A1F  ld ($D000),a
+ 0A22  pop af
+ 0A23  ld ($D002),a
+ 0A26  ret
+>0A28  ld a,(ix+5)
+ 0A2B  or (ix+4)
+ 0A2E  jp z,$0A8B
+ 0A31  ld de,($F010)
+ 0A35  ld h,(ix+8)
+ 0A38  ld l,(ix+7)
+ 0A3B  ld a,h
+ 0A3C  or l
+ 0A3D  jr z,$0A70
+ 0A3F  or a
+ 0A40  sbc hl,de
+ 0A42  jr z,$0A47
+ 0A44  jp nc,$0A6A
+>0A47  ld a,$04
+ 0A49  ld (ix+37),a
+ 0A4C  add a,(ix+35)
+ 0A4F  ld l,a
+ 0A50  ld a,$00
+ 0A52  adc a,(ix+36)
+ 0A55  ld h,a
+ 0A56  ld l,(hl)
+ 0A57  ld h,$00
+ 0A59  ld bc,$2629
+ 0A5C  add hl,hl
+ 0A5D  add hl,bc
+ 0A5E  ld a,(hl)
+ 0A5F  ld (ix+40),a
+ 0A62  inc hl
+ 0A63  ld a,(hl)
+ 0A64  ld (ix+41),a
+ 0A67  ld hl,$0000
+>0A6A  ld (ix+8),h
+ 0A6D  ld (ix+7),l
+>0A70  ld h,(ix+5)
+ 0A73  ld l,(ix+4)
+ 0A76  or a
+ 0A77  sbc hl,de
+ 0A79  ld (ix+5),h
+ 0A7C  ld (ix+4),l
+ 0A7F  jp z,$0A8B
+ 0A82  jp c,$0A8B
+ 0A85  ld a,h
+ 0A86  cp $C1
+ 0A88  jp c,$1007
+>0A8B  ld b,(ix+2)
+ 0A8E  ld h,(ix+1)
+ 0A91  ld l,(ix+0)
+ 0A94  ld d,h
+ 0A95  ld e,l
+ 0A96  ld l,h
+ 0A97  ld h,b
+ 0A98  add hl,hl
+ 0A99  add hl,hl
+ 0A9A  dec h
+ 0A9B  dec h
+ 0A9C  jr z,$0AA1
+ 0A9E  jp p,$0AA7
+>0AA1  xor a
+ 0AA2  ld h,d
+ 0AA3  ld l,e
+ 0AA4  jp $0AB0
+>0AA7  ld c,h
+ 0AA8  ld a,d
+ 0AA9  and $3F
+ 0AAB  add a,$80
+ 0AAD  ld h,a
+ 0AAE  ld l,e
+ 0AAF  ld a,c
+>0AB0  or $80
+ 0AB2  ld ($D003),a
+ 0AB5  ld a,(hl)
+ 0AB6  ld hl,$0001
+ 0AB9  or a
+ 0ABA  adc hl,de
+ 0ABC  jp nz,$0AC0
+ 0ABF  inc b
+>0AC0  ld (ix+2),b
+ 0AC3  ld (ix+1),h
+ 0AC6  ld (ix+0),l
+ 0AC9  cp $20
+ 0ACB  jp nc,$0AD4
+ 0ACE  call $0C76
+>0AD1  jp $0A8B
+>0AD4  ld b,a
+ 0AD5  rlca
+ 0AD6  rlca
+ 0AD7  rlca
+ 0AD8  and $07
+ 0ADA  dec a
+ 0ADB  ld d,$00
+ 0ADD  ld e,a
+ 0ADE  ld a,(ix+3)
+ 0AE1  and $30
+ 0AE3  jp nz,$0AEC
+ 0AE6  ld hl,$0C57
+ 0AE9  jp $0AFE
+>0AEC  and $10
+ 0AEE  jp nz,$0AF7
+ 0AF1  ld hl,$0C50
+ 0AF4  jp $0AFE
+>0AF7  res 4,(ix+3)
+ 0AFB  ld hl,$0C5E
+>0AFE  add hl,de
+ 0AFF  ld h,(hl)
+ 0B00  ld l,$00
+ 0B02  ld d,(ix+5)
+ 0B05  ld e,(ix+4)
+ 0B08  add hl,de
+ 0B09  ld (ix+5),h
+ 0B0C  ld (ix+4),l
+ 0B0F  ld a,b
+ 0B10  and $1F
+ 0B12  ret z
+ 0B13  ld b,a
+ 0B14  ld hl,$0C65
+ 0B17  ld d,$00
+ 0B19  ld a,(ix+3)
+ 0B1C  and $0F
+ 0B1E  ld e,a
+ 0B1F  add hl,de
+ 0B20  ld a,b
+ 0B21  add a,(hl)
+ 0B22  ld b,a
+ 0B23  ld a,($F006)
+ 0B26  or a
+ 0B27  jr z,$0B2D
+ 0B29  ld hl,$F01A
+ 0B2C  ld a,(hl)
+>0B2D  add a,(ix+9)
+ 0B30  add a,b
+ 0B31  ld h,a
+ 0B32  ld l,$00
+ 0B34  ld d,$00
+ 0B36  ld a,(ix+10)
+ 0B39  add a,(ix+12)
+ 0B3C  ld e,a
+ 0B3D  bit 7,e
+ 0B3F  jp z,$0B43
+ 0B42  dec d
+>0B43  add hl,de
+ 0B44  ld a,h
+ 0B45  cp $62
+ 0B47  jp c,$0B4C
+ 0B4A  ld h,$61
+>0B4C  ld b,h
+ 0B4D  ld c,l
+ 0B4E  ld a,(ix+16)
+ 0B51  and $7F
+ 0B53  ld (ix+16),a
+ 0B56  jp z,$0B81
+ 0B59  sla a
+ 0B5B  ld e,a
+ 0B5C  ld d,$00
+ 0B5E  ld a,(ix+21)
+ 0B61  or a
+ 0B62  jr z,$0B81
+ 0B64  cp h
+ 0B65  jr z,$0B81
+ 0B67  jp c,$0B71
+ 0B6A  ld hl,$0000
+ 0B6D  or a
+ 0B6E  sbc hl,de
+ 0B70  ex de,hl
+>0B71  ld (ix+17),d
+ 0B74  ld (ix+18),e
+ 0B77  ld h,(ix+21)
+ 0B7A  ld l,(ix+22)
+ 0B7D  set 7,(ix+16)
+>0B81  ld (ix+21),b
+ 0B84  ld (ix+22),c
+ 0B87  ld (ix+19),h
+ 0B8A  ld (ix+20),l
+ 0B8D  bit 7,(ix+3)
+ 0B91  jp nz,$0C1C
+ 0B94  bit 0,(ix+23)
+ 0B98  jr z,$0BAA
+ 0B9A  ld a,(ix+23)
+ 0B9D  and $3F
+ 0B9F  ld (ix+23),a
+ 0BA2  ld (ix+27),$00
+ 0BA6  ld (ix+26),$00
+>0BAA  ld (ix+37),$00
+ 0BAE  ld h,(ix+36)
+ 0BB1  ld l,(ix+35)
+ 0BB4  ld l,(hl)
+ 0BB5  ld h,$00
+ 0BB7  add hl,hl
+ 0BB8  ld bc,$25A9
+ 0BBB  add hl,bc
+ 0BBC  ld a,(hl)
+ 0BBD  ld (ix+40),a
+ 0BC0  ld (ix+42),a
+ 0BC3  inc hl
+ 0BC4  ld a,(hl)
+ 0BC5  ld (ix+41),a
+ 0BC8  ld (ix+43),a
+ 0BCB  ld a,($F020)
+ 0BCE  or a
+ 0BCF  jr nz,$0C23
+ 0BD1  ld a,($F00E)
+ 0BD4  ld b,a
+ 0BD5  ld a,$02
+ 0BD7  add a,b
+ 0BD8  ld de,$0000
+ 0BDB  call $0A13
+>0BDE  ld a,$93
+ 0BE0  ld de,$27FF
+ 0BE3  call $0A13
+>0BE6  ld a,$D9
+ 0BE8  ld de,$07FF
+ 0BEB  call $0A13
+>0BEE  ld h,$00
+ 0BF0  ld l,(ix+15)
+ 0BF3  ld de,$23A9
+ 0BF6  add hl,hl
+ 0BF7  add hl,de
+ 0BF8  ld a,(hl)
+ 0BF9  inc hl
+ 0BFA  ld h,(hl)
+ 0BFB  ld l,a
+ 0BFC  add hl,hl
+ 0BFD  add hl,hl
+ 0BFE  ex de,hl
+ 0BFF  ld a,($F00D)
+ 0C02  add a,$BA
+ 0C04  call $0A13
+>0C07  ld a,$01
+ 0C09  add a,b
+ 0C0A  ld d,(ix+34)
+ 0C0D  ld e,(ix+33)
+ 0C10  call $0A13
+>0C13  ld a,$03
+ 0C15  add a,b
+ 0C16  ld de,$8000
+ 0C19  call $0A13
+>0C1C  ld (ix+51),$00
+ 0C20  call $12C2
+>0C23  ld a,(ix+3)
+ 0C26  ld b,a
+ 0C27  and $7F
+ 0C29  ld c,a
+ 0C2A  ld a,b
+ 0C2B  and $40
+ 0C2D  rlca
+ 0C2E  or c
+ 0C2F  ld (ix+3),a
+ 0C32  rlca
+ 0C33  jr nc,$0C3B
+ 0C35  ld hl,$0000
+ 0C38  jp $0C49
+>0C3B  ld h,(ix+5)
+ 0C3E  ld l,(ix+4)
+ 0C41  ld d,(ix+6)
+ 0C44  ld e,$00
+ 0C46  call $29CB
+>0C49  ld (ix+8),h
+ 0C4C  ld (ix+7),l
+ 0C4F  ret
+>0C76  sla a
+ 0C78  ld de,$0C84
+ 0C7B  ld h,$00
+ 0C7D  ld l,a
+ 0C7E  add hl,de
+ 0C7F  ld a,(hl)
+ 0C80  inc hl
+ 0C81  ld h,(hl)
+ 0C82  ld l,a
+ 0C83  jp (hl)
+>1007  ld a,(ix+54)
+ 100A  or a
+ 100B  jp z,$1196
+ 100E  dec a
+ 100F  sla a
+ 1011  ld h,$00
+ 1013  ld l,a
+ 1014  ld de,$101D
+ 1017  add hl,de
+ 1018  ld a,(hl)
+ 1019  inc hl
+ 101A  ld h,(hl)
+ 101B  ld l,a
+ 101C  jp (hl)
+>1196  ld h,(ix+27)
+ 1199  ld l,(ix+26)
+ 119C  ld d,(ix+25)
+ 119F  ld e,(ix+24)
+ 11A2  add hl,de
+ 11A3  ld (ix+27),h
+ 11A6  ld (ix+26),l
+ 11A9  jp nc,$11B4
+ 11AC  ld a,(ix+23)
+ 11AF  add a,$40
+ 11B1  ld (ix+23),a
+>11B4  bit 7,(ix+16)
+ 11B8  jp z,$11EE
+ 11BB  ld b,(ix+17)
+ 11BE  ld c,(ix+18)
+ 11C1  ld h,(ix+19)
+ 11C4  ld l,(ix+20)
+ 11C7  ld d,(ix+21)
+ 11CA  ld e,(ix+22)
+ 11CD  add hl,bc
+ 11CE  xor a
+ 11CF  bit 7,b
+ 11D1  jp z,$11D5
+ 11D4  dec a
+>11D5  ld b,h
+ 11D6  ld c,l
+ 11D7  or a
+ 11D8  sbc hl,de
+ 11DA  jr z,$11E3
+ 11DC  ld h,b
+ 11DD  ld l,c
+ 11DE  adc a,$00
+ 11E0  jp nz,$11E8
+>11E3  ex de,hl
+ 11E4  res 7,(ix+16)
+>11E8  ld (ix+19),h
+ 11EB  ld (ix+20),l
+>11EE  ld a,(ix+37)
+ 11F1  sla a
+ 11F3  ld de,$11FF
+ 11F6  ld h,$00
+ 11F8  ld l,a
+ 11F9  add hl,de
+ 11FA  ld a,(hl)
+ 11FB  inc hl
+ 11FC  ld h,(hl)
+ 11FD  ld l,a
+ 11FE  jp (hl)
+>12C2  ld a,(ix+51)
+ 12C5  or a
+ 12C6  ret nz
+ 12C7  ld a,($F020)
+ 12CA  or a
+ 12CB  ret nz
+ 12CC  ld a,(ix+25)
+ 12CF  or (ix+24)
+ 12D2  jr nz,$12DA
+ 12D4  ld hl,$FFFF
+ 12D7  jp $12FE
+>12DA  ld h,(ix+27)
+ 12DD  ld l,(ix+26)
+ 12E0  bit 6,(ix+23)
+ 12E4  jp z,$12EE
+ 12E7  ex de,hl
+ 12E8  ld hl,$FFFF
+ 12EB  or a
+ 12EC  sbc hl,de
+>12EE  ld d,(ix+31)
+ 12F1  ld e,(ix+30)
+ 12F4  call $29CB
+>12F7  ex de,hl
+ 12F8  ld hl,$FFFF
+ 12FB  or a
+ 12FC  sbc hl,de
+>12FE  ld d,(ix+43)
+ 1301  ld e,(ix+42)
+ 1304  call $29CB
+>1307  ld a,($F006)
+ 130A  or a
+ 130B  jp z,$1323
+ 130E  ld de,($F018)
+ 1312  call $29CB
+>1315  ld a,($F035)
+ 1318  or a
+ 1319  jp z,$1323
+ 131C  ld de,($F038)
+ 1320  call $29CB
+>1323  ld a,($F030)
+ 1326  or a
+ 1327  jp z,$1331
+ 132A  ld de,($F033)
+ 132E  call $29CB
+>1331  ld d,(ix+14)
+ 1334  ld e,(ix+13)
+ 1337  call $29CB
+>133A  ex de,hl
+ 133B  ld a,($F00E)
+ 133E  add a,$06
+ 1340  call $0A13
+>1343  ld a,(ix+25)
+ 1346  or (ix+24)
+ 1349  jr nz,$1351
+ 134B  ld hl,$0000
+ 134E  jp $137C
+>1351  ld h,(ix+27)
+ 1354  ld l,(ix+26)
+ 1357  bit 6,(ix+23)
+ 135B  jp z,$1365
+ 135E  ex de,hl
+ 135F  ld hl,$FFFF
+ 1362  or a
+ 1363  sbc hl,de
+>1365  ld d,(ix+29)
+ 1368  ld e,(ix+28)
+ 136B  call $29CB
+>136E  bit 7,(ix+23)
+ 1372  jp z,$137C
+ 1375  ex de,hl
+ 1376  ld hl,$0000
+ 1379  or a
+ 137A  sbc hl,de
+>137C  ld d,(ix+19)
+ 137F  ld e,(ix+20)
+ 1382  add hl,de
+ 1383  ld a,($F006)
+ 1386  or a
+ 1387  jp z,$138F
+ 138A  ld de,($F01B)
+ 138E  add hl,de
+>138F  dec h
+ 1390  ld a,$3C
+ 1392  sub (ix+11)
+ 1395  add a,h
+ 1396  cp $6C
+ 1398  jp c,$13A1
+ 139B  ld a,$6B
+ 139D  jp m,$13A1
+ 13A0  xor a
+>13A1  ld h,a
+ 13A2  ex de,hl
+ 13A3  ld h,$00
+ 13A5  ld l,d
+ 13A6  ld bc,$13DE
+ 13A9  add hl,bc
+ 13AA  ld a,(hl)
+ 13AB  push af
+ 13AC  ld h,$00
+ 13AE  ld l,a
+ 13AF  ld bc,$144A
+ 13B2  add hl,bc
+ 13B3  ld a,d
+ 13B4  sub (hl)
+ 13B5  ld h,a
+ 13B6  ld l,e
+ 13B7  ld bc,$152B
+ 13BA  add hl,bc
+ 13BB  ld l,(hl)
+ 13BC  ld h,$00
+ 13BE  pop af
+>13BF  dec a
+ 13C0  jp m,$13C7
+ 13C3  add hl,hl
+ 13C4  jp $13BF
+>13C7  ex de,hl
+ 13C8  ld l,h
+ 13C9  ld h,$00
+ 13CB  add hl,hl
+ 13CC  ld bc,$1453
+ 13CF  add hl,bc
+ 13D0  ld a,(hl)
+ 13D1  inc hl
+ 13D2  ld h,(hl)
+ 13D3  ld l,a
+ 13D4  add hl,de
+ 13D5  ex de,hl
+ 13D6  ld a,($F00E)
+ 13D9  add a,$02
+ 13DB  jp $0A13
+>212C  ld ix,$FA00
+ 2130  ld b,$03
+>2132  push bc
+ 2133  ld a,$03
+ 2135  sub b
+ 2136  ld ($F00D),a
+ 2139  rlca
+ 213A  rlca
+ 213B  ld ($F00F),a
+ 213E  ld a,(ix+17)
+ 2141  or (ix+16)
+ 2144  call nz,$2150
+>2147  ld bc,$0020
+ 214A  add ix,bc
+ 214C  pop bc
+ 214D  djnz $2132
+ 214F  ret
+>2150  ld a,(ix+31)
+ 2153  or a
+ 2154  jp z,$215B
+ 2157  dec (ix+31)
+ 215A  ret
+>215B  ld a,(ix+0)
+ 215E  or a
+ 215F  jp z,$21BD
+ 2162  ld (ix+0),$00
+>2166  ld a,($F00F)
+ 2169  ld b,a
+ 216A  ld a,$CA
+ 216C  add a,b
+ 216D  ld d,(ix+6)
+ 2170  ld e,(ix+5)
+ 2173  call $0A13
+>2176  ld a,$CB
+ 2178  add a,b
+ 2179  ld d,(ix+8)
+ 217C  ld e,(ix+7)
+ 217F  call $0A13
+>2182  ld a,$CC
+ 2184  add a,b
+ 2185  ld d,$80
+ 2187  ld e,(ix+4)
+ 218A  call $0A13
+>218D  ld h,(ix+3)
+ 2190  ld l,(ix+2)
+ 2193  ld a,($F030)
+ 2196  or a
+ 2197  jp z,$21A1
+ 219A  ld de,($F033)
+ 219E  call $29CB
+>21A1  ld a,($F00F)
+ 21A4  add a,$CD
+ 21A6  add hl,hl
+ 21A7  add hl,hl
+ 21A8  ex de,hl
+ 21A9  call $0A13
+>21AC  ld a,($F00D)
+ 21AF  add a,$D6
+ 21B1  ld de,$0001
+ 21B4  call $0A13
+>21B7  ld e,(ix+23)
+ 21BA  jp $2385
+>21BD  ld h,(ix+17)
+ 21C0  ld l,(ix+16)
+ 21C3  ld de,$0040
+ 21C6  or a
+ 21C7  sbc hl,de
+ 21C9  ld (ix+17),h
+ 21CC  ld (ix+16),l
+ 21CF  jp z,$21D5
+ 21D2  jp nc,$21FD
+>21D5  ld a,(ix+1)
+ 21D8  or a
+ 21D9  jp z,$21EB
+ 21DC  ld h,(ix+10)
+ 21DF  ld l,(ix+9)
+ 21E2  ld (ix+17),h
+ 21E5  ld (ix+16),l
+ 21E8  jp $2166
+>21EB  ld (ix+17),$00
+ 21EF  ld (ix+16),$00
+ 21F3  ld (ix+18),$00
+ 21F7  ld a,($F00D)
+ 21FA  jp $09A8
+>21FD  ld a,(ix+22)
+ 2200  or a
+ 2201  ret z
+ 2202  dec a
+ 2203  sla a
+ 2205  ld h,$00
+ 2207  ld l,a
+ 2208  ld de,$2211
+ 220B  add hl,de
+ 220C  ld a,(hl)
+ 220D  inc hl
+ 220E  ld h,(hl)
+ 220F  ld l,a
+ 2210  jp (hl)
+>2385  ld a,($F040)
+ 2388  or a
+ 2389  jp nz,$238E
+ 238C  ld e,$10
+>238E  ld a,($F041)
+ 2391  or a
+ 2392  jp z,$2399
+ 2395  ld a,e
+ 2396  ld ($C005),a
+>2399  ld d,$00
+ 239B  ld hl,$0110
+ 239E  add hl,de
+ 239F  ex de,hl
+ 23A0  ld a,($F00D)
+ 23A3  add a,$90
+ 23A5  jp $0A13
+>29CB  ld ($F000),hl
+ 29CE  ld ($F002),de
+ 29D2  ld a,h
+ 29D3  and $0F
+ 29D5  ld h,a
+ 29D6  ld l,d
+ 29D7  add hl,hl
+ 29D8  ld bc,$2A81
+ 29DB  add hl,bc
+ 29DC  ld c,(hl)
+ 29DD  inc hl
+ 29DE  ld b,(hl)
+ 29DF  ld a,($F001)
+ 29E2  rrca
+ 29E3  rrca
+ 29E4  rrca
+ 29E5  rrca
+ 29E6  and $0F
+ 29E8  ld h,a
+ 29E9  ld l,d
+ 29EA  add hl,hl
+ 29EB  ld de,$4A81
+ 29EE  add hl,de
+ 29EF  ld a,(hl)
+ 29F0  inc hl
+ 29F1  ld h,(hl)
+ 29F2  ld l,a
+ 29F3  add hl,bc
+ 29F4  push hl
+ 29F5  ld a,($F003)
+ 29F8  ld d,a
+ 29F9  ld a,($F000)
+ 29FC  and $0F
+ 29FE  ld h,a
+ 29FF  ld l,d
+ 2A00  add hl,hl
+ 2A01  ld bc,$2A81
+ 2A04  add hl,bc
+ 2A05  ld c,(hl)
+ 2A06  inc hl
+ 2A07  ld b,(hl)
+ 2A08  ld a,($F000)
+ 2A0B  rrca
+ 2A0C  rrca
+ 2A0D  rrca
+ 2A0E  rrca
+ 2A0F  and $0F
+ 2A11  ld h,a
+ 2A12  ld l,d
+ 2A13  add hl,hl
+ 2A14  ld de,$4A81
+ 2A17  add hl,de
+ 2A18  ld a,(hl)
+ 2A19  inc hl
+ 2A1A  ld h,(hl)
+ 2A1B  ld l,a
+ 2A1C  add hl,bc
+ 2A1D  push hl
+ 2A1E  ld a,($F002)
+ 2A21  ld e,a
+ 2A22  ld a,($F001)
+ 2A25  and $0F
+ 2A27  ld h,a
+ 2A28  ld l,e
+ 2A29  add hl,hl
+ 2A2A  ld bc,$2A81
+ 2A2D  add hl,bc
+ 2A2E  ld c,(hl)
+ 2A2F  inc hl
+ 2A30  ld b,(hl)
+ 2A31  ld a,($F001)
+ 2A34  rrca
+ 2A35  rrca
+ 2A36  rrca
+ 2A37  rrca
+ 2A38  and $0F
+ 2A3A  ld h,a
+ 2A3B  ld l,e
+ 2A3C  add hl,hl
+ 2A3D  ld de,$4A81
+ 2A40  add hl,de
+ 2A41  ld a,(hl)
+ 2A42  inc hl
+ 2A43  ld h,(hl)
+ 2A44  ld l,a
+ 2A45  add hl,bc
+ 2A46  push hl
+ 2A47  ld a,($F002)
+ 2A4A  ld e,a
+ 2A4B  ld a,($F000)
+ 2A4E  and $0F
+ 2A50  ld h,a
+ 2A51  ld l,e
+ 2A52  add hl,hl
+ 2A53  ld bc,$2A81
+ 2A56  add hl,bc
+ 2A57  ld c,(hl)
+ 2A58  inc hl
+ 2A59  ld b,(hl)
+ 2A5A  ld a,($F000)
+ 2A5D  rrca
+ 2A5E  rrca
+ 2A5F  rrca
+ 2A60  rrca
+ 2A61  and $0F
+ 2A63  ld h,a
+ 2A64  ld l,e
+ 2A65  add hl,hl
+ 2A66  ld de,$4A81
+ 2A69  add hl,de
+ 2A6A  ld a,(hl)
+ 2A6B  inc hl
+ 2A6C  ld h,(hl)
+ 2A6D  ld l,a
+ 2A6E  add hl,bc
+ 2A6F  ld e,l
+ 2A70  ld c,h
+ 2A71  ld b,$00
+ 2A73  pop hl
+ 2A74  add hl,bc
+ 2A75  pop bc
+ 2A76  add hl,bc
+ 2A77  ld d,l
+ 2A78  ld c,h
+ 2A79  ld b,$00
+ 2A7B  rl b
+ 2A7D  pop hl
+ 2A7E  add hl,bc
+ 2A7F  ret

@@ -1,0 +1,12 @@
+
+        public static void SUB_1E3C_外部(ref OBJ Obj)
+        {
+            byte freeze = Cps1Memory.rb(A5_BASE - 0x60);
+            if (freeze != 0) return;
+            short ycam = (short)Cps1Memory.rws(A5_BASE - 0x570);
+            short ymin = (short)(ycam + 0x14);
+            short ymax = (short)(ycam + 0xA0);
+            short y = Obj.PosY_Hi;
+            if (y < ymin) Obj.PosY_Hi = ymin;
+            else if (y > ymax) Obj.PosY_Hi = ymax;
+        }

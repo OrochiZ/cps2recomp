@@ -1,7 +1,7 @@
 __pycache__/
 .DS_Store
 build/
-work/
+work/dino/
 # never commit game data or anything derived from it
 rom/
 *.zip
@@ -9,3 +9,4 @@ rom/
 *.state
 state*.bin
 frame_data.csv
+*program.bin*

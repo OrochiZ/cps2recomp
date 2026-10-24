@@ -1,0 +1,25 @@
+
+===== 关羽_A02B00C0C_浮空_1B20A (405 chars) =====
+
+        private static void 关羽_A02B00C0C_浮空_1B20A(ref OBJ Obj)
+        {
+            switch (Obj.ActStatD)
+            {
+                case 0: 关羽_A02B00C0C_浮空起跳_1B21E(ref Obj); break;
+                case 2: 关羽_A02B00C0C_浮空空中_1B26E(ref Obj); break;
+                case 4: 关羽_A02B00C0C_浮空落地_1B2E8(ref Obj); break;
+                case 6: 关羽_A02B00C0C_跳跃中踢_1B2AA(ref Obj); break;
+            }
+        }
+
+===== 关羽_A02B00C08_出拳_1B400 (342 chars) =====
+
+        private static void 关羽_A02B00C08_出拳_1B400(ref OBJ Obj)
+        {
+            switch (Obj.ActStatD)
+            {
+                case 0: 关羽_A02B00C08_出拳连击检查_1B400(ref Obj); break;
+                case 2: 关羽_A02B00C08_出拳执行_1B45E(ref Obj); break;
+                case 4: 关羽_A02B00C08_出拳恢复_1B576(ref Obj); break;
+            }
+        }
