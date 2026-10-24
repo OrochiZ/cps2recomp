@@ -1,0 +1,6 @@
+
+        public static void 物理Y_10BC(ref OBJ Obj)
+        {
+            Obj.VelZ += Obj.AccelZ;
+            Obj.PosZ += Obj.VelZ * 0x100;
+        }
