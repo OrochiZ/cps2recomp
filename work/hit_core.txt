@@ -1,0 +1,494 @@
+
+===== Cps1Memory.wb (4227 chars) =====
+
+            Cps1Memory.wb(eventAddress + 3, (byte)attackId);
+            index = (ushort)((index + 4) & 0xFF);
+            Cps1Memory.ww(indexAddress, index);
+
+            Cps1Memory.wb(player.Addr68K + 0xA4, 0);
+            Cps1Memory.wb(player.Addr68K + 0xAD, Cps1Memory.rb(a3));
+            a3 += 1;
+        }
+
+        // 0x96EE：受击栈(A5+0x380/0x318) + 场景对象栈(A5+0x5B0/0x322) 的双段扫描。
+        //   96EE: bsr 0x848E                        取攻击者 +0x70 框
+        //   96F2: D7=(0x318,A5) / beq 9720          受击栈为空则跳过
+        //   96FE: A1=-(A5+0x380)                    受击栈向下弹出
+        //   9700: tst.b (A1) / ble 下一个            Exist
+        //   9704: cmpa.w (0x6a,A0),A1 / beq 下一个   已是当前被抓对象则跳过
+        //   970A: tst.b (0x78,A1) / bne 下一个       +0x78 无敌
+        //   9712: 按 (0x31,A1) 查 0x974A 表（有效 0..6，0/1/2->9766 其余 rts）
+        //   9720: 顺流进场景对象段（同 0x9720..0x973E）
+        private static void 扫描敌人与场景对象碰撞_可能对应ASM_96EE(ref OBJ player)
+        {
+            if (!装载攻击框屏幕坐标_可能对应ASM_848E(ref player,
+                    out short atkX, out short atkW, out short atkY, out short atkH))
+                return;
+
+            int hurtCount = Cps1Memory.rw(Cps1Memory.A5_BASE + 0x318);
+            uint hurtTableEnd = Cps1Memory.A5_BASE + 0x380;
+            for (int i = 0; i < hurtCount; i++)
+            {
+                ushort low = Cps1Memory.rw(hurtTableEnd - (uint)((i + 1) * 2));
+                if (low == 0)
+                    continue;
+                uint address = Cps1Memory.extw2a(low);
+                if ((sbyte)Cps1Memory.rb(address) <= 0)
+                    continue;
+                OBJ target = OBJ.FromWRAM(address - Cps1Memory.WRAM_BASE);
+                // [10-07 08:1x|A] 0x9704 `cmpa.w (0x6a,A0),A1` —— 比较口径是
+                //   **低 16 位**，不是 32 位地址。
+                //   ROM：0x96FE `movea.w -(a2),A1` **符号扩展** ⇒ A1 = 0xFFFFD07C；
+                //        (0x6a,A0) 的 word 0xD07C 也被 cmpa.w 符号扩展 ⇒ 相等。
+                //   旧写法 `target.Addr68K(0x00FFD07C) == player.HitMeObj(0xD07C)`
+                //   恒 false ⇒ 该门**永久失效** ⇒ 对「已经命中过的目标」重复命中。
+                //   FBA 实证（f400，f=4936）：CS 多写 0xFFD07C 的 82C0 八项
+                //   （+29/+2A/+2B/+62/+72/+73/+96/+99），FBA 一个都没写；
+                //   两侧 P1+6A(HitMeObj)=0xD07C 一致（ROM 走 beq 跳过）。
+                //   转写错误族第 7 例（与 0x8D58/0x8D6E/0x18F4/0x2A5B0/0x0AFB8/0x29342 同类）。
+                if ((ushort)target.Addr68K == player.HitMeObj)   // 9704 cmpa.w
+                    continue;
+                if (Cps1Memory.rb(address + 0x78) != 0)      // 970A
+                    continue;
+
+                // ROM 0x9710..0x971A（rom_read.py hex 0x9700 32 复核）：
+                //   9710 7000        moveq  #0,D0
+                //   9712 10290031    move.b (0x31,A1),D0     ; D0 = 目标 AniStatB
+                //   9716 287b0032    movea.l (0x32,PC,D0w),A4 ; PC=0x9718 => 表基址 0x974A
+                //   971A 4e94        jsr    (A4)
+                // ⚠️ `movea.l (d16,PC,D0.w)` 的 **scale = 1（字节）** ⇒ D0 = AniStatB
+                //   **原值就是字节偏移**，必须是 4 的倍数。同一机制见
+                //   docs/compose/spec/919a-anistatb-frame-order.md [S1.2]（0x91D0 表）。
+                // 表 0x974A 是 **4 字节步长的 long 表**（7 项，rom_read.py hex 0x974A 28）：
+                //   +0x00 -> 0x9766   +0x04 -> 0x9766   +0x08 -> 0x9766
+                //   +0x0C -> 0x9742(rts)  +0x10 -> 0x9742  +0x14 -> 0x9742  +0x18 -> 0x9742
+                // ⚠️ [10-07|A] 旧实现写 case 0x00/0x01/0x02 —— 把「字节偏移 0/4/8」
+                //   误读成「索引 0/1/2」（转写错误第 10 例）。f400 实测目标
+                //   AniStatB = 0x04（FFD15C+0x31）⇒ 旧实现整段跳过 ⇒ f=8565 起
+                //   0xFFD15C 的 0x82C0 受击写入与 0x5AFC 环分配缺失（T2 首差）。
+                //   FBA checkpoint（log\fba_trace_tpath）：pc=00009766 play=8560..8565
+                //   每帧命中；pc=000097D6（bsr 0x82C0）与 pc=000082C0 只在 play=8565
+                //   （几何门首次通过）。
+                switch (target.AniStatB)
+                {
+                    case 0x00:
+                    case 0x04:
+                    case 0x08:
+                        玩家普通攻击对敌人碰撞_可能对应ASM_9766(
+                            ref player, ref target, atkX, atkW, atkY, atkH);
+                        break;
+                }
+            }
+
+            扫描场景对象碰撞_可能对应ASM_9720_973E(ref player);
+        }
+
+===== 0x8C9A：movea.l (2014 chars) =====
+
+                    // 0x8C9A：movea.l (0x8CD8,PC,AniB),A4; jsr (A4)
+                    // ROM 表 0x8CD8（AniB 作 long 字偏移索引，4 字节步长）：
+                    //   00/04/08/1C -> 0x8E70  几何命中 + 8228 + 8366
+                    //   0C/10/18     -> 0x8E58  rts（本路径不受击）
+                    //   14           -> 0x8E5A：仅同一攻击者、且 AniA bit5 翻转时
+                    //                   继续落入 8E70；否则 rts。
+                    // 注意：0x8F20 是另一张表，不能拿来分发本环。
+                    byte pAniB = player.AniStatB;
+                    uint playerHitHandler = 0;
+                    // ★ [10-11 11:2x|A] 上限 0x1C 是**宿主自加**（ROM `8C9A
+                    //   movea.l $8cd8(pc,d0.w),a4` **无任何检查**）。表 0x8CD8 的
+                    //   有效项到偏移 0x24（0x8CFC）；0x28 起是 0x8D00 的代码字节
+                    //   （rom_read 实测：0x8CF8=00008E70 / 0x8CFC=00008E58 /
+                    //    0x8D00=4A690082）。
+                    //   实测 AniStatB=0x20 时 ROM 走 0x8E70，宿主却因 0x20>0x1C
+                    //   判 handler=0 ⇒ `continue` ⇒ 整段漏命中。
+                    //   铁证（x400.fr f=4264 全 ROM 单帧 trace，log\_tr4264.txt）：
+                    //     8C9A d0=00000020 → 8C9E a4=00008E70 → 8E70..8EC8 → 8228
+                    //     → 7E4A → 7EAA/7EAE（attacker=k14 与玩家 ShakeLeft=3）；
+                    //   而 CS 该帧玩家 C=06/h62=00/未掉血、吕布 k14 也未受击
+                    //   （玩家 @0xFFBE1C 首差 f=4264，见 log\_plfirst.txt）。
+                    // ⚠️ [10-21 11:0x] 本修复在 `529f3ab9`（移植: wt1 212f2016
+                    //   基底整体替换）里被整体覆盖回 0x1C，之后一直缺失
+                    //   （`git log -S"pAniB <= 0x24"` = c5b98c0b + 529f3ab9）。
+                    //   本轮 x400 全窗口实测复现：f=4264 CS 未跑 0x8228（+0x29/+0x6A
+                    //   /+0x7E/+0x96 全是旧值），环写指针自该帧起单向落后，
+                    //   GFX 从 f=4265 起连续 7727 帧分叉。现按原提交逐行恢复。
+                    if ((pAniB & 3) == 0 && pAniB <= 0x24)
+                        playerHitHandler = Cps1Memory.rd((uint)(0x8CD8 + pAniB));
+                    if (诊断8C4A && pAddr == 0xFFBE1C)
+                        Program.Log("[8C4A-DIAG] player f={0}
+
+===== if (2481 chars) =====
+
+            if (player.Facing != 0) heldX = (short)-heldX;
+            short pointX = (short)(player.PosX_Hi + heldX);
+            if ((ushort)(pointX - atkX) > (ushort)atkW)
+                return false;
+
+            short heldY = Cps1Memory.rws(heldBox + 2);
+            short pointY = (short)(player.PosY_Hi + player.PosZ_Hi + player.PosZ2_Hi + heldY);
+            if ((ushort)(pointY - atkY) > (ushort)atkH || player.ActStateAB > 0x0202)
+                return false;
+
+            // ★ [10-09 11:25|A] 0x8FB8 段：A0=enemy、A1=player ⇒ 记录里敌人在前
+            //   （FBA g400 f=2259 实证 0x758A=0xCEBC 敌人 / 0x758C=0xBE1C 玩家）。
+            Cps1HudRuntime.写入抓取敌方血条事件_可能对应ASM_F76_9646(
+                ref player, ref enemy, true);
+            Cps1Memory.ww(player.Addr68K + 0x30, 0);
+            Cps1Memory.ww(player.Addr68K + 0x72, 0);
+            player.FlipEnemy = enemy.Facing;
+            enemy.ActStateABCD = 0x02040000;
+            player.ActStateABCD = 0x02060000;
+            player.HitMeObj = (ushort)enemy.Addr68K;
+            enemy.HitObj1 = (short)player.Addr68K;
+            return true;
+        }
+
+        // 00008E5A: cmpa.w (6A,A1),A0; bne 8E58; move.b (79,A1),D5;
+        // 00008E64: move.b (30,A0),D6; eor.b D5,D6; btst #5,D6; beq 8E58.
+        // 最后一条未返回时顺流进入 8E70 的几何/8228 链。+6A 与 +79 均由
+        // 8228 在首次命中时写入；这里不能用宿主计时器替代攻击相位 bit。
+        //
+        // ★★★ [10-21 00:0x|A] 修正：D5 取自**玩家 +0x79**（不是 +0x30）。
+        //   旧实现写成 `player.AniStatA`（= +0x30 的 byte），与 ROM 的
+        //   `move.b (79,A1),D5` 不是同一字段 ⇒ 门恒错。
+        //   j400 实证（`-MemWatch` 直读 FBA）：
+        //     f=20170 命中后 8228 写 0xFFBE95(+0x79)=0x20（= 当帧 enemy+0x30）
+        //     f=20171 enemy+0x30 仍 0x20 ⇒ ROM: 0x20^0x20=0 bit5=0 ⇒ 不命中
+        //                              CS : 0x01(+0x30)^0x20=0x21 bit5=1 ⇒ 命中（错）
+        //     f=20174 enemy+0x30=0x00 ⇒ ROM: 0x20^0x00=0x20 bit5=1 ⇒ 命中
+        //   ⇒ 旧实现把「每次攻击只命中一次」的相位锁变成每帧都可能命中，
+        //     j400 f=20171 提前扣血 5 点 ⇒ 24 池早 3 帧复用 ⇒ 渲染栈持续偏移
+        //     4300 帧（GFX 11.97M）。
+        private static bool 玩家AniB14重复命中门控_对应ASM_8E5A(ref OBJ attacker, ref OBJ player)
+        {
+            if ((ushort)player.HitMeObj != (ushort)attacker.Addr68K)
+                return false;
+
+            // 8E62 `move.b (79,A1),D5` —— 玩家 +0x79，由 8228 写入上次命中的
+            // 攻击者相位（`wb(player+0x79, enemy.AniStatA)`）。
+            byte playerPhase = Cps1Memory.rb(player.Addr68K + 0x79);
+            return ((playerPhase ^ attacker.AniStatA) & 0x20) != 0;
+        }
+
+===== ` (15577 chars) =====
+
+                // ⚠️ [09-28 05:03|D] 本调用点（0x94EA 路径）的 A3 尚未取证，
+                //   先保持 hbRadX。0x830E 内部用的是 `(-0x6,A3)`，若本路径的 A3
+                //   同样是 hitbox 表项基址+4，这里也应改用 HitboxBoxWidthX。
+                targetBoxX, hbRadX, hbRadY,
+                out short sparkX, out short sparkY, out short sparkZ);
+            应用玩家攻击伤害_可能对应ASM_7FF2(ref attacker, ref target);
+            Cps1HitEffectRuntime.创建普通攻击命中特效_可能对应ASM_8366(
+                ref attacker, ref target, sparkX, sparkY, sparkZ);
+        }
+
+        private static void 应用玩家攻击伤害_可能对应ASM_7FF2(ref OBJ attacker, ref OBJ target,
+            [System.Runtime.CompilerServices.CallerLineNumber] int 调用行 = 0)
+        {
+            // 无对应ASM（只读诊断，`-c` 里写 CPS1_TRACE_RING=1）：
+            //   ★ [10-22 18:1x|A] 用于定位「0x7FF2 多命中一次」。
+            //   实测（ob 段新口径，段内 f=578 = 绝对 8878）：
+            //     CS  环槽 4A0=0105 / 4B0=0108 / 4C0=0008 / 4D0=012A  ⇒ 4 次分配
+            //     FBA 环槽 4A0=0105 / 4B0=0108 / 4C0=012A              ⇒ 3 次分配
+            //   `0008` = 本函数 `0x8102 move.w (A3)+,D0w` 的 `parameter+8`
+            //   ⇒ CS 的 0x7FF2 在 f=578 被调了 2 次，FBA 只有 1 次。
+            //   本诊断只读，不打任何写入；开关关闭时整段不执行。
+            if (WofDiag.开关("CPS1_TRACE_RING"))
+            {
+                Program.Log("[7FF2] by=line" + 调用行
+                    + " atk=" + attacker.Addr68K.ToString("X6")
+                    + " tgt=" + target.Addr68K.ToString("X6")
+                    + " atkType=" + ((ushort)attacker.AtkType).ToString("X4")
+                    + " tgtHp=" + target.Hp
+                    + " tgtExist=" + target.Exist);
+            }
+            // 原版碰撞遍历不会把已经判定死亡的对象再次送入 0x7FF2。
+            // 统一在伤害入口守住，避免保险的宽判定对尸体逐帧扣血、重复计分。
+            if (target.Exist == 0 || target.Hp < 0)
+                return;
+
+            target.ActStatA = 0x02;
+            target.ActStatB = 0x02;
+            target.ActStatC = 0x00;
+            target.ActStatD = 0x00;
+
+            uint parameter = PLAYER_ATTACK_PARAMETER_TABLE + (uint)(ushort)attacker.AtkType;
+            uint randomOffsets = Cps1Memory.rd(parameter);
+            short randomOffset = attacker.Hp > 0x10
+                ? (short)(randomOffsets >> 16)
+                : (short)randomOffsets;
+            short damage = (short)(随机伤害查表_对应ASM_1BFA(randomOffset) + Cps1Memory.rws(parameter + 4));
+            if (damage <= 0) damage = 1;
+
+            ushort targetType = Cps1Memory.rw(target.Addr68K + 2);
+            ushort attackerType = Cps1Memory.rw(attacker.Addr68K + 2);
+            if ((target.AniStatA & 0x40) == 0 && attackerType != 0x20 && attacker.AniStatB != 0x20)
+            {
+                int hpBand = 0;
+                if (target.Hp < 0x40)
+                    hpBand = (sbyte)Cps1Memory.rb(0x1BF0 + (uint)(((ushort)target.Hp) >> 3));
+
+                int defense;
+                defense = 取得防御值_可能对应ASM_20D4(ref attacker, ref target);
+
+                // ROM 0x803E..0x8042：D5=hpBand，D6=defense；若 D5<D6
+                // 才把 D6 复制到 D5，因此实际取 max(hpBand, defense)。
+                int reduction = Math.Max(hpBand, defense);
+                damage = (short)((damage * (0x20 - reduction)) >> 5);
+                if (damage <= 0) damage = 1;
+            }
+
+            if (targetType == 0)
+            {
+                damage = (short)(damage >> 2);
+                if (damage <= 0) damage = 1;
+            }
+
+            target.HpDisp = (ushort)(short)target.Hp;
+            Cps1Memory.ww(target.Addr68K + 0x72, Cps1Memory.rw(parameter + 6));
+            byte hitFacing = attacker.Facing;
+            if ((short)Cps1Memory.rw(parameter + 6) < 0) hitFacing = (byte)~hitFacing;
+            target.FlipEnemy = hitFacing;
+            // ★★ [10-16 23:3x|A] ROM 0x807E..0x80E8 —— **整段此前缺失**，是 k400
+            //   f=3345 RNG 少推进 1 次的根因（用户「曹仁卡在天上」报告的第一因）。
+            //   实测（FBA -MemWatch 00FF63BE-00FF63BF，k400 f=3345）三个写点：
+            //     pc=00001C0A(0x1BFA 内联) → E472
+            //     pc=000080A2(0x80A2)      → AD4B   ← ★ 宿主没有这一次
+            //     pc=00000FA8(0x0F98)      → 9988
+            //   宿主帧末种子 = AD4B（2 次），FBA = 9988（3 次）⇒ 差 1 次
+            //   ⇒ 0x17B2 的 StunVal 少累加 ⇒ 曹仁 StunLeft 差 1 ⇒ f=3358 多一次
+            //   命中 ⇒ 曹仁被推进受击态后卡死（+0xC2 越界空转）。
+            // ⚠️⚠️ **本段曾被判为死代码，本轮实测推翻，不要回退**：
+            //   `docs/compose/spec/7ff2-tail-converge.md` [S3] 与
+            //   `7ff2-ring-event-branch.md` 依 a.fr 的窄 trace（23 次全走
+            //   `0x808E beq 0x80EA`）判「`0x8092..0x80E2` 是死代码」，并写了
+            //   关闭条件「找到使 +0x98 初值为负的录像，或在 0x7FF2 之前置负
+            //   的写者」。**k400 就是那条录像**（FBA WATCH_W pc=000080A2）。
+            //   ⇒ 「某段执行 0 次」是**录像相关的运行时事实**，不是 ROM 静态
+            //   属性（CODEBUDDY 30 秒版第 9 条）；跨录像复用前必须重测。
+            // Ghidra disassemble 0x8070 0x8110 全文直译：
+            //   807E tst.w (0xC,A1)  / 8082 bgt  0x80EA   ; Z > 0  → 支A
+            //   8086 tst.b (0x98,A1) / 808A bmi  0x80CA   ; +0x98<0 → 支B
+            //   808E beq.w 0x80EA                          ; +0x98==0 → 支A
+            //   8092..80A2 ★内联 RNG（seed = seed*5+0x3711，不经 0x0F98/0x1BFA）
+            //   80A6 move.b (-0x1c42,A5),D6b / 80AA andi.w #0xF,D6
+            //   80AE cmp.b (0x98,A1),D6b / 80B2 bcc  0x80EA ; D6 >= +0x98 → 支A
+            //   80B4 cmpa.w (0x3A,A1),A0 / 80B8 bne  0x80C4
+            //   80BA tst.b (0x96,A1) / 80BE seq (0x16,A1)   ; +0x16 = (+0x96==0)?FF:00
+            //   80C2 bra.b 0x80CA
+            //   80C4 cmp.b (0x16,A1),D5b / 80C8 beq 0x80EA  ; +0x16 == D5 → 支A
+            //   80CA st (0x98,A1)                           ; 支B：+0x98 = 0xFF
+            //   80CE tst.b (0x73,A1) / 80D2 bpl  0x80DE
+            //   80D4 asr.w #2,D0w / 80D6 bgt / 80D8 moveq #1,D0
+            //   80DA sub.w D0w,(0x82,A1)                    ; Hp -= max(1, damage>>2)
+            //   80DE move.w D0w,D5w / 80E0 moveq #0x26,D0
+            //   80E2 jsr 0x5AFC / 80E6 addq.w #2,A3 / 80E8 bra 0x8108（跳过支A）
+            //   80EA clr.b (0x98,A1) / 80EE sub.w D0w,(0x82,A1) / …（支A）
+            // ⚠️ D5（0x80DE / 0x8100）是 0x8122/0x8128 累加进 +0xAA 的量：
+            //    支B 取「damage>>2 的下限 1」，支A 取 damage —— 必须分开，不能复用。
+            ushort d5ForAA = (ushort)damage;
+            bool 走支B = false;
+            if (target.PosZ_Hi <= 0)
+            {
+                sbyte aiDefen = unchecked((sbyte)target.AiDefen);
+                if (aiDefen < 0)
+                {
+                    走支B = true;                       // 808A bmi 0x80CA
+                }
+                else if (aiDefen != 0)                  // 808E beq 0x80EA
+                {
+                    byte d6 = (byte)(Cps1Rng.更新种子并取低字节_可能对应ASM_0F98() & 0x0F);
+                    if (d6 >= (byte)target.AiDefen)
+                    {
+                        // 80B2 bcc 0x80EA → 支A（此处不做事）
+                    }
+                    else if (attacker.Addr68K ==
+                             Cps1Memory.extw2a(Cps1Memory.rw(target.Addr68K + 0x3A)))
+                    {
+                        Cps1Memory.wb(target.Addr68K + 0x16,
+                            target.FlipEnemy == 0 ? (byte)0xFF : (byte)0x00);
+                        走支B = true;                   // 80C2 bra 0x80CA
+                    }
+                    else if (target.Facing != hitFacing)
+                    {
+                        走支B = true;                   // 80C8 bne → 落 0x80CA
+                    }
+                }
+            }
+
+            if (走支B)
+            {
+                target.AiDefen = 0xFF;                  // 80CA st (0x98,A1)
+                if (unchecked((sbyte)Cps1Memory.rb(target.Addr68K + 0x73)) < 0)
+                {
+                    short d = (short)(damage >> 2);
+                    if (d <= 0) d = 1;
+                    target.Hp = unchecked((short)(target.Hp - d));
+                    d5ForAA = (ushort)d;
+                }
+                Cps1PlayerLogic.创建事件记录_对应ASM_5AFC(0x26, 1);  // 80E0/80E2
+            }
+            else
+            {
+                target.AiDefen = 0;
+                target.Hp = (short)(target.Hp - damage);
+                if (target.Hp < 0 && targetType == 0) target.Hp = 0;
+
+            // ------------------------------------------------------------------
+            // ROM 0x80EA..0x8104：0x80EA 环事件支。
+            // 原始字节（Ghidra disassemble 0x80EA + rom_read.py hex 双复核）：
+            //   80EA 4229 0098        clr.b  (0x98,A1)      ; 目标 +0x98 = 0  ← :249 已实现
+            //   80EE 9169 0082        sub.w  D0w,(0x82,A1)  ; 目标 Hp -= D0   ← :250 已实现
+            //   80F2 6a0c             bpl.b  0x8100        ; Hp >= 0 → 跳过
+            //   80F4 0c69 0000 0002   cmpi.w #0x0,(0x2,A1) ; 目标 TypeWord == 0 ?
+            //   80FA 6604             bne.b  0x8100
+            //   80FC 4269 0082        clr.w  (0x82,A1)      ; Hp 不为负   ← :251 已实现
+            //   8100 3a00             move.w D0w,D5w        ; D5 = 伤害（0x8122/0x8128 用）
+            //   8102 301b             move.w (A3)+,D0w      ; D0 = 参数表项 +8
+            //   8104 4eb8 5afc        jsr    0x5AFC         ; 创建事件记录（A5-0x1B28 环）
+            // 触发路径：0x807E tst.w (0xC,A1) / 0x8082 bgt 0x80EA
+            //       或 0x8086 tst.b (0x98,A1) / 0x808E beq 0x80EA。
+            // 【09-19 补】宿主此前只实现到 0x80EE，0x8100..0x8104 缺失。
+            // 依据（R:\Wof_tmp\t5afc_20260919_100744，-TraceRange 5afc-5b12）：
+            //   0x5AFC 全窗口进入 30 次，其中 cpu_pc=00008108（返回点）23 次；
+            //   这 23 次进入现场 d0 ∈ {0x08,0x09,0x0B}，正是参数表 +8 处的 word
+            //   （06DB44+8=0008 / 06DB54+8=0009 / 06DB64+8=000B）。
+            //   ⇒ 23 次全部来自 0x8102/0x8104；0x80E0 moveq #0x26 / 0x80E2 jsr 支 0 次。
+            //   同窗口 0x7FF2 执行 23 次（r7ff2_20260919_072854）⇒ 23 == 23，
+            //   即每次命中都走到 0x8104。
+            // 注意 D5（0x8100）在宿主已由局部量 damage 承担（:290-296 的 add.w D5w），
+            // 故此处只需补 0x8102 的取表 + 0x8104 的调用，不新增变量。
+            // A3 在 0x8014 之后指向表项 +6；0x8102 的 (A3)+ 即读 +8。
+            // ------------------------------------------------------------------
+                Cps1PlayerLogic.创建事件记录_对应ASM_5AFC(
+                    Cps1Memory.rw(parameter + 8), 1);
+            }
+
+            // ROM 0x8108..0x813A（0x7FF2 尾部，事件队列 0x8140 之前的收敛段）。
+            // 原始字节（Ghidra 复核 + RO 字节）：
+            //   8108 0c69 0000 0002  cmpi.w #0x0,(0x2,A1)   ; 目标 TypeWord == 0?
+            //   810E 671c             beq.b  0x812C
+            //   8110 4a29 00c7        tst.b  (0xc7,A1)       ; 目标 +0xC7 低位字节
+            //   8114 6b16             bmi.b  0x812C
+            //   8116 0c68 0004 0002  cmpi.w #0x4,(0x2,A0)   ; 攻击方 TypeWord == 4?
+            //   811C 660a             bne.b  0x8128
+            //   811E 3868 003a        movea.w (0x3a,A0),A4   ; 攻击方 +0x3A (MountObj)
+            //   8122 db6c 00aa        add.w  D5w,(0xaa,A4)
+            //   8126 6004             bra.b  0x812C
+            //   8128 db68 00aa        add.w  D5w,(0xaa,A0)
+            //   812C 0829 0006 0073  btst.b #0x6,(0x73,A1)   ; 目标 +0x73 bit6
+            //   8132 670c             beq.b  0x8140
+            //   8134 08d0 0002        bset.b #0x2,(A0)       ; 攻击方 Exist |= 4
+            //   8138 6606             bne.b  0x8140
+            //   813A 066d 0010 ffa6  addi.w #0x10,(-0x5a,A5) ; 难度 word += 0x10
+            //   8140 49ed e3d8        lea    (-0x1c28,A5),A4
+            // A0 = 攻击方、A1 = 受击目标（由 0x7FF2 头部 move.l #0x2020000,(0x28,A1)
+            // 与尾部 0x8182/0x8186/0x818A 的双向链接字段确认）。
+            // 注意 +0x02 是 TypeWord（宿主 ObjId 在 +0x20），不能用 ObjId 代替。
+            // 全 ROM 内 bset.b #2,(An) 唯一命中 0x8134，btst.b #6,(0x73,A1)
+            // 唯一命中 0x812C。
+            // 窄 trace（R:\Wof_tmp\r7ff2_20260919_072854，-TraceRange 7ff2-8194）：
+            //   0x7FF2 执行 23 次（internal frame 1549..3148）；
+            //   0x812C/0x8140/0x8182/0x818A/0x8194 各 23 次，
+            //   0x8134 仅 6 次，0x813A 仅 3 次（bset 首次置位时）；
+            //   0x8116..0x8128 一次未执行（0x8114 bmi 直通 0x812C）。
+            //   f=2043（= .fs 954）实测 A0=FFFFBE1C(P1)、A1=FFFFD15C，
+            //   写 0xFFBE1C=05、0xFF7FA6=0B30。
+            // 宿主此前整段缺失（旧 b5 曾误插到 0x8A48 路径，A/B 零变化已证伪）。
+            if (targetType != 0 &&
+                (sbyte)Cps1Memory.rb(target.Addr68K + 0xC7) >= 0)
+            {
+                if (attackerType == 4)
+                {
+                    // [09-27 18:36|A] ROM 0x811E `3868 003a movea.w (0x3a,A0),A4` 是
+                    // **符号扩展**的 movea.w：低 16 位指针必须经 extw2a 还原成
+                    // 0xFFxxxx（低字 0xBC9C ⇒ 0xFFBC9C）。
+                    // ⚠️ 旧实现写成 `(uint)(ushort)attacker.MountObj.Value` ⇒ 得到
+                    // 0x0000BC9C，写到 WRAM 外的 0xBCE6，于是 0xFFBC9C+0xAA 恒 0
+                    // —— 这正是 09-27 用户报「地火打李典」路径上攻击方累计伤害
+                    // 对不上的根因。09-27 18:36 用 [89D6hit] 日志实测定位：
+                    // f=7587 命中 FFCEBC、0x7FF2 已进入，但 +0xAA 不变。
+                    uint mountAddress = Cps1Memory.extw2a(attacker.MountObj);
+                    Cps1Memory.ww(mountAddress + 0xAA,
+                        unchecked((ushort)(Cps1Memory.rw(mountAddress + 0xAA) + d5ForAA)));
+                }
+                else
+                {
+                    Cps1Memory.ww(attacker.Addr68K + 0xAA,
+                        unchecked((ushort)(Cps1Memory.rw(attacker.Addr68K + 0xAA) + d5ForAA)));
+                }
+            }
+
+            if ((Cps1Memory.rb(target.Addr68K + 0x73) & 0x40) != 0)
+            {
+                byte existed = Cps1Memory.rb(attacker.Addr68K);
+                if ((existed & 0x04) == 0)
+                {
+                    // bset.b 语义：先取旧值（bne 用旧值的 Z 标志），再置位。
+                    // Z=0（原 bit2 未置位）才执行 0x813A 的难度递增。
+                    Cps1Memory.ww(Cps1Memory.A5_BASE - 0x5A,
+                        unchecked((ushort)(Cps1Memory.rw(Cps1Memory.A5_BASE - 0x5A) + 0x10)));
+                }
+                Cps1Memory.wb(attacker.Addr68K, (byte)(existed | 0x04));
+            }
+
+            Cps1HudRuntime.写入普通攻击敌方血条事件_可能对应ASM_F76_8164(
+                ref attacker, ref target);
+
+            // ROM 0x8B20..0x8B42：把 type=0x18 事件写入事件队列（A5-0x1C28），
+            // 加分由调度器 slot15 的 0xD000 任务在消费时执行（见 Cps1EventQueueTask）。
+            // 这里不再直连加分，否则时机与 ROM 不同（PLAY541 证据）。
+            写入普通命中事件队列_对应ASM_8B20(ref attacker, parameter);
+
+            // 链接字段（7FF2 尾与 8228 同构）
+            ushort attackerAddress = (ushort)attacker.Addr68K;
+            ushort targetAddress = (ushort)target.Addr68K;
+            Cps1Memory.ww(target.Addr68K + 0x6A, attackerAddress);
+            Cps1Memory.ww(attacker.Addr68K + 0x68, targetAddress);
+            Cps1Memory.ww(attacker.Addr68K + 0x86, targetAddress);
+            Cps1Memory.ww(target.Addr68K + 0x7E, Cps1Memory.rw(attacker.Addr68K + 0x7C));
+            Cps1Memory.wb(target.Addr68K + 0x79, attacker.AniStatA);
+            Cps1Memory.wb(attacker.Addr68K + 0xA4, 0);
+            Cps1Memory.wb(attacker.Addr68K + 0xAD, Cps1Memory.rb(parameter + 0x0B));
+
+            // 参数表 reaction 之后进 0x7E4A 族。
+            // 0x7E4A 的跳表（表基址 0x7E68，9 项；`move.w (0x7e68,PC,D0w*1)` 无 add.w，
+            // 所以 D0 = reaction 字节值**就是字节偏移**，只能取偶数）：
+            //   00 -> 0x7E7A   02 -> 0x7F14   04 -> 0x7F14   06 -> 0x7ECE
+            //   08 -> 0x7F36   0A -> 0x7F0A   0C -> 0x7FDA   0E -> 0x7F36
+            //   10 -> 0x7F78
+            // 实证 `rom_read.py words 0x7E68 9`：0012 00AC 00AC 0066 00CE 00A2 0172 00CE 0110
+            // （每项是相对 0x7E68 的 word 偏移）。
+            // ★ [09-28 01:10|A] 旧注释按 0..8 索引写（"03 -> 0x7ECE"），与 ROM 的
+            //   字节偏移语义错位；已按上表改正 case 标签。
+            // 整表已由 受击反应分发_可能对应ASM_7E4A 按 ROM 直译；
+            // 这里只负责把 A3 指向参数表 reaction 字节（与 0x7FF2 尾部
+            // 0x8194 bra.w 0x7E4A 时 A3 的位置一致）。
+            uint reactionA3 = parameter + 0x0C;
+            受击反应分发_可能对应ASM_7E4A(
+                ref attacker, ref target, ref reactionA3);
+        }
+
+===== add.w (1112 chars) =====
+
+            //   8AAC  movea.w D0w,A4
+            //   8AAE  add.w  (A3)+,D0w     += hbValY（A3 已越 4 个 word）
+            //   8AB0  sub.w  D2w,D0w       -= atkY
+            //   8AB2  move.w (A3)+,D5w     D5 = hbRadY = boxHeight
+            //   8AB4  add.w  D5w,D0w       += boxHeight
+            //   8AB6  add.w  D4w,D5w       D5 = boxHeight + atkH
+            //   8AB8  sub.w  D5w,D0w
+            //   8ABA  bhi.w  0x89AE        无符号 D0 > D5 则 miss
+            //   同轮实测：8AB8 后 D0 = 0x000A(10), D5 = 0x004D(77) → 10 <= 77 命中。
+            short verticalDelta = unchecked((short)(
+                targetGroundY + boxValY - atkY));
+            if (unchecked((ushort)(verticalDelta + boxHeight))
+                > unchecked((ushort)(atkH + boxHeight)))
+            {
+                if (跟踪8A48)
+                    Program.Log("[CPS1 8A48]" +
+                        " tgt=" + target.Addr68K.ToString("X6") +
+                        " ret@G5v tGY=" + targetGroundY + " boxValY=" + boxValY +
+                        " atkY=" + atkY + " atkH=" + atkH + " d=" + verticalDelta);
+                return;
+            }

@@ -1,0 +1,14 @@
+
+        private static int 取得防御值_可能对应ASM_20D4(ref OBJ attacker, ref OBJ target)
+        {
+            ushort targetType = Cps1Memory.rw(target.Addr68K + 2);
+            if (targetType != 8)
+                return (short)target.Defen;
+
+            uint table = Cps1Memory.rd(target.Addr68K + 0xBC);
+            int index = 计算敌方伤害难度索引_对应ASM_20F8_7DDA(ref attacker);
+            int defense = (sbyte)Cps1Memory.rb(table + (uint)index);
+            defense += Cps1Memory.rb(Cps1Memory.A5_BASE + 0x1AC);
+            defense--; // subq.w #1,D6
+            return defense;
+        }

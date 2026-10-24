@@ -1,0 +1,14 @@
+===== 攻击计数递增_1702 (\Cps1PlayerLogic.cs) =====
+
+        public static void 攻击计数递增_1702(ref OBJ Obj)
+        {
+            byte atkcount = Cps1Memory.rb(A5_BASE + 0x1F9);
+            atkcount++;
+            Cps1Memory.wb(A5_BASE + 0x1F9, atkcount);
+            Obj.AtkCount = atkcount;
+        }
+--- 6DB44 usage: public const uint PLAYER_ATTACK_PARAMETER_TABLE = 0x6DB44;
+--- 6DB44 usage: public const uint PLAYER_ATTACK_PARAMETER_TABLE = 0x6DB44;
+--- 6DB44 usage: // = PLAYER_ATTACK_PARAMETER_TABLE + 6：0x8A48 从项首读 [long][word]，而 0x88D0
+--- 6DB44 usage: uint parameter = PLAYER_ATTACK_PARAMETER_TABLE + (uint)(ushort)attacker.AtkType;
+--- 6DB44 usage: uint parameter = PLAYER_ATTACK_PARAMETER_TABLE + (uint)(ushort)player.AtkType;

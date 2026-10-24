@@ -1,0 +1,10 @@
+
+        private static int 计算敌方伤害难度索引_对应ASM_20F8_7DDA(ref OBJ attacker)
+        {
+            sbyte d6 = unchecked((sbyte)(
+                Cps1Memory.rb(attacker.Addr68K + 0xA2)
+                + Cps1Memory.rb(Cps1Memory.A5_BASE - 0x5A)));
+            if (d6 < 0) return 0;
+            if (d6 > 0x1F) return 0x1F;
+            return d6;
+        }
