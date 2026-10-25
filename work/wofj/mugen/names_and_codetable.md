@@ -98,7 +98,7 @@ FEI-FEI/LIU NIANG...) — 曹营武将拼音名+三美。
 | 4 | KIKUICHIMONJI | 菊一文字 | 掷5 (全类) |
 | 5 | HIRYU | 飛龍 | 掷6 (全类) |
 | 6 | MASAKUNI | 正国 | 掷7 (全类) |
-| (7) | ITEN | ? | 不在随机表 |
+| (7) | ITEN | 倚天(剑) | 不在随机表 |
 
 **ObjId3 武器参数表 @0x22522** (7 项, 斧锤类, 关卡/敌人固定掉落):
 AXE(斧) / BATTLE AXE(戦斧) / HAMMER(木槌) / IRON HAMMER(鉄槌) /
