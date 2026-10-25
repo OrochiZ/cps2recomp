@@ -1,0 +1,342 @@
+file lines: 8015
+======== 生成第一关开场对白_对应ASM_156A8 (1368 chars) ========
+private` 改 `internal`：`0x142BA`（`A5-0x60==0x04` 档）
+        //     的 `14404 jsr $1480.w` 需要跨文件调用（`Cps1LidianFinaleRuntime`）。
+        internal static bool 分配池18槽_对应ASM_1480(out uint child)
+        {
+            child = 0;
+            ushort free = Cps1Memory.rw(Cps1Memory.A5_BASE + 0x30A);       // 1480
+            if (free == 0)                                                 // 1484 beq 0x1442
+                return false;
+
+            ushort cursor = Cps1Memory.rw(Cps1Memory.A5_BASE + 0x2F8);     // 1486
+            ushort next = Cps1Memory.rw(Cps1Memory.extw2a(cursor));        // 148A
+
+            // ① 无条件推进（同 0x1426）
+            Cps1Memory.ww(Cps1Memory.A5_BASE + 0x2F8,
+                unchecked((ushort)(cursor + 2)));                          // 148C
+            Cps1Memory.ww(Cps1Memory.A5_BASE + 0x30A,
+                unchecked((ushort)(free - 1)));                            // 1490
+
+            // ② movea.w 语义 = 符号扩展
+            uint address = (uint)Cps1Memory.extw2d(next) & 0xFFFFFFu;
+            Cps1Memory.ww(address + 0x02, 0x0018);                         // 1494
+
+            // 宿主防御（无对应ASM）：地址不在 WRAM 时不用它，避免后续写坏内存。
+            if (address < Cps1Memory.WRAM_BASE ||
+                address + 0x23 >= Cps1Memory.WRAM_BASE + Cps1Memory.WRAM_SIZE)
+                return false;
+
+            child = address;
+            return true;
+        }
+
+======== 更新开场剧情1C对象父循环_部分对应ASM_5C5D8 (119 chars) ========
+private static void 指示物State3_对应ASM_57FC0(ref OBJ Obj)
+        {
+            // ROM 0x57FC0: 待学习。当前仅空桩，不发明逻辑。
+        }
+
+====== ctx 0x56B06 @line 15 ======
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+
+namespace Tenchi2Port
+{
+    public static class Cps1EventObjectRuntime
+    {
+        private const uint 对象池基址 = Cps1Memory.A5_BASE + 0x613C;
+        private const int 对象数量 = 28;
+        private const uint 对象步长 = 0x60;
+        // 无对应ASM（临时诊断，CPS1_TRACE_58DAC=1）：打印每次 0x58DAC 分发的
+        // 对象 state/VelX/PosX，用于与 FBA FS 的对应槽逐帧对照。只读诊断。
+        public static bool 输出58DAC探针_无对应ASM;
+        private const uint 对话消息表 = 0x56B06;
+        // 56366/5636E 使用的头像/对象附加表，以及 56394 的续接指针表。
+        // 这两个表不是同一个消息砖块表：前者写 OBJ+50，后者按 OBJ+23
+        // 计算并写 OBJ+36。
+        private const uint 对话对象附加表 = 0x568EE;
+        // 56394 的 LEA 目标是 0x56A0C；表首两个字节是前一段数据的
+        // 尾部，不能从 0x56A0E 开始读，否则 selector=5 会错到 56AA4。
+        private const uint 对话续接指针表 = 0x56A0C;
+        private const ushort 空白砖块 = 0xD020;
+        // 1C/ObjId=07（第一关开局/过渡演员）的 ROM 分发入口为 0x58B0E。
+        // 这条对象不是对白框本身，但它是 stage0 的第一条 type18 记录所创建的
+        // 演出对象；此前完全没有进入 55D8E 分发，导致 4.sta/5.sta 之间的演出
+        // 上下文始终停在 A00 空壳。先移植已能逐指令闭合的 A00/A02/A04/A06，
+        // 同时补上其 0x252C/0x2520 动画记录装载器。
+        // 当前集中提交器在更新完成后才收集对象；这个位图镜像 ObjId19 在原版
+        // 0x59F18 条件 jmp 0x15BC 的本帧入队结果。
+        private static readonly bool[] 本帧Obj19提交位图_无对应ASM = new bool[对象数量];
+        // ObjId5 是场景掉落链 4E5FA/4E8A8 通过 1426 创建的 1C 对象；
+        // 57F86 只有在闪烁相位非零时才跳 15BC，故也需要本帧提交门。
+
+
+====== ctx 0x56B06 @line 4473 ======
+.ww(a0 + 0x50, 0);        // 567FE
+            Cps1Memory.wd(a0 + 0x36, 0);        // 56802
+
+            // 56806..0x56826：D6=3 行、每行 D5=3 格，行距 0x30
+            uint a1 = unchecked(Cps1Memory.rd(a0 + 0x40) - 0x100);
+            uint a2 = unchecked(a5 - 0x7CE8);
+            for (int row = 0; row < 4; row++)
+            {
+                for (int col = 0; col < 4; col++)
+                {
+                    uint a3 = 裁剪到对象区间_对应ASM_568C8(ref Obj, a1);
+                    Cps1VideoMemory.写入字_无对应ASM(a3, Cps1Memory.rw(a2));
+                    a2 += 2;
+                    a1 += 4;
+                }
+                a1 += 0x30;
+            }
+
+            // 5682A lea (0x2DA,PC),A1 → 0x5682C+0x2DA = 0x56B06；再 A1 += 表[A1] + 2
+            uint script = 0x56B06u;
+            script = unchecked(script + (uint)(short)Cps1Memory.rws(script)) + 2;
+            ushort sd0 = unchecked((ushort)(0x0B + Cps1Memory.rw(a0 + 0x52)));
+            ushort sd1 = unchecked((ushort)(5 - Cps1Memory.rw(a0 + 0x54)));
+            // 56840 4EF80A82 jmp 0x0A82.w（尾调用，本帧不再返回二级分发尾）
+            Cps1TilemapScriptRuntime.贴图脚本绘制循环_从0A82进入_对应ASM_0A82(script, sd0, sd1);
+        }
+
+        // ROM 0x56854..0x568C6（B=5）：先按 OBJ24 写一段 3 格（A5-0x7D48），
+        // 倒计时到 0 ⇒ 再写 4 行 × 3 格（A5-0x7D54），ActStatA += 2（进入回收），
+        // OBJ3C=0x2D2、OBJ3E=0x1000。
+        private static void 对象1C_B05_可能对应ASM_56854(ref OBJ Obj)
+        {
+            uint a0 = Obj.Addr68K;
+            uint a5 = Cps1Memory.A5_BASE;
+
+            Cps1Memory.ww(a0 + 0x3C,
+                unchecked((ushort)(Cps1Memory.rw(a0 + 0x3C) - 0x1E1)));   // 56854
+      
+
+====== ctx 0x56B06 @line 4474 ======
+emory.wd(a0 + 0x36, 0);        // 56802
+
+            // 56806..0x56826：D6=3 行、每行 D5=3 格，行距 0x30
+            uint a1 = unchecked(Cps1Memory.rd(a0 + 0x40) - 0x100);
+            uint a2 = unchecked(a5 - 0x7CE8);
+            for (int row = 0; row < 4; row++)
+            {
+                for (int col = 0; col < 4; col++)
+                {
+                    uint a3 = 裁剪到对象区间_对应ASM_568C8(ref Obj, a1);
+                    Cps1VideoMemory.写入字_无对应ASM(a3, Cps1Memory.rw(a2));
+                    a2 += 2;
+                    a1 += 4;
+                }
+                a1 += 0x30;
+            }
+
+            // 5682A lea (0x2DA,PC),A1 → 0x5682C+0x2DA = 0x56B06；再 A1 += 表[A1] + 2
+            uint script = 0x56B06u;
+            script = unchecked(script + (uint)(short)Cps1Memory.rws(script)) + 2;
+            ushort sd0 = unchecked((ushort)(0x0B + Cps1Memory.rw(a0 + 0x52)));
+            ushort sd1 = unchecked((ushort)(5 - Cps1Memory.rw(a0 + 0x54)));
+            // 56840 4EF80A82 jmp 0x0A82.w（尾调用，本帧不再返回二级分发尾）
+            Cps1TilemapScriptRuntime.贴图脚本绘制循环_从0A82进入_对应ASM_0A82(script, sd0, sd1);
+        }
+
+        // ROM 0x56854..0x568C6（B=5）：先按 OBJ24 写一段 3 格（A5-0x7D48），
+        // 倒计时到 0 ⇒ 再写 4 行 × 3 格（A5-0x7D54），ActStatA += 2（进入回收），
+        // OBJ3C=0x2D2、OBJ3E=0x1000。
+        private static void 对象1C_B05_可能对应ASM_56854(ref OBJ Obj)
+        {
+            uint a0 = Obj.Addr68K;
+            uint a5 = Cps1Memory.A5_BASE;
+
+            Cps1Memory.ww(a0 + 0x3C,
+                unchecked((ushort)(Cps1Memory.rw(a0 + 0x3C) - 0x1E1)));   // 56854
+            Cps1Memory.ww(a0 + 0x3E, Cps1Memory.rw(a0 + 0x
+
+====== ctx 56366 @line 16 ======
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+
+namespace Tenchi2Port
+{
+    public static class Cps1EventObjectRuntime
+    {
+        private const uint 对象池基址 = Cps1Memory.A5_BASE + 0x613C;
+        private const int 对象数量 = 28;
+        private const uint 对象步长 = 0x60;
+        // 无对应ASM（临时诊断，CPS1_TRACE_58DAC=1）：打印每次 0x58DAC 分发的
+        // 对象 state/VelX/PosX，用于与 FBA FS 的对应槽逐帧对照。只读诊断。
+        public static bool 输出58DAC探针_无对应ASM;
+        private const uint 对话消息表 = 0x56B06;
+        // 56366/5636E 使用的头像/对象附加表，以及 56394 的续接指针表。
+        // 这两个表不是同一个消息砖块表：前者写 OBJ+50，后者按 OBJ+23
+        // 计算并写 OBJ+36。
+        private const uint 对话对象附加表 = 0x568EE;
+        // 56394 的 LEA 目标是 0x56A0C；表首两个字节是前一段数据的
+        // 尾部，不能从 0x56A0E 开始读，否则 selector=5 会错到 56AA4。
+        private const uint 对话续接指针表 = 0x56A0C;
+        private const ushort 空白砖块 = 0xD020;
+        // 1C/ObjId=07（第一关开局/过渡演员）的 ROM 分发入口为 0x58B0E。
+        // 这条对象不是对白框本身，但它是 stage0 的第一条 type18 记录所创建的
+        // 演出对象；此前完全没有进入 55D8E 分发，导致 4.sta/5.sta 之间的演出
+        // 上下文始终停在 A00 空壳。先移植已能逐指令闭合的 A00/A02/A04/A06，
+        // 同时补上其 0x252C/0x2520 动画记录装载器。
+        // 当前集中提交器在更新完成后才收集对象；这个位图镜像 ObjId19 在原版
+        // 0x59F18 条件 jmp 0x15BC 的本帧入队结果。
+        private static readonly bool[] 本帧Obj19提交位图_无对应ASM = new bool[对象数量];
+        // ObjId5 是场景掉落链 4E5FA/4E8A8 通过 1426 创建的 1C 对象；
+        // 57F86 只有在闪烁相位非零时才跳 15BC，故也需要本帧提交门。
+        private stat
+
+====== ctx 56366 @line 4724 ======
+;
+            Obj.OBJ3E = (ushort)((ushort)Obj.OBJ3E + deltaY);
+            Obj.OBJ24 = (short)((short)Obj.OBJ24 - timerStep);
+            if ((short)Obj.OBJ24 != 0)
+            {
+                // 【09-24】ROM 0x5634E `bne.b 0x563A6` 跳到的是 rts
+                // （0x563A6），不是 0x563A2 的 clr.b；0x563A2 只属于
+                // 正常完成路径（0x5639E 之后）。OBJ24 非零时必须保留
+                // E1，否则下一帧 0x5631E 的条件不再成立，timerStep 由
+                // 4 掉到 1，OBJ24 递减慢 4 倍。实测 t.fr f=951：
+                // FBA E1=03/OBJ24=08，CS 原为 00/07。
+                return;
+            }
+            Obj.OBJ24 = 0x0080;
+            Obj.ActStatB = 0x02;
+            Obj.OBJ3C = 0x1000;
+            Obj.OBJ3E = 0x1000;
+
+            // 56366/5636E：按消息 ID 写入 OBJ+50。该字段在对白对象上
+            // 覆盖普通对象的 MSpr 语义，后续头像/附加渲染链会直接读取它。
+            ushort messageId = (ushort)Obj.OBJ26;
+            Obj.MSpr_Hi = Cps1Memory.rw(对话对象附加表 + (uint)(messageId * 2));
+
+            // 56378 -> 0A68：A1 = 56B06[messageId] 指向的消息砖块流。
+            // 现有绘制函数与 0A6E/C36 的 tilemap 结果一致；这里额外保留
+            // 0A68 后的 tst.b (A1)+ 副作用，用于对白续接状态。
+            uint messageData = 取得消息数据地址_对应ASM_A68((ushort)Obj.OBJ26);
+            uint 终止地址 = 绘制消息砖块_可能对应ASM_A68_A6E_C36(messageData);
+            // ★★ [10-19 09:5x|A] **合并丢失（第三类：调用点被架空）**。
+            //   原 wt2 `5e425ff9:wof_cs/src/Cps1EventObjectRuntime.cs:3254-3277`
+            //   写的是 `rb(终止地址)` / `wd(A5-0xE6, 终止地址+1)`；
+            //   HEAD（`529f3ab9` 整体替换后）退化成 `rb(messageData)`，
+            //   `绘制消息砖块_可能对应ASM_A68_A6E_C36` 的返回值**被丢弃**。
+            //   ROM `0x5637C jsr $a68` 返回时 A1 已越过整条消息砖块流；
+            //
+
+====== ctx 对话续接指针表 @line 22 ======
+    public static class Cps1EventObjectRuntime
+    {
+        private const uint 对象池基址 = Cps1Memory.A5_BASE + 0x613C;
+        private const int 对象数量 = 28;
+        private const uint 对象步长 = 0x60;
+        // 无对应ASM（临时诊断，CPS1_TRACE_58DAC=1）：打印每次 0x58DAC 分发的
+        // 对象 state/VelX/PosX，用于与 FBA FS 的对应槽逐帧对照。只读诊断。
+        public static bool 输出58DAC探针_无对应ASM;
+        private const uint 对话消息表 = 0x56B06;
+        // 56366/5636E 使用的头像/对象附加表，以及 56394 的续接指针表。
+        // 这两个表不是同一个消息砖块表：前者写 OBJ+50，后者按 OBJ+23
+        // 计算并写 OBJ+36。
+        private const uint 对话对象附加表 = 0x568EE;
+        // 56394 的 LEA 目标是 0x56A0C；表首两个字节是前一段数据的
+        // 尾部，不能从 0x56A0E 开始读，否则 selector=5 会错到 56AA4。
+        private const uint 对话续接指针表 = 0x56A0C;
+        private const ushort 空白砖块 = 0xD020;
+        // 1C/ObjId=07（第一关开局/过渡演员）的 ROM 分发入口为 0x58B0E。
+        // 这条对象不是对白框本身，但它是 stage0 的第一条 type18 记录所创建的
+        // 演出对象；此前完全没有进入 55D8E 分发，导致 4.sta/5.sta 之间的演出
+        // 上下文始终停在 A00 空壳。先移植已能逐指令闭合的 A00/A02/A04/A06，
+        // 同时补上其 0x252C/0x2520 动画记录装载器。
+        // 当前集中提交器在更新完成后才收集对象；这个位图镜像 ObjId19 在原版
+        // 0x59F18 条件 jmp 0x15BC 的本帧入队结果。
+        private static readonly bool[] 本帧Obj19提交位图_无对应ASM = new bool[对象数量];
+        // ObjId5 是场景掉落链 4E5FA/4E8A8 通过 1426 创建的 1C 对象；
+        // 57F86 只有在闪烁相位非零时才跳 15BC，故也需要本帧提交门。
+        private static readonly bool[] 本帧Obj5提交位图_部分对应ASM = new bool[对象数量];
+        // ObjId6 的真实 55D8E 分发表项是 57FC6（不是 58A74）。
+        // 它是 type20/06 创建的短时动画子对象，A02 只有计时窗口内跳 15BC。
+        private static readonly bool[] 本帧Obj6提交位图_部分对应ASM = new bool[对象数量];
+        // ObjId0B 的 59096/59164 并非一律可见：只有实际落到 59148、
+
+====== ctx 对话续接指针表 @line 4766 ======
+//   00/FF，f=3295 起 `0xFF7F1F` CS 卡 FF（快进门关闭）而 FBA 继续 0x74。
+            // 【适用域】录像 y400 / 频率 400 / 实测 10-19 09:4x / 置信度 A
+            //   （ROM 逐指令 + FBA MemWatch 写 PC + 两侧 .fs 逐帧对读；
+            //    换录像 ⇒ 重测 `0xFF7F0F` 帧尾值与 `0xFF7F1A` 长字）。
+            if (Cps1Memory.rb(终止地址) == 0)
+            {
+                Cps1Memory.wb(Cps1Memory.A5_BASE - 0xF1, 0xFF);
+                Cps1Memory.wd(Cps1Memory.A5_BASE - 0xE6, 终止地址 + 1);
+            }
+
+            // 5638C..5639E：非负 OBJ+23 通过 56A0C 的 signed word 表
+            // 计算续接/附加数据指针；负值分支保持原 OBJ+36 不动。
+            byte selector = Cps1Memory.rb(Obj.Addr68K + 0x23);
+            if ((selector & 0x80) == 0)
+            {
+                uint entry = 对话续接指针表 + (uint)(selector * 2);
+                short relative = Cps1Memory.rws(entry);
+                Obj.XySpeedTbl = unchecked((uint)((int)对话续接指针表 + relative));
+            }
+
+            // 563A2 公共尾部。
+            Cps1Memory.wb(Cps1Memory.A5_BASE - 0xE1, 0);
+        }
+
+        private static void 对话框_B04_保持_可能对应ASM_563B0(ref OBJ Obj)
+        {
+            // 【09-24】ROM 0x563B0 起 A2 = A5-0xF8 = 0xFF7F08（对白窗口
+            // 对象，另被 0x5CA58 / 0x5D256 / 0x5D52A 引用）。
+            //   A2+0x17 = 0xFF7F1F（对白分段计时）
+            //   A2+0x06 = 0xFF7F0E、A2+0x07 = 0xFF7F0F
+            uint A2 = Cps1Memory.A5_BASE - 0xF8;
+
+            // 0x563B4..0x563C4：0xFF7F1F 非零、或 0xFF7F0E 为零时直接
+            // 走普通递减；否则用 0x2186 汇总保持按键，非零进 0x563F8。
+            if (Cps1Memory.rb(A2 + 0x17) == 0 &&
+                Cps1Memory.rb(A2 + 0x06) != 0 &&
+                Cps1InputBridge.读取对白保持按键状态_对应ASM_2186() != 0)
+        
+
+====== ctx 对话续接指针表 @line 4768 ======
+ 逐指令 + FBA MemWatch 写 PC + 两侧 .fs 逐帧对读；
+            //    换录像 ⇒ 重测 `0xFF7F0F` 帧尾值与 `0xFF7F1A` 长字）。
+            if (Cps1Memory.rb(终止地址) == 0)
+            {
+                Cps1Memory.wb(Cps1Memory.A5_BASE - 0xF1, 0xFF);
+                Cps1Memory.wd(Cps1Memory.A5_BASE - 0xE6, 终止地址 + 1);
+            }
+
+            // 5638C..5639E：非负 OBJ+23 通过 56A0C 的 signed word 表
+            // 计算续接/附加数据指针；负值分支保持原 OBJ+36 不动。
+            byte selector = Cps1Memory.rb(Obj.Addr68K + 0x23);
+            if ((selector & 0x80) == 0)
+            {
+                uint entry = 对话续接指针表 + (uint)(selector * 2);
+                short relative = Cps1Memory.rws(entry);
+                Obj.XySpeedTbl = unchecked((uint)((int)对话续接指针表 + relative));
+            }
+
+            // 563A2 公共尾部。
+            Cps1Memory.wb(Cps1Memory.A5_BASE - 0xE1, 0);
+        }
+
+        private static void 对话框_B04_保持_可能对应ASM_563B0(ref OBJ Obj)
+        {
+            // 【09-24】ROM 0x563B0 起 A2 = A5-0xF8 = 0xFF7F08（对白窗口
+            // 对象，另被 0x5CA58 / 0x5D256 / 0x5D52A 引用）。
+            //   A2+0x17 = 0xFF7F1F（对白分段计时）
+            //   A2+0x06 = 0xFF7F0E、A2+0x07 = 0xFF7F0F
+            uint A2 = Cps1Memory.A5_BASE - 0xF8;
+
+            // 0x563B4..0x563C4：0xFF7F1F 非零、或 0xFF7F0E 为零时直接
+            // 走普通递减；否则用 0x2186 汇总保持按键，非零进 0x563F8。
+            if (Cps1Memory.rb(A2 + 0x17) == 0 &&
+                Cps1Memory.rb(A2 + 0x06) != 0 &&
+                Cps1InputBridge.读取对白保持按键状态_对应ASM_2186() != 0)
+            {
+                // 0x563F8：OBJ24 -= 8；>0 时把差值写进 0xFF7F1F、并把
+                // OBJ24 压回 8。实测 t.fr f=988 的 FBA 正是
+                // 0xFF7
+

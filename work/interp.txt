@@ -1,0 +1,57 @@
+===== 处理记录_10708 (828 chars) =====
+private set; }
+
+        public static void 重置运行时_无对应ASM()
+        {
+            scriptAddress = 0;
+            scriptActive = false;
+            restoredFromSnapshot = false;
+            gateWaiting = false;
+            debugIgnoreEnemyThreshold = false;
+            gateBypassLogged = false;
+            gateEnemyThreshold = 0;
+            gateLockedMinX = gateLockedMaxX = 0;
+            waveControllerActive = false;
+            waveScriptPointer = 0;
+            waveStateWord = waveEnemyThreshold = waveTimer = 0;
+            waveTimerLoaded = false;
+            stage0LidianCameraReleaseApplied = false;
+            loggedUnsupportedScriptDirection = false;
+            二级波次完成次数_无对应ASM = 0;
+            最近二级波次收尾保持相机区间_无对应ASM = true;
+            Array.Clear(loggedUnsupportedType, 0, loggedUnsupportedType.Length);
+        }
+
+===== 取得记录长度 =====
+private static void 首读关卡编号并装入脚本_对应ASM_1063A()
+        {
+            byte stageId = Cps1Memory.rb(Cps1Memory.A5_BASE - 0x78);
+            if (stageId >= 14)
+            {
+                Program.Log("[CPS1 Stage] invalid initial stage selector=" +
+                    stageId.ToString("X2"));
+                scriptAddress = 0;
+                scriptActive = false;
+                return;
+            }
+
+            byte nextState = unchecked((byte)(
+                Cps1Memory.rb(StageControllerBase + 0x28) + 0x02));
+            Cps1Memory.wb(StageControllerBase + 0x28, nextState);
+            Cps1Memory.wb(StageControllerBase + 0x29,
+                Cps1Memory.rb(StageSelectorStateTable + stageId));
+            // 013346..013352 在 74B0 前把同一个 stage selector 写入
+            // 三个色板选择字节；它们不是脚本控制器的 B 层。
+            Cps1Memory.wb(Cps1Memory.A5_BASE - 0x57, stageId);
+            Cps1Memory.wb(Cps1Memory.A5_BASE - 0x47, stageId);
+            Cps1Memory.wb(Cps1Memory.A5_BASE - 0x52, stageId);
+
+            uint stageScript = Cps1Memory.rd(
+                StageScriptTable + (uint)(stageId * 4));
+            Cps1Memory.wd(StageControllerBase + 0x40, stageScript);
+            InitScript(stageScript);
+            Cps1SystemCoroutineRuntime.初始化开局色板_对应ASM_74B0();
+            Program.Log("[CPS1 Stage] initial selector=" + stageId.ToString("X2") +
+                " state=" + Cps1Memory.rb(StageControllerBase + 0x28).ToString("X2") +
+                " script=" + stageScript.ToString("X6"));
+        }
