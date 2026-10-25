@@ -105,9 +105,10 @@ AXE(斧) / BATTLE AXE(戦斧) / HAMMER(木槌) / IRON HAMMER(鉄槌) /
 MACE(銅錘) / UNI TONKACHI(ウニトンカチ) / SUI(錘? 名字仅3字母, 存疑)
 
 **其余名牌武器** (关卡脚本特置, 不走随机): SEIRYU-TOU(青龍刀=关羽佩刀) /
-DAI-ENGETSU-TOU(大円月刀) / DORYU(土竜) / SEIKOU(青虹) / SHICHISEI(七星剣) /
-EXCALIBUR / SAMURAI SWORD / AIKUCHI(匕首=投擲短剣) / KNIFE / SWORD /
+DAI-ENGETSU-TOU(**大偃月刀**) / DORYU(土竜) / SEIKOU(青虹) / SHICHISEI(七星剣) /
+EXCALIBUR(**圣剑**) / SAMURAI SWORD / AIKUCHI(匕首=投擲短剣) / KNIFE / SWORD /
 KUSANAGI SWORD(草薙剣) / RITEN NO YARI(李典の槍)
+(大偃月刀/圣剑 两条汉字名为用户更正, 2026-10-26)
 
 ### 2.3 道具 (0x5D-0x6E 区) — 拾取时同样显示名牌!
 
@@ -155,7 +156,10 @@ KUSANAGI SWORD(草薙剣) / RITEN NO YARI(李典の槍)
 
 ## 4. 遗留
 
-1. D180-D47F 故事主汉字块逐字转写 (0022/0023/0024 已有截图, 机制全通, 纯识图)
+1. D180-D47F 故事主汉字块逐字转写: 截图齐全(0017/0022/0023/0024), 机制全通,
+   但 16×16 小字的远程识图噪声大(本轮 0022 两半+0023+0024 的转写大多不可信,
+   未并入映射)。可行替代: 字表页裁成单行小图逐张识别, 或用 C# 复刻直接
+   截整屏文本(屏上 16×16 字放大后可读性远好于字库网格)。
 2. "SUI"(nid 0x24) 三字母武器名的确切汉字
 3. ITEN(0x27)/HIRYU(0x31)/MASAKUNI(0x32) 的汉字写法
 4. 0xE2182 步长 0x100 的竖排名条结构细目(引用者 0x6DBE8=攻击参数表旁, 疑似
