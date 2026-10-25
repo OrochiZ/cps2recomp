@@ -1,0 +1,86 @@
+
+        private static void 处理记录_可能对应ASM_10708(uint address, short trigger, byte type)
+        {
+            switch (type)
+            {
+                case 0x00:
+                    跳过Type00填充并继续脚本_对应ASM_10A90();
+                    return;
+                case 0x04:
+                    生成通用敌人_可能对应ASM_10718(address);
+                    return;
+                case 0x08:
+                    生成10型对象_对应ASM_140A(address);
+                    return;
+                case 0x0C:
+                    生成14型对象_对应ASM_1464(address);
+                    return;
+                case 0x10:
+                    生成OBJ02_0020对象_对应ASM_1448(address);
+                    return;
+                case 0x14:
+                    生成18型对象_可能对应ASM_1480(address);
+                    return;
+                case 0x18:
+                    生成1C型对象_可能对应ASM_1426(address);
+                    return;
+                case 0x1C:
+                    设置Type1C关卡掩码_对应ASM_10A0A(address);
+                    return;
+                case 0x20:
+                    写入Type20三项关卡字段_对应ASM_10A1E(address);
+                    return;
+                case 0x24:
+                    分配并初始化Type24通用对象_对应ASM_13D2_10718(address);
+                    return;
+                case 0x28:
+                    更新动态难度_可能对应ASM_1079C(address);
+                    return;
+                case 0x2C:
+                    生成条件敌人_可能对应ASM_10810(address);
+                    return;
+                case 0x30:
+                    设置滚动区间_对应ASM_10A40(address, trigger);
+                    return;
+                case 0x3C:
+                    // ROM 0x109E4：分配一个 ObjId=0x0A 的特殊18槽，
+                    // 写 +0x00=0x0101 / +0x21=0x0A / +0x23=(A6)+，并让
+                    // A5+0x1AE 活动控制器计数加一。对象的推进（0x53AE0）
+                    // 由 0x4F266 扫描器驱动，不再走宿主自管的 waveControllerActive。
+                    Cps1SpecialObjRuntime.创建波次控制器对象_对应ASM_109E4(address);
+                    return;
+                case 0x34:
+                    生成条件10型对象_可能对应ASM_10868(address);
+                    return;
+                case 0x38:
+                    处理特殊对象标志_可能对应ASM_109B0(address);
+                    return;
+                case 0x40:
+                    设置Type40场景色板_对应ASM_10A32_7562(address);
+                    return;
+                case 0x44:
+                    生成Type44条件对象_对应ASM_10958(address);
+                    return;
+                case 0x46:
+                    生成武器对象_可能对应ASM_10984(address);
+                    return;
+                case 0x47:
+                    生成宝箱对象_可能对应ASM_10842(address);
+                    return;
+                case 0x48:
+                    生成扩展条件敌人_可能对应ASM_107F8(address);
+                    return;
+                case 0x4C:
+                    生成Type4C条件敌人_对应ASM_108EC(address);
+                    return;
+                case 0x50:
+                    生成池3对象_短_对应ASM_10926(address);
+                    return;
+                case 0x54:
+                    生成池3对象_长_对应ASM_108A6(address);
+                    return;
+                default:
+                    记录未移植关卡命令空桩_无对应ASM(address, type, 0);
+                    return;
+            }
+        }

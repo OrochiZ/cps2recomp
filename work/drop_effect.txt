@@ -1,0 +1,94 @@
+
+===== 处理场景掉落选择_对应ASM_4E604 (1206 chars) =====
+
+        private static void 处理场景掉落选择_对应ASM_4E604(ref OBJ obj, bool objId3)
+        {
+            // ★ 2026-09-19 更正：旧注释把它当成「只写音效环、不伪造状态」而跳过。
+            // 但 0x5AB6 的第一条指令就是 4EB8 5D3C（jsr 0x5D3C 环分配），
+            // 它会推进 A5-0x1CC6 环写指针，进而改变 A5-0x1B28 起的特效记录。
+            // ROM 两处同构调用点（Ghidra 反汇编互证）：
+            //   4E5FA tst.b (0x29,A0) / 4E5FE beq.b 0x4E604 / 4E600 bmi.w 0x4E668
+            //   4E604 move.b (0x3c,A0),D0b     ; ★ D0 = OBJ+0x3C，自描述
+            //   4E608 jsr    0x5AB6.w
+            //   4E60C tst.b (0x3e,A0) / ... 掉落分支
+            //   4E8A8 tst.b (0x29,A0) / 4E8AC beq.b 0x4E8B2 / 4E8AE bmi.w 0x4E938
+            //   4E8B2 move.b (0x3c,A0),D0b     ; ★ 同一契约
+            //   4E8B6 jsr    0x5AB6.w
+            // 宿主把这两份合并进本函数，故此处补一次调用即覆盖两者。
+            Cps1PlayerLogic.创建环记录_对应ASM_5AB6(ref obj,
+                Cps1Memory.rb(obj.Addr68K + 0x3C));
+
+            // 掉落分支真正消费的是 OBJ+3E/+3F。
+            sbyte category = unchecked((sbyte)Cps1Memory.rb(obj.Addr68K + 0x3E));
+            if (category < 0)
+                return;
+            if (category == 0)
+                生成ObjId3武器掉落_对应ASM_4EA4E(ref obj);
+            else
+                生成ObjId0道具掉落_对应ASM_4E956(ref obj);
+        }
+
+===== 创建普通攻击命中特效_可能对应ASM_8366 (1861 chars) =====
+
+        public static bool 创建普通攻击命中特效_可能对应ASM_8366(
+            ref OBJ attacker, ref OBJ target, short x, short y, short z,
+            [System.Runtime.CompilerServices.CallerMemberName] string caller = "",
+            [System.Runtime.CompilerServices.CallerLineNumber] int callerLine = 0)
+        {
+            // Listing 0x8366:
+            //   cmp HpDisp,Hp ; equal -> 0x8406 无伤火花
+            //   else btst #5,OBJ+72 ; set -> 0x8438 飙血，clear -> 0x83D4 普通火花
+            ushort screenX = unchecked((ushort)(x -
+                Cps1CameraRuntime.取得对象渲染相机X_可能对应ASM_5E69A_5E7AE() + 0x20));
+            if (screenX > 0x01C0)
+                return false;
+
+            uint spriteDefinition;
+            short hpDisp = (short)target.HpDisp;
+            short hp = (short)target.Hp;
+            if (hpDisp == hp)
+                spriteDefinition = 0x8406;
+            else if ((Cps1Memory.rb(target.Addr68K + 0x72) & 0x20) != 0)
+                spriteDefinition = 0x8438;
+            else
+                spriteDefinition = 0x83D4;
+
+            // [10-21|A] 只读诊断（`CPS1_TRACE_EFF8360=<起帧>-<止帧>` 同时开）：
+            //   给出 0x8366 的三路选择输入（HpDisp / Hp / OBJ+0x72 bit5），
+            //   便于回答「同一次命中，CS 为什么选了 83D4 而 ROM 选了 8406/8438」。
+            if (Cps1ObjSpriteSubmitter.诊断帧区间命中_无对应ASM("CPS1_TRACE_EFF8360"))
+                Program.Log("[CPS1 Eff8366]" + " f=" + Cps1Rng.诊断帧 +
+                    " hpDisp=" + hpDisp.ToString("X4") +
+                    " hp=" + hp.ToString("X4") +
+                    " b72=" + Cps1Memory.rb(target.Addr68K + 0x72).ToString("X2") +
+                    " def=" + spriteDefinition.ToString("X6") +
+                    " tgt=" + target.Addr68K.ToString("X6") +
+                    " @caller=" + caller + ":" + callerLine);
+
+            return 创建坐标命中特效_可能对应ASM_8360(
+                ref attacker, spriteDefinition, x, y, z);
+        }
+
+===== 创建命中特效_可能对应ASM_1876 (1267 chars) =====
+
+        public static bool 创建命中特效_可能对应ASM_1876(
+            ref OBJ attacker, uint spriteDefinition, short relativeX, short relativeZ,
+            [System.Runtime.CompilerServices.CallerMemberName] string caller = "",
+            [System.Runtime.CompilerServices.CallerLineNumber] int callerLine = 0)
+        {
+            byte facing = Cps1Memory.rb(attacker.Addr68K + 0x16);
+            if (facing != 0) relativeX = unchecked((short)-relativeX);
+            // [10-21|A] 只读诊断（同 `CPS1_TRACE_EFF8360` 帧门）。
+            if (Cps1ObjSpriteSubmitter.诊断帧区间命中_无对应ASM("CPS1_TRACE_EFF8360"))
+                Program.Log("[CPS1 Eff1876]" + " f=" + Cps1Rng.诊断帧 +
+                    " def=" + spriteDefinition.ToString("X6") +
+                    " rx=" + ((ushort)relativeX).ToString("X4") +
+                    " rz=" + ((ushort)relativeZ).ToString("X4") +
+                    " facing=" + facing.ToString("X2") +
+                    " atk=" + attacker.Addr68K.ToString("X6") +
+                    " @caller=" + caller + ":" + callerLine);
+            return 创建坐标命中特效_可能对应ASM_8360(
+                ref attacker, spriteDefinition,
+                unchecked((short)(attacker.PosX_Hi + relativeX)),
+                unchecked((short)(attacker.PosY_Hi - 1)), relativeZ);
+        }

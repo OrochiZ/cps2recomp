@@ -1,0 +1,389 @@
+====== @12458 ======
+ove.w D0w,(0x26,A0)
+            //   221fc bra.b  0x221ba           ; ★ 回到块首再写一次
+            //   221fe movea.l #0xa845e,A6 / 22204 jmp 0x2490.w
+            //
+            // FBA 实证（`-MemWriteRange ffbdb0-ffbdc0`，frame=1892 即
+            // file803）：同一帧由 `pc=000221C6` 先后写
+            //   addr=00FFBDBA size=2 value=000000CE
+            //   addr=00FFBDBA size=2 value=000000C4
+            // 最终值 0xC4。该字段就是 1EAA6 `move.w (0x5e,A1),(A4)+`
+            // 入 type4 HUD 事件时取的 nameId。
+            ushort itemOffset = unchecked((ushort)obj.OBJ26);
+            while (true)
+            {
+                // 221BA..221C6：D0 = [OBJ+26]；D1 = (D0>>1)+0xBA；写 OBJ+5E。
+                Cps1Memory.ww(obj.Addr68K + 0x5E,
+                    unchecked((ushort)((itemOffset >> 1) + 0x00BA)));
+
+                // 221CA/221CE：D0 != 0x28 时落 221D0，本块结束。
+                if (itemOffset != 0x0028)
+                    break;
+
+                // 221E6：先把 OBJ+26 置 0xFFFF。
+                Cps1Memory.ww(obj.Addr68K + 0x26, 0
+
+====== @19137 ======
+94..222B4（Ghidra 权威）：
+                //   2229A subi.w #0x68,D2w   ; D2 = adjusted - 0x68
+                //   2229E subq.w #1,D2w      ; D2 = adjusted - 0x68 - 1
+                //   222A0 move.w #0x100,D1w / 222A4 move.b (0x7d,A1),D1b
+                //   222A8 move.w #0x18,D0w   / 222AC jsr 0x12ae.w
+                //   222B0 dbf    D2w,0x222ac
+                // ★ D2 虽是 `adjusted-0x68-1`，但 **0x12AE 内部
+                //   `12B2 move.w (-0x1cca,A5),D2w` 每次都会把它覆盖成
+                //   队列写指针** ⇒ dbf 的计数实际是「推进后的写指针 - 1」，
+                //   与血量无关。循环在写指针回绕到 0（再减 1 = 0xFFFF = -1）
+                //   时终止 ⇒ 次数 = (0x100 - 进入时的写指针) / 4。
+                //   FBA 实证（f=1492，checkpoint 0x2228C）：D2=0x5E(hp)、
+                //   D3=0x58(effect) ⇒ adjusted=0xB6，但写指针进入时为 0xC4
+                //   ⇒ 只入队 15 条（写指针 0xC4 -> 0x00，watch_w 15 对）。
+                //   宿主旧实现按 `adjusted-0x68`=78 次 do/while ⇒ 多写 63 条、
+                //   把队列覆盖多圈，最终只被消费 14 条（写指针 0xC4 -> 0xFC），
+                //   分数少 100（0
+
+====== @24094 ======
+st uint ObjId2道具资料表_对应ASM_22394 = 0x022394;
+
+        private static void 更新ObjId2道具_对应ASM_22330(ref OBJ obj, int slot)
+        {
+            switch (obj.ActStatA)
+            {
+                case 0x00:
+                    ObjId2道具_A00_初始化_对应ASM_22346(ref obj);
+                    return;
+                case 0x02:
+                    ObjId2道具_A02_状态_对应ASM_22424(ref obj, slot);
+                    return;
+                case 0x04:
+                    ObjId3武器_A04_闪烁_对应ASM_22070(ref obj);
+                    return;
+                case 0x06:
+                    释放杂项对象_对应ASM_1526(ref obj);
+                    return;
+            }
+        }
+
+        // 22346：按 +0x22 从资料表 0x22394（16 字节/项）装 +0x5E/+0x26/+0xA2/+0xA6/+0xAA，
+        // 随后用 [+0xA2-4] 装载动画描述；0x02000000 ⇒ A=02/B=00/C=00/D=00。
+        // 资料表实测（本会话 ROM 字节，8 项；+4 是 long、+8/+0xC 也是 long）：
+        //   [0] 0058 09C0 000A58E6 00022496 00022414
+        //   [1] 005A 09F0 000A58E6 00022496 00022414
+        //   [2] 005C 0A20 000A58E6 
+
+====== @24908 ======
+会话 ROM 字节，8 项；+4 是 long、+8/+0xC 也是 long）：
+        //   [0] 0058 09C0 000A58E6 00022496 00022414
+        //   [1] 005A 09F0 000A58E6 00022496 00022414
+        //   [2] 005C 0A20 000A58E6 00022496 00022414
+        //   [3] 005E 0A50 000A58E6 000224A8 00022419
+        //   [4] 0060 0A70 000A58E6 000224A8 00022419
+        //   [5] 0062 0A90 000A58E6 000224A8 00022419
+        //   [6] 0064 0AB0 000A58E6 000224A8 00022419
+        //   [7] 004E 0980 000A2564 000224A8 0002241E
+        private static void ObjId2道具_A00_初始化_对应ASM_22346(ref OBJ obj)
+        {
+            obj.OBJA0 = 0x06;
+            uint record = ObjId2道具资料表_对应ASM_22394 + (uint)(obj.OBJ22 << 4);
+            Cps1Memory.ww(obj.Addr68K + 0x5E, Cps1Memory.rw(record));
+            Cps1Memory.ww(obj.Addr68K + 0x26, Cps1Memory.rw(record + 2));
+            uint description = Cps1Memory.rd(record + 4);
+            Cps1Memory.wd(obj.Addr68K + 0xA6, Cps1Memory.rd(record + 8));
+            Cps1Memory.wd(obj.Addr68K + 0xAA, Cps1Memory.rd(reco
+
+====== @31007 ======
+vate const uint ObjId3武器随机表_对应ASM_22592 = 0x022592;
+
+        private static void 更新ObjId3武器_对应ASM_224BE(ref OBJ obj, int slot)
+        {
+            switch (obj.ActStatA)
+            {
+                case 0x00:
+                    ObjId3武器_A00_初始化_对应ASM_224D4(ref obj);
+                    return;
+                case 0x02:
+                    ObjId3武器_A02_状态_对应ASM_22598(ref obj, slot);
+                    return;
+                case 0x04:
+                    ObjId3武器_A04_闪烁_对应ASM_22070(ref obj);
+                    return;
+                case 0x06:
+                    释放杂项对象_对应ASM_1526(ref obj);
+                    return;
+            }
+        }
+
+        // 224D4：按 +0x22 从参数表（16 字节/项）装 +0x5E/+0x7A/+0xA2/+0xA6，
+        // +0xAA 指向随机阈值表 0x22592，随后用 [+0xA2-4] 装载动画描述。
+        // 参数表 0x22522（rom_read.py hex 0x22522 112 实测，7 项）：
+        //   [0] 0056 0B20 000A2C86 00022610 00000000
+        //   [1] 0054 0B10 000A2C86 00022610 00000000
+        //   [2] 003C 0B30 000A3E24 00022610 00000000
+
+====== @31559 ======
+0x06:
+                    释放杂项对象_对应ASM_1526(ref obj);
+                    return;
+            }
+        }
+
+        // 224D4：按 +0x22 从参数表（16 字节/项）装 +0x5E/+0x7A/+0xA2/+0xA6，
+        // +0xAA 指向随机阈值表 0x22592，随后用 [+0xA2-4] 装载动画描述。
+        // 参数表 0x22522（rom_read.py hex 0x22522 112 实测，7 项）：
+        //   [0] 0056 0B20 000A2C86 00022610 00000000
+        //   [1] 0054 0B10 000A2C86 00022610 00000000
+        //   [2] 003C 0B30 000A3E24 00022610 00000000
+        //   [3] 003E 0B40 000A3E24 00022610 00000000
+        //   [4] 0040 0B50 000A3852 00022610 00000000
+        //   [5] 0042 0B60 000A3852 00022610 00000000
+        //   [6] 0048 0B70 000A3258 00022610 00000000
+        // FBA 的剑 +0x22=1 ⇒ 装 [1]：+0x5E=0x0054、+0x7A=0x0B10、+0xA2=0x000A2C86。
+        private static void ObjId3武器_A00_初始化_对应ASM_224D4(ref OBJ obj)
+        {
+            obj.OBJA0 = 0x06;
+            uint record = ObjId3武器参数表_对应ASM_22522 + (uint)(obj.OBJ22 << 4);
+            Cps1Memory.ww(obj.Addr68K + 0x5E, Cps1Memory.rw(record));
+ 
+
+====== @31828 ======
+2522 112 实测，7 项）：
+        //   [0] 0056 0B20 000A2C86 00022610 00000000
+        //   [1] 0054 0B10 000A2C86 00022610 00000000
+        //   [2] 003C 0B30 000A3E24 00022610 00000000
+        //   [3] 003E 0B40 000A3E24 00022610 00000000
+        //   [4] 0040 0B50 000A3852 00022610 00000000
+        //   [5] 0042 0B60 000A3852 00022610 00000000
+        //   [6] 0048 0B70 000A3258 00022610 00000000
+        // FBA 的剑 +0x22=1 ⇒ 装 [1]：+0x5E=0x0054、+0x7A=0x0B10、+0xA2=0x000A2C86。
+        private static void ObjId3武器_A00_初始化_对应ASM_224D4(ref OBJ obj)
+        {
+            obj.OBJA0 = 0x06;
+            uint record = ObjId3武器参数表_对应ASM_22522 + (uint)(obj.OBJ22 << 4);
+            Cps1Memory.ww(obj.Addr68K + 0x5E, Cps1Memory.rw(record));
+            Cps1Memory.ww(obj.Addr68K + 0x7A, Cps1Memory.rw(record + 2));
+            uint description = Cps1Memory.rd(record + 4);
+            Cps1Memory.wd(obj.Addr68K + 0xA6, Cps1Memory.rd(record + 8));
+            Cps1Memory.wd(obj.Addr68K + 0xAA, ObjId3武器随机表_对应ASM_
+
+====== @44447 ======
+`。
+                    释放杂项对象_对应ASM_1526(ref obj);
+                    return;
+            }
+        }
+
+        private const uint ObjId0道具参数表_对应ASM_21F5A = 0x021F5A;
+        private const uint ObjId0道具调色板表_对应ASM_220CA = 0x0220CA;
+
+        // 21EFC（表 0x21EF4[0]）：道具版初始化。
+        //   21EFC move.b #6,(0xA0,A0)          ; +0xA0 = 6
+        //   21F02 move.w (0x22,A0),D0
+        //   21F06 move.b #$89,D1
+        //   21F0A cmpi.w #4,D0 / beq 21F1A      ; D0==4 ⇒ 写 D1=0x89
+        //   21F10 move.b #$88,D1
+        //   21F14 cmpi.w #8,D0 / bne 21F1E      ; D0==8 ⇒ 写 D1=0x88
+        //   21F1A move.b D1,(0x1E,A0)
+        //   21F1E lsl.w #4,D0 / lea 0x21F5A(pc,D0.w),A1
+        //   21F24 (A1)+ → +0x5E / (A1)+ → +0x7A / (A1)+ → A4 / (A1)+ → +0xA6 /
+        //         (A1)+ → +0xAA / A4 → +0xA2
+        //   21F3A A4 = -(A4) → +0x12（Spr）/ -6(A4) → +0x6E
+        //   21F46 +0x31=0 / +0x70=0 / +0x28=0x02000000（A=02）
+        // 参数表 0x21F5A（16 字节/项，rom_read 实测 6 项）：
+        //   [0] 0044 0AF0 000A5
+
+====== @45741 ======
+00022066 00021FEA
+        //   校验：[3].desc-4 = [0x0A2560] = 000A2654 = FBA 实测 Spr ✓
+        //         Spr-6 = [0x0A264E] = 1D68 = FBA 实测 +0x6E ✓
+        private static void ObjId0道具_A00_初始化_对应ASM_21EFC(ref OBJ obj)
+        {
+            obj.OBJA0 = 0x06;
+            ushort index = obj.OBJ22;
+
+            byte d1 = 0x89;
+            bool writeStatus = index == 0x0004;
+            if (!writeStatus)
+            {
+                d1 = 0x88;
+                writeStatus = index == 0x0008;
+            }
+            if (writeStatus)
+                Cps1Memory.wb(obj.Addr68K + 0x1E, d1);
+
+            uint record = ObjId0道具参数表_对应ASM_21F5A + (uint)(index << 4);
+            Cps1Memory.ww(obj.Addr68K + 0x5E, Cps1Memory.rw(record));
+            Cps1Memory.ww(obj.Addr68K + 0x7A, Cps1Memory.rw(record + 2));
+            uint description = Cps1Memory.rd(record + 4);
+            Cps1Memory.wd(obj.Addr68K + 0xA6, Cps1Memory.rd(record + 8));
+            Cps1Memory.wd(obj.Addr68K + 0xAA, Cps1Memory.rd(reco
+
+====== @49299 ======
+        {
+            switch (obj.ActStatA)
+            {
+                case 0x00:
+                    ObjId4道具_A00_初始化_对应ASM_2263C(ref obj);
+                    return;
+                case 0x02:
+                    ObjId4道具_A02_状态_对应ASM_2269C(ref obj, slot);
+                    return;
+                case 0x04:
+                    // 22760 6000f90e bra.w 0x22070（与 ObjId3 武器同一段闪烁）
+                    ObjId3武器_A04_闪烁_对应ASM_22070(ref obj);
+                    return;
+                case 0x06:
+                    // 22764 4ef81526 jmp 0x1526.w
+                    释放杂项对象_对应ASM_1526(ref obj);
+                    return;
+            }
+        }
+
+        // 0x2263C（A=00）：按 +0x22 从表 0x2268A 取 (0x5E,0x7A)；+0xAA=0x22696；
+        //   +0xA2=0xA4B46；Spr=[0xA4B42]（rom_read 实测 = 0x000A4CD4，与 FBA 一致）；
+        //   末尾 +0x00=0x0101 / A=02。
+        //   2263C 117c000600a0 move.b #6,(0xa0,A0)
+        //   22642 30280022     move.w (0x22,A0),D0w
+        //   22646 e548         lsl.w #2,D0w
+        //
+
+====== @50773 ======
+0)      ; Spr
+        //   2266C 316cfffa006e move.w (-6,A4),(0x6e,A0)
+        //   22672 7000         moveq #0,D0
+        //   22674 11400031     move.b D0b,(0x31,A0)
+        //   22678 21400070     move.l D0,(0x70,A0)
+        //   2267C 30bc0101     move.w #0x101,(A0)
+        //   22680 217c020000000028 move.l #0x2000000,(0x28,A0)
+        //   22688 4e75         rts
+        //   表 0x2268A（每项 4 字节，+0x22 索引；raw 006A0B90 006C0BA0 006E0BB0）
+        private static void ObjId4道具_A00_初始化_对应ASM_2263C(ref OBJ obj)
+        {
+            Cps1Memory.wb(obj.Addr68K + 0xA0, 0x06);
+            uint entry = 0x2268Au + ((uint)Cps1Memory.rw(obj.Addr68K + 0x22) << 2);
+            Cps1Memory.ww(obj.Addr68K + 0x5E, Cps1Memory.rw(entry));
+            Cps1Memory.ww(obj.Addr68K + 0x7A, Cps1Memory.rw(entry + 2u));
+            Cps1Memory.wd(obj.Addr68K + 0xAA, 0x22696u);
+            Cps1Memory.wd(obj.Addr68K + 0xA2, 0xA4B46u);
+            uint animation = Cps1Memory.rd(0xA4B46u - 4u);
+            Cps1Memory.w
+
+====== @68669 ======
+  case 0x04:
+                case 0x06:
+                    释放杂项对象_对应ASM_1526(ref obj);
+                    return;
+                default:
+                    记录非法状态_无对应ASM(obj.ActStatA);
+                    return;
+            }
+        }
+
+        // 000228C8：复制位置到 B0/B2，初始化公共字段，分配并建立
+        // 1C/ObjId=06 子对象，最后以 0x7BC4E 装入首帧动画。
+        private static void Obj06_A00_初始化_对应ASM_228C8(ref OBJ obj)
+        {
+            Cps1Memory.ww(obj.Addr68K + 0xB0,
+                unchecked((ushort)obj.PosX_Hi));
+            Cps1Memory.ww(obj.Addr68K + 0xB2,
+                unchecked((ushort)obj.PosY_Hi));
+            Cps1Memory.wb(Cps1Memory.A5_BASE - 0x3C, 0);
+            Cps1Memory.ww(obj.Addr68K + 0x5E, 0x00D8);
+            Cps1Memory.wb(obj.Addr68K + 0xA0, 0x08);
+            Cps1Memory.wd(obj.Addr68K + 0x0C, 0);
+            Cps1Memory.wd(obj.Addr68K + 0x28, 0x02000000);
+
+            OBJ child;
+            if (Cps1EventObjectRuntime.尝试分配1C对象_可能对应ASM_1426(out child))
+            {
+            
+
+====== @105062 ======
+   Cps1Memory.ww(Cps1Memory.extw2a(pointer),
+                unchecked((ushort)obj.Addr68K));
+            Cps1Memory.ww(杂项普通队列指针_对应ASM_21CDA, pointer);
+            Cps1Memory.ww(杂项普通队列数量_对应ASM_21CDA,
+                unchecked((ushort)(Cps1Memory.rw(杂项普通队列数量_对应ASM_21CDA) + 1)));
+        }
+
+        // 00001608：按 (A5-1CCC + D7) bit0 选择闪烁队列。
+        private static void 入杂项闪烁队列_对应ASM_1608(ref OBJ obj, short renderD7)
+        {
+            // ROM 1608 原始字节读 (-$1ccc,A5)；A5-1CCE 是相邻游戏帧。
+            ushort phase = Cps1Memory.rw(Cps1Memory.A5_BASE - 0x1CCC);
+            // 无对应ASM（只读诊断，CPS1_TRACE_STACK312=1）：**门前**打印，
+            // 用于区分「本帧根本没调 0x1608」与「调了但被相位门挡」。
+            // 起因：f=7 时 ROM 闪烁栈只入 2 项（0x5E160 贡献），而 CS 入 4 项，
+            // 多出的 2 项疑似来自本路径；S316（门后）无日志无法区分两种情况。
+            if (WofDiag.开关("CPS1_TRACE_STACK312"))
+                Program.Log("[CPS1 S316M]" +
+                    " obj=" + obj.Addr68K.ToString("X6") +
+                    " d7=" + renderD7 + " phase=" + phase.ToString("X4
+
+====== @112124 ======
+    }
+
+        // 00022346（A=00）：type2 初始化。参数表 0x22394（16 字节/项，索引 = $22×16）。
+        //   hexdump 0x22394（4 项）：idx0 0058 09C0 000A58E6 00022496 00022414
+        //     idx1 005A 09F0 … / idx2 005C 0A20 … / idx3 005E 0A50 …
+        private static void ObjId2_A00_初始化_对应ASM_22346(ref OBJ obj)
+        {
+            uint ad = (uint)obj.Addr68K;
+            // 22346 move.b #$6,$a0(a0)
+            Cps1Memory.wb(ad + 0xA0, 0x06);
+            // 2234C move.w $22(a0),d0 / 22350 lsl.w #4,d0 / 22352 lea.l $22394(pc,d0.w),a1
+            uint a1 = 0x22394u + (uint)(ushort)(Cps1Memory.rw(ad + 0x22) << 4);
+            // 22356 move.w (a1)+,$5e(a0) / 2235A move.w (a1)+,$26(a0)
+            Cps1Memory.ww(ad + 0x5E, Cps1Memory.rw(a1));
+            Cps1Memory.ww(ad + 0x26, Cps1Memory.rw(a1 + 2));
+            // 2235E movea.l (a1)+,a4 / 22360 move.l (a1)+,$a6(a0)
+            // 22364 move.l (a1)+,$aa(a0) / 22368 move.l a4,$a2(a0)
+            uint a4 = Cps1Memory.rd(a1 + 4);
+            Cps1Memory.wd(ad + 0x
+
+====== @117446 ======
+  return;
+                default: 记录非法状态_无对应ASM(obj.ActStatC); return;
+            }
+        }
+
+        // ==================================================================
+        // 0x22626：杂项池 handler 4（`0x21D18[4] = 0x22626`，word(+0x20)==4）。
+        // ★ [10-11 15:5x|A] 本轮补全（闸门 9：看到不全的状态机必补）。
+        //
+        // 为什么补：x400.fr nf=9200（dump `R:\wof_tmp2\w2l` vs 基线 x400_f11992）
+        //   的 T2 主战场 = f=5874..9199（3326 帧 / 258 万字节），首差
+        //   `0xFFBBE5` / `0xFFBC29`。定位到杂项池 slot 17
+        //   （`A5+0x2F1C + 17*0xC0 = 0xFFBBDC`）：
+        //     f=5873 两侧全同（槽空）；f=5874 起 FB 的 `+0x04..+0xDD` 有内容
+        //     （`+0x00=01`、`+0xA0=06`、`+0xA2=000A4B46`、`+0xAA=00022696`、
+        //       `+0x5E`/`+0x7A` 来自参数表、`+0x28=02000000`），CS **整槽全 0**。
+        //   CS 自身告警 `[CPS1 Misc20] handler OBJ+21=04 remains unported`
+        //   （`R:\wof_tmp2\w2l\o.log`，f=5874）⇒ 就是这里。
+        //   ⚠️ 用 `[DBG 26AA]` 那轮已排除 `0x26AA` 系路径；本处是**另一个池**。
+        //
+        // ROM 结构（wofj_68krom.bin 直读 + dis68k，全部逐
+
+====== @122225 ======
+70
+                case 0x06: 释放杂项对象_对应ASM_1526(ref obj); return;           // 22764 jmp 1526
+                default: 记录非法状态_无对应ASM(obj.ActStatA); return;
+            }
+        }
+
+        // 0002263C（A=00）：handler4 初始化。
+        private static void Obj04_A00_初始化_对应ASM_2263C(ref OBJ obj)
+        {
+            uint ad = (uint)obj.Addr68K;
+            // 2263C move.b #$6,$A0(A0)
+            Cps1Memory.wb(ad + 0xA0, 0x06);
+            // 22642 move.w (0x22,A0),D0 / 22646 lsl.w #2,D0 / 22648 lea $2268A(pc,D0.w),A1
+            uint a1 = 0x2268Au + (uint)((Cps1Memory.rw(ad + 0x22) << 2) & 0xFFFF);
+            // 2264C move.w (A1)+,$5E(A0) / 22650 move.w (A1)+,$7A(A0)
+            Cps1Memory.ww(ad + 0x5E, Cps1Memory.rw(a1));
+            Cps1Memory.ww(ad + 0x7A, Cps1Memory.rw(a1 + 2));
+            // 22654 move.l #$22696,$AA(A0)
+            Cps1Memory.wd(ad + 0xAA, 0x00022696u);
+            // 2265C movea.l #$A4B46,A4 / 22662 move.l A4,$A2(A0)
+            uint a4 = 0x000A4B46u;
+            Cps1M
+

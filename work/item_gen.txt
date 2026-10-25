@@ -1,0 +1,92 @@
+
+===== 生成ObjId0道具掉落_对应ASM_4E956 (1443 chars) =====
+
+        private static void 生成ObjId0道具掉落_对应ASM_4E956(ref OBJ obj)
+        {
+            int item = Cps1Memory.rb(obj.Addr68K + 0x3F);
+            if (obj.OBJ24 != 0)
+            {
+                int table = item << 5;
+                int index = Cps1Rng.更新种子并取低字节_可能对应ASM_0F98() & 0x1F;
+                item = unchecked((sbyte)Cps1Memory.rb(ObjId0道具随机表 + (uint)table + (uint)index));
+                if (item < 0)
+                    return;
+                if (item == 0)
+                {
+                    index = Cps1Rng.更新种子并取低字节_可能对应ASM_0F98() & 0x1F;
+                    item = Cps1Memory.rb(ObjId0道具回退表 + (uint)index);
+                }
+            }
+
+            if (!尝试分配0020道具对象_对应ASM_1448(out OBJ drop))
+                return;
+            ushort itemOffset = unchecked((ushort)(item * 4));
+            Cps1Memory.wb(drop.Addr68K + 0x4C, 0xFF);
+            if (Cps1Memory.rb(obj.Addr68K + 0xAD) != 0)
+            {
+                Cps1Memory.wb(drop.Addr68K + 0x4C, 0);
+                Cps1Memory.ww(drop.Addr68K + 0x0C,
+                    Cps1Memory.rw(obj.Addr68K + 0x0C));
+                Cps1Memory.wb(drop.Addr68K + 0x96,
+                    Cps1Memory.rb(obj.Addr68K + 0x16));
+            }
+            drop.OBJ24 = 1;
+            drop.Exist = 1;
+            drop.DispFlag = 1;
+            drop.ObjId = 1;
+            drop.PosX = obj.PosX;
+            drop.PosY = obj.PosY;
+            drop.OBJ26 = itemOffset;
+        }
+
+===== 生成ObjId3武器掉落_对应ASM_4EA4E (2349 chars) =====
+
+        private static void 生成ObjId3武器掉落_对应ASM_4EA4E(ref OBJ obj)
+        {
+            int parameter = unchecked((short)obj.OBJ24);
+            int item = Cps1Memory.rb(obj.Addr68K + 0x3F);
+            if (parameter != 0)
+            {
+                if (parameter < 0)
+                {
+                    int index = item << 5;
+                    int rng = Cps1Rng.更新种子并取低字节_可能对应ASM_0F98() & 0x1F;
+                    item = unchecked((sbyte)Cps1Memory.rb(ObjId3武器随机表 + (uint)index + (uint)rng));
+                    // ★ [10-13 07:5x|A] ROM `0x4EA70 move.b D1b,(0x3f,A0)` —— **写回 `+0x3F`**。
+                    //   旧实现只把表值赋给局部变量 `item`，**没有写回 OBJ+0x3F**。
+                    //   实证（`-MemWatch 00FFDFFB`，i400 f=592）：
+                    //     pc=0004EA70 value=000000FF   ← FBA 写 `+0x3F = 0xFF`（= -1）
+                    //   随即 `0x4EA74 bmi.b 0x4EABA(rts)` 因负值返回 ⇒ 不置位、不分配。
+                    //   CS 缺这次写回 ⇒ `+0x3F` 残留旧值 0x00 ⇒ `0xFFDFFB` 差异 32 帧
+                    //   （f=592..623，首差 f=592，T2 占 3.27%）。
+                    //   ⚠️ 两侧 RNG 消耗相同（都在本行之前调 `0x0F98`）⇒ 种子链**未**分叉，
+                    //      只有这一个字节不同 —— 与「事件级差异字节量小」同族。
+                    //   ⚠️ `parameter > 0` 分支（ROM `0x4EA7E`）**不写** `+0x3F`，CS 也没写 ✓。
+                    Cps1Memory.wb(obj.Addr68K + 0x3F, (byte)item);   // 0x4EA70
+                    if (item < 0)
+                        return;
+                    byte maskBit = (byte)(item & 7);
+                    uint flagAddress = Cps1Memory.A5_BASE - 0x3D;
+                    byte mask = (byte)(1 << maskBit);
+                    byte old = Cps1Memory.rb(flagAddress);
+                    Cps1Memory.wb(flagAddress, (byte)(old | mask));
+                    if ((old & mask) != 0)
+                        return;
+                }
+                else
+                {
+                    if ((Cps1Rng.更新种子并取低字节_可能对应ASM_0F98() & 0x1F) >= 0x13)
+                        return;
+                }
+            }
+
+            if (!尝试分配0020道具对象_对应ASM_1448(out OBJ drop))
+                return;
+            uint parameterTable = ObjId3武器参数表 + (uint)(item * 4);
+            drop.Exist = 1;
+            drop.DispFlag = 1;
+            drop.ObjId = Cps1Memory.rw(parameterTable);
+            drop.OBJ22 = Cps1Memory.rw(parameterTable + 2);
+            drop.PosX = obj.PosX;
+            drop.PosY = obj.PosY;
+        }

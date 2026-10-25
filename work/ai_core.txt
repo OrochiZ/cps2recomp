@@ -1,0 +1,248 @@
+
+===== Enemy_ProcessAIDecision_3C6A (2083 chars) =====
+
+        public static void Enemy_ProcessAIDecision_3C6A(ref OBJ Obj, ref OBJ target)
+        {
+            // 主入口 @ 0x3C6A
+            // 测试全局标志 A5:0x1E2（特殊模式）
+            byte globalFlag1 = Cps1Memory.rb(Cps1Memory.A5_BASE + 0x1E2);
+            if (globalFlag1 != 0)
+            {
+                // 0x3CA2: move.w #0x1200,(0x2A,A0); rts。
+                // 这是 C/D=12/00，不是 A=12 的退场状态；后者会把玩家死亡期的
+                // 全体 AI 指令错误解释为对象退场。
+                Obj.ActStateCD = 0x1200;
+                return;
+            }
+
+            // 调用 Enemy_CheckTurnCondition（检查是否需要转向）
+            // 如果返回 true（需要转向），则不继续执行 AI 决策
+            if (Enemy_CheckTurnCondition(ref Obj, ref target))
+            {
+                return;
+            }
+
+            // 测试全局标志 A5:0x1C6D bit7（Boss 模式？）
+            byte globalFlag2 = Cps1Memory.rb(Cps1Memory.A5_BASE - 0x1C6D);
+            if ((globalFlag2 & 0x80) != 0)
+            {
+                // 测试另一个全局标志 A5:-0x50
+                byte globalFlag3 = Cps1Memory.rb(Cps1Memory.A5_BASE - 0x50);
+                if (globalFlag3 != 0)
+                {
+                    // 设置行为 0x08（攻击模式）
+                    Obj.ActStatA = 0x08;
+                    Obj.ActStatB = 0;
+                    return;
+                }
+            }
+
+            // 测试全局标志 A5:0x1CB（另一个条件）
+            byte globalFlag4 = Cps1Memory.rb(Cps1Memory.A5_BASE + 0x1CB);
+            if (globalFlag4 != 0)
+            {
+                Obj.ActStatA = 0x08;
+                Obj.ActStatB = 0;
+                return;
+            }
+
+            // 清除 ActStatB
+            Obj.ActStatB = 0;
+
+            // RNG 决策：从 ROM 数据表读取行为
+            // 基址 0x6EE84，索引 = 全局值 + RNG
+            Cps1Rng.UpdateSeed();
+            byte rng = (byte)(Cps1Rng.GenerateNext() & 0x1F);
+            byte tableIndex = (byte)(Cps1Memory.rb(Cps1Memory.A5_BASE - 0x5A) + rng);
+
+            // 从 ROM 表读取行为索引 @ 0x6EE84
+            // 完整版：从 ROM[0x6EE84 + tableIndex] 读取行为索引
+            byte behaviorIndex = Cps1Memory.rb((uint)(0x6EE84 + tableIndex));
+            Obj.ActStatA = (byte)(behaviorIndex & 0x07);
+        }
+
+===== 对象_写入侧向站位偏置B0_按目标X_可能对应ASM_3F0C (2679 chars) =====
+
+        private static int 对象_写入侧向站位偏置B0_按目标X_可能对应ASM_3F0C(
+            ref OBJ enemy, short targetX)
+        {
+            // 0x3F0C 的 LEA 实际表首按人工 Listing 为 0x4036；
+            // 0x4036..0x4045 是两组按左右方向选择的 8 字节表。
+            uint tableA4 = 0x4036;
+            // [10-09|A] ROM 0x3F14 是 `sub.w $4(a1),d0`（16 位减法，bpl 看结果 bit15）。
+            //   C# 的 int 提升会丢符号：g400 f=7916 实测 0x109E-0x6706=0xA998，
+            //   ROM 判负（A4=0x403E，B0=表[0x3F6E+4]=0xFF80），宿主 int 判正
+            //   （A4=0x4036，B0=0xFFA0）——环写指针分叉 f=8026 的上游。
+            //   必须先截断到 16 位再判符号。
+            if ((short)(enemy.PosX_Hi - targetX) < 0)
+                tableA4 += 8;
+
+            int rng = Cps1Rng.更新种子并取低字节_可能对应ASM_0F98() & 0x07;
+            int d1 = ((ushort)enemy.ObjId << 3) +
+                Cps1Memory.rb(tableA4 + (uint)rng);
+            enemy.OBJB0 = Cps1Memory.rws((uint)(0x3F36 + (ushort)d1));
+            // 无对应ASM（临时只读诊断，CPS1_TRACE_B0=1，仅目标槽）：
+            //   [10-16] j400 f=7582 槽 FFCDDC 的 +B0 首差（FBA 0070 / CS FF90）
+            //   需要看 CS 侧的 targetX / 表选择 / rng 三项实际值。
+            // [10-17 00:4x] 追加曹仁槽 0xFFCEBC（k400 f=3296 起 +B0 差异：
+            //   CS 0090 / FBA FF70；ROM 表 @0x3FAE 的 tb0/tb4=0090、tb2/tb6=FF70）。
+            if (WofDiag.开关("CPS1_TRACE_B0") &&
+                (enemy.Addr68K == 0x00FFCDDCu || enemy.Addr68K == 0x00FFCEBCu))
+            {
+                var sb0 = new System.Text.StringBuilder();
+                try
+                {
+                    var st0 = new System.Diagnostics.StackTrace();
+                    for (int i0 = 1; i0 < 6 && i0 < st0.FrameCount; i0++)
+                    {
+                        var fr0 = st0.GetFrame(i0);
+                        if (fr0 == null || fr0.GetMethod() == null) continue;
+                        var dt0 = fr0.GetMethod().DeclaringType;
+                        sb0.Append(" <- ").Append(dt0 == null ? "" : dt0.Name + ".")
+                           .Append(fr0.GetMethod().Name);
+                    }
+                }
+                catch { }
+                Program.Log("[CPS1 B0] f=" + Cps1Rng.诊断帧 +
+                    " selfX=" + ((ushort)enemy.PosX_Hi).ToString("X4") +
+                    " tgtX=" + ((ushort)targetX).ToString("X4") +
+                    " d=" + ((short)(enemy.PosX_Hi - targetX)).ToString("X4") +
+                    " tbl=" + tableA4.ToString("X4") +
+                    " rng=" + rng.ToString("X") +
+                    " tb=" + Cps1Memory.rb(tableA4 + (uint)rng).ToString("X2") +
+                    " d1=" + d1.ToString("X") +
+                    " b0=" + ((ushort)enemy.OBJB0).ToString("X4") +
+                    " caller=" + sb0);
+            }
+            return rng;
+        }
+
+===== 执行预算边界续跑对象AI_无对应ASM (961 chars) =====
+
+        internal static void 执行预算边界续跑对象AI_无对应ASM()
+        {
+            if (预算边界待续跑对象_无对应ASM.Count == 0)
+                return;
+
+            List<uint> pending = new(预算边界待续跑对象_无对应ASM);
+            预算边界待续跑对象_无对应ASM.Clear();
+            foreach (uint address in pending)
+            {
+                OBJ enemy = OBJ.FromWRAM(address - Cps1Memory.WRAM_BASE);
+                if (enemy.Exist == 0 || enemy.Type != Cps1EnemySpawn.OBJ_TYPE_ENEMY)
+                    continue;
+                // 同 0x22D8E 主循环：按对象地址反算该槽的 D7（= 19 - 槽号）。
+                if (Cps1EnemySpawn.尝试取得敌人处理池槽号_对应ASM_22D06(
+                        address, out int 续跑槽))
+                    Cps1SceneObjRuntime.当前处理池渲染序号_无对应ASM =
+                        Cps1EnemySpawn.EnemyProcessPoolSlotCount_对应ASM_22D06 - 1 - 续跑槽;
+                if (分发单个处理池对象_可能对应ASM_22D8E(
+                        address, 应用宿主前缀_无对应ASM.否))
+                    消费处理池对象纵深提交_对应ASM_22D94(address);
+            }
+        }
+
+===== 对象_随机选择活动目标_对应ASM_3E1E (5315 chars) =====
+
+        internal static bool 对象_随机选择活动目标_对应ASM_3E1E(ref OBJ enemy)
+        {
+            int activePlayers = Cps1Memory.rb(Cps1Memory.A5_BASE - 0x3E) & 0x07;
+            if (activePlayers == 0)
+            {
+                Cps1Memory.wb(enemy.Addr68K + 0xC3, 0xFF);
+                return false;
+            }
+
+            int tableIndex = (activePlayers << 2) +
+                (Cps1Rng.更新种子并取低字节_可能对应ASM_0F98() & 0x03);
+            int selected = unchecked((sbyte)Cps1Memory.rb(0x3E62u + (uint)tableIndex));
+            if (selected < 0)
+            {
+                // 0x3E38 bmi $3e60 —— ROM **不写** C3（旧实现写 0xFF，属伪造）。
+                return false;
+            }
+
+            short playerOffset = Cps1Memory.rws(0x3E82u + (uint)(selected * 2));
+            uint targetAddress = unchecked((uint)(
+                Cps1Memory.A5_BASE + 0x3E1C + playerOffset));
+            OBJ target = OBJ.FromWRAM(targetAddress - Cps1Memory.WRAM_BASE);
+            Cps1Memory.wb(enemy.Addr68K + 0xC3, (byte)selected);
+            enemy.MountObj = unchecked((ushort)targetAddress);
+
+            // ★★★ [10-17 22:3x|A] 按 ROM `0x3E3C..0x3E60` 复核本段（此前只做了
+            //   `0x3E34 move.b $3e62(pc,d0.w),d6` 的取表，漏了下述两处语义）。
+            //
+            //   ROM 逐条（`dis68k 0x3E1E..0x3E60`）：
+            //     3E1E move.b -$3e(a5),d6 / 3E22 andi.w #$7,d6 / 3E26 beq $3e0a
+            //     3E28 lsl.w  #$2,d6
+            //     3E2A jsr    $f98.w                 ; RNG
+            //     3E2E andi.w #$3,d0 / 3E32 add.w d6,d0
+            //     3E34 move.b $3e62(pc,d0.w),d6
+            //     3E38 bmi.b  $3e60                  ; ★ 0xFF ⇒ 直接 rts（**不写 C3/3A**）
+            //     3E3A move.b d6,$c3(a0)
+            //     3E3E lea.l  $3e1c(a5),a1
+            //     3E42 add.w  d6,d6
+            //     3E44 adda.w $3e82(pc,d6.w),a1
+            //     3E48 move.w a1,$3a(a0)
+            //     3E4C bsr.w  $3f0c                  ; 写 OBJ+B0（RNG 消耗 1 次）
+            //     3E50 add.w  $4(a1),d0              ; D0 = $3F0C 的出参
+            //     3E54 move.w $8(a1),d1
+            //     3E58 jsr    $7854.w
+            //     3E5C move.w d6,$24(a0)             ; ★ 写 D6 = **方向值**（见下方 10-19 更正）
+            //     3E60 rts
+            //
+            //   ① `0x3E38 bmi`：旧实现用 `selected < 0` 判，**等价**，保留。
+            //      但旧实现写 `C3 := 0xFF` 后才返回 —— ROM 的 `bmi` 分支**根本不写 C3**。
+            //      y400 `A5-0x3E = 0x01` ⇒ `d6 = 1<<2 = 4`，`d0 = 4 + (rng&3)` ∈ 4..7
+            //      ⇒ 读 `0x3E62+4..7` = `00 00 00 00` ⇒ **该分支 y400 不可达**；
+            //      2P/3P 录像可达 ⇒ 把 `bmi` 与「活动位图 == 0」两个 FF 出口分开写。
+            //   ② `0x3E5C move.w d6,$24(a0)`：**10-19 已推翻「写 selected*2」这版**。
+            //      真值是方向索引 —— 依据是本段 `0x3E58 jsr $7854.w` 会把 D6
+            //      整体重写（详见下方 10-19 段落 + `0x78B6..0x78C0` 的体）。
+            //      ⇒ 写 `计算方向索引_7854(target - self)`。
+            //   表 @0x3E62（`rom_read hex 0x3E62 32`，按「位图<<2 | rng&3」索引）：
+            //     idx 0..3   = FF FF FF FF   （位图 0：无玩家）
+            //     idx 4..7   = 00 00 00 00   （位图 1）
+            //     idx 8..11  = 01 01 01 01   （位图 2）
+            //     idx 12..15 = 00 01 00 01   （位图 3）
+            //     idx 16..19 = 02 02 02 02   （位图 4）
+            //     idx 20..23 = 00 02 00 02   （位图 5）
+            //     idx 24..27 = 01 02 01 02   （位图 6）
+            //     idx 28..31 = 00 01 02 FF   （位图 7）
+            //   表 @0x3E82（word，`rom_read hex 0x3E82 6`）：0000 / 00E0 / 01C0
+
+            int randomX = 对象_写入侧向站位偏置B0_可能对应ASM_3F0C(
+                ref enemy, ref target);
+
+            // ★★★ [10-19 11:0x|A] **更正 10-17 的错误结论**：`0x3E5C` 写的是方向索引，
+            //   不是「2×槽偏移」。
+            //
+            //   ROM 逐条（`disasm_rom_range 0x3E50..0x3E5C`）：
+            //     3E4C bsr.w  $3f0c                  ; → 0x3F0C，返回时 D0 = (rng & 7)
+            //     3E50 add.w  $4(a1),d0              ; D0 = (rng&7) + target.PosX
+            //     3E54 move.w $8(a1),d1              ; D1 = target.PosY
+            //     3E58 jsr    $7854.w                ; ★ 0x7854 返回 D6 = 方向索引 0..0x1F
+            //     3E5C move.w d6,$24(a0)             ; ★ 写 D6 = 方向值
+            //   `0x7854` 体（`0x78B6 1C02 move.b d2,d6` / `0x78B8 DC34 1000 add.b (a4,d1.w),d6`
+            //   / `0x78BC 0246 001F andi.w #$1F,d6` / `0x78C0 4E75 rts`）
+            //   ⇒ D6 在 `0x3E58` 被**整体重写**为方向值，`0x3E42 add.w d6,d6`
+            //     那次翻倍早已作废。
+            //
+            //   10-17 那版据「D6 = add.w 结果」改成 `selected * 2`，是漏看了
+            //   `0x3E58` 会重新赋值 D6。实锤（a400，A 级）：
+            //     f=4885 `0x3E5C` 对槽 0xFFCEBC 写 `OBJ24 = 0x0018`
+            //     （FBA MEM_WATCH：`WATCH_W pc=00003E5C prev_pc=000078C0
+            //       addr=00FFCEE0 size=2 value=00000018`）
+            //     0x18 = 24 属方向值域 0..0x1F；`selected*2` 在 A5-0x3E=0x01 时
+            //     `selected` 必为 0 ⇒ 只能写 0，与实测矛盾。
+            //   宿主旧式写 `selected * 2` = 0 ⇒ 槽重建后 OBJ24 恒 0 ⇒
+            //   a400 f=4885..5086 的 120 帧 T2 差异（+0x25）。
+            //
+            //   参数：`0x7854` 体内自己做 `sub.w $4(a0),d0` / `sub.w $8(a0),d1`
+            //   （**自己减 self**），宿主版 `计算方向索引_可能对应ASM_7854(dx,dy)`
+            //   收的是相对差 ⇒ 传 `target - self`。
+            enemy.OBJ24 = unchecked((short)计算方向索引_可能对应ASM_7854(
+                target.PosX_Hi + randomX - enemy.PosX_Hi,
+                target.PosY_Hi - enemy.PosY_Hi));
+            return true;
+        }

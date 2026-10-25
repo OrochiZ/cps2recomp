@@ -1,0 +1,320 @@
+======== 4E956 @5030 ========
+4E956/0x4EA4E 生成出来的对象
+                    // 停在 A=00 那一帧：不初始化、不入拾取池 ⇒ 玩家按攻击键
+                    // 拾取不到（g400 f=1249 实测分叉的根因）。
+                    更新ObjId0道具_对应ASM_21EDA(ref obj, i);
+                }
+                else if (handler == 0x01)
+                {
+                    更新ObjId1_对应ASM_2216A(ref obj, i);
+                }
+                else if (handler == 0x06)
+                {
+                    更新Obj06_对应ASM_228B2(ref obj, i);
+                }
+                else if (handler == 0x02)
+                {
+                    // 0x21D18[2] = 0x22330。缺这一段时该对象停在 A=00 那一帧
+                    // （用户 10-11 08:45 i400 日志：`handler OBJ+20=0002 remains
+                    // unported`）。
+                    更新ObjId2道具_对应ASM_22330(ref obj, i);
+                }
+                else if (handler == 0x03)
+                {
+                    // 0x21D18[3] = 0x224BE：剑/武器。缺这一段时 0x4EA4E
+                    // 生成出来的剑停在 A=00 那一帧：不渲染、不运动、不可拾取。
+                    更新ObjId3武器_对应ASM_224BE(ref obj, i);
+                }
+                else if (handler == 0x04)
+                {
+                    // 0x21D18[4] = 0x22626：ObjId4 类生成物。缺这一段时生成物
+                    // 停在 A=00：不初始化、不入拾取池 ⇒ 玩家按 A 键拾取不到
+                    // （g400 f=11869 物品出现帧实测分叉的根因）。
+                    更新ObjId4道具_对应ASM_22626(ref obj, i);
+                }
+                else
+                {
+                    记录未移植类型_无对应ASM(handler);
+                }
+            }
+        }
+
+        // 0002216A 的 A 表完整为 00->22180、02->22208、04/06->22328。
+        // Stage01 宝箱生成的地面武器先走 A02；当前录像只证明 B=0 的
+        // 22258 尾链可达，其它二级项保持显式空桩。
+        private static void 更新ObjId1_对应ASM_2216A(ref OBJ obj, int slot)
+        {
+            switch (obj.ActStatA)
+            {
+                case 0x00:
+                    ObjId1_A00_初始化_对应ASM_22180(ref obj, slot);
+                    return;
+                case 0x02:
+                    ObjId1_A02_物理与队列_对应ASM_22208(ref obj, slot);
+                    return;
+                case 0x04:
+                case 0x06:
+                    // 22250 表的 04/06 都指向 22328：递减 A5+1AF 后 1526 回收。
+                    // ★ ROM 0x22328 逐字节（09-21 取证）：
+                    //   22328  53 2D 01 AF   subq.b #1,(0x1AF,A5)
+                    //   2232C  4E F8 15 26   jmp 0x1526.w
+                    // **没有零保护** —— 原版是无条件下溢。ROM 里 (0x1AF,A5)
+                    // 的全部访问只有 3 处（字节扫描 2D 01 AF）：
+                    //   2219E cmpi.b #4,(0x1AF,A5) + 221A4 blt（signed，创建上限）
+                    //   221A6 addq.b #1,(0x1AF,A5)
+                    //   22328 subq.b #1,(0x1AF,A5)   ← 本处
+                    // ⇒ 下溢成负数后 `cmpi.b #4 / blt` 恒成立 ⇒ 计数继续累加。
+                    // FBA 实测 idx 850 起 A5+1AF = 00→FE→FD→FC(-2/-3/-4)，
+                    // 证实原版就是无保护下溢。
+                    // 宿主此前写的 `if (rb != 0)` 是发明的保护（硬闸门 3），
+                    // 使 CS 恒停在 0，与 FBA 永久错开。
+                    //
+                    // ⚠️ 09-21 更正（原注释写「本分支在该窗口内不可达」，**不准确**）：
+                    // 改成本行后在 2602 帧窗口内 T2/全字段**逐项零变化**，正确
+                    // 读法是「**CS 侧从未从这条路进入 0x22328**」；但 FBA 侧
+                    // 0x22328 **明确可达** —— watch_w=00FF81AF 实证：
+                    //   WATCH_W pc=00022328 addr=00FF81AF size=1 value=FF frame=1946
+                    //   WATCH_W pc=00022328 addr=00FF81AF size=1 value=FE frame=1988
+                    // FBA 的 -1 全来自 0x22328。而 case 0x04/0x06 只在
+                    // ActStatA=0x04/0x06 时进入；FBA 走的是 0x22268→0x22328，
+                    // 即 ActStatA=0x02 && ActStatB=0x04 的拾取档（本文件的
+   
+
+======== 4EA4E @5038 ========
+4EA4E 生成出来的对象
+                    // 停在 A=00 那一帧：不初始化、不入拾取池 ⇒ 玩家按攻击键
+                    // 拾取不到（g400 f=1249 实测分叉的根因）。
+                    更新ObjId0道具_对应ASM_21EDA(ref obj, i);
+                }
+                else if (handler == 0x01)
+                {
+                    更新ObjId1_对应ASM_2216A(ref obj, i);
+                }
+                else if (handler == 0x06)
+                {
+                    更新Obj06_对应ASM_228B2(ref obj, i);
+                }
+                else if (handler == 0x02)
+                {
+                    // 0x21D18[2] = 0x22330。缺这一段时该对象停在 A=00 那一帧
+                    // （用户 10-11 08:45 i400 日志：`handler OBJ+20=0002 remains
+                    // unported`）。
+                    更新ObjId2道具_对应ASM_22330(ref obj, i);
+                }
+                else if (handler == 0x03)
+                {
+                    // 0x21D18[3] = 0x224BE：剑/武器。缺这一段时 0x4EA4E
+                    // 生成出来的剑停在 A=00 那一帧：不渲染、不运动、不可拾取。
+                    更新ObjId3武器_对应ASM_224BE(ref obj, i);
+                }
+                else if (handler == 0x04)
+                {
+                    // 0x21D18[4] = 0x22626：ObjId4 类生成物。缺这一段时生成物
+                    // 停在 A=00：不初始化、不入拾取池 ⇒ 玩家按 A 键拾取不到
+                    // （g400 f=11869 物品出现帧实测分叉的根因）。
+                    更新ObjId4道具_对应ASM_22626(ref obj, i);
+                }
+                else
+                {
+                    记录未移植类型_无对应ASM(handler);
+                }
+            }
+        }
+
+        // 0002216A 的 A 表完整为 00->22180、02->22208、04/06->22328。
+        // Stage01 宝箱生成的地面武器先走 A02；当前录像只证明 B=0 的
+        // 22258 尾链可达，其它二级项保持显式空桩。
+        private static void 更新ObjId1_对应ASM_2216A(ref OBJ obj, int slot)
+        {
+            switch (obj.ActStatA)
+            {
+                case 0x00:
+                    ObjId1_A00_初始化_对应ASM_22180(ref obj, slot);
+                    return;
+                case 0x02:
+                    ObjId1_A02_物理与队列_对应ASM_22208(ref obj, slot);
+                    return;
+                case 0x04:
+                case 0x06:
+                    // 22250 表的 04/06 都指向 22328：递减 A5+1AF 后 1526 回收。
+                    // ★ ROM 0x22328 逐字节（09-21 取证）：
+                    //   22328  53 2D 01 AF   subq.b #1,(0x1AF,A5)
+                    //   2232C  4E F8 15 26   jmp 0x1526.w
+                    // **没有零保护** —— 原版是无条件下溢。ROM 里 (0x1AF,A5)
+                    // 的全部访问只有 3 处（字节扫描 2D 01 AF）：
+                    //   2219E cmpi.b #4,(0x1AF,A5) + 221A4 blt（signed，创建上限）
+                    //   221A6 addq.b #1,(0x1AF,A5)
+                    //   22328 subq.b #1,(0x1AF,A5)   ← 本处
+                    // ⇒ 下溢成负数后 `cmpi.b #4 / blt` 恒成立 ⇒ 计数继续累加。
+                    // FBA 实测 idx 850 起 A5+1AF = 00→FE→FD→FC(-2/-3/-4)，
+                    // 证实原版就是无保护下溢。
+                    // 宿主此前写的 `if (rb != 0)` 是发明的保护（硬闸门 3），
+                    // 使 CS 恒停在 0，与 FBA 永久错开。
+                    //
+                    // ⚠️ 09-21 更正（原注释写「本分支在该窗口内不可达」，**不准确**）：
+                    // 改成本行后在 2602 帧窗口内 T2/全字段**逐项零变化**，正确
+                    // 读法是「**CS 侧从未从这条路进入 0x22328**」；但 FBA 侧
+                    // 0x22328 **明确可达** —— watch_w=00FF81AF 实证：
+                    //   WATCH_W pc=00022328 addr=00FF81AF size=1 value=FF frame=1946
+                    //   WATCH_W pc=00022328 addr=00FF81AF size=1 value=FE frame=1988
+                    // FBA 的 -1 全来自 0x22328。而 case 0x04/0x06 只在
+                    // ActStatA=0x04/0x06 时进入；FBA 走的是 0x22268→0x22328，
+                    // 即 ActStatA=0x02 && ActStatB=0x04 的拾取档（本文件的
+           
+
+======== 4EA4E @5920 ========
+4EA4E
+                    // 生成出来的剑停在 A=00 那一帧：不渲染、不运动、不可拾取。
+                    更新ObjId3武器_对应ASM_224BE(ref obj, i);
+                }
+                else if (handler == 0x04)
+                {
+                    // 0x21D18[4] = 0x22626：ObjId4 类生成物。缺这一段时生成物
+                    // 停在 A=00：不初始化、不入拾取池 ⇒ 玩家按 A 键拾取不到
+                    // （g400 f=11869 物品出现帧实测分叉的根因）。
+                    更新ObjId4道具_对应ASM_22626(ref obj, i);
+                }
+                else
+                {
+                    记录未移植类型_无对应ASM(handler);
+                }
+            }
+        }
+
+        // 0002216A 的 A 表完整为 00->22180、02->22208、04/06->22328。
+        // Stage01 宝箱生成的地面武器先走 A02；当前录像只证明 B=0 的
+        // 22258 尾链可达，其它二级项保持显式空桩。
+        private static void 更新ObjId1_对应ASM_2216A(ref OBJ obj, int slot)
+        {
+            switch (obj.ActStatA)
+            {
+                case 0x00:
+                    ObjId1_A00_初始化_对应ASM_22180(ref obj, slot);
+                    return;
+                case 0x02:
+                    ObjId1_A02_物理与队列_对应ASM_22208(ref obj, slot);
+                    return;
+                case 0x04:
+                case 0x06:
+                    // 22250 表的 04/06 都指向 22328：递减 A5+1AF 后 1526 回收。
+                    // ★ ROM 0x22328 逐字节（09-21 取证）：
+                    //   22328  53 2D 01 AF   subq.b #1,(0x1AF,A5)
+                    //   2232C  4E F8 15 26   jmp 0x1526.w
+                    // **没有零保护** —— 原版是无条件下溢。ROM 里 (0x1AF,A5)
+                    // 的全部访问只有 3 处（字节扫描 2D 01 AF）：
+                    //   2219E cmpi.b #4,(0x1AF,A5) + 221A4 blt（signed，创建上限）
+                    //   221A6 addq.b #1,(0x1AF,A5)
+                    //   22328 subq.b #1,(0x1AF,A5)   ← 本处
+                    // ⇒ 下溢成负数后 `cmpi.b #4 / blt` 恒成立 ⇒ 计数继续累加。
+                    // FBA 实测 idx 850 起 A5+1AF = 00→FE→FD→FC(-2/-3/-4)，
+                    // 证实原版就是无保护下溢。
+                    // 宿主此前写的 `if (rb != 0)` 是发明的保护（硬闸门 3），
+                    // 使 CS 恒停在 0，与 FBA 永久错开。
+                    //
+                    // ⚠️ 09-21 更正（原注释写「本分支在该窗口内不可达」，**不准确**）：
+                    // 改成本行后在 2602 帧窗口内 T2/全字段**逐项零变化**，正确
+                    // 读法是「**CS 侧从未从这条路进入 0x22328**」；但 FBA 侧
+                    // 0x22328 **明确可达** —— watch_w=00FF81AF 实证：
+                    //   WATCH_W pc=00022328 addr=00FF81AF size=1 value=FF frame=1946
+                    //   WATCH_W pc=00022328 addr=00FF81AF size=1 value=FE frame=1988
+                    // FBA 的 -1 全来自 0x22328。而 case 0x04/0x06 只在
+                    // ActStatA=0x04/0x06 时进入；FBA 走的是 0x22268→0x22328，
+                    // 即 ActStatA=0x02 && ActStatB=0x04 的拾取档（本文件的
+                    // 回收ObjId1_对应ASM_22328 就是它的翻译）。
+                    // ⇒ 真正的上游缺口是「CS 的 ObjId1 ActStatB 从未变成 0x04」，
+                    //    已登记 QUARANTINE；本行按 ROM 直译保留（删发明、不改行为）。
+                    Cps1Memory.wb(Cps1Memory.A5_BASE + 0x1AF,
+                        unchecked((byte)(Cps1Memory.rb(Cps1Memory.A5_BASE + 0x1AF) - 1)));
+                    释放杂项对象_对应ASM_1526(ref obj);
+                    return;
+                default:
+                    记录非法状态_无对应ASM(obj.ActStatA);
+                    return;
+            }
+        }
+
+        // 00022180：可选 1266/269E 位置修正，A02、动画表取精灵，
+        // 1608 + 15BC 入队；OBJ+26=0x28 的特殊项不走普通队列。
+        private static void ObjId1_A00_初始化_对应ASM_22180(ref OBJ obj, int slot)
+        {
+            if (obj.OBJ24 != 0)
+            {
+                边界修正_对应ASM_1266(ref obj, 8);
+                Cps1PlayerLogic.SUB_269E(ref obj);
+                obj.Ve
+
+======== 4EA4E @22470 ========
+4EA4E 生成出来的剑永远停在 A=00 那一帧。
+        // ===== type20 池 ObjId=2：0x22330 =====
+        //
+        // ★ [10-11 08:52|A] 全段逐条（ghidra disassemble 0x22330..0x224C0 + ROM 字节实测）：
+        //   22330 moveq #0,D0 / 22332 move.b (0x28,A0),D0b
+        //   22336 move.w (0x2233e,PC,D0w*1),D1w / 2233A jmp (0x2233e,PC,D1w*1)
+        //   A 表 @0x2233E（**只 4 项**，0x2233E..0x22345）：
+        //     A=00 → 0x22346 / A=02 → 0x22424 / A=04 → 0x224B6 / A=06 → 0x224BA
+        //     （A=08 起的表项落在代码字节里 ⇒ 表外，不是"第 5 项"）
+        //   A=04 = `bra.w 0x22070`（闪烁，与 handler=3 共用）
+        //   A=06 = `jmp 0x1526`（释放）
+        //
+        // ★★ **与 handler=3（0x224BE）共享三段**：0x22424 的 B 长表 @0x22430
+        //   = `0x21D34 / 0x21D44 / 0x21DB4 / 0x22440`，而 handler=3 的
+        //   0x225AE = `0x21D34 / 0x21D44 / 0x21DB4 / 0x225BE`
+        //   ⇒ 前 3 项**同一段 ROM**，宿主已由 `武器_地面待机_/武器_附着玩家_/
+        //   武器_抛出弧线_` 实现，本 handler 直接复用；只有第 4 项不同。
+        private const uint ObjId2道具资料表_对应ASM_22394 = 0x022394;
+
+        private static void 更新ObjId2道具_对应ASM_22330(ref OBJ obj, int slot)
+        {
+            switch (obj.ActStatA)
+            {
+                case 0x00:
+                    ObjId2道具_A00_初始化_对应ASM_22346(ref obj);
+                    return;
+                case 0x02:
+                    ObjId2道具_A02_状态_对应ASM_22424(ref obj, slot);
+                    return;
+                case 0x04:
+                    ObjId3武器_A04_闪烁_对应ASM_22070(ref obj);
+                    return;
+                case 0x06:
+                    释放杂项对象_对应ASM_1526(ref obj);
+                    return;
+            }
+        }
+
+        // 22346：按 +0x22 从资料表 0x22394（16 字节/项）装 +0x5E/+0x26/+0xA2/+0xA6/+0xAA，
+        // 随后用 [+0xA2-4] 装载动画描述；0x02000000 ⇒ A=02/B=00/C=00/D=00。
+        // 资料表实测（本会话 ROM 字节，8 项；+4 是 long、+8/+0xC 也是 long）：
+        //   [0] 0058 09C0 000A58E6 00022496 00022414
+        //   [1] 005A 09F0 000A58E6 00022496 00022414
+        //   [2] 005C 0A20 000A58E6 00022496 00022414
+        //   [3] 005E 0A50 000A58E6 000224A8 00022419
+        //   [4] 0060 0A70 000A58E6 000224A8 00022419
+        //   [5] 0062 0A90 000A58E6 000224A8 00022419
+        //   [6] 0064 0AB0 000A58E6 000224A8 00022419
+        //   [7] 004E 0980 000A2564 000224A8 0002241E
+        private static void ObjId2道具_A00_初始化_对应ASM_22346(ref OBJ obj)
+        {
+            obj.OBJA0 = 0x06;
+            uint record = ObjId2道具资料表_对应ASM_22394 + (uint)(obj.OBJ22 << 4);
+            Cps1Memory.ww(obj.Addr68K + 0x5E, Cps1Memory.rw(record));
+            Cps1Memory.ww(obj.Addr68K + 0x26, Cps1Memory.rw(record + 2));
+            uint description = Cps1Memory.rd(record + 4);
+            Cps1Memory.wd(obj.Addr68K + 0xA6, Cps1Memory.rd(record + 8));
+            Cps1Memory.wd(obj.Addr68K + 0xAA, Cps1Memory.rd(record + 0xC));
+            Cps1Memory.wd(obj.Addr68K + 0xA2, description);
+            // 22374 `movea.l -(A4),A4` ⇒ A4 = [description-4]，再取 [A4] 作 Spr。
+            uint animation = Cps1Memory.rd(description - 4);
+            Cps1Memory.wd(obj.Addr68K + 0x12, animation);
+            Cps1Memory.ww(obj.Addr68K + 0x6E, Cps1Memory.rw(animation - 6));
+            obj.AniStatB = 0;
+            Cps1Memory.ww(obj.Addr68K + 0x70, 0);
+            Cps1Memory.ww(obj.Addr68K + 0x6C, 0);
+            Cps1Memory.wd(obj.Addr68K + 0x0C, 0);
+            Cps1Memory.wd(obj.Addr68K + 0x28, 0x02000000);
+        }
+
+        // 22424：按 +0x29 从长表 0x22430 分发（0x21D34/0x21D44/0x21DB4 与 handler=3 共享）。
+        // ★★★ [10-21 03:1x|A] 表是 **long 表（4 字节/项）** 且索引**不缩放**
+        //   ⇒ case 值
+
