@@ -1,0 +1,32 @@
+region_start,region_end,bytes,wofj_context
+000006,000008,2,data/free
+000030,00006C,60,data/free
+000082,0000A4,34,data/free
+0000BE,0000FF,65,data/free
+00043C,001CC0,6276,code
+001CD4,0102E2,58894,partly code
+0102F2,010379,135,partly code
+01038A,0103A5,27,code
+0103BA,0103D7,29,code
+010448,01045C,20,partly code
+01047B,029DE0,104805,data/free
+029DF2,02B2EC,5370,partly code
+02B2FE,02C36A,4204,partly code
+02C37C,02EAAC,10032,partly code
+02EABC,02EBD6,282,data/free
+02EBEA,02EBFA,16,data/free
+02EC0A,02EC4C,66,data/free
+02EC5C,02EC6C,16,data/free
+02EC80,033D56,20694,partly code
+033D66,035344,5598,partly code
+035356,03725E,7944,partly code
+037270,03A070,11776,partly code
+03A086,03CBC4,11070,partly code
+03CBD6,043026,25680,partly code
+043038,0445D8,5536,partly code
+0445E8,0445F8,16,data/free
+044608,044618,16,data/free
+044628,044638,16,data/free
+044648,044808,448,data/free
+044818,046511,7417,partly code
+04654D,100000,760499,data/free
