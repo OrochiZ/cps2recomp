@@ -7,7 +7,7 @@
 // (00AFA0); its steps after (the table at 00B286, A5-1CDC) go through the three from the third down (00B484 and on:
 // D7 the place). A player joining or playing on during a game chooses a character in its panel (its task, 00C020 on):
 // its controls by its place (00C728: the fourth's would be the third's), a character no other has (00C77A: the two
-// others by a table of three), its panel by its place (00C95A, 00C986: the fourth's would be the third's). The game
+// others by a table of three); its panel by its place: four_panel.cpp. The game
 // asks whether any player taking part holds or presses a button (00215A, 002186) of the three by name.
 //
 // The round's tally (00D934: a column for each, laid out by who takes part) has room for three: the fourth is not in
@@ -19,8 +19,6 @@ namespace cps2recomp {
 namespace {
     using namespace wof;
     using namespace four;
-
-    constexpr uint32_t kDown = 23 * 4; // (its panel: the third's, 23 rows down; four_panel.cpp)
 
     uint8_t Pressed4() {
         const uint32_t in = Ram32(kIn4);
@@ -101,22 +99,6 @@ namespace {
         c.cycles += 80;
         return true;
     }
-    // Its panel's column by its task's place (00C95A: A1 moved to it), and the part of it cleared (00C986)
-    bool JoinPanelFour(M68K &c) { // 00C95A
-        if (!g_four || !IsTask4(c.a[6])) {
-            return false;
-        }
-        c.a[1] += 0x1000 + kDown;
-        Return(c);
-        return true;
-    }
-    bool JoinClearedFour(M68K &c) { // 00C9A8 (A1 the place's)
-        if (g_four && IsTask4(c.a[6])) {
-            c.a[1] = 0x90A008 + 0x1000 + kDown;
-        }
-        return false;
-    }
-
     // --- Any player taking part holding (00215A) or pressing (002186) a button (bits 4-5)
     bool AnyHeldFour(M68K &c) { // 002180 (andi.w #$30,d6)
         if (g_four && (Ram8(kMaskPart) & 8)) {
@@ -147,11 +129,10 @@ void RegisterFourRounds() {
     AddHook(HookAt(0x00C74A), "JoinControlsFour", JoinControlsFour);
     AddHook(HookAt(0x00C778), "AnyControlsFour", AnyControlsFour);
     AddHook(HookAt(0x00C77A), "JoinCharacterFour", JoinCharacterFour);
-    AddHook(HookAt(0x00C95A), "JoinPanelFour", JoinPanelFour);
-    AddHook(HookAt(0x00C9A8), "JoinClearedFour", JoinClearedFour);
     AddHook(HookAt(0x002180), "AnyHeldFour", AnyHeldFour);
     AddHook(HookAt(0x0021C4), "AnyPressedFour", AnyPressedFour);
 }
 
 } // namespace cps2recomp
+
 

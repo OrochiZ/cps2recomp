@@ -1,18 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
-// Warriors of Fate's fourth player (four.cpp): its panel, and the mark over it as it comes in.
+// Warriors of Fate's fourth player (four.cpp): the players' panels, four along the top; and the mark over the fourth
+// as it comes in.
 //
 // Each player's panel is on the text screen (scroll 1, 8-pixel tiles, from 908000: a column of 32 rows is 0x80 bytes,
 // rows 32-63 0x2000 on), the three side by side along its top: rows 34-36 (the screen's first three), 16 columns each.
 // Its entry (A5+288, +2A8, +2C8: 0x20 each) has its base, where its health bar is, and what it shows (+4 on: the
 // health shown, the enemy it is hitting, its ring of what to show next, A5-B28 by the place); the routines that run it
 // (0029C4: 002E10, the health; 002A1E, the ring) draw from the base. The rest is drawn at places from tables by the
-// place: the name and "1P" (2F98), the top score's mark (2FB0), the score (0EEA), the lives (309E).
+// place: the name and "1P" (2F98), the top score's mark (2FB0, 0EFE), the score (0EEA), the lives (309E); and the
+// words of a player not in the game (its task's, by a number and the place) where the words' own lines say.
 //
-// There is no room for a fourth along the top: its panel is the third's, 23 rows down (rows 57-59, the screen's
-// bottom right, with the enemy it is hitting under it, as each one's is), and it is run after the three's.
+// With four the 48 columns are four panels of 12: each one's base and places moved to its own (its column 12 times
+// its place, the score's and the top mark's 4 to the left of where they were in 16), every health bar (the players'
+// and those of the enemies they hit, under them) 10 tiles where it was 14, the parts cleared 12 columns, and the
+// words' lines moved with their panel (kept inside it).
 #include "four.h"
+
+#include <algorithm>
 
 namespace cps2recomp {
 
@@ -20,17 +26,32 @@ namespace {
     using namespace wof;
     using namespace four;
 
-    constexpr uint32_t kDown = 23 * 4; // (23 rows down, all within rows 32-63)
-    constexpr uint32_t kBase4 = 0x90B11C + kDown, kName4 = 0x90B008 + kDown, kTopMark4 = 0x90B308 + kDown,
-                       kScoreAt4 = 0x90B408 + kDown, kLivesAt4 = 0x90B50C + kDown;
+    constexpr uint32_t kColumn = 0x80, kPanelColumns = 12;
+    // (the places in the first panel, by the three's own: each moved over by 12 columns a place)
+    constexpr uint32_t kBase0 = 0x90A11C, kName0 = 0x90A008, kTopMark0 = 0x90A308 - 4 * kColumn,
+                       kScoreAt0 = 0x90A408 - 4 * kColumn, kLivesAt0 = 0x90A50C;
     constexpr uint8_t kMarkPalette4 = 0x92; // (as its cursor at the select: the players' are 9E, 89, 88)
 
+    uint32_t Over(uint32_t place) {
+        return place * kPanelColumns * kColumn;
+    }
     void Based() {
-        SetRam32(kPanel4, kBase4);
+        SetRam32(kPanel4, kBase0 + Over(3));
     }
 
-    // --- Run each frame (0029C4: for each place, its health, 002E10, A4 the entry, A1 the record's health, D1 the
-    // place; then its ring, 002A1E, A1 the record's +29, A0 the ring) and made empty (002988)
+    // --- The bases: 01970C sets the three's (90A11C, and 0x800 more each)
+    bool BasesFour(M68K &) { // 019738, 019742 (rts)
+        if (g_four) {
+            for (uint32_t p = 0; p < 3; p++) {
+                SetRam32(kVars + 0x288 + 0x20 * p, kBase0 + Over(p));
+            }
+            Based();
+        }
+        return false;
+    }
+
+    // --- The fourth's run each frame (0029C4: for each place, its health, 002E10, A4 the entry, A1 the record's
+    // health, D1 the place; then its ring, 002A1E, A1 the record's +29, A0 the ring) and made empty (002988)
     bool PanelRunFour(M68K &c) { // 0029D2 (the first's begun)
         if (!g_four) {
             return false;
@@ -66,7 +87,8 @@ namespace {
         return false;
     }
 
-    // --- Its name, "4P" (the place's digit, 00300A) and health bar (00301E, from 002FBC: A0 the record), its lives
+    // --- A panel drawn whole (00301E, from 002FBC: A0 the record; D0, D1, D2 its place times 4): the fourth's entry,
+    // score and lives its own; the top score's mark and the name ("1P" before it) at the place's
     bool PanelEntryFour(M68K &c) { // 002FC2 (lea 0x288(a5),a4)
         if (!g_four || !IsFourth(c.a[0])) {
             return false;
@@ -87,19 +109,19 @@ namespace {
         return true;
     }
     bool PanelTopMarkFour(M68K &c) { // 002FE8 (movea.l $2FB0(pc,d2.w),a3)
-        if (!g_four || !IsFourth(c.a[0])) {
+        if (!g_four) {
             return false;
         }
-        c.a[3] = kTopMark4;
+        c.a[3] = kTopMark0 + Over((c.d[0] & 0xFFFF) / 4);
         c.pc = 0x002FEC;
         c.cycles += 18;
         return true;
     }
     bool PanelNameFour(M68K &c) { // 002FFC (movea.l $2F98(pc,d1.w),a3)
-        if (!g_four || !IsFourth(c.a[0])) {
+        if (!g_four) {
             return false;
         }
-        c.a[3] = kName4;
+        c.a[3] = kName0 + Over((c.d[0] & 0xFFFF) / 4);
         c.pc = 0x003000;
         c.cycles += 18;
         return true;
@@ -115,19 +137,33 @@ namespace {
     }
     // 003066 draws a place's lives (D0 the place times 4): at 309E's place for it, moved by its character's (30B2)
     bool LivesDrawFour(M68K &c) { // 003066
-        if (!g_four || (c.d[0] & 0xFFFF) != 0x0C) {
+        if (!g_four) {
             return false;
+        }
+        const uint32_t place = (c.d[0] & 0xFFFF) / 4;
+        if (place < 3) {
+            return false; // (LivesAtFour)
         }
         const uint32_t ch = Ram16(kFourth + 0x20);
         const auto by = static_cast<int16_t>(c.Read(0x0030B2 + 2 * ch, 1));
-        c.a[2] = static_cast<uint32_t>(static_cast<int32_t>(kLivesAt4) + by);
+        c.a[2] = static_cast<uint32_t>(static_cast<int32_t>(kLivesAt0 + Over(3)) + by);
         SetLow16(c.d[0], static_cast<uint16_t>(0xD000 | Ram8(kLives4)));
         SetLow16(c.d[3], 1);
         c.pc = 0x003046;
         c.cycles += 80;
         return true;
     }
-    // 000E7E and 000E8E take a place's score (A5-74 by D0, the place times 4), 000EA4 draws it at 0EEA's place for it
+    bool LivesAtFour(M68K &c) { // 003072 (movea.l $309E(pc,d3.w),a2: D0 the place times 4)
+        if (!g_four) {
+            return false;
+        }
+        c.a[2] = kLivesAt0 + Over((c.d[0] & 0xFFFF) / 4);
+        c.pc = 0x003076;
+        c.cycles += 18;
+        return true;
+    }
+    // 000E7E and 000E8E take a place's score (A5-74 by D0, the place times 4); 000EA6 draws one at 0EEA's place for
+    // it; 000E24 and 000E36 move the top score's mark (0EFE's places, by 0x10 and the place times 4)
     template <uint32_t kNext> bool ScoreTakenFour(M68K &c) { // 000E7E, 000E8E (lea -0x74(a5),a1)
         if (!g_four || (c.d[0] & 0xFFFF) != 0x0C) {
             return false;
@@ -137,14 +173,82 @@ namespace {
         c.cycles += 16;
         return true;
     }
-    bool ScoreDrawFour(M68K &c) { // 000EA4 (moveq #0,d4)
-        if (!g_four || (c.d[0] & 0xFFFF) != 0x0C) {
+    bool ScoreDrawFour(M68K &c) { // 000EA6 (movea.l $EEA(pc,d0.w),a2)
+        if (!g_four) {
             return false;
         }
-        c.d[4] = 0;
-        c.a[2] = kScoreAt4;
+        c.a[2] = kScoreAt0 + Over((c.d[0] & 0xFFFF) / 4);
         c.pc = 0x000EAA;
-        c.cycles += 22;
+        c.cycles += 18;
+        return true;
+    }
+    template <int kA, int kD, uint32_t kNext> bool TopMarkMovedFour(M68K &c) { // 000E24, 000E36
+        if (!g_four) {
+            return false;
+        }
+        c.a[kA] = kTopMark0 + Over(((c.d[kD] & 0xFF) - 0x10) / 4);
+        c.pc = kNext;
+        c.cycles += 18;
+        return true;
+    }
+
+    // --- The health bars (002EC2: D1 the health in pixels, 1 for each point; D6 the bar's middle tiles less one, 0xB
+    // a player's, an enemy's its +80): two thirds of each, near enough (9 in 13); and the part cleared after a bar
+    // (002F28, 002F48: to a player's bar's length)
+    // (once a bar: a hook can be asked again at the same place, as the fourth's, drawn from a hook, is)
+    bool g_barShortened = false;
+    bool BarFour(M68K &c) { // 002EC2 (move.w d1,d2)
+        if (!g_four || g_barShortened) {
+            return false;
+        }
+        g_barShortened = true;
+        const auto health = static_cast<int16_t>(c.d[1]);
+        SetLow16(c.d[1], static_cast<uint16_t>(health * 9 / 13));
+        const int tiles = static_cast<int8_t>(c.d[6]);
+        SetLow16(c.d[6], static_cast<uint16_t>(std::max(0, (tiles + 2) * 9 / 13 - 2)));
+        return false;
+    }
+    bool BarDoneFour(M68K &) { // 002F46, 002F96 (rts)
+        g_barShortened = false;
+        return false;
+    }
+    template <uint8_t kTo> bool BarEndFour(M68K &c) { // 002F28, 002F48 (moveq #$A or #$B,d6)
+        if (!g_four) {
+            return false;
+        }
+        c.d[6] = kTo;
+        c.pc += 2;
+        c.cycles += 4;
+        return true;
+    }
+    // 002DE0 clears a panel's lower part (16 columns from 2 left of its base), 00C976 a panel for its words (16 from
+    // its first): 12
+    bool PanelClearedFour(M68K &c) { // 002DF0 (moveq #$F,d5)
+        if (!g_four) {
+            return false;
+        }
+        c.d[5] = kPanelColumns - 1;
+        c.pc += 2;
+        c.cycles += 4;
+        return true;
+    }
+    bool WordsClearedFour(M68K &c) { // 00C986 (movea.l #$90A008,a1: D1 the columns less one)
+        if (!g_four) {
+            return false;
+        }
+        c.d[1] = kPanelColumns - 1;
+        c.a[1] = kName0 + Over(Ram16(c.a[6] + 0x20));
+        c.pc = 0x00C9A8;
+        c.cycles += 40;
+        return true;
+    }
+    // A player joining or playing on chooses in its panel (00C95A: A1 moved to its place's)
+    bool JoinPanelFour(M68K &c) { // 00C95A
+        if (!g_four) {
+            return false;
+        }
+        c.a[1] += Over(Ram16(c.a[6] + 0x20));
+        Return(c);
         return true;
     }
 
@@ -162,24 +266,104 @@ namespace {
         return false;
     }
 
-    // --- Its words (where to press Start, put in a coin, play on: its task's, 00BF4A and 00BF5C, by a number and the
-    // place, 000A58's or 00096E's): the third's, 23 rows down (000D22 makes each line's place on the text screen)
-    bool g_wordsDown = false; // (while the fourth's are drawn: within one call)
+    // --- A player's words (where to press Start, put in a coin, play on: its task's, 00BF4A and 00BF5C, by a number
+    // and the place, 000A58's or 00096E's; the fourth's the third's): each line (000D22 makes its place on the text
+    // screen, D0) moved from its panel of 16 to its panel of 12, as far in, or less where its letters would go past its
+    // end; a big line (it fills its panel of 16, blanks about its letters) drawn only in its panel.
+    // 000A58's lines are of big letters, 2 columns each, their count less one the second word after the line's place
+    // (A1 at the first); 00096E's of small ones, a column each, after a byte of colour (A0 at it), to a 2F, FF or 00.
+    int g_wordsFrom = -1, g_wordsTo = -1; // (while a player's are drawn: within one call)
+    bool g_wordsBig = false;
     template <uint32_t kWords> bool WordsFour(M68K &c) { // 00BF56, 00BF68 (add.b d0,d1)
-        if (!g_four || !IsTask4(c.a[6])) {
+        if (!g_four) {
             return false;
         }
-        const uint8_t third = Ram8(kThreePlayers) != 0 ? 2 : 4;
-        SetLow8(c.d[1], static_cast<uint8_t>(c.d[1] + third));
-        g_wordsDown = true;
+        const int place = Ram16(c.a[6] + 0x20);
+        const int from = place < 3 ? place : 2;
+        SetLow8(c.d[1], static_cast<uint8_t>(c.d[1] + (Ram8(kThreePlayers) != 0 ? from : 2 * from)));
+        g_wordsFrom = from;
+        g_wordsTo = place;
+        g_wordsBig = kWords == 0x000A58;
         Bsr(c, kWords);
-        g_wordsDown = false;
+        g_wordsFrom = g_wordsTo = -1;
         Return(c);
         return true;
     }
-    bool WordsPlaceFour(M68K &c) { // 000D32 (rts: 000D22's place made)
-        if (g_wordsDown) {
-            c.d[0] += kDown;
+    // A big line's letters (A1 at its place's next word: the colour, the count less one, the letters), its blanks
+    // (D020) before and after them
+    struct Line {
+        int count = 0, before = 0, after = 0;
+    };
+    Line BigLine(M68K &c, uint32_t at) {
+        Line line;
+        line.count = static_cast<int>(c.Read(at + 2, 1) & 0xFF) + 1;
+        const auto blank = [&](int n) { return (c.Read(at + 4 + 2 * static_cast<uint32_t>(n), 1) & 0xFFFF) == 0xD020; };
+        while (line.before < line.count && blank(line.before)) {
+            line.before++;
+        }
+        while (line.after < line.count - line.before && blank(line.count - 1 - line.after)) {
+            line.after++;
+        }
+        return line;
+    }
+    int g_clipFirst = 0, g_clipEnd = 0, g_wordsAfter = 0; // (the big line's letters drawn: from, to; left after)
+    bool WordsPlaceFour(M68K &c) { // 000D32 (rts: 000D22's place made, D0)
+        if (g_wordsFrom < 0) {
+            return false;
+        }
+        const int column = static_cast<int>(((c.d[0] - 0x908000) / 4 >> 5) & 0x3F);
+        const int within = column - 16 * g_wordsFrom, panel = static_cast<int>(kPanelColumns) * g_wordsTo;
+        const int columns = static_cast<int>(kPanelColumns);
+        int start = panel + within; // (where the line's first letter goes)
+        if (g_wordsBig) {
+            const Line line = BigLine(c, c.a[1]);
+            const int width = 2 * (line.count - line.before - line.after);
+            if (width > 0) {
+                int shown = within + 2 * line.before;
+                if (shown + width > columns) {
+                    shown = std::max(0, columns - width);
+                }
+                start = panel + shown - 2 * line.before;
+            }
+            g_clipFirst = std::max(0, (panel - start + 1) / 2);
+            g_clipEnd = std::min(line.count, (panel + columns - start) / 2);
+        } else {
+            int width = 0;
+            for (uint32_t at = c.a[0] + 1; width < 48; at++, width++) {
+                const uint8_t ch = static_cast<uint8_t>(c.Read(at, 0));
+                if (ch == 0 || ch == 0x2F || ch == 0xFF) {
+                    break;
+                }
+            }
+            if (within + width > columns) {
+                start = panel + std::max(0, columns - width);
+            }
+        }
+        c.d[0] = static_cast<uint32_t>(static_cast<int32_t>(c.d[0]) + (start - column) * static_cast<int32_t>(kColumn));
+        return false;
+    }
+    // 000A8C draws a big line (000C36: A2 where, D6 the count less one, A1 the letters): only its letters in its
+    // panel, A1 then past the rest (000A90)
+    bool WordsLineFour(M68K &c) { // 000A8C (bsr $C36)
+        if (g_wordsFrom < 0) {
+            return false;
+        }
+        const int count = static_cast<int>(c.d[6] & 0xFF) + 1;
+        if (g_clipEnd <= g_clipFirst) {
+            c.a[1] += 2 * static_cast<uint32_t>(count);
+            c.pc = 0x000A90;
+            return true;
+        }
+        c.a[1] += 2 * static_cast<uint32_t>(g_clipFirst);
+        c.a[2] += 0x100 * static_cast<uint32_t>(g_clipFirst);
+        SetLow16(c.d[6], static_cast<uint16_t>(g_clipEnd - g_clipFirst - 1));
+        g_wordsAfter = count - g_clipEnd;
+        return false;
+    }
+    bool WordsLineDoneFour(M68K &c) { // 000A90 (bra $A6E)
+        if (g_wordsFrom >= 0 && g_wordsAfter > 0) {
+            c.a[1] += 2 * static_cast<uint32_t>(g_wordsAfter);
+            g_wordsAfter = 0;
         }
         return false;
     }
@@ -207,6 +391,8 @@ namespace {
 } // namespace
 
 void RegisterFourPanel() {
+    AddHook(HookAt(0x019738), "BasesFour", BasesFour);
+    AddHook(HookAt(0x019742), "BasesFour", BasesFour);
     AddHook(HookAt(0x0029D2), "PanelRunFour", PanelRunFour);
     AddHook(HookAt(0x002988), "PanelEmptyFour", PanelEmptyFour);
     AddHook(HookAt(0x002FC2), "PanelEntryFour", PanelEntryFour);
@@ -215,14 +401,27 @@ void RegisterFourPanel() {
     AddHook(HookAt(0x002FFC), "PanelNameFour", PanelNameFour);
     AddHook(HookAt(0x00303C), "PanelLivesFour", PanelLivesFour);
     AddHook(HookAt(0x003066), "LivesDrawFour", LivesDrawFour);
+    AddHook(HookAt(0x003072), "LivesAtFour", LivesAtFour);
     AddHook(HookAt(0x000E7E), "ScoreTakenFour", ScoreTakenFour<0x000E84>);
     AddHook(HookAt(0x000E8E), "ScoreTakenFour", ScoreTakenFour<0x000E94>);
-    AddHook(HookAt(0x000EA4), "ScoreDrawFour", ScoreDrawFour);
+    AddHook(HookAt(0x000EA6), "ScoreDrawFour", ScoreDrawFour);
+    AddHook(HookAt(0x000E24), "TopMarkMovedFour", TopMarkMovedFour<2, 1, 0x000E28>);
+    AddHook(HookAt(0x000E36), "TopMarkMovedFour", TopMarkMovedFour<3, 5, 0x000E3A>);
+    AddHook(HookAt(0x002EC2), "BarFour", BarFour);
+    AddHook(HookAt(0x002F46), "BarDoneFour", BarDoneFour);
+    AddHook(HookAt(0x002F96), "BarDoneFour", BarDoneFour);
+    AddHook(HookAt(0x002F28), "BarEndFour", BarEndFour<6>);
+    AddHook(HookAt(0x002F48), "BarEndFour", BarEndFour<7>);
+    AddHook(HookAt(0x002DF0), "PanelClearedFour", PanelClearedFour);
+    AddHook(HookAt(0x00C986), "WordsClearedFour", WordsClearedFour);
+    AddHook(HookAt(0x00C95A), "JoinPanelFour", JoinPanelFour);
     AddHook(HookAt(0x013272), "PanelsDrawnFour", PanelsDrawnFour);
     AddHook(HookAt(0x00DACC), "NamesDrawnFour", NamesDrawnFour);
     AddHook(HookAt(0x00BF56), "WordsFour", WordsFour<0x000A58>);
     AddHook(HookAt(0x00BF68), "WordsFour", WordsFour<0x00096E>);
     AddHook(HookAt(0x000D32), "WordsPlaceFour", WordsPlaceFour);
+    AddHook(HookAt(0x000A8C), "WordsLineFour", WordsLineFour);
+    AddHook(HookAt(0x000A90), "WordsLineDoneFour", WordsLineDoneFour);
     AddHook(HookAt(0x019D42), "MarkFour", MarkFour);
     AddHook(HookAt(0x020BFE), "MarkColourFour", MarkColourFour);
 }

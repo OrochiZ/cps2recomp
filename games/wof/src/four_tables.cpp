@@ -56,7 +56,7 @@ namespace {
     }
     // --- Its score. 000D34 adds points (D1: the place times 4 in its low byte) to the place's score (A5-70 by it, the
     // score's end, added to backwards), gives a life at the score of the next (A5-34 by it; the lives A5-65 by the
-    // place), puts the top score's mark by the player who has it (A5-75, places by the place: not by the fourth's) and
+    // place), puts the top score's mark by the player who has it (A5-75, places by the place: four_panel.cpp) and
     // draws the score (000E9C: four_panel.cpp).
     bool ScoreFour(M68K &c) { // 000D56 (lea -0x70(a5),a4)
         if (!Is4x4(c.d[0])) {
@@ -83,15 +83,6 @@ namespace {
         c.a[1] = kLives4 - kPlace4;
         c.pc = 0x000DCE;
         c.cycles += 8;
-        return true;
-    }
-    bool TopMarkFour(M68K &c) { // 000E08 (add.b d0,d5: the top score's mark moved)
-        if (!Is4x4(c.d[0])) {
-            return false;
-        }
-        c.d[1] = 0; // (no other player's score drawn again: 000E6C)
-        c.pc = 0x000E4E;
-        c.cycles += 40;
         return true;
     }
     // --- Its lives: one less as it is beaten (01ABF4: A5-65 by the place), and set as it joins or plays on (00C086:
@@ -159,7 +150,6 @@ void RegisterFourTables() {
     AddHook(HookAt(0x000D56), "ScoreFour", ScoreFour);
     AddHook(HookAt(0x000D72), "ExtendFour", ExtendFour);
     AddHook(HookAt(0x000DCA), "ExtendLifeFour", ExtendLifeFour);
-    AddHook(HookAt(0x000E08), "TopMarkFour", TopMarkFour);
     AddHook(HookAt(0x01ABFC), "LifeLostFour", LifeLostFour);
     AddHook(HookAt(0x00C08A), "LivesJoinFour", LivesJoinFour);
     AddHook(HookAt(0x00C2E4), "ScoreJoinFour", ScoreJoinFour);

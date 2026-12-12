@@ -318,6 +318,20 @@ namespace {
     }
 } // namespace
 
+// The cheats (game.cpp's Cheats) for the fourth: its health kept full, its lives at 2
+void FourCheats(bool health, bool lives) {
+    if (!four::g_four || Ram8(four::kFourth + kInPlay) != 1) {
+        return;
+    }
+    const auto hp = static_cast<int16_t>(Ram16(four::kFourth + kHealth));
+    if (health && hp > 0 && hp < kHealthFull) {
+        SetRam16(four::kFourth + kHealth, static_cast<uint16_t>(kHealthFull));
+    }
+    if (lives && Ram8(four::kLives4) < 2) {
+        SetRam8(four::kLives4, 2);
+    }
+}
+
 void SetFourPlayers(bool on) {
     four::g_four = on;
 }

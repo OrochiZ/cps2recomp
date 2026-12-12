@@ -25,6 +25,7 @@ int ViewerStage(); // viewer.cpp
 void ViewerState(Archive &ar);
 void RegisterWide(); // widescreen.cpp
 void RegisterFour(); // four.cpp
+void FourCheats(bool health, bool lives); // four.cpp
 void WideFrame(Machine &machine);
 
 namespace {
@@ -111,6 +112,7 @@ namespace {
                 SetRam8(kLives + static_cast<uint32_t>(n), 2);
             }
         }
+        FourCheats(FeatureOn("infinite_health"), FeatureOn("infinite_lives"));
         if (FeatureOn("infinite_time")) {
             SetRam8(kClockFraction, 0xFC); // (the fraction never runs out, so the seconds stand still)
         }
