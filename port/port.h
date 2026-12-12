@@ -528,6 +528,7 @@ struct Port {
     struct BoardFreePlay {
         bool put = false, test = false;
         int off = -1; // (the board's coin mode when free play was last off: -1, none seen)
+        uint64_t usedAt = 0; // (the machine's frame when the game was last seen to use its settings memory)
     } boardFreePlay;
     void SyncBoardFreePlay(bool start);
     // Esc's question answered yes: the match left, and the game with it unless it was hosted from the menu
