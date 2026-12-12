@@ -135,16 +135,6 @@ namespace {
         });
         return false;
     }
-    // Its words (where to press Start, insert a coin, and so on: 000A58 and 00096E by a number made from the place)
-    // are left out for now: the game's numbers for the fourth's place are other words.
-    bool TextFour(M68K &c) { // 000A58, 00096E
-        if (!g_four || !IsTask4(c.a[6])) {
-            return false;
-        }
-        Return(c);
-        return true;
-    }
-
     // --- 002112 starts the record of each place in the game (A5-3E): the fourth's too
     bool StartRecordsFour(M68K &c) { // 002156 (movea.l (a7)+,a0)
         if (FourthIn()) {
@@ -361,8 +351,6 @@ void RegisterFour() {
     AddHook(HookAt(0x0072DA), "ChuteFour", ChuteFour);
     AddHook(HookAt(0x00B8A8), "TaskMadeFour", TaskMadeFour);
     AddHook(HookAt(0x00B916), "TaskFour", TaskFour);
-    AddHook(HookAt(0x000A58), "TextFour", TextFour);
-    AddHook(HookAt(0x00096E), "TextFour", TextFour);
     AddHook(HookAt(0x002156), "StartRecordsFour", StartRecordsFour);
     // (each: the place after a mask's move.b into a register, used as an index)
     AddHook(HookAt(0x0038A2), "ThreeBits", ThreeBits<1>);

@@ -162,6 +162,28 @@ namespace {
         return false;
     }
 
+    // --- Its words (where to press Start, put in a coin, play on: its task's, 00BF4A and 00BF5C, by a number and the
+    // place, 000A58's or 00096E's): the third's, 23 rows down (000D22 makes each line's place on the text screen)
+    bool g_wordsDown = false; // (while the fourth's are drawn: within one call)
+    template <uint32_t kWords> bool WordsFour(M68K &c) { // 00BF56, 00BF68 (add.b d0,d1)
+        if (!g_four || !IsTask4(c.a[6])) {
+            return false;
+        }
+        const uint8_t third = Ram8(kThreePlayers) != 0 ? 2 : 4;
+        SetLow8(c.d[1], static_cast<uint8_t>(c.d[1] + third));
+        g_wordsDown = true;
+        Bsr(c, kWords);
+        g_wordsDown = false;
+        Return(c);
+        return true;
+    }
+    bool WordsPlaceFour(M68K &c) { // 000D32 (rts: 000D22's place made)
+        if (g_wordsDown) {
+            c.d[0] += kDown;
+        }
+        return false;
+    }
+
     // --- The mark over a player as it comes in (019D26: an object, its animation by the place times 4 from A56E2's
     // three, its colour by the place from 020C36's): the first's, in the fourth's colour
     bool MarkFour(M68K &c) { // 019D42 (move.l 0x0(a4,d0.w),0x12(a1))
@@ -198,6 +220,9 @@ void RegisterFourPanel() {
     AddHook(HookAt(0x000EA4), "ScoreDrawFour", ScoreDrawFour);
     AddHook(HookAt(0x013272), "PanelsDrawnFour", PanelsDrawnFour);
     AddHook(HookAt(0x00DACC), "NamesDrawnFour", NamesDrawnFour);
+    AddHook(HookAt(0x00BF56), "WordsFour", WordsFour<0x000A58>);
+    AddHook(HookAt(0x00BF68), "WordsFour", WordsFour<0x00096E>);
+    AddHook(HookAt(0x000D32), "WordsPlaceFour", WordsPlaceFour);
     AddHook(HookAt(0x019D42), "MarkFour", MarkFour);
     AddHook(HookAt(0x020BFE), "MarkColourFour", MarkColourFour);
 }
