@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
+//
+// Warriors of Fate's fourth player (four.cpp): the game's questions about the players, asked of the fourth too.
+//
+// Here and there the game asks each of the three by name (its record's address): the least health of those in the
+// game, whether any still stands, which has done the most, whether one plays a character, and drains their health
+// when the time is up. Each is asked of the fourth after the third.
+#include "four.h"
+
+namespace cps2recomp {
+
+namespace {
+    using namespace wof;
+    using namespace four;
+
+    int16_t Health4() {
+        return static_cast<int16_t>(Ram16(kFourth + 0x82));
+    }
+
+    // 00F70A: the least health (D0) of those in a mask (D6)
+    bool LeastHealthFour(M68K &c) { // 00F738 (after the third's)
+        if (g_four && (c.d[6] & 8) && Health4() < static_cast<int16_t>(c.d[0])) {
+            SetLow16(c.d[0], static_cast<uint16_t>(Health4()));
+        }
+        return false;
+    }
+    // 016B56: the same, in D2 of those in D1
+    bool LeastHealthTooFour(M68K &c) { // 016B66 (after the third's)
+        if (g_four && (c.d[1] & 8) && Health4() < static_cast<int16_t>(c.d[2])) {
+            SetLow16(c.d[2], static_cast<uint16_t>(Health4()));
+        }
+        return false;
+    }
+    // 00FA32: how many in the game have their +8C (D0)
+    bool CountedFour(M68K &c) { // 00FA62 (after the third's)
+        if (FourthIn() && Ram16(kFourth + 0x8C) != 0) {
+            SetLow16(c.d[0], static_cast<uint16_t>(c.d[0] + 1));
+        }
+        return false;
+    }
+    // 0102CE: whether any in the game has health left (0102FC on), else D0 0
+    bool AnyStandsFour(M68K &c) { // 0102F8 (moveq #0,d0: none of the three)
+        if (!FourthIn() || Health4() < 0) {
+            return false;
+        }
+        c.pc = 0x0102FC;
+        c.cycles += 10;
+        return true;
+    }
+    // 016FD8: the one in the game who has done the most (+AA; A0 its record, D0 how much: the later on a tie)
+    bool MostFour(M68K &c) { // 01701A (tst.w d0)
+        if (FourthIn() && !(static_cast<uint16_t>(c.d[0]) > Ram16(kFourth + 0xAA))) {
+            c.a[0] = kFourth;
+            SetLow16(c.d[0], Ram16(kFourth + 0xAA));
+        }
+        return false;
+    }
+    // 017BA2: one whose +63 is set (A0 its record, 017BC8 on), else rts
+    bool MarkedFour(M68K &c) { // 017BC6 (rts: none of the three)
+        if (!FourthIn() || Ram8(kFourth + 0x63) == 0) {
+            return false;
+        }
+        c.a[0] = kFourth;
+        c.pc = 0x017BC8;
+        c.cycles += 12;
+        return true;
+    }
+    // 034C26 and 046052: whether a player plays a character (Abaka, Kadan), for what an enemy says
+    template <uint16_t kChar, uint32_t kFound> bool PlaysFour(M68K &c) { // (the last test's branch)
+        if (!g_four || Ram8(kFourth) == 0 || Ram16(kFourth + 0x20) != kChar) {
+            return false;
+        }
+        c.pc = kFound;
+        c.cycles += 10;
+        return true;
+    }
+    // 04D4A8: each in play's x given to 04D4E0 (whether one has passed the object's +A0)
+    bool PassedFour(M68K &c) { // 04D4DE (rts, after the third's)
+        if (g_four && Ram8(kFourth) != 0) {
+            CallKeeping(c, 0x04D4E0, [&] { SetLow16(c.d[1], Ram16(kFourth + 4)); });
+        }
+        return false;
+    }
+    // 05C56C: the characters of those started, a bit each, in (A2)
+    bool CharactersFour(M68K &c) { // 05C588 (after the third's)
+        if (g_four && (Ram8(kMaskStarted) & 8)) {
+            SetRam8(c.a[2], static_cast<uint8_t>(Ram8(c.a[2]) | (1 << (Ram16(kFourth + 0x20) & 7))));
+        }
+        return false;
+    }
+    // 012464: the time up, each in the game loses a point of health every 48 frames; one at 0 is marked (A5+200, a
+    // bit by place), and when all are the round is lost (0124C4, against A5-3E)
+    bool TimeUpFour(M68K &c) { // 0124A8 (the third's turn)
+        if (!FourthIn()) {
+            return false;
+        }
+        const int16_t hp = Health4();
+        if (hp < 0) {
+            c.pc = 0x0124F2;
+            c.cycles += 20;
+            return true;
+        }
+        if (hp == 0) {
+            SetRam8(kVars + 0x200, static_cast<uint8_t>(Ram8(kVars + 0x200) | 8));
+        } else {
+            SetRam16(kFourth + 0x82, static_cast<uint16_t>(hp - 1));
+        }
+        return false;
+    }
+} // namespace
+
+void RegisterFourChecks() {
+    AddHook(HookAt(0x00F738), "LeastHealthFour", LeastHealthFour);
+    AddHook(HookAt(0x016B66), "LeastHealthTooFour", LeastHealthTooFour);
+    AddHook(HookAt(0x00FA62), "CountedFour", CountedFour);
+    AddHook(HookAt(0x0102F8), "AnyStandsFour", AnyStandsFour);
+    AddHook(HookAt(0x01701A), "MostFour", MostFour);
+    AddHook(HookAt(0x017BC6), "MarkedFour", MarkedFour);
+    AddHook(HookAt(0x034C3C), "PlaysFour", PlaysFour<4, 0x034C3E>);
+    AddHook(HookAt(0x046068), "PlaysFour", PlaysFour<3, 0x04606A>);
+    AddHook(HookAt(0x04D4DE), "PassedFour", PassedFour);
+    AddHook(HookAt(0x05C588), "CharactersFour", CharactersFour);
+    AddHook(HookAt(0x0124A8), "TimeUpFour", TimeUpFour);
+}
+
+} // namespace cps2recomp
