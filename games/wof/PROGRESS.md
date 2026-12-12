@@ -97,10 +97,27 @@ A5 is FF8000.
     (up). While viewing, a hook there gives the near screen the viewer's place instead, a step a frame, and goes on to
     the drawing; the far screen is moved by each part's script after it, at its own rate. (Putting the camera's place in
     from outside, the routine pulled it back to the players each frame and drew half the columns.) Each part's way is
-    where the camera went in made-up play from its start (30,000 frames, the cheats on), looked at along its length:
-    round 7's is its first ship's deck (to 560: past it the map is another ship's, which the game changes to as it goes
-    on); rounds 8 and 9 their first place (the game goes on at y 0 and 208 elsewhere in the map). Not in it: the two
-    bonus rounds (not played at step 8) and the last fight (one screen, whose own clock ends the game).
+    where the camera went in made-up play from its start (30,000 frames, the cheats on; 80,000 for rounds 7 to 9),
+    looked at along its length.
+  - *Other places*: round 7 goes on to a second and a third ship (the same layout further across, another set of
+    tiles), the hold (by the block's set, +6C, the far screen another layout) and up out of it; round 8 from its bridge
+    (y 528) to the ground (y 0, 0-848) and on (1280-1485); round 9 from its first place (y 512) to the forest (y 208,
+    other blocks and tiles, to 3968, the camera up and down along it). The game jumps the camera there with another
+    set of tiles (+84, +A4, +6C; the far screen's +80, +84), layer control and priority masks (A5-1C68 to A5-1C62) and
+    the scroll screens' palettes (A5-57, from the tables at AAD5A and AFD92). Each is a stage of the viewer's own: the
+    part begun as for its first place, then those set as the game had them on arriving (from the made-up play), the
+    far screen's +9E and +A0 (it follows the near one by how far it went since, 018F96: else the jump pulled it off),
+    the near screen drawn whole by 018BD2 (as a part starts), the far one by 01937E on the next frame, and the palettes
+    by 0078B8 on the next (at full brightness). Without the layers the near screen was left out; without the
+    palettes it was the first place's colours.
+  - *The bonus rounds* are one screen each, at step 18 (the eating contest) and 20 (the training; 24 in a game of one,
+    the viewer's), each with its own clock (the eating contest's in its record, 05B240: +2A seconds in BCD, +2B frames).
+    While one is viewed the game's tasks are held: each that wakes from its wait (0866: registers kept, trap 3 asleep
+    for d0's frames) goes back to sleep for a frame (00086C sent to 00086A), so nothing goes on and nothing ends, and the
+    interrupts draw the screen and play the music. (The step's own routine waits in its own loop, so holding the step's
+    dispatch, 00AD84, did nothing.) A one-place way gives the viewer's place as -1, so "arrived" is the viewer's own
+    count of frames at the part.
+  - *The last fight* is played at step 8, with its own clock at A5+1DE (seconds, binary), held at 60.
   - No model viewer yet (Final Fight's and Captain Commando's have none either): it needs the characters' animation
     lists.
 - **Widescreen** (widescreen.cpp): 64 columns more on each side while a round is played (step 8: the attract show's
@@ -152,6 +169,11 @@ the place it asks for); the rest is worked out each frame from the game's memory
 
 - Made-up play from each of the 14 parts (Start at stage, with free play and straight to the title), each seen at its
   start.
+- The stage viewer's 21 stages, each started as the menu does (`--keys 60:cviewer_start`, fast), pictures along each
+  way looked at; the bonus rounds held for 8,000 frames. The places it jumps to: the near screen's map the same as the
+  layout in the board's columns (266 tiles), and the far screen's map the same as the game's own there. `tools/check.sh`
+  with the viewer at round 8's second place and at the eating contest (6,000 frames each); and without it, from round 7
+  (12,000), and `check_rollback.sh` (6,000), since the hook on the tasks' wait (00086C) is on every frame's way.
 - Widescreen: made-up play from each of the 14 parts with it on, a picture every 1,500 frames to frame 15,000 (126),
   each looked at, and none with a run of 40 black pixels down any of its added columns; round 1 to its right end; the
   stage's layout taken as the painter takes it the same as the map in the board's own columns (266 tiles); work RAM
@@ -172,6 +194,5 @@ the place it asks for); the rest is worked out each frame from the game's memory
 
 - Play it through to the ending, with three players.
 - The model viewer (beat/model.cpp): the characters' animation lists and their frames.
-- The stage viewer: round 7's other ships, and rounds 8 and 9 after their first place.
 - Widescreen: the players kept to the board's bounds, as in Captain Commando; walking into the added columns would need
   The Punisher's way (the players' bounds and the enemies' own).

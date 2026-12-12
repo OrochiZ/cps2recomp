@@ -54,8 +54,8 @@ about a second. No key is in this repository.
   - **Score attack**: one player and one credit from the first round, no continue and no cheats, for the best score,
     which is kept.
   - **Stage viewer**: each round's scenery with nobody on it, only the stage and its music, scrolled with the stick or
-    by itself (slow, medium, fast), or every round in turn. Round 7 is its first ship, and rounds 8 and 9 their first
-    place; the bonus rounds and the last fight are not in it.
+    by itself (slow, medium, fast), or every round in turn: all nine rounds and each place they go on to (round 7's
+    three ships and the hold, rounds 8 and 9 after their first fights), the two bonus rounds and the last fight.
 - **Custom soundtrack**: your own music files in place of the board's music ([how](../../docs/SOUNDTRACK.md));
   the game names its pieces in `songs.txt` (each round's, the bonus rounds', the story's scenes).
 - **The ranking is kept** from one play to the next (Game page, Keep the ranking), as in the collection's other games.
