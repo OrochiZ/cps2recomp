@@ -335,11 +335,13 @@ void SetFourPlayers(bool on) {
 void RegisterFourSelect(); // four_select.cpp
 void RegisterFourTables(); // four_tables.cpp
 void RegisterFourPanel();  // four_panel.cpp
+void RegisterFourEnemies(); // four_enemies.cpp
 
 void RegisterFour() {
     RegisterFourSelect();
     RegisterFourTables();
     RegisterFourPanel();
+    RegisterFourEnemies();
     AddHook(HookAt(0x0198AA), "PoolClear", PoolClear);
     AddHook(HookAt(0x0199DC), "PoolList", PoolList);
     AddHook(HookAt(0x0270B4), "PoolLookScan", PoolLook<4, 5, 0x0270B6>);
