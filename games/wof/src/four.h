@@ -12,14 +12,18 @@ namespace cps2recomp::wof::four {
 // Whether four play (the Board page's Players), set before every frame (board.cpp)
 inline bool g_four = false;
 
-// The fourth record (0xE0, as the three's from FFBE1C): the first two entries of the last pool of objects (FFF03C,
+// The fourth record (0xE0, as the three's from FFBE1C): the first three entries of the last pool of objects (FFF03C,
 // 0x14 of 0xC0; its free list is made from its first entry up, so they are the last the game would give out), kept out
-// of the pool while four play is on. After it, to FFF1BB, what the fourth has of its own for a game (cleared with the
+// of the pool while four play is on. After it, to FFF27B, what the fourth has of its own for a game (cleared with the
 // game's memory, 0198DC, as the three's records are).
 constexpr uint32_t kPool = 0xFFF03C, kPoolEntry = 0xC0;
-constexpr uint32_t kKept = 2 * kPoolEntry; // (the pool's bytes kept out)
+constexpr uint32_t kKept = 3 * kPoolEntry; // (the pool's bytes kept out)
 constexpr uint32_t kFourth = kPool;
-constexpr uint32_t kGame4 = kFourth + kPlayerSize; // (0xA0)
+constexpr uint32_t kGame4 = kFourth + kPlayerSize; // (0x160)
+// Its entry of the players' panels (as A5+288, +2A8, +2C8: 0x20 each)
+constexpr uint32_t kPanel4 = kGame4 + 0x00;
+// Its ring of what its panel is to show (as A5-B28, -A28, -928: 0x100 each; its next place is the panel entry's +8)
+constexpr uint32_t kEvents4 = kGame4 + 0x20;
 
 // FFFF3C-FFFFFF: past everything the game uses (0198DC clears to FFFF3B; no code names it, and dumps of the attract
 // mode and of three playing every part have it all 0): what the fourth has of its own that outlives a game
@@ -29,9 +33,14 @@ constexpr uint32_t kSpare = 0xFFFF3C;
 constexpr uint32_t kIn4 = kSpare + 0x00;
 constexpr uint32_t kChute4 = kSpare + 0x04; // its coin chute (16 bytes, as A5-1D12, -1D02, -1CF2)
 constexpr uint32_t kTask4 = kSpare + 0x14;  // its player's task record (0x80, as A5-378, -2F8, -278)
-constexpr uint32_t kCalled = kSpare + 0x94; // a byte for each place a hook runs the game's code for it (RunFor4)
-constexpr uint32_t kOwn = kSpare + 0xA4;    // (to FFFFFF: 0x1C bytes)
+constexpr uint32_t kOwn = kSpare + 0x94;    // (to FFFFFF: 0x2C bytes)
 constexpr uint32_t kKeep4 = kOwn + 0x00;    // its record's +20-23 kept as 019744 clears the game's memory
+constexpr uint32_t kCarry4 = kOwn + 0x04;   // its health carried to the next round (as A5-3A, -38, -36: 001D68)
+constexpr uint32_t kCtl4 = kOwn + 0x06;     // its controls in play: this frame's, the last's (as A5-44, -42, -40)
+constexpr uint32_t kScore4 = kOwn + 0x08;   // its score (BCD, as A5-74, -70, -6C)
+constexpr uint32_t kExtend4 = kOwn + 0x0C;  // the score of its next life (as A5-34, -30, -2C)
+constexpr uint32_t kLives4 = kOwn + 0x10;   // its lives (a byte, as A5-65, -64, -63)
+constexpr uint32_t kCalled = kOwn + 0x14;   // a byte for each place a hook runs the game's code for it (RunFor4)
 
 constexpr uint32_t kTask = kVars - 0x378, kTaskSize = 0x80; // (the three's task records)
 constexpr uint32_t kTaskPlace = 0x20, kTaskState = 0x28, kTaskChute = 0x78;

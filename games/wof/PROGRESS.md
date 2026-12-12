@@ -165,6 +165,28 @@ A5 is FF8000.
 What the sources keep from one frame to the next is in the save state (the modes', and the viewer's way to its part and
 the place it asks for); the rest is worked out each frame from the game's memory.
 
+## Four players (work in progress, branch wof-four)
+
+The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.cpp). Done so far:
+
+- The fourth's place in memory: its record and what it has for a game in the first three entries of the last pool of
+  objects (FFF03C, kept out of the pool while four play is on), what outlives a game in FFFF3C-FFFFFF (four.h).
+- Its controls, Start, coin chute and players' task (it joins at the title as the three do; the masks of who plays
+  have its bit 3, given to the game as three bits wherever it takes one whole for a table's index).
+- The opening's character select (four_select.cpp): its cursor (the first's look in another colour: a "4P" is for
+  later), its choosing, joining during the select, the time running out.
+- In a round: started (001D68), placed (four places with four), run each frame with its controls (019BA6), its health
+  carried to the next round; the count of players in play kept to three (the stage's script and the enemies' tables).
+- Its own entries of the tables of three by the place (four_tables.cpp): its panel's ring, score, lives, next life,
+  the round's tally's list (not kept yet).
+
+Not yet: its panel (the bar at the top) and the "4P" marks; the enemies looking at it (they go after the three by
+name: 003898, 005590, 005606); the end of round tally and the screens after a round; continue and game over; the
+rest of what names the third's record by address (games/wof's inventory: about 200 places).
+
+Checked: `tools/check.sh` over 8,000 frames of made-up play with four in both choices and with three; made-up play
+with four to frame 20,000, pictures every 2,000.
+
 ## What was checked
 
 - The modes, started as the menu does (`--keys 60:cattract_start`, `cscore_start`, `cviewer_start`): each attract mode
