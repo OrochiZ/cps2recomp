@@ -21,6 +21,25 @@ constexpr uint32_t kVersionWait = 0x006B78, kVersionWaitOver = 0x006B80;
 constexpr uint32_t kWarningWait = 0x006B9E, kWarningWaitOver = 0x006BA6;
 constexpr uint32_t kShowStarts = 0x006BC6;
 
+// The attract show's parts (modes.cpp): the story, the title, a demonstration, the score ranking, the character ranking
+// and the characters' profiles, each a routine the show's loop (009EC8) calls. A new board's show has begun by frame
+// 600 (its start, unseen or not, is over by about 500), when the modes may begin.
+constexpr uint32_t kShowStory = 0x00A1AA, kShowTitle = 0x009F1A, kShowDemonstration = 0x00A058, kShowScores = 0x00A13A,
+                   kShowCharacterRanking = 0x00A5B4, kShowProfiles = 0x00A60C;
+constexpr uint64_t kShowFrames = 600;
+
+// A game paid for is on (byte: 1 from 006ECE, as a credit's game starts the game's task; cleared at its game over,
+// 00B9F0; the show's demonstrations run the same task without it)
+constexpr uint32_t kGameOn = kVars - 0x1C56;
+
+// The camera (words: across and up and down, in the stage; 00B308 puts both to 0 as a stage's part begins)
+constexpr uint32_t kCameraX = kVars - 0x574, kCameraY = kVars - 0x570;
+// The camera's frame (viewer.cpp): 0186AC moves it after the players, then the drawing of what it crossed: a column
+// moved right, left, a row moved down, up; three pixels a frame at most
+constexpr uint32_t kCameraMoves = 0x0186AC;
+constexpr uint32_t kDrawRight = 0x01890E, kDrawLeft = 0x018974, kDrawDown = 0x0189D2, kDrawUp = 0x018A30;
+constexpr int kMostStep = 3;
+
 // Each of the three coin chutes' records (16 bytes from FF62EE; 006C62 walks them), its credits at +9 (byte; found
 // from dumps after a coin)
 constexpr uint32_t kChute = kVars - 0x1D12, kChuteSize = 0x10, kChuteCredits = 9;

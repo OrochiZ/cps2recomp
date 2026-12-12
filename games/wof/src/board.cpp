@@ -9,6 +9,7 @@
 // The coin set-up (010756) works the rest out from them (the players and chutes, the extend's scores, the lives): the
 // choices are in before the board's start runs it, and when a game begins with choices made, it is run again so that a
 // choice made meanwhile counts.
+#include "beat.h"
 #include "wof.h"
 
 #include <algorithm>
@@ -31,12 +32,25 @@ namespace {
         {"board_continue", kSetContinue, 0x09},   {"board_demo_sound", kSetDemoSound, 0x0A},
     };
 
+    // The value each variable is to have now (-1: the board's own, left alone)
+    int Wanted(const Field &field) {
+        // (attract mode with its sound, and score attack with no continue: beat/beat.h)
+        if (field.variable == kSetDemoSound && beat::AttractMode()) {
+            return 1;
+        }
+        if (field.variable == kSetContinue && beat::ScoreAttack()) {
+            return 0;
+        }
+        const int choice = FeatureValue(field.name);
+        return choice > 0 ? choice - 1 : -1;
+    }
+
     bool PutChoices() {
         bool chosen = false;
         for (const Field &field : kFields) {
-            const int choice = FeatureValue(field.name);
-            if (choice > 0) {
-                SetRam8(field.variable, static_cast<uint8_t>(choice - 1));
+            const int value = Wanted(field);
+            if (value >= 0) {
+                SetRam8(field.variable, static_cast<uint8_t>(value));
                 chosen = true;
             }
         }
@@ -59,7 +73,7 @@ namespace {
             const uint32_t pc = c.pc;
             const uint8_t freePlay = Ram8(kFreePlay), chuteEach = Ram8(kChuteEach);
             Call(c, kCoinSetUp);
-            if (FeatureOn("free_play")) {
+            if (FeatureOn("free_play") && !beat::AttractMode() && !beat::ScoreAttack() && !beat::Viewing()) {
                 SetRam8(kFreePlay, freePlay); // (free play is game.cpp's)
                 SetRam8(kChuteEach, chuteEach);
             }
@@ -75,7 +89,7 @@ void BoardFrame(Machine &machine) {
     if (machine.testSwitch) {
         // (the board's own, for the test menu to show and keep)
         for (const Field &field : kFields) {
-            if (FeatureValue(field.name) > 0) {
+            if (Wanted(field) >= 0) {
                 SetRam8(field.variable, Ram8(kSettings + field.record));
             }
         }

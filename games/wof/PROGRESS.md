@@ -80,10 +80,43 @@ A5 is FF8000.
   but while the test switch is held; a game's start (00ADB6) runs the coin set-up again when any is chosen, as The
   Punisher's do.
 - **Music**: the pieces heard in attract mode with its sound and from the start of each part of the game.
+- **The menu's modes** (beat/beat.h; modes.cpp, viewer.cpp). While one is on, free play, the cheats, Start at stage and
+  straight to the title are left out (ChoicesLeftOut), and the Board page puts the demo sound on in attract mode and
+  continue off in score attack.
+  - *Attract mode*: the show is a task (009E6C) going round a loop (009EC8): a frame's wait, the story (00A1AA), then
+    three times the title (009F1A), a demonstration (00A058: the game's own task, 00AD64, with no credit; A5-1C5E counts
+    them and picks the round), the score ranking (00A13A), the character ranking (00A5B4) and the profiles (00A60C).
+    A part not wanted returns as it is called; the loop's wait keeps the show from going round with no frame passing.
+  - *Score attack*: a credit in player 1's chute (FF62F7); a game is on while A5-1C56 is set (006ECE as a credit's game
+    starts, cleared at its game over, 00B9F0: the demonstrations never set it); the score is player 1's BCD long.
+  - *Stage viewer*: a game begun unseen at the part (the stage byte, as Start at stage puts it), the camera the viewer's
+    once it is played. Each scroll screen has a record of 0x200 bytes from A5-578 (the near screen's, then the far
+    screen's at A5-478): +04 across, +08 up and down, +70 and +72 where it was, +9A and +9C the most and least across.
+    Every frame 0186AC keeps where it was, moves it after the players three pixels at most (01882C across, 018728 up
+    and down), and draws what it crossed: a column at 01890E (right) or 018974 (left), a row at 0189D2 (down) or 018A30
+    (up). While viewing, a hook there gives the near screen the viewer's place instead, a step a frame, and goes on to
+    the drawing; the far screen is moved by each part's script after it, at its own rate. (Putting the camera's place in
+    from outside, the routine pulled it back to the players each frame and drew half the columns.) Each part's way is
+    where the camera went in made-up play from its start (30,000 frames, the cheats on), looked at along its length:
+    round 7's is its first ship's deck (to 560: past it the map is another ship's, which the game changes to as it goes
+    on); rounds 8 and 9 their first place (the game goes on at y 0 and 208 elsewhere in the map). Not in it: the two
+    bonus rounds (not played at step 8) and the last fight (one screen, whose own clock ends the game).
+  - No model viewer yet (Final Fight's and Captain Commando's have none either): it needs the characters' animation
+    lists.
+- **Side art** (game.cfg): the title, the story's map and illustration (its text, on scroll 1, left out), the character
+  ranking's five (its objects only, without the CAPCOM logo on scroll 1) and Portor on his horse, made by
+  `--make-side-art` and looked at.
 
-Nothing the sources keep lasts from one frame to the next: each frame's work is done from the game's memory.
+What the sources keep from one frame to the next is in the save state (the modes', and the viewer's way to its part and
+the place it asks for); the rest is worked out each frame from the game's memory.
 
 ## What was checked
+
+- The modes, started as the menu does (`--keys 60:cattract_start`, `cscore_start`, `cviewer_start`): each attract mode
+  choice's shows over 8,000 frames; score attack with one made-up player to its game over (free play, the cheats and
+  continue out of the way, the best score, 67,350, kept in score_attack.txt, and the board's own game after it); the
+  stage viewer on each part, medium and fast, pictures along each way. `tools/check.sh` with the stage viewer (round 4)
+  and with score attack running, besides the plain one.
 
 - `tools/check.sh` (what `make GAME=wof check` runs): translated code against the interpreter, and two runs alike, over
   12,000 frames from the board's start, and from round 5 and round 7 with free play, straight to the title and the
@@ -112,5 +145,6 @@ Nothing the sources keep lasts from one frame to the next: each frame's work is 
 ## Next
 
 - Play it through to the ending, with three players.
-- Attract mode and score attack (beat/beat.h), and the stage and model viewers, as Cadillacs and Dinosaurs has.
-- Side art (docs/SIDE_ART.md) and a widescreen.
+- The model viewer (beat/model.cpp): the characters' animation lists and their frames.
+- The stage viewer: round 7's other ships, and rounds 8 and 9 after their first place.
+- A widescreen.

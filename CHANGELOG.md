@@ -5,7 +5,8 @@
 - **Warriors of Fate** (beta: `games/wof`, set `wof`, World 921031): Capcom's 1992 beat-'em-up on the CPS-1 with
   QSound, Cadillacs and Dinosaurs' board. Three players; the port adds free play (the board's own coin mode), straight
   to the title, a round to start at, the Board page (players and chutes, difficulty, lives, extend, continue, demo
-  sound), cheats, the kept ranking and a named custom soundtrack.
+  sound), cheats, the kept ranking, attract mode show selection, score attack, the stage viewer, side art and a named
+  custom soundtrack.
 - **Puzzle Fighter: Up drops the pair is off by default**, no longer on in Enhanced, and it never works in online play,
   where both players play the board's game.
 - **Four players in Alien vs. Predator** (a three-player game): the Board page's Players has "Four, one chute" and

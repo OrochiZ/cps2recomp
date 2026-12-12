@@ -2,10 +2,13 @@
 // Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Warriors of Fate: what the game's own sources add to the port (see PROGRESS.md): free play, straight to the title,
-// the stage a game starts at, and cheats. The Board page is board.cpp's, the music's names music.cpp's.
+// the stage a game starts at, and cheats. The Board page is board.cpp's, the music's names music.cpp's, the menu's
+// modes modes.cpp's and viewer.cpp's: while one is on, the player's own choices here are left out (ChoicesLeftOut).
 //
 // Nothing here is kept from one frame to the next (online play's rollback: docs/TOOLKIT.md): each frame's work is
-// done from the game's memory and the player's choices alone.
+// done from the game's memory and the player's choices alone (the modes keep theirs in the save state).
+#include "beat.h"
+#include "state.h"
 #include "wof.h"
 
 namespace cps2recomp {
@@ -13,6 +16,13 @@ namespace cps2recomp {
 void RegisterBoard(); // board.cpp
 void BoardFrame(Machine &machine);
 void RegisterMusic(); // music.cpp
+void RegisterModes(); // modes.cpp
+bool ChoicesLeftOut();
+void ModesBeforeFrame(Machine &machine);
+void ModesFrame(Machine &machine);
+void ModesState(Archive &ar);
+int ViewerStage(); // viewer.cpp
+void ViewerState(Archive &ar);
 
 namespace {
     using namespace wof;
@@ -23,7 +33,7 @@ namespace {
     // is off, and the match begins at the title).
     constexpr uint64_t kSkipMost = 900; // (frames: the board's start takes about 80 so)
     template <uint32_t kOver> bool SkipWait(M68K &c) {
-        if (!FeatureOn("skip_intro")) {
+        if (!FeatureOn("skip_intro") || ChoicesLeftOut()) {
             return false;
         }
         c.pc = kOver;
@@ -37,6 +47,9 @@ namespace {
         return false;
     }
     void SkipFrame(const Machine &machine) {
+        if (ChoicesLeftOut()) {
+            return; // (a mode of the menu's: its start is its own, and so is running unseen)
+        }
         if (machine.frame <= 1 && FeatureOn("skip_intro") && !FastForward()) {
             SetFastForward(true);
         } else if (FastForward() && machine.frame > kSkipMost) {
@@ -46,7 +59,11 @@ namespace {
 
     // 00AE50: a game has begun, its stage set (0)
     bool GameBegins(M68K &) {
-        const int stage = FeatureValue("start_stage");
+        if (beat::Viewing()) {
+            SetRam8(kStage, static_cast<uint8_t>(ViewerStage()));
+            return false;
+        }
+        const int stage = ChoicesLeftOut() ? 0 : FeatureValue("start_stage");
         if (stage > 0 && stage < kStages) {
             SetRam8(kStage, static_cast<uint8_t>(stage));
         }
@@ -61,7 +78,7 @@ namespace {
         if (machine.testSwitch) {
             return; // (the test menu shows and saves the board's own)
         }
-        if (FeatureOn("free_play")) {
+        if (FeatureOn("free_play") && !ChoicesLeftOut()) {
             SetRam8(kFreePlay, 0xFF);
             SetRam8(kChuteEach, 0);
             return;
@@ -75,7 +92,7 @@ namespace {
     }
 
     void Cheats() {
-        if (Ram16(kStep) != kStepPlay) {
+        if (ChoicesLeftOut() || Ram16(kStep) != kStepPlay) {
             return; // (not at a stage's end, whose results count what is left)
         }
         for (int n = 0; n < kPlayers; n++) {
@@ -97,10 +114,16 @@ namespace {
     }
 
     void Frame(Machine &machine) {
+        ModesFrame(machine);
         SkipFrame(machine);
         BoardFrame(machine);
         FreePlay(machine);
         Cheats();
+    }
+
+    void State(Archive &ar) {
+        ModesState(ar);
+        ViewerState(ar);
     }
 } // namespace
 
@@ -129,7 +152,10 @@ void RegisterGame() {
     AddHook(HookAt(kWarningWait), "WarningWait", SkipWait<kWarningWaitOver>);
     AddHook(HookAt(kShowStarts), "ShowStarts", ShowStarts);
     AddHook(HookAt(kGameBegins), "GameBegins", GameBegins);
+    RegisterModes();
+    game.beforeFrame = ModesBeforeFrame;
     game.frame = Frame;
+    game.state = State;
     OwnFeatures({"start_stage"});
 }
 

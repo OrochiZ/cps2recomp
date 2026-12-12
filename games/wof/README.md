@@ -6,7 +6,7 @@
 
 An unofficial native PC port of the arcade game *Warriors of Fate* (Capcom, 1992, CPS-1 board with QSound) for macOS,
 Linux (Steam Deck included) and Windows, made by static recompilation: a beat-'em-up for up to three players, with free
-play, a round to start at, the board's own settings and cheats.
+play, a round to start at, a score attack, a viewer for its stages, the board's own settings and cheats.
 
 > **Beta.** The game plays from each of its rounds, with one player and with three, and its code is checked
 > instruction by instruction, but it has not been played through to its ending yet, and has been played on few machines
@@ -44,6 +44,14 @@ about a second. No key is in this repository.
   switch of its own.
 - **Start at stage**: a new game starts at the beginning of any of its nine rounds, the two bonus rounds, the second
   halves of rounds 3 and 5, or the last fight.
+- **Alternative modes**, at the head of the in-game menu:
+  - **Attract mode**: the game's own show on a loop, with its sound on: all of it, or only the story, only the
+    demonstrations, or only the character ranking and the characters' profiles.
+  - **Score attack**: one player and one credit from the first round, no continue and no cheats, for the best score,
+    which is kept.
+  - **Stage viewer**: each round's scenery with nobody on it, only the stage and its music, scrolled with the stick or
+    by itself (slow, medium, fast), or every round in turn. Round 7 is its first ship, and rounds 8 and 9 their first
+    place; the bonus rounds and the last fight are not in it.
 - **Custom soundtrack**: your own music files in place of the board's music ([how](../../docs/SOUNDTRACK.md));
   the game names its pieces in `songs.txt` (each round's, the bonus rounds', the story's scenes).
 - **The ranking is kept** from one play to the next (Game page, Keep the ranking), as in the collection's other games.
@@ -57,6 +65,8 @@ about a second. No key is in this repository.
 - Online play with the collection's other games ([docs/ONLINE.md](../../docs/ONLINE.md)).
 - Your ROM set is only ever read. Settings, save states and the board's settings memory go in your own user folder, or
   beside the launcher in [portable mode](../../docs/LAUNCHER.md#portable-mode).
+
+![The stage viewer: round 3 by night, with nobody on it](../../docs/screenshots/wof/stage-viewer.png)
 
 ## What you need
 
