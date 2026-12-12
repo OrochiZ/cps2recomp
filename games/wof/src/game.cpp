@@ -26,6 +26,7 @@ void ViewerState(Archive &ar);
 void RegisterWide(); // widescreen.cpp
 void RegisterFour(); // four.cpp
 void FourCheats(bool health, bool lives); // four.cpp
+void LabelFrame(Machine &machine);         // four_label.cpp
 void WideFrame(Machine &machine);
 
 namespace {
@@ -119,6 +120,7 @@ namespace {
     }
 
     void Frame(Machine &machine) {
+        LabelFrame(machine);
         ModesFrame(machine);
         SkipFrame(machine);
         BoardFrame(machine);

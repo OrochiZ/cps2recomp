@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
+//
+// Warriors of Fate's fourth player (four.cpp): its "4P".
+//
+// A player's cursor at the select and its mark as it comes in are objects of the same tiles: the digit (0573 "1",
+// 03C6 "2", 030F "3"), the "P" (0583) and an arrow (0592, 0593), in the player's colour; the fourth's are the first's
+// in palette 12 (four_select.cpp, four_panel.cpp), which no other object of either has. There is no "4": one is drawn
+// in the digits' own hand (outline and fill pens 1-8 as they have them, the fill lighter at the top), put after the
+// graphics (the board's 0x8000 tiles: from 8000, as an object's tile number takes; nothing of the game's is there),
+// and the "1" of an object in palette 12 made it in the object list the board takes.
+#include "four.h"
+#include "machine.h"
+
+#include <vector>
+
+namespace cps2recomp {
+
+namespace {
+    using namespace wof;
+    using namespace four;
+
+    constexpr size_t kTileBytes = 128;
+    constexpr uint32_t kBoardTiles = 0x8000, kOne = 0x0573;
+    constexpr uint16_t kFourPalette = 0x12;
+    uint32_t g_new = 0; // (the "4", after the board's graphics; 0 when not made)
+
+    // (the "4": pens as hex digits, '.' clear)
+    const char *const kFour[16] = {
+        "................", "..222228222228..", "..277728277728..", "..277728277728..",
+        "..266628266628..", "..266628266628..", "..255552555518..", "..255555555518..",
+        "..144444444418..", "..111111444418..", "..888888133318..", "........133318..",
+        "........122218..", "........111118..", "........888888..", "................",
+    };
+
+    // A tile's pixels: 16 rows of 8 bytes, the left half's four planes then the right's
+    void Put(std::vector<uint8_t> &graphics, size_t tile, int x, int y, char ch) {
+        const int value = ch == '.' ? 15 : (ch <= '9' ? ch - '0' : ch - 'A' + 10);
+        uint8_t *row = &graphics[tile * kTileBytes + static_cast<size_t>(y) * 8 + static_cast<size_t>(x / 8) * 4];
+        const uint8_t mask = static_cast<uint8_t>(1 << (7 - (x & 7)));
+        for (int plane = 0; plane < 4; plane++) {
+            row[plane] = static_cast<uint8_t>(((value >> plane) & 1) ? (row[plane] | mask) : (row[plane] & ~mask));
+        }
+    }
+
+    void AddFour(std::vector<uint8_t> &graphics) {
+        if (graphics.size() != kBoardTiles * kTileBytes) {
+            return;
+        }
+        g_new = kBoardTiles;
+        graphics.resize((g_new + 16) * kTileBytes, 0xFF); // (a row of 16, as a block of objects finds its tiles)
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                Put(graphics, g_new, x, y, kFour[y][x]);
+            }
+        }
+    }
+    const bool kFourAdded = SetGraphicsAdjust(AddFour);
+
+    void FourObjects(uint16_t *list, int &last) {
+        for (int i = 0; i <= last; i += 4) {
+            if (list[i + 2] == kOne && (list[i + 3] & 0x1F) == kFourPalette) {
+                list[i + 2] = static_cast<uint16_t>(g_new);
+            }
+        }
+    }
+} // namespace
+
+// Each frame: the object list's "4" while four play is on
+void LabelFrame(Machine &machine) {
+    if (wof::four::g_four && g_new != 0) {
+        machine.video.objectsTaken = FourObjects;
+    } else if (machine.video.objectsTaken == FourObjects) {
+        machine.video.objectsTaken = nullptr;
+    }
+}
+
+} // namespace cps2recomp
