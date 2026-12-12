@@ -126,8 +126,11 @@ A5 is FF8000.
     bit says a long follows, the next frame. Time 7FFF holds the frame for good; a +30 whose top bit is set ends the
     animation for the viewer; a picture starts with its kind, 4 to 24, and a time is under 0x100, which tells the
     end of an animation from what follows it. The animations: list A, the character's table (0025C8: the longs at
-    0025DC by number, 17 of them, ten before where it points); list B, the rest that made-up play started (every part,
-    20,000 frames, three seeds; a hook at 00247C on the players). A frame is put in as 00247C would, its time 7FFF and
+    0025DC by number, 17 of them, ten before where it points); list B, the rest: those made-up play started (every
+    part, 20,000 frames, three seeds; a hook at 00247C on the players), and those the program points at from outside
+    the animations (a long anywhere that is a frame nearest the character's known ones, not partway through one), 32
+    to 41 each. Left out, those from 07F000 on: their pictures carry colours of their own (a move's effect played on
+    the player's record), and the character was not drawn. A frame is put in as 00247C would, its time 7FFF and
     +30 left 0 (the move's data made the players' code go wrong), and the player kept standing on the ground (+28
     02000000, +0C 0): a jump's frames had the player's routine take it up, land, and a frame put on the landing's state
     crashed the game.
@@ -184,8 +187,9 @@ the place it asks for); the rest is worked out each frame from the game's memory
 
 - Made-up play from each of the 14 parts (Start at stage, with free play and straight to the title), each seen at its
   start.
-- The model viewer: Play all for each of the five over 30,000 frames (every animation, round and round), pictures
-  looked at; each animation by itself (the first 50 of each); `tools/check.sh` with it (Kassar, Play all, 8,000).
+- The model viewer: Play all for each of the five over 40,000 frames (every animation, round and round); each
+  animation of both lists by itself (choices 1-17 and 129 on: a list has 128), each picture looked at;
+  `tools/check.sh` with it (Kassar and Portor, Play all, 8,000).
 - The stage viewer's 21 stages, each started as the menu does (`--keys 60:cviewer_start`, fast), pictures along each
   way looked at; the bonus rounds held for 8,000 frames. The places it jumps to: the near screen's map the same as the
   layout in the board's columns (266 tiles), and the far screen's map the same as the game's own there. `tools/check.sh`
@@ -210,6 +214,5 @@ the place it asks for); the rest is worked out each frame from the game's memory
 ## Next
 
 - Play it through to the ending, with three players.
-- The model viewer: the animations made-up play never started (the B lists are what it did).
 - Widescreen: the players kept to the board's bounds, as in Captain Commando; walking into the added columns would need
   The Punisher's way (the players' bounds and the enemies' own).
