@@ -41,6 +41,7 @@ constexpr uint32_t kScore4 = kOwn + 0x08;   // its score (BCD, as A5-74, -70, -6
 constexpr uint32_t kExtend4 = kOwn + 0x0C;  // the score of its next life (as A5-34, -30, -2C)
 constexpr uint32_t kLives4 = kOwn + 0x10;   // its lives (a byte, as A5-65, -64, -63)
 constexpr uint32_t kCalled = kOwn + 0x14;   // a byte for each place a hook runs the game's code for it (RunFor4)
+constexpr uint32_t kWalk4 = kOwn + 0x18;    // its step in a scene's walk (as the scene's record's +18, +1A, +1C)
 
 constexpr uint32_t kTask = kVars - 0x378, kTaskSize = 0x80; // (the three's task records)
 constexpr uint32_t kTaskPlace = 0x20, kTaskState = 0x28, kTaskChute = 0x78;
