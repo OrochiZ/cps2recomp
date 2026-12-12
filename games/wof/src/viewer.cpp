@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
-// Warriors of Fate: the stage viewer (beat/beat.h). A game is begun unseen at the part chosen (the stage byte, as
-// "Start at stage" puts it: game.cpp), and once it is played the camera is the viewer's, the players kept out of harm.
+// Warriors of Fate: the stage and model viewers (beat/beat.h; the model viewer's part is at the end). A game is begun
+// unseen at the part chosen (the stage byte, as "Start at stage" puts it: game.cpp), and once it is played the camera
+// is the viewer's, the players kept out of harm.
 //
 // Each scroll screen has a record of 0x200 bytes from A5-578 (wof.h's kCamera: the near screen's, the playfield; the
 // far screen's after it): its place across at +04 and up and down at +08. Every frame 0186AC keeps where it was (+70,
@@ -40,6 +41,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <vector>
 
 namespace cps2recomp {
@@ -246,9 +248,13 @@ namespace {
             return false;
         }
         if (!AtStep(want) || Ram8(kStage) != want.stage) {
-            // (the game's opening and the character select: Attack takes them on)
+            // (the game's opening and the character select: Attack takes them on; for the model viewer, the character
+            // its cursor is on, the player's +20 from 017E04 on, is the one chosen)
             g_kept.playing = 0;
             g_kept.jumped = 0;
+            if (beat::ModelViewer()) {
+                SetRam16(Player(0) + kCharacter, static_cast<uint16_t>(beat::ViewedCharacter()));
+            }
             machine.players[0] = (frames & 4) ? kPunch1 : 0;
             return false;
         }
@@ -270,6 +276,137 @@ namespace {
         }
         g_kept.x = beat::StageViewer() ? x : -1;
         g_kept.y = beat::StageViewer() ? y : -1;
+    }
+} // namespace
+
+// --- the model viewer ---
+namespace {
+    // The characters, by their numbers in the game (a player's record's +20: the names its panel gives them), and the
+    // colours their objects are in: the number and one (found from the object list in two games of three players)
+    constexpr const char *kCharacters[] = {"Portor", "Kassar", "Subutai", "Kadan", "Abaka"};
+    constexpr uint8_t kColours[] = {1, 2, 3, 4, 5};
+    // Their animations. 0025C8 starts a player's by a table for each character (the longs at 0025DC by its number), a
+    // long for each animation by a number in d0; the table is 17 longs, ten of them before where 0025DC points (the
+    // game's numbers for them below 0). The rest the game starts from code of its own, from tables of a move each or by
+    // reckoning: those found starting in made-up play (each part, 20,000 frames, three players, three seeds: every
+    // start of an animation on a player, 00247C, with a4 not the record's next frame), by address.
+    constexpr uint32_t kTables = 0x0025DC;
+    constexpr int kBefore = 10, kAfter = 7;
+    // Portor
+    constexpr uint32_t kMore0[] = {
+        0x06F7AE, 0x06F7D0, 0x06F7FC, 0x06F81E, 0x06F832, 0x06F8A6, 0x06F8D6, 0x06F910,
+        0x06F928, 0x06F982, 0x06F9A4, 0x06F9C6, 0x06F9F2, 0x06FA1E, 0x06FA28, 0x06FBBE,
+        0x06FCA4, 0x06FCEE, 0x06FD10, 0x06FD54, 0x06FE38, 0x06FE46, 0x06FEE6, 0x06FEF4,
+        0x07F428, 0x07F44A, 0x07F516,
+    };
+    // Kassar
+    constexpr uint32_t kMore1[] = {
+        0x0749DE, 0x074A14, 0x074A36, 0x074A62, 0x074AA2, 0x074ACE, 0x074AE6, 0x074C9C,
+        0x074CF4, 0x074D2E, 0x074D3C, 0x074D54, 0x074DC2, 0x074DE4, 0x074E06, 0x074E1E,
+        0x074E54, 0x07F57C, 0x07F59E, 0x07F66A,
+    };
+    // Subutai
+    constexpr uint32_t kMore2[] = {
+        0x071B5A, 0x071B7C, 0x071BAC, 0x071BE2, 0x071C92, 0x071D3A, 0x071D74, 0x071D8C,
+        0x071D9A, 0x071E08, 0x071E2A, 0x071E4C, 0x071E96, 0x07F6D0, 0x07F6F2, 0x07F7BE,
+    };
+    // Kadan
+    constexpr uint32_t kMore3[] = {
+        0x077C12, 0x077C5C, 0x077CA6, 0x077D04, 0x077DB4, 0x077E62, 0x077E70, 0x077EAA,
+        0x077EC2, 0x077EE4, 0x077F5C, 0x077F92, 0x077FDC, 0x0782BA, 0x0782E6, 0x07838E,
+        0x078418, 0x078466, 0x078504, 0x078580, 0x07858E, 0x07860A, 0x0786AA, 0x07F824,
+        0x07F846, 0x07F912,
+    };
+    // Abaka
+    constexpr uint32_t kMore4[] = {
+        0x07C386, 0x07C3A8, 0x07C3DE, 0x07C414, 0x07C468, 0x07C4BC, 0x07C4DE, 0x07C538,
+        0x07C5A6, 0x07C656, 0x07C690, 0x07C7BE, 0x07C7E0, 0x07C802, 0x07F978, 0x07F99A,
+        0x07FA66,
+    };
+    struct More {
+        const uint32_t *first;
+        size_t count;
+    };
+    constexpr More kMore[] = {{kMore0, std::size(kMore0)}, {kMore1, std::size(kMore1)}, {kMore2, std::size(kMore2)},
+                              {kMore3, std::size(kMore3)}, {kMore4, std::size(kMore4)}};
+
+    uint16_t Word(uint32_t address) {
+        const uint8_t *at = Program(address);
+        return at ? static_cast<uint16_t>(at[0] << 8 | at[1]) : 0;
+    }
+    uint32_t Long(uint32_t address) {
+        return static_cast<uint32_t>(Word(address)) << 16 | Word(address + 2);
+    }
+    uint32_t Table(int character) {
+        return Long(kTables + 4 * static_cast<uint32_t>(character));
+    }
+
+    // A frame (as 00247C takes it): its picture (a long; the six bytes before it go to the record's +6C), a long for
+    // the record's +30, and a word, its time, whose top bit says a long follows: the frame after it (else the next ten
+    // bytes on). A time of 7FFF holds the frame for good (the move's own code goes on from it). A long whose top bit is
+    // set has 0024BE call the move's own routine (+64) as the frame is reached, which goes on from there: for the
+    // viewer the animation ends with that frame. A picture starts with its kind, a multiple of 4 from 4 to 24 (from the
+    // animations made-up play started): what follows an animation's last frame is not one.
+    constexpr uint32_t kProgramEnd = 0x100000, kFramesFrom = 0x060000;
+    constexpr int kHeld = 0x7FFF;
+    bool InFrames(uint32_t address) {
+        return !(address & 1) && address >= kFramesFrom && address + 14 <= kProgramEnd;
+    }
+    bool Picture(uint32_t address) {
+        return InFrames(address) && !(Program(address)[0] & 3) && Program(address)[0] >= 4 && Program(address)[0] <= 0x24;
+    }
+    // (a frame's time is a few frames, under 0x100, or kHeld: what follows an animation's end has others)
+    bool IsFrame(uint32_t frame) {
+        const int time = InFrames(frame) ? Word(frame + 8) & 0x7FFF : 0;
+        if (!InFrames(frame) || !Picture(Long(frame)) || time == 0 || (time >= 0x100 && time != kHeld)) {
+            return false;
+        }
+        return !(Word(frame + 8) & 0x8000) || InFrames(Long(frame + 10));
+    }
+    int FrameTime(uint32_t frame) {
+        const int time = Word(frame + 8) & 0x7FFF;
+        return time == kHeld ? 0 : time;
+    }
+    uint32_t NextFrame(uint32_t frame) {
+        const uint16_t time = Word(frame + 8);
+        if ((time & 0x7FFF) == kHeld) {
+            return frame;
+        }
+        if (time & 0x8000) {
+            return Long(frame + 10);
+        }
+        const uint32_t next = frame + 10;
+        return Program(frame + 4)[0] & 0x80 || !IsFrame(next) ? 0 : next;
+    }
+
+    // A player's routine and its steps (+28: 02000000 standing) and its height above the ground (+0C, a long)
+    constexpr uint32_t kRoutine = 0x28, kHeight = 0x0C;
+    constexpr uint32_t kStands = 0x02000000;
+
+    // A frame put in player 1's record as 00247C would (+12 its picture, +6C the six bytes before it, +30, +2C the
+    // frame after it, +34 its time), the time kept high so that the game's own stepping (002470) never comes round (0:
+    // back to standing, the first animation of the character's table, at its own time)
+    void ShowFrame(uint32_t frame) {
+        const uint32_t p = Player(0);
+        const bool standing = frame == 0;
+        if (standing) {
+            frame = Long(Table(beat::ViewedCharacter()));
+        }
+        if (!standing) {
+            // (the player kept standing on the ground, its routine's state as when it stands: a frame of a jump has the
+            // routine take the player up and down and land, and a frame put on its landing's state crashes the game)
+            SetRam32(p + kRoutine, kStands);
+            SetRam32(p + kHeight, 0);
+        }
+        const uint32_t picture = Long(frame);
+        SetRam32(p + 0x12, picture);
+        SetRam16(p + 0x6C, Word(picture - 2));
+        SetRam32(p + 0x6E, Long(picture - 6));
+        // (+30 is the move's: what it does on the frame, hits and the like, and its top bit has 0024BE call what the move
+        // put at +64. The viewer runs no move, and the picture is +12's and +6C's alone.)
+        SetRam32(p + 0x30, 0);
+        SetRam32(p + 0x2C, NextFrame(frame));
+        SetRam16(p + 0x34, static_cast<uint16_t>(standing ? std::max(FrameTime(frame), 1) : 0x7FFF));
     }
 } // namespace
 
@@ -303,6 +440,33 @@ void DescribeViewer(beat::Description &d) {
     };
     d.view = View;
     d.viewLayers = 0xD; // (the panel's screen left out, as in the other CPS-1 games)
+    for (const char *character : kCharacters) {
+        d.characters.push_back(character);
+    }
+    // (A: the character's table, the game's numbers from -10 on; B: the rest)
+    d.animations = [](int character, std::vector<std::vector<uint32_t>> &lists) {
+        std::vector<uint32_t> table;
+        for (int n = -kBefore; n < kAfter; n++) {
+            const uint32_t first = Long(Table(character) + 4 * static_cast<uint32_t>(n));
+            if (IsFrame(first)) {
+                table.push_back(first);
+            }
+        }
+        lists.push_back(std::move(table));
+        const More &more = kMore[character];
+        lists.emplace_back(more.first, more.first + more.count);
+    };
+    d.frameTime = FrameTime;
+    d.nextFrame = NextFrame;
+    d.isFrame = IsFrame;
+    d.showFrame = ShowFrame;
+    d.characterObject = [](uint32_t, uint16_t attributes) { return (attributes & 0x1F) == kColours[beat::ViewedCharacter()]; };
+    // (the camera's place across is the picture's left edge; the feet are found from the picture)
+    d.standing = [](int &x, int &y) {
+        x = static_cast<int16_t>(Ram16(Player(0) + 4) - Ram16(kCameraX));
+        y = -1;
+    };
+    d.centre = [] { SetRam16(Player(0) + 4, static_cast<uint16_t>(Ram16(kCameraX) + Video::kWidth / 2)); };
 }
 
 } // namespace cps2recomp

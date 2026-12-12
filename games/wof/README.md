@@ -56,6 +56,9 @@ about a second. No key is in this repository.
   - **Stage viewer**: each round's scenery with nobody on it, only the stage and its music, scrolled with the stick or
     by itself (slow, medium, fast), or every round in turn: all nine rounds and each place they go on to (round 7's
     three ships and the hold, rounds 8 and 9 after their first fights), the two bonus rounds and the last fight.
+  - **Model viewer**: Portor, Kassar, Subutai, Kadan or Abaka by themselves, on a scene or on white or black, from a
+    quarter of their size to 25 times, moved with your controls or going through any of their animations, in slow
+    motion if you like.
 - **Custom soundtrack**: your own music files in place of the board's music ([how](../../docs/SOUNDTRACK.md));
   the game names its pieces in `songs.txt` (each round's, the bonus rounds', the story's scenes).
 - **The ranking is kept** from one play to the next (Game page, Keep the ranking), as in the collection's other games.
@@ -71,6 +74,8 @@ about a second. No key is in this repository.
   beside the launcher in [portable mode](../../docs/LAUNCHER.md#portable-mode).
 
 ![The stage viewer: round 3 by night, with nobody on it](../../docs/screenshots/wof/stage-viewer.png)
+
+![The model viewer: Kadan at twice his size, in round 2's forest](../../docs/screenshots/wof/model-viewer.png)
 
 ## What you need
 
