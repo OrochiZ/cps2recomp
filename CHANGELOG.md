@@ -1,7 +1,34 @@
 # Changelog
 
-## Unreleased
+## 2.6.0
 
+**Armored Warriors, Final Fight Anniversary Edition and Super Puzzle Fighter II X', four players in Alien vs. Predator
+and Cadillacs and Dinosaurs, and high scores that are kept.** Two new games join the collection, with KScl's X' as a mod
+of Super Puzzle Fighter II Turbo. Every game but Ring of Destruction keeps its ranking from one play to the next, and the
+menu's Free play is the board's own. Online, two players who invite each other at the same moment now connect, a first-to
+set is kept as one replay with its score, and the waiting room shows everyone's ping. **Online, both players need this
+version.**
+
+- **Armored Warriors** (beta: `games/armwar`, ROM set `armwar`, Europe 941024): Capcom's mech beat-'em-up, for up to
+  three players. The Board page has the board's settings (players and coin chutes, difficulty, extend, lives,
+  continue, demo sound); free play, straight to the title, a stage to start at, attract mode, score attack, the stage
+  and model viewers, infinite health, lives and time, and the music named for a custom soundtrack. Four players, apart: the
+  program has a fourth that none of the board's settings switch on, and the port switches it on and fills in what it
+  lacks (the enemies' choice of whom to go for, the scenes' places to walk to, the bonus counts, the ending, and every
+  panel and line of the screen laid out in four columns).
+- **Final Fight Anniversary Edition** (`games/ffightae`, set `ffightae_cps2`): Arcade Atavism's CPS-2 remake of Final
+  Fight ([patreon.com/arcade_atavism](https://www.patreon.com/arcade_atavism)), made by its installer from the player's
+  own `ffight` and `sfa3` sets. Three players, QSound, AE's settings screen; the port adds Final Fight's free play,
+  straight to the title, a stage to start at, attract mode show selection, score attack, the stage viewer, the Board
+  page (its settings over the EEPROM's), cheats, side art and a named custom soundtrack. The toolkit reads a "phoenix"
+  key as no cipher, and `board = cps2 output_mirror` gives the object registers at FFFFF0 as well as 400000, as AE
+  writes them.
+- **Super Puzzle Fighter II X'** (by KScl, v1): the X' balance of Super Puzzle Fighter II Turbo HD Remix on the arcade
+  game. The launcher lists it as a mod of Super Puzzle Fighter II Turbo. It has new drop patterns for five characters,
+  other attack strengths for Chun-Li, Devilot and Akuma, and a diamond that always sends 80%. You can choose Devilot,
+  Akuma and Dan on the character select without a code. To make the set, apply the patch's IPS files to your own
+  `spf2t` set. Then show the launcher the zip. With this set, the port's rewrites of the attack, the pair's landing and
+  the character select follow the patch. Training mode, the attack readout and the cheats work in X'.
 - **Online sets kept whole, with their score**: an online first-to set (FT3, FT5, FT10) is now one replay from its
   first round to the last, instead of a file for each stretch of play, and its replay shows the set's score along the
   top as online play does (names, FT5, the score as it stood at that moment). The Replays tab and the launcher's Tools
@@ -27,19 +54,11 @@
 - **Online: the spectators are counted** at the top right for the players while anyone watches.
 - **Online: widescreen only when both players have it on**; otherwise the match is 4:3, and the chat says why.
   **Online, both players need this version.**
-
 - **The ranking is kept** (Game page, Keep the ranking: on in Enhanced, off in Pure): every game's high score table,
   which the board makes anew at each power on, is now kept from one play to the next (`scores.bin` in the game's saves
   folder) and shows in the attract and the name entry as you left it. A score made with a cheat on, in a training
   session or in one of the menu's modes (Score attack aside), online, or in a replay is not kept. Every game but Ring of
   Destruction.
-- **Final Fight Anniversary Edition** (`games/ffightae`, set `ffightae_cps2`): Arcade Atavism's CPS-2 remake of Final
-  Fight ([patreon.com/arcade_atavism](https://www.patreon.com/arcade_atavism)), made by its installer from the player's
-  own `ffight` and `sfa3` sets. Three players, QSound, AE's settings screen; the port adds Final Fight's free play,
-  straight to the title, a stage to start at, attract mode show selection, score attack, the stage viewer, the Board
-  page (its settings over the EEPROM's), cheats, side art and a named custom soundtrack. The toolkit reads a "phoenix"
-  key as no cipher, and `board = cps2 output_mirror` gives the object registers at FFFFF0 as well as 400000, as AE
-  writes them.
 - **Online: every waiting room player's ping** (asked on Discord): each player in the waiting room shows "Ping ~38 ms"
   beside their flag, the same guess as for a hosted match, so you can pick whom to invite.
 - **Free play is the board's own** (issue #712): the menu's Free play now sets the board's own free play, the coin mode
@@ -56,6 +75,18 @@
   Savior 2 Arrange rc6, Vampire Savior's English Restoration rc3, and Vampire Hunter 2's and Vampire Savior 2's English
   Translation rc4, the versions the kits make now. Their program ROMs' checksums and the instructions they change are
   updated (only the program changed); the sets of the releases before are no longer played.
+- **Full gauge in every fighting game with a super meter** (Cheats page, for either player): before, only the Alpha 2,
+  Alpha 3 and Vampire Savior games had it.
+- **Zoom shortcuts** (Display page, on in Enhanced, off in Pure; issue #711): switched off, L3 and Left Shift no longer
+  zoom or move the picture, and every button reaches the game while L3 is held.
+- **The speedrun timer** has a page of its own under Display. F4 and Shift+F4 work as before.
+- **The menu**: long names scroll on the row you are on, long descriptions scroll with a bar, and the Training and
+  Cheats tabs begin with Reset all.
+- **The launcher**: the library's tiles are laid out anew (versions and mods as badges, the favorite star a button, the
+  game's series under its name), the top bar marks its tab once, and clicking a game you share with another player in
+  the waiting room selects it for Invite.
+- **Free play with a new settings memory**: a blank (0xFF) coin setting is no longer taken as the one to go back to when
+  free play is switched off. It showed with sets whose default settings are free play, like X'.
 
 ## 2.5.0
 
@@ -75,14 +106,6 @@ launcher reads ROM sets kept as .rar and in folders inside the chosen one. **Onl
   The toolkit now plays its 1 MB CPS+ sound program.
 - **Mars Matrix: the enemies' hit boxes**: the bodies of the enemies that hurt on touch as boxes, those a ship flies
   through as light blue dots, and the point of every enemy shot, on the Cheats page beside the ship's true hit box.
-- **Super Puzzle Fighter II X'** (by KScl, v1): the X' balance of Super Puzzle Fighter II Turbo HD Remix on the arcade
-  game. The launcher lists it as a mod of Super Puzzle Fighter II Turbo. It has new drop patterns for five characters,
-  other attack strengths for Chun-Li, Devilot and Akuma, and a diamond that always sends 80%. You can choose Devilot,
-  Akuma and Dan on the character select without a code. To make the set, apply the patch's IPS files to your own
-  `spf2t` set. Then show the launcher the zip. With this set, the port's rewrites of the attack, the pair's landing and
-  the character select follow the patch. Training mode, the attack readout and the cheats work in X'.
-- **Free play with a new settings memory**: a blank (0xFF) coin setting is no longer taken as the one to go back to when
-  free play is switched off. It showed with sets whose default settings are free play, like X'.
 - **Mars Matrix** (Takumi, 2000): a new game, the USA set `mmatrix` (and the Asian and Japanese ones). Free play,
   straight to the title, start at stage, invincibility and infinite ships, the Board page, and the shoot-'em-ups'
   training mode (with the ship's true hit box), score attack, caravan, boss rush, stage viewer and attract mode.
@@ -94,13 +117,6 @@ launcher reads ROM sets kept as .rar and in folders inside the chosen one. **Onl
   the others and says why, since a second hosted match could never be reached. To play while you wait, host one game
   with Arcade while waiting on. A game started to host beside another now stops with a clear message instead of
   hosting a match nobody can join.
-- **Armored Warriors** (beta: `games/armwar`, ROM set `armwar`, Europe 941024): Capcom's mech beat-'em-up, for up to
-  three players. The Board page has the board's settings (players and coin chutes, difficulty, extend, lives,
-  continue, demo sound); free play, straight to the title, a stage to start at, attract mode, score attack, the stage
-  and model viewers, infinite health, lives and time, and the music named for a custom soundtrack. Four players, apart: the
-  program has a fourth that none of the board's settings switch on, and the port switches it on and fills in what it
-  lacks (the enemies' choice of whom to go for, the scenes' places to walk to, the bonus counts, the ending, and every
-  panel and line of the screen laid out in four columns).
 - **Japanese win pose** in Marvel vs. Capcom (Game page): Morrigan's and Lilith's win pose with the other let down tied
   up, which only Japanese boards show, in any region's set: with its button held as the round is won, or one time in
   four with none. Off by default, as the set's own region has it.
