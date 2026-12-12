@@ -1,0 +1,244 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
+//
+// Warriors of Fate: a fourth player (the Board page's Players, "Four, one chute" or "Four, a chute each"), as
+// Cadillacs and Dinosaurs has one (games/dino/src/four.cpp). The game is made for three: three player records of 0xE0
+// from FFBE1C, three task records of 0x80 that run their joining, choosing and playing (A5-378, -2F8, -278: 00BE24),
+// three coin chutes, and most of what it does for each player written out once for each, by name, or a table of
+// three by the record's place (+22). The board reads a fourth player's stick, buttons, coin and Start all the same
+// (F1C002, as the third's at F1C000), so what is missing is all in the program. four.h has where the fourth's own are.
+//
+// With three players or two none of this does anything: the game runs as the board does.
+#include "four.h"
+
+namespace cps2recomp {
+
+namespace {
+    using namespace wof;
+    using namespace four;
+
+    // --- Its place in memory. The last pool of objects (FFF03C, 0x14 entries of 0xC0) is cleared (0198A2), its free
+    // list made (0199CC: from its first entry up, so the last given out first) and its entries looked through (0270B0,
+    // 04E3F0) from its third entry on while four play is on: the first two are the fourth's.
+    bool PoolClear(M68K &c) { // 0198AA (bra, A0 the pool, D7 its longs less one)
+        if (g_four && c.a[0] == kPool) {
+            c.a[0] += kKept;
+            c.d[7] -= kKept / 4;
+        }
+        return false;
+    }
+    bool PoolList(M68K &c) { // 0199DC (bsr $199EA, A0 the pool, D7 its entries less one)
+        if (g_four && c.a[0] == kPool) {
+            c.a[0] += kKept;
+            c.d[7] -= kKept / kPoolEntry;
+        }
+        return false;
+    }
+    template <int kReg, int kCount, uint32_t kLoop> bool PoolLook(M68K &c) { // 0270B4, 04E3F4 (the count's move)
+        if (!g_four) {
+            return false;
+        }
+        c.a[kReg] += kKept;
+        SetLow16(c.d[kCount], static_cast<uint16_t>(0x13 - kKept / kPoolEntry));
+        c.pc = kLoop;
+        c.cycles += 8;
+        return true;
+    }
+    // 019744 clears the game's memory (0198DC), each record's +20-23 (the character and the place) kept: the fourth's
+    // too
+    bool KeepFour(M68K &) { // 019758 (bsr $198DC)
+        if (g_four) {
+            SetRam32(kKeep4, Ram32(kFourth + 0x20));
+        }
+        return false;
+    }
+    bool KeptFour(M68K &) { // 01975C
+        if (g_four) {
+            SetRam32(kFourth + 0x20, Ram32(kKeep4));
+        }
+        return false;
+    }
+    // 0197A0 gives each record its place (+22) and its place times 4 (+7C): the fourth's 3 and 0C
+    bool PlaceFour(M68K &) { // 0197C4 (rts)
+        if (g_four) {
+            SetRam16(kFourth + 0x7C, 0x0C);
+            SetRam16(kFourth + kPlace, 3);
+        }
+        return false;
+    }
+
+    // --- The controls. 000664 reads the board's (the first two's from 800000, the third's from F1C000 into A5-1C78,
+    // each with the three frames before's after it, and the Start buttons into A5-1C82, the third's bit 2). The
+    // fourth's too, its Start bit 3 (which is 800018's bit 7 else: no code reads it but for the fourth's place).
+    bool ReadFour(M68K &c) { // 0006DC (rts)
+        if (!g_four) {
+            return false;
+        }
+        const uint8_t pressed = static_cast<uint8_t>(~c.Read(0xF1C003, 0));
+        SetRam32(kIn4, (Ram32(kIn4) >> 8) | (static_cast<uint32_t>(pressed) << 24));
+        SetRam8(kStarts, static_cast<uint8_t>((Ram8(kStarts) & ~8) | (pressed & 0x80 ? 8 : 0)));
+        return false;
+    }
+    // 0012CA: the place whose Start was just pressed (1-3, 0 none): 4 for the fourth's
+    bool StartFour(M68K &c) { // 0012F2 (rts)
+        if (g_four && (c.d[0] & 0xFFFF) == 0 && (c.d[1] & 8) != 0) {
+            SetLow16(c.d[0], 4);
+        }
+        return false;
+    }
+
+    // --- Its coin chute. 00728E makes each chute's last four frames of its coin (+0, 0072E0) and counts its coins
+    // (007348, A0 the chute, A1 the one its credits go to: each its own, or the first's with one chute). The fourth's
+    // after the third's, its coins and credits as the third's are set up (+4, +5).
+    bool ChuteFour(M68K &c) { // 0072BA, 0072DA (bsr $73CC, after the three's)
+        if (!g_four) {
+            return false;
+        }
+        const uint32_t in = Ram32(kIn4);
+        uint16_t bits = 0;
+        for (int f = 3; f >= 0; f--) { // (the oldest first, as 0072E0 makes them)
+            bits = static_cast<uint16_t>((bits << 1) | ((in >> (24 - 8 * f) >> 6) & 1));
+        }
+        SetRam16(kChute4, bits);
+        SetRam16(kChute4 + 4, Ram16(kChute + 2 * kChuteSize + 4));
+        const bool each = Ram8(kChuteEach) != 0;
+        CallKeeping(c, 0x007348, [&] {
+            c.a[0] = kChute4;
+            c.a[1] = each ? kChute4 : kChute;
+        });
+        return false;
+    }
+
+    // --- The players' task (00B86E): it clears the three task records and gives each its place and its chute's
+    // credits (+78), then each frame runs each one's (00BE24, A6 the task, A0 the player's record), the third's when
+    // three play. The fourth's after it.
+    bool TaskMadeFour(M68K &) { // 00B8A8 (the places given)
+        if (!g_four) {
+            return false;
+        }
+        for (uint32_t i = 0; i < kTaskSize; i += 4) {
+            SetRam32(kTask4 + i, 0);
+        }
+        SetRam16(kTask4 + kTaskPlace, 3);
+        SetRam32(kTask4 + kTaskChute, Ram8(kChuteEach) ? kChute4 + 8 : kChute + 8);
+        return false;
+    }
+    bool TaskFour(M68K &c) { // 00B916 (after the third's)
+        if (!g_four || Ram8(kVars - 0x58) != 0) {
+            return false;
+        }
+        CallKeeping(c, 0x00BE24, [&] {
+            c.a[6] = kTask4;
+            c.a[0] = kFourth;
+        });
+        return false;
+    }
+    // Its words (where to press Start, insert a coin, and so on: 000A58 and 00096E by a number made from the place)
+    // are left out for now: the game's numbers for the fourth's place are other words.
+    bool TextFour(M68K &c) { // 000A58, 00096E
+        if (!g_four || !IsTask4(c.a[6])) {
+            return false;
+        }
+        Return(c);
+        return true;
+    }
+
+    // --- 002112 starts the record of each place in the game (A5-3E): the fourth's too
+    bool StartRecordsFour(M68K &c) { // 002156 (movea.l (a7)+,a0)
+        if (FourthIn()) {
+            CallKeeping(c, 0x00301E, [&] {
+                c.a[0] = kFourth;
+                SetRam16(kFourth, 0x101);
+            });
+        }
+        return false;
+    }
+
+    // --- The masks of who plays (A5-3E, -1C59, -1C58) have the fourth's bit 3 as the task's code sets it (bset by the
+    // place), and keep it: what looks at them a bit at a time sees the fourth. Where the game takes a mask whole for a
+    // table's index (of eight: where the players stand, how hard the game is, a jump by who plays) it is given the three's
+    // bits alone, a table of the game's own each; the fourth's own are made where they are needed.
+    template <int kReg> bool ThreeBits(M68K &c) { // the instruction after the mask's move.b into the register
+        if (g_four) {
+            c.d[kReg] &= ~8u;
+        }
+        return false;
+    }
+    template <int kReg> bool AddThreeBits(M68K &c) { // add.b -0x3E(a5),dN
+        if (!g_four) {
+            return false;
+        }
+        SetLow8(c.d[kReg], static_cast<uint8_t>(c.d[kReg] + (Ram8(kMaskIn) & 7)));
+        c.pc += 4;
+        c.cycles += 12;
+        return true;
+    }
+    // 00B2D2: the three all taking part (cmpi.b #$7,-0x1C59(a5))
+    bool AllThreeFour(M68K &c) {
+        if (!g_four) {
+            return false;
+        }
+        c.flagZ = (Ram8(kMaskPart) & 7) == 7;
+        c.pc = 0x00B2D8;
+        c.cycles += 16;
+        return true;
+    }
+} // namespace
+
+void SetFourPlayers(bool on) {
+    four::g_four = on;
+}
+
+void RegisterFour() {
+    AddHook(HookAt(0x0198AA), "PoolClear", PoolClear);
+    AddHook(HookAt(0x0199DC), "PoolList", PoolList);
+    AddHook(HookAt(0x0270B4), "PoolLookScan", PoolLook<4, 5, 0x0270B6>);
+    AddHook(HookAt(0x04E3F4), "PoolLookRun", PoolLook<0, 7, 0x04E3F8>);
+    AddHook(HookAt(0x019758), "KeepFour", KeepFour);
+    AddHook(HookAt(0x01975C), "KeptFour", KeptFour);
+    AddHook(HookAt(0x0197C4), "PlaceFour", PlaceFour);
+    AddHook(HookAt(0x0006DC), "ReadFour", ReadFour);
+    AddHook(HookAt(0x0012F2), "StartFour", StartFour);
+    AddHook(HookAt(0x0072BA), "ChuteFour", ChuteFour);
+    AddHook(HookAt(0x0072DA), "ChuteFour", ChuteFour);
+    AddHook(HookAt(0x00B8A8), "TaskMadeFour", TaskMadeFour);
+    AddHook(HookAt(0x00B916), "TaskFour", TaskFour);
+    AddHook(HookAt(0x000A58), "TextFour", TextFour);
+    AddHook(HookAt(0x00096E), "TextFour", TextFour);
+    AddHook(HookAt(0x002156), "StartRecordsFour", StartRecordsFour);
+    // (each: the place after a mask's move.b into a register, used as an index)
+    AddHook(HookAt(0x0038A2), "ThreeBits", ThreeBits<1>);
+    AddHook(HookAt(0x00AE28), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x00B828), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x00D93A), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x00D986), "ThreeBits", ThreeBits<5>);
+    AddHook(HookAt(0x00DA1C), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x00DA5A), "ThreeBits", ThreeBits<4>);
+    AddHook(HookAt(0x00DD18), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x00E1B4), "ThreeBits", ThreeBits<1>);
+    AddHook(HookAt(0x012874), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x012BE0), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x01428C), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x0143EA), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x0145F6), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x01474C), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x01490C), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x014A8C), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x014B1E), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x0152A6), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x01532E), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x015BA0), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x015D6E), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x016182), "ThreeBits", ThreeBits<1>);
+    AddHook(HookAt(0x016BAA), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x017E20), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x0183B0), "ThreeBits", ThreeBits<0>);
+    AddHook(HookAt(0x021DEC), "ThreeBits", ThreeBits<6>);
+    AddHook(HookAt(0x04B082), "ThreeBits", ThreeBits<1>);
+    AddHook(HookAt(0x015222), "AddThreeBits", AddThreeBits<1>);
+    AddHook(HookAt(0x01584C), "AddThreeBits", AddThreeBits<1>);
+    AddHook(HookAt(0x019C86), "AddThreeBits", AddThreeBits<0>);
+    AddHook(HookAt(0x00B2D2), "AllThreeFour", AllThreeFour);
+}
+
+} // namespace cps2recomp

@@ -17,10 +17,13 @@
 
 namespace cps2recomp {
 
+void SetFourPlayers(bool on); // four.cpp
+
 namespace {
     using namespace wof;
 
     constexpr const char *kPage = "Board";
+    constexpr int kFourOneChute = 4; // (the Players choices: "Four, one chute", then "Four, a chute each")
     struct Field {
         const char *name;
         uint32_t variable;
@@ -42,11 +45,16 @@ namespace {
             return 0;
         }
         const int choice = FeatureValue(field.name);
+        // (four, the port's own: three's settings, and a fourth: four.cpp)
+        if (field.variable == kSetPlayers && choice >= kFourOneChute) {
+            return choice == kFourOneChute ? 1 : 0;
+        }
         return choice > 0 ? choice - 1 : -1;
     }
 
     bool PutChoices() {
         bool chosen = false;
+        SetFourPlayers(FeatureValue("board_player_mode") >= kFourOneChute);
         for (const Field &field : kFields) {
             const int value = Wanted(field);
             if (value >= 0) {
@@ -105,8 +113,8 @@ void RegisterBoard() {
     constexpr const char *kAsSet = "As the board is set";
     game.features.push_back({"board_player_mode", kPage, "Players",
                              "How many can play at once, and whether they share one coin chute or have one each. A new board: "
-                             "three, a chute each.",
-                             0, {kAsSet, "Three, a chute each", "Three, one chute", "Two, one chute"}});
+                             "three, a chute each. Four is the port's own: the game was made for three.",
+                             0, {kAsSet, "Three, a chute each", "Three, one chute", "Two, one chute", "Four, one chute", "Four, a chute each"}});
     game.features.push_back({"board_difficulty", kPage, "Difficulty", "How hard the game is. A new board: 3, normal.", 0,
                              {kAsSet, "0, extra easy", "1, very easy", "2, easy", "3, normal", "4, hard", "5, very hard",
                               "6, extra hard", "7, hardest"}});

@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
+//
+// Warriors of Fate's fourth player (four.cpp has how it is made): what its sources share.
+#pragma once
+
+#include "hook_calls.h"
+#include "wof.h"
+
+namespace cps2recomp::wof::four {
+
+// Whether four play (the Board page's Players), set before every frame (board.cpp)
+inline bool g_four = false;
+
+// The fourth record (0xE0, as the three's from FFBE1C): the first two entries of the last pool of objects (FFF03C,
+// 0x14 of 0xC0; its free list is made from its first entry up, so they are the last the game would give out), kept out
+// of the pool while four play is on. After it, to FFF1BB, what the fourth has of its own for a game (cleared with the
+// game's memory, 0198DC, as the three's records are).
+constexpr uint32_t kPool = 0xFFF03C, kPoolEntry = 0xC0;
+constexpr uint32_t kKept = 2 * kPoolEntry; // (the pool's bytes kept out)
+constexpr uint32_t kFourth = kPool;
+constexpr uint32_t kGame4 = kFourth + kPlayerSize; // (0xA0)
+
+// FFFF3C-FFFFFF: past everything the game uses (0198DC clears to FFFF3B; no code names it, and dumps of the attract
+// mode and of three playing every part have it all 0): what the fourth has of its own that outlives a game
+constexpr uint32_t kSpare = 0xFFFF3C;
+// Its controls as the board gives them (F1C002's low byte, pressed as 1: the stick and buttons in bits 0-5, the coin 6,
+// Start 7), this frame's and the three before's (as A5-1C78 to -1C75 are the third's: this frame's first)
+constexpr uint32_t kIn4 = kSpare + 0x00;
+constexpr uint32_t kChute4 = kSpare + 0x04; // its coin chute (16 bytes, as A5-1D12, -1D02, -1CF2)
+constexpr uint32_t kTask4 = kSpare + 0x14;  // its player's task record (0x80, as A5-378, -2F8, -278)
+constexpr uint32_t kCalled = kSpare + 0x94; // a byte for each place a hook runs the game's code for it (RunFor4)
+constexpr uint32_t kOwn = kSpare + 0xA4;    // (to FFFFFF: 0x1C bytes)
+constexpr uint32_t kKeep4 = kOwn + 0x00;    // its record's +20-23 kept as 019744 clears the game's memory
+
+constexpr uint32_t kTask = kVars - 0x378, kTaskSize = 0x80; // (the three's task records)
+constexpr uint32_t kTaskPlace = 0x20, kTaskState = 0x28, kTaskChute = 0x78;
+constexpr uint32_t kPlace = 0x22; // (a player record's word: 0, 1, 2)
+
+// The masks of who plays, a bit by place: in the game (A5-3E), taking part (A5-1C59), started (A5-1C58)
+constexpr uint32_t kMaskIn = kVars - 0x3E, kMaskPart = kVars - 0x1C59, kMaskStarted = kVars - 0x1C58;
+// The Start buttons (A5-1C82: this frame's, a bit by place; -1C81 the frame before's)
+constexpr uint32_t kStarts = kVars - 0x1C82;
+
+inline bool IsFourth(uint32_t a) {
+    return (a & 0xFFFFFF) == kFourth;
+}
+inline bool IsTask4(uint32_t a) {
+    return (a & 0xFFFFFF) == kTask4;
+}
+inline bool FourthIn() {
+    return g_four && (Ram8(kMaskIn) & 8) != 0;
+}
+// The four records
+inline uint32_t Record(int n) {
+    return n < 3 ? Player(n) : kFourth;
+}
+
+// The game's code run for the fourth as a bsr would run it (hook_calls.h's RunAsBsr), the byte kCalled + n saying it
+// is back
+inline bool RunFor4(M68K &c, uint32_t n, uint32_t routine) {
+    return RunAsBsr(c, kCalled + n, routine);
+}
+
+} // namespace cps2recomp::wof::four

@@ -24,6 +24,7 @@ void ModesState(Archive &ar);
 int ViewerStage(); // viewer.cpp
 void ViewerState(Archive &ar);
 void RegisterWide(); // widescreen.cpp
+void RegisterFour(); // four.cpp
 void WideFrame(Machine &machine);
 
 namespace {
@@ -161,6 +162,7 @@ void RegisterGame() {
     AddHook(HookAt(kGameBegins), "GameBegins", GameBegins);
     RegisterModes();
     RegisterWide();
+    RegisterFour();
     game.beforeFrame = BeforeFrame;
     game.frame = Frame;
     game.state = State;
