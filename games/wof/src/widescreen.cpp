@@ -149,7 +149,8 @@ namespace {
         return std::min(n, kSide);
     }
 
-    // Columns to move the picture right (left if less than 0)
+    // Columns to move the picture's contents left, showing more of the stage's right (right if less than 0): the scroll
+    // screens' wide.scroll and the objects' wide.object say it so
     int Shift(const Machine &m) {
         const int camera = static_cast<int16_t>(Ram16(kCameraX));
         const int left = std::max(HoleSide(m, false), std::clamp(kSide - camera, 0, kSide));
@@ -166,11 +167,36 @@ namespace {
         if (x >= 0 && x <= 0x1C0) {
             return false; // (written as it is)
         }
-        const int at = x + g_shift;
+        const int at = x - g_shift; // (the picture moves the objects left by the shift: Video::DrawObjectsCps1)
         if (at + 15 < 0 || at > Video::kFirstColumn + Video::kWidth + kSide - 1) {
             return false;
         }
         cpu.pc += 2; // (past the short bhi)
+        return true;
+    }
+
+    // The characters' writer (05D950 on) draws them in blocks of pieces, each block's column in d0 and its right end
+    // (its column and its width) in d5, and has its own tests: a block from 1C0 on is left out (05D976, the character
+    // facing right; 05D9FE, left), and one whose right end is left of 30 (05D998; 05DA06). At each test's branch, a
+    // block that, moved by the shift, is in the picture is written (on to where it would be: `to`).
+    bool Shown(int left, int right) {
+        return FeatureOn("widescreen") && StageShown() && right - g_shift > 0 &&
+               left - g_shift <= Video::kFirstColumn + Video::kWidth + kSide - 1;
+    }
+    template <uint32_t kTo> bool BlockRight(M68K &cpu) {
+        const int x = static_cast<int16_t>(cpu.d[0]);
+        if (x < 0x1C0 || !Shown(x, x + 16)) {
+            return false;
+        }
+        cpu.pc = kTo;
+        return true;
+    }
+    template <uint32_t kTo> bool BlockLeft(M68K &cpu) {
+        const int right = static_cast<int16_t>(cpu.d[5]), x = static_cast<int16_t>(cpu.d[0]);
+        if (right >= 0x30 || !Shown(x, right)) {
+            return false;
+        }
+        cpu.pc = kTo;
         return true;
     }
 } // namespace
@@ -205,6 +231,12 @@ void RegisterWide() {
                               HookAt(0x05DABE), HookAt(0x05DAF0), HookAt(0x05DB08)}) {
         AddHook(at, "WideObjectEdge", Admit);
     }
+    // (at each branch: blt to 05D988 taken draws; bge to 05DA0C taken skips, so on at 05DA04; bpl to 05D9AA and 05DA18
+    // taken draw)
+    AddHook(HookAt(0x05D97A), "WideBlockRight", BlockRight<0x05D988>);
+    AddHook(HookAt(0x05DA02), "WideBlockRightFlipped", BlockRight<0x05DA04>);
+    AddHook(HookAt(0x05D99C), "WideBlockLeft", BlockLeft<0x05D9AA>);
+    AddHook(HookAt(0x05DA0A), "WideBlockLeftFlipped", BlockLeft<0x05DA18>);
 }
 
 } // namespace cps2recomp

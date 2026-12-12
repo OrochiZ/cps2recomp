@@ -138,6 +138,10 @@ A5 is FF8000.
     (05D896 on) drops each 16-pixel piece past the board's last column, 1C0, or left of the raster's first (an unsigned
     compare). Hooks on its eight `bhi`s (05D89A ... 05DB08) let through the pieces that fall in the picture; they only
     add entries to the object list in video memory, and the count of free entries goes down for a piece either way.
+    The characters' writer (05D950 on) draws blocks of pieces and has its own tests, a block from 1C0 on (05D976,
+    05D9FE) or one whose right end is left of 30 (05D998, 05DA06): hooked the same way. A piece is in the picture by its
+    column less the shift (the picture moves the objects left by it: Video::DrawObjectsCps1); taken the other way, the
+    tests let nothing through where the picture was shifted (round 2's left end: an enemy's arm cut off).
   - *The near scroll screen* (16-pixel tiles): its record's painter (018CB2) paints a column 200 ahead of the camera
     going right and only 20 behind going left, so a round played from right to left (round 6) has columns in its left
     side that the map kept from long before. The added columns' tiles are taken from the stage's layout as the painter
