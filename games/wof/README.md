@@ -6,7 +6,7 @@
 
 An unofficial native PC port of the arcade game *Warriors of Fate* (Capcom, 1992, CPS-1 board with QSound) for macOS,
 Linux (Steam Deck included) and Windows, made by static recompilation: a beat-'em-up for up to three players, with free
-play, a round to start at, a score attack, a viewer for its stages, the board's own settings and cheats.
+play, widescreen, a round to start at, a score attack, a viewer for its stages, the board's own settings and cheats.
 
 > **Beta.** The game plays from each of its rounds, with one player and with three, and its code is checked
 > instruction by instruction, but it has not been played through to its ending yet, and has been played on few machines
@@ -42,6 +42,8 @@ about a second. No key is in this repository.
   speed (1/8 to 8x), pause and frame advance, the cheats, every feature, and a Reset all options row.
 - **Pure** plays exactly as the board does. **Enhanced** (the default) adds free play. Every other feature is a
   switch of its own.
+- **Widescreen**: the rounds fill 16:9, with more of the scenery and the enemies on each side. Only the picture is
+  wider; the game plays as it does in 4:3, and the bonus rounds' tallies stay 4:3.
 - **Start at stage**: a new game starts at the beginning of any of its nine rounds, the two bonus rounds, the second
   halves of rounds 3 and 5, or the last fight.
 - **Alternative modes**, at the head of the in-game menu:

@@ -23,6 +23,8 @@ void ModesFrame(Machine &machine);
 void ModesState(Archive &ar);
 int ViewerStage(); // viewer.cpp
 void ViewerState(Archive &ar);
+void RegisterWide(); // widescreen.cpp
+void WideFrame(Machine &machine);
 
 namespace {
     using namespace wof;
@@ -121,6 +123,11 @@ namespace {
         Cheats();
     }
 
+    void BeforeFrame(Machine &machine) {
+        ModesBeforeFrame(machine);
+        WideFrame(machine);
+    }
+
     void State(Archive &ar) {
         ModesState(ar);
         ViewerState(ar);
@@ -153,7 +160,8 @@ void RegisterGame() {
     AddHook(HookAt(kShowStarts), "ShowStarts", ShowStarts);
     AddHook(HookAt(kGameBegins), "GameBegins", GameBegins);
     RegisterModes();
-    game.beforeFrame = ModesBeforeFrame;
+    RegisterWide();
+    game.beforeFrame = BeforeFrame;
     game.frame = Frame;
     game.state = State;
     OwnFeatures({"start_stage"});
