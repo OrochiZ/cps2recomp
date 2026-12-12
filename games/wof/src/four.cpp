@@ -243,7 +243,7 @@ namespace {
         SetRam8(kCtl4, now);
         return false;
     }
-    bool PlayControlsClearFour(M68K &) { // 00B264, 00B45A, 00B5E8, 00B7A0 (after the three's cleared)
+    bool PlayControlsClearFour(M68K &) { // 00B264, 00B45A, 00B5E8 (after the three's cleared; 00B7A0's: four_rounds.cpp)
         if (g_four) {
             SetRam16(kCtl4, 0);
         }
@@ -336,12 +336,14 @@ void RegisterFourSelect(); // four_select.cpp
 void RegisterFourTables(); // four_tables.cpp
 void RegisterFourPanel();  // four_panel.cpp
 void RegisterFourEnemies(); // four_enemies.cpp
+void RegisterFourRounds(); // four_rounds.cpp
 
 void RegisterFour() {
     RegisterFourSelect();
     RegisterFourTables();
     RegisterFourPanel();
     RegisterFourEnemies();
+    RegisterFourRounds();
     AddHook(HookAt(0x0198AA), "PoolClear", PoolClear);
     AddHook(HookAt(0x0199DC), "PoolList", PoolList);
     AddHook(HookAt(0x0270B4), "PoolLookScan", PoolLook<4, 5, 0x0270B6>);
@@ -401,7 +403,6 @@ void RegisterFour() {
     AddHook(HookAt(0x00B264), "PlayControlsClearFour", PlayControlsClearFour);
     AddHook(HookAt(0x00B45A), "PlayControlsClearFour", PlayControlsClearFour);
     AddHook(HookAt(0x00B5E8), "PlayControlsClearFour", PlayControlsClearFour);
-    AddHook(HookAt(0x00B7A0), "PlayControlsClearFour", PlayControlsClearFour);
     AddHook(HookAt(0x019BA6), "RunFour", RunFour<false>);
     AddHook(HookAt(0x019B7C), "RunFour", RunFour<true>);
     AddHook(HookAt(0x019C30), "CountFour", CountFour);

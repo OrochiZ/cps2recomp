@@ -65,6 +65,42 @@ inline uint32_t Record(int n) {
     return n < 3 ? Player(n) : kFourth;
 }
 
+constexpr uint32_t kPastThird = kVars + 0x40BC; // (the third record's end: FFC0BC)
+
+inline bool Is(uint32_t a, uint32_t b) {
+    return (a & 0xFFFFFF) == (b & 0xFFFFFF);
+}
+
+// A loop through the three records one after another (A: the record, D: the count, at its dbra: kLoop its start):
+// the fourth's after the third's
+template <int kA, int kD, uint32_t kLoop> bool RecordsAfterFour(M68K &c) {
+    if (!g_four || !Is(c.a[kA], kPastThird) || (c.d[kD] & 0xFFFF) != 0) {
+        return false;
+    }
+    c.a[kA] = kFourth;
+    c.pc = kLoop;
+    c.cycles += 10;
+    return true;
+}
+// A loop from the third record down to the first (lea 0x3FDC(a5),aN and moveq #2,dN at kStart; kNext after them; the
+// place in dN): from the fourth's (DownFrom, at kStart), the third's after it (DownStep, at its lea -0xE0(aN),aN)
+template <int kA, int kD, uint32_t kNext> bool DownFrom(M68K &c) {
+    if (!g_four) {
+        return false;
+    }
+    c.a[kA] = kFourth;
+    SetLow16(c.d[kD], 3);
+    c.pc = kNext;
+    c.cycles += 12;
+    return true;
+}
+template <int kA> bool DownStep(M68K &c) {
+    if (g_four && IsFourth(c.a[kA])) {
+        c.a[kA] = Player(2) + kPlayerSize;
+    }
+    return false;
+}
+
 // The game's code run for the fourth as a bsr would run it (hook_calls.h's RunAsBsr), the byte kCalled + n saying it
 // is back
 inline bool RunFor4(M68K &c, uint32_t n, uint32_t routine) {

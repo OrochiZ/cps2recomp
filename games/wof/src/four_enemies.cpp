@@ -21,12 +21,6 @@ namespace {
     using namespace wof;
     using namespace four;
 
-    constexpr uint32_t kPastThird = kVars + 0x40BC; // (the third record's end: FFC0BC)
-
-    bool Is(uint32_t a, uint32_t b) {
-        return (a & 0xFFFFFF) == (b & 0xFFFFFF);
-    }
-
     // --- In turn: its count (moveq #2,dN: one more) and the third's place (lea 0x3FDC(a5),a1 and the field cleared:
     // the third's then the fourth's)
     template <int kCountReg> bool TurnCountFour(M68K &c) {
@@ -137,16 +131,6 @@ namespace {
         return false;
     }
 
-    // --- The three records one after another (A: the record, D: the count, at its dbra): the fourth's after the third's
-    template <int kA, int kD, uint32_t kLoop> bool RecordsFour(M68K &c) {
-        if (!g_four || !Is(c.a[kA], kPastThird) || (c.d[kD] & 0xFFFF) != 0) {
-            return false;
-        }
-        c.a[kA] = kFourth;
-        c.pc = kLoop;
-        c.cycles += 10;
-        return true;
-    }
     // ... from the one whose turn it is, back to the first after the last: four of them, the fourth's after the third's
     template <int kD, uint32_t kSize> bool TurnRecordsCountFour(M68K &c) { // (moveq #2,dN or move.w #2,dN)
         if (!g_four) {
@@ -191,12 +175,12 @@ void RegisterFourEnemies() {
     AddHook(HookAt(0x0040E0), "HitByFour", HitByFour);
     AddHook(HookAt(0x00559A), "InFrontFour", InFrontFour);
     AddHook(HookAt(0x005610), "AheadFour", AheadFour);
-    AddHook(HookAt(0x00843A), "RecordsFour", RecordsFour<1, 7, 0x00841C>);
-    AddHook(HookAt(0x00876E), "RecordsFour", RecordsFour<1, 7, 0x008740>);
-    AddHook(HookAt(0x008B8C), "RecordsFour", RecordsFour<1, 7, 0x008B68>);
-    AddHook(HookAt(0x0094BE), "RecordsFour", RecordsFour<1, 7, 0x009492>);
-    AddHook(HookAt(0x009A2C), "RecordsFour", RecordsFour<1, 7, 0x009A0A>);
-    AddHook(HookAt(0x009E40), "RecordsFour", RecordsFour<1, 7, 0x009E2C>);
+    AddHook(HookAt(0x00843A), "RecordsFour", RecordsAfterFour<1, 7, 0x00841C>);
+    AddHook(HookAt(0x00876E), "RecordsFour", RecordsAfterFour<1, 7, 0x008740>);
+    AddHook(HookAt(0x008B8C), "RecordsFour", RecordsAfterFour<1, 7, 0x008B68>);
+    AddHook(HookAt(0x0094BE), "RecordsFour", RecordsAfterFour<1, 7, 0x009492>);
+    AddHook(HookAt(0x009A2C), "RecordsFour", RecordsAfterFour<1, 7, 0x009A0A>);
+    AddHook(HookAt(0x009E40), "RecordsFour", RecordsAfterFour<1, 7, 0x009E2C>);
     AddHook(HookAt(0x008DC4), "TurnRecordsCountFour", TurnRecordsCountFour<7, 2>);
     AddHook(HookAt(0x008DF6), "TurnRecordsFour", TurnRecordsFour<1, 0x008E02>);
     AddHook(HookAt(0x009082), "TurnRecordsCountFour", TurnRecordsCountFour<7, 4>);
