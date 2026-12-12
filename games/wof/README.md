@@ -22,7 +22,7 @@ Fate* is a trademark of its owners.
 
 ![Three players: Portor, Kassar and Subotai in round 1](../../docs/screenshots/wof/three-players.png)
 
-![Round 5's forest, in widescreen](../../docs/screenshots/wof/widescreen.png)
+![Round 2's forest, in widescreen](../../docs/screenshots/wof/widescreen.png)
 
 ## What it is
 
