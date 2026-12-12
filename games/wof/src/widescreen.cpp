@@ -9,7 +9,7 @@
 // - Scenery: the camera's routine (0186AC) paints the scroll screens' maps 200 columns ahead of the camera on the right
 //   and 20 behind it on the left, and the maps keep what was painted as the camera went by, so in a stage's middle the
 //   added columns are right when the camera goes right. Going left it paints only 20 columns behind, so the outer
-//   columns of the left side hold what the map had from long before (round 8, which is played from right to left):
+//   columns of the left side hold what the map had from long before (round 6, which is played from right to left):
 //   the 16-pixel screen's tiles in the added columns are taken from the stage's layout as the painter takes them
 //   (018CB2: a table of blocks 256 pixels square, each 8 by 8 cells of 32, each four tiles), not from the map.
 // - Ends: left of a stage part's start (its camera begins at 0, 00B308) there is no layout, and past a stage's right
@@ -101,7 +101,7 @@ namespace {
     }
 
     // Outside where the game is played the layout has a filler: two tiles, one above the other, all the way down (left
-    // of round 7's ship's first room, 1152-1279, and past rounds 1's and 8's ends). A column of the raster that the
+    // of round 7's ship's first room, 1152-1279, and past rounds 1's and 6's ends). A column of the raster that the
     // layout fills so is not to be shown.
     bool Filler(const Machine &m, int x) {
         uint16_t first[2] = {}, code = 0, attributes = 0;

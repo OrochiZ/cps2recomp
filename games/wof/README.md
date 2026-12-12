@@ -22,6 +22,8 @@ Fate* is a trademark of its owners.
 
 ![Three players: Portor, Kassar and Subotai in round 1](../../docs/screenshots/wof/three-players.png)
 
+![Round 8's bridge, in widescreen](../../docs/screenshots/wof/widescreen.png)
+
 ## What it is
 
 The game's 68000 program is translated ahead of time into C++ and compiled into the port, and so is its sound

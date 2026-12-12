@@ -111,7 +111,7 @@ A5 is FF8000.
     compare). Hooks on its eight `bhi`s (05D89A ... 05DB08) let through the pieces that fall in the picture; they only
     add entries to the object list in video memory, and the count of free entries goes down for a piece either way.
   - *The near scroll screen* (16-pixel tiles): its record's painter (018CB2) paints a column 200 ahead of the camera
-    going right and only 20 behind going left, so a round played from right to left (round 8) has columns in its left
+    going right and only 20 behind going left, so a round played from right to left (round 6) has columns in its left
     side that the map kept from long before. The added columns' tiles are taken from the stage's layout as the painter
     takes them: the record's +80, a table of blocks 256 pixels square (a word for each, by x bits 8-12 and ~y bits 8-9);
     +A4, the blocks, each 8 by 8 cells of 32 pixels (a word for each); +84, the tiles' set, four tiles a cell, or (with
@@ -119,7 +119,7 @@ A5 is FF8000.
     Checked: the board's own columns' tiles, so taken, are the map's, every one.
   - *Ends*: left of a part's start (its camera begins at 0, 00B308) there is no layout; past a round's end both
     screens are blank (4800 and 1C00); and outside where the game is played the layout has a filler, two tiles one above
-    the other all the way down (left of round 7's ship's first room, 1152-1279; past rounds 1's and 8's ends). There the
+    the other all the way down (left of round 7's ship's first room, 1152-1279; past rounds 1's and 6's ends). There the
     picture is moved over by the columns missing, as Captain Commando's is. (The camera's +9A and +9C, its most and
     least, are the fights' locks, not the stage's ends.)
   - The far screen (32-pixel tiles, its record at A5-478) is the map's; nothing wrong was seen on it.
@@ -155,8 +155,8 @@ the place it asks for); the rest is worked out each frame from the game's memory
 - Widescreen: made-up play from each of the 14 parts with it on, a picture every 1,500 frames to frame 15,000 (126),
   each looked at, and none with a run of 40 black pixels down any of its added columns; round 1 to its right end; the
   stage's layout taken as the painter takes it the same as the map in the board's own columns (266 tiles); work RAM
-  the same with it on and off after 20,000 frames; `--video check` over 6,000 frames of round 8 with it on;
-  `tools/check.sh` (20,000 frames from round 8), `check_rollback.sh` (FEATURES=widescreen, 12,000 frames) and
+  the same with it on and off after 20,000 frames; `--video check` over 6,000 frames of round 6 with it on;
+  `tools/check.sh` (20,000 frames from round 6), `check_rollback.sh` (FEATURES=widescreen, 12,000 frames) and
   `check_online.sh` (HOST_FEATURES and JOIN_FEATURES widescreen, 5,998 frames, its replay too), all the same.
 - Free play with no coin; the settings memory's coin mode set to 9 with it and back to 0 without; the test menu's
   System Configuration page with it (FREE PLAY, and the rest as a new board has them).
