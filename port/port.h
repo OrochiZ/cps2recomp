@@ -188,6 +188,8 @@ struct Port {
     bool paused = false;
     int steps = 0;        // frames to go on by while stopped
     bool buttonSetupAsked = false; // (the menu's Set up buttons: frontend_sdl.cpp opens it over the menu, recomp-common's button_panel.h)
+    // (online: that panel drawn over the game in place of the match's menu, if it is open: frontend_sdl.cpp's)
+    std::function<bool(uint32_t *pixels, int w, int h)> onlinePanel = [](uint32_t *, int, int) { return false; };
     bool crtPictureAsked = false; // (the menu's CRT picture: frontend_sdl.cpp opens it, recomp-common's crt_picture.h)
     // In a Multi game run (runtime/game.h, MultiGame): held, the game runs kHurry frames a tick, unheard
     static constexpr int kHurry = 4;
