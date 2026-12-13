@@ -139,10 +139,17 @@ A5 is FF8000.
   keep the board's bounds.
   - *Objects*: an actor is kept from 40 columns left of the screen to 40 right of it (001178), but the object writer
     (05D896 on) drops each 16-pixel piece past the board's last column, 1C0, or left of the raster's first (an unsigned
-    compare). Hooks on its eight `bhi`s (05D89A ... 05DB08) let through the pieces that fall in the picture; they only
-    add entries to the object list in video memory, and the count of free entries goes down for a piece either way.
+    compare). The game still drops them: hooks on its eight `bhi`s (05D89A ... 05DB08) keep the pieces that fall in the
+    picture on the side, each with the place in the list it would have had (its A4), for each of the game's two lists
+    (900000 and 904000, the one not shown begun at 05D102), and the list the picture is made from has them put in at
+    those places when the board takes it (Video's objectsTaken; the list told by its first entries). Letting the game
+    write them, as at first, changed its video memory and its time: a match's record, replayed with widescreen where
+    the match had none, came apart from frame 841 (`check_online.sh`), and the game's state differed with widescreen
+    on and off. Now its state is the same either way (hashes without the picture, 6,000 frames, with three and with
+    four), and the pieces kept are in the save state (frames put back show the lists as they were).
     The characters' writer (05D950 on) draws blocks of pieces and has its own tests, a block from 1C0 on (05D976,
-    05D9FE) or one whose right end is left of 30 (05D998, 05DA06): hooked the same way. A piece is in the picture by its
+    05D9FE) or one whose right end is left of 30 (05D998, 05DA06): hooked the same way, each piece kept as the writer
+    would have made it (its y below d4, the character's colour, flipped when facing left). A piece is in the picture by its
     column less the shift (the picture moves the objects left by it: Video::DrawObjectsCps1); taken the other way, the
     tests let nothing through where the picture was shifted (round 2's left end: an enemy's arm cut off).
   - *The near scroll screen* (16-pixel tiles): its record's painter (018CB2) paints a column 200 ahead of the camera
@@ -201,8 +208,9 @@ Checked: `tools/check.sh` (translated code against the interpreter, and two runs
 with three: 8,000 frames from round 1; 5,000 through the eating contest; 9,600 to round 4's tally; 4,000 of the
 training dummies; 12,000 through the last fight and the ending; and three players over the same rounds.
 `tools/check_rollback.sh` with four (board_player_mode=4: 12,000 frames, 3,801 rollbacks, the same in all three
-ways). `tools/check_online.sh` (two machines): the machines the same, but the record's replay differs from frame 841,
-as it does on the branch before four play (wof at 97375ce1): not from the fourth. Pictures of each along the way.
+ways; 8,000 frames again after the widescreen change below). `tools/check_online.sh` (two machines, 3,000 frames;
+4,800 with both machines in widescreen): the machines and the record's replay the same. Pictures of each along the
+way.
 
 ## What was checked
 

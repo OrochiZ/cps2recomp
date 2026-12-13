@@ -28,6 +28,7 @@ void RegisterFour(); // four.cpp
 void FourCheats(bool health, bool lives); // four.cpp
 void LabelFrame(Machine &machine);         // four_label.cpp
 void WideFrame(Machine &machine);
+void WideState(Archive &ar);
 
 namespace {
     using namespace wof;
@@ -136,6 +137,7 @@ namespace {
     void State(Archive &ar) {
         ModesState(ar);
         ViewerState(ar);
+        WideState(ar);
     }
 } // namespace
 

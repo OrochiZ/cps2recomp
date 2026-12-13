@@ -16,6 +16,8 @@
 
 namespace cps2recomp {
 
+void WideObjectsTaken(uint16_t *list, int &last); // widescreen.cpp
+
 namespace {
     using namespace wof;
     using namespace four;
@@ -58,6 +60,7 @@ namespace {
     const bool kFourAdded = SetGraphicsAdjust(AddFour);
 
     void FourObjects(uint16_t *list, int &last) {
+        WideObjectsTaken(list, last);
         for (int i = 0; i <= last; i += 4) {
             if (list[i + 2] == kOne && (list[i + 3] & 0x1F) == kFourPalette) {
                 list[i + 2] = static_cast<uint16_t>(g_new);
@@ -71,7 +74,7 @@ void LabelFrame(Machine &machine) {
     if (wof::four::g_four && g_new != 0) {
         machine.video.objectsTaken = FourObjects;
     } else if (machine.video.objectsTaken == FourObjects) {
-        machine.video.objectsTaken = nullptr;
+        machine.video.objectsTaken = WideObjectsTaken;
     }
 }
 
