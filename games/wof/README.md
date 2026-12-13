@@ -77,13 +77,37 @@ about a second. No key is in this repository.
 
 ![The model viewer: Kadan at twice his size, in round 2's forest](../../docs/screenshots/wof/model-viewer.png)
 
+## Four players
+
+Warriors of Fate is a three-player game. The port adds a fourth player of its own, which the board's program does not
+have.
+
+- The Board page's **Players** setting has "Four, a chute each" and "Four, one chute".
+- The four panels along the top, 12 columns each where the board has three of 16, the fourth's at the right: its
+  health, score, lives and name; its words (ready, continue, game over) in its own panel; joining in mid-game there.
+- At the character select, a "4P" cursor of its own; in a round, a "4P" over the fourth when it comes in.
+- Enemies go for the fourth as for the others, and the four meet the enemies three would.
+- The round's tally in four columns, the fourth given the round's bonus and time and its own vitality, victory and
+  special bonuses.
+- The bonus rounds: four seats at the eating contest (the computer at a seat nobody plays), and the fourth among those
+  fighting each other in the training dummies' round, who can win it.
+- The fourth in the ending's line-up, and its character counted in the character ranking.
+- For four players: a gamepad each, or keys chosen for the other players on the Controllers page.
+
+![Four players: Abaka, Kassar, Subutai and Kadan in round 1](../../docs/screenshots/wof/four-players.png)
+
+![The eating contest with four seats](../../docs/screenshots/wof/four-players-contest.png)
+
+![A round's tally in four columns](../../docs/screenshots/wof/four-players-tally.png)
+
 ## What you need
 
 - The ROM set `wof` (*Warriors of Fate*, World 921031): `wof.zip` or a folder with the set's files. It has no key
   file. The launcher checks every file by checksum and tells you which is missing or different. A merged set (with
   `wofj`, `wofu` and the others inside) is read too: the port takes the World release's files from it.
 - One of: macOS 13 or later (Apple silicon or Intel); Linux x86_64 or SteamOS; Windows 10 or 11, 64-bit.
-- For three players: three gamepads, or keys chosen for the second and third players on the Controllers page.
+- For three players: three gamepads, or keys chosen for the second and third players on the Controllers page (four
+  with [Four players](#four-players)).
 
 ## Playing
 

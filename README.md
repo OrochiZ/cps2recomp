@@ -69,7 +69,7 @@ for a ROM manager (clrmamepro, ROMVault) to check your sets or rebuild them.
 | [**Ghouls'n Ghosts**](games/ghouls/README.md) (1988, CPS-1) | `ghouls` (World), [`daimakair`](games/daimakair/README.md) (Japan, resale) | Platform game; classic CPS-1 with YM2151 and OKI sound |
 | [**Cadillacs and Dinosaurs**](games/dino/README.md) (1993, CPS-1) | `dino` (World 930201), [`dinoj`](games/dinoj/README.md) (Japan 930201) | Beat-'em-up: three players, a stage to start at, score attack |
 | [**The Punisher**](games/punisher/README.md) (1993, CPS-1) | `punisheru` (USA 930422), [`punisherj`](games/punisherj/README.md) (Japan 930422) | Beat-'em-up: two players, a stage to start at, score attack |
-| [**Warriors of Fate**](games/wof/README.md) (1992, CPS-1, beta) | `wof` (World 921031) | Beat-'em-up: three players, widescreen, a round to start at, score attack, stage viewer |
+| [**Warriors of Fate**](games/wof/README.md) (1992, CPS-1, beta) | `wof` (World 921031) | Beat-'em-up: three players (four with the port's own fourth), widescreen, a round to start at, score attack, stage viewer |
 | [**Final Fight**](games/ffight/README.md) (1989, CPS-1) | `ffight` (World, set 1) | Beat-'em-up: two players, a stage to start at, score attack, stage viewer |
 | [**Final Fight Anniversary Edition**](games/ffightae/README.md) (2022, by [Arcade Atavism](https://www.patreon.com/arcade_atavism)) | `ffightae_cps2`, made from your `ffight` and `sfa3` by [its installer](https://github.com/originalgrego/FinalFightAE-CPS2-Installer) | Arcade Atavism's CPS-2 remake of Final Fight: three players, QSound, a stage to start at, score attack, stage viewer |
 | [**Captain Commando**](games/captcomm/README.md) (1991, CPS-1) | `captcomm` (World 911202) | Beat-'em-up: four players, widescreen, a stage to start at, score attack, stage viewer |
@@ -111,6 +111,13 @@ Cadillacs and Dinosaurs is a three-player game; the port adds a fourth player of
 chute each" or "Four, one chute" in the Board page's **Players** setting: the fourth's panel among the others', its
 own cursor and box at the character select, the team attack with any of the others, and enemies as for three.
 [More on the game's page](games/dino/README.md#four-players).
+
+## Four players in Warriors of Fate
+
+Warriors of Fate is a three-player game; the port adds a fourth player of its own. Choose "Four, a chute each" or
+"Four, one chute" in the Board page's **Players** setting: four panels along the top, the fourth's own "4P" cursor at
+the select, its column in the round's tally, a seat at the eating contest, and enemies as for three.
+[More on the game's page](games/wof/README.md#four-players).
 
 ## Training mode
 

@@ -165,27 +165,44 @@ A5 is FF8000.
 What the sources keep from one frame to the next is in the save state (the modes', and the viewer's way to its part and
 the place it asks for); the rest is worked out each frame from the game's memory.
 
-## Four players (work in progress, branch wof-four)
+## Four players
 
-The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.cpp). Done so far:
+The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.cpp):
 
 - The fourth's place in memory: its record and what it has for a game in the first three entries of the last pool of
   objects (FFF03C, kept out of the pool while four play is on), what outlives a game in FFFF3C-FFFFFF (four.h).
 - Its controls, Start, coin chute and players' task (it joins at the title as the three do; the masks of who plays
   have its bit 3, given to the game as three bits wherever it takes one whole for a table's index).
-- The opening's character select (four_select.cpp): its cursor (the first's look in another colour: a "4P" is for
-  later), its choosing, joining during the select, the time running out.
+- The opening's character select (four_select.cpp): its cursor (palette 92, a "4P" of its own: four_label.cpp adds the
+  "4" tile), its choosing, joining during the select, the time running out.
 - In a round: started (001D68), placed (four places with four), run each frame with its controls (019BA6), its health
   carried to the next round; the count of players in play kept to three (the stage's script and the enemies' tables).
-- Its own entries of the tables of three by the place (four_tables.cpp): its panel's ring, score, lives, next life,
-  the round's tally's list (not kept yet).
+- Its own entries of the tables of three by the place (four_tables.cpp): its panel's ring, score, lives, next life.
+- The panels (four_panel.cpp): four of 12 columns along the top where the board has three of 16, each bar 10 tiles,
+  the words of a panel (ready, continue, game over, the join screen's name and count) fitted to its 12 columns.
+- The enemies (four_enemies.cpp): their targets (turn counters, the nearest, at random, by table, who hit them), what
+  is in front and ahead, their attack loops; the rounds' ends, the scenes' walks and the checks of the three by name
+  (four_rounds.cpp, four_scenes.cpp, four_checks.cpp).
+- The round's tally (four_tally.cpp, 01691A on): each player's column its record's +D6, the four panels' with four;
+  the loops of the three go on to the fourth, which is given the round's bonus and time; the tally's words fitted to
+  12 columns, its numbers (six big digits) at a column's left.
+- The eating contest (four_contest.cpp, 05A934 on): four seats under the panels (x 30, 90, F0, 150), the fourth's run,
+  started and fed by its controls, the computer at a seat nobody plays; the judge, counts and results in four columns.
+- The training dummies' round (four_versus.cpp): the fourth among those standing (A5+202), one left of four ends it,
+  the fourth can win (A5+204) or stand at time up.
+- The ending's line-up (00BD5E): four places when the fourth is among those lined up. The character ranking counts the
+  fourth's pick as the others' (A5-1C98, 018182 and 00C1C6).
 
-Not yet: its panel (the bar at the top) and the "4P" marks; the enemies looking at it (they go after the three by
-name: 003898, 005590, 005606); the end of round tally and the screens after a round; continue and game over; the
-rest of what names the third's record by address (games/wof's inventory: about 200 places).
+Not done: the fourth's in-round "4P" mark takes palette 12 as each stage loads it (its colour varies by stage). Online
+play stays a match of two (port/netplay.cpp's MatchPlayers: only the tag-team fighters ask for more), so four play is
+for one machine. The game has no initials entry (its ranking is the characters').
 
-Checked: `tools/check.sh` over 8,000 frames of made-up play with four in both choices and with three; made-up play
-with four to frame 20,000, pictures every 2,000.
+Checked: `tools/check.sh` (translated code against the interpreter, and two runs alike) with four in both choices and
+with three: 8,000 frames from round 1; 5,000 through the eating contest; 9,600 to round 4's tally; 4,000 of the
+training dummies; 12,000 through the last fight and the ending; and three players over the same rounds.
+`tools/check_rollback.sh` with four (board_player_mode=4: 12,000 frames, 3,801 rollbacks, the same in all three
+ways). `tools/check_online.sh` (two machines): the machines the same, but the record's replay differs from frame 841,
+as it does on the branch before four play (wof at 97375ce1): not from the fourth. Pictures of each along the way.
 
 ## What was checked
 
