@@ -108,6 +108,53 @@ namespace {
         }
         return false;
     }
+    // --- The ending's figures. 05BB88 puts each player's figure where a table by those taking part says (05BBE4: 8
+    // words, by A5-1C59 whole): with the fourth's bit in it the table is read past its end, so it is given the three's
+    // bits (the fourth has no figure of its own there). The rest as the game does it.
+    bool EndingFigureFour(M68K &c) { // 05BB88
+        if (!g_four) {
+            return false;
+        }
+        const uint32_t o = c.a[0];
+        SetRam8(o + 0x28, static_cast<uint8_t>(Ram8(o + 0x28) + 2));
+        SetRam8(o + 0x1F, 0x6E);
+        const uint32_t place = Ram8(o + 0x23), part = Ram8(kMaskPart);
+        SetLow8(c.d[0], static_cast<uint8_t>(place));
+        if (place > 7 || !(part & (1u << place))) {
+            c.pc = 0x05BD86;
+            c.cycles += 60;
+            return true;
+        }
+        const uint32_t three = part & 7;
+        const uint32_t at = 0x05BBE6 + (c.Read(0x05BBE4 + 2 * three, 1) & 0xFFFF) + 4 * place;
+        SetRam16(o + 4, static_cast<uint16_t>(c.Read(at, 1)));
+        SetRam16(o + 8, static_cast<uint16_t>(c.Read(at + 2, 1)));
+        const uint32_t record = kVars + 0x3E1C + Ram16(o + 0x26);
+        const uint16_t character = Ram16(record + 0x20);
+        SetRam16(o + 0x22, character);
+        const uint32_t entry = 0x05BC18 + 12 * static_cast<uint32_t>(static_cast<int16_t>(character));
+        c.a[1] = entry + 8;
+        c.a[4] = c.Read(entry, 2);
+        SetRam32(o + 0x50, c.Read(entry + 4, 2));
+        SetRam32(o + 0x54, c.Read(entry + 8, 2));
+        c.d[1] = static_cast<uint32_t>(static_cast<int16_t>(character) * 12); // (muls)
+        SetLow16(c.d[0], static_cast<uint16_t>(4 * place));
+        Bsr(c, 0x00252C);
+        c.pc = 0x05BBE0;
+        c.cycles += 200;
+        return true;
+    }
+    // 05C588's five heroes: the three's characters where they started (05C624), then the first not taken (05C64A, the
+    // fourth and fifth): the fourth's its character where it started
+    bool FourthHeroFour(M68K &c) { // 05C64A (D2 the figure: 3 or 4)
+        if (!g_four || !(Ram8(kMaskStarted) & 8) || (c.d[2] & 0xFFFF) != 3) {
+            return false;
+        }
+        SetLow16(c.d[2], Ram16(kFourth + 0x20));
+        Return(c);
+        c.cycles += 40;
+        return true;
+    }
 } // namespace
 
 void RegisterFourChecks() {
@@ -121,6 +168,8 @@ void RegisterFourChecks() {
     AddHook(HookAt(0x046068), "PlaysFour", PlaysFour<3, 0x04606A>);
     AddHook(HookAt(0x04D4DE), "PassedFour", PassedFour);
     AddHook(HookAt(0x05C588), "CharactersFour", CharactersFour);
+    AddHook(HookAt(0x05BB88), "EndingFigureFour", EndingFigureFour);
+    AddHook(HookAt(0x05C64A), "FourthHeroFour", FourthHeroFour);
     AddHook(HookAt(0x0124A8), "TimeUpFour", TimeUpFour);
 }
 

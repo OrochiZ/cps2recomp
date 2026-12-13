@@ -208,8 +208,23 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
   KUBLAI D., SAMURAI S., KIKUICHI, KUSANAGI, RITEN YARI, IRONHAMMER, PEKINGDUCK), the rest of the line cleared; words
   in the middle of their panel; CONTINUE (a picture of 16 columns) and any big word wider than 12 in small letters.
 
-Not done: the fourth's in-round "4P" mark takes palette 12 as each stage loads it (its colour varies by stage). Online
-play stays a match of two (port/netplay.cpp's MatchPlayers: only the tag-team fighters ask for more), so four play is
+- The title (four_title.cpp): a chute each, four columns of 12 (words and credits), the fourth's from its own chute
+  (a credit there alone lets the title go on); one chute, UP TO FOUR PLAYERS from four credits on.
+- The "4P" (four_label.cpp): a purple of its own in the palette the board takes, moved to a palette no other object
+  in the list has when another has 12 (which the select and each stage fill as they will).
+- What a look through the whole program found (every routine that names the three's records or masks and had no
+  hook): the camera (four_camera.cpp: the x and y it follows, of all four), a player's blow at the others and things
+  in flight at the players (0091E2, 009C6C), a barrier holding players back (054990), a close blow by who is near
+  (01D0B8), the enemies' director and span (0526DA, 052726), the rider's side, run and lane (04AE52 on), a free horse
+  looking for a rider (020606), the scenes' controls, dismounting, keeping on screen, hurrying and waiting to stand
+  (0162C0-0164D8), a walk that waited on the fourth forever (015A1A), a scripted scene (015F20), the cutscene after
+  the training dummies (017598, 017B12-017B3E), the strip under the panels (000F42) and two walk-ins (014B96, 014BCE),
+  the ending's figures (05BB88: its table read past its end with the fourth's bit) and heroes (05C64A).
+
+Not done: the ending's run of each player's character and name (00D632: the fourth's left out; its "nP" words a table
+of three), the round's pick-up bonus (00DB0E: the fourth has none), and small things: a cutscene's two extras
+(014F54: the fourth's character can be one), each one's shout (054878), the eating contest's words for an empty seat
+(05AE9E), the ending's names (05BB20). Online play stays a match of two (port/netplay.cpp's MatchPlayers: only the tag-team fighters ask for more), so four play is
 for one machine.
 
 Checked: `tools/check.sh` (translated code against the interpreter, and two runs alike) with four in both choices and

@@ -11,6 +11,7 @@
 // its record and step (A1, A0; the place in D4 or D0), into A5-44, -42, -40: the fourth's own step, its controls.
 #include "four.h"
 
+#include <algorithm>
 #include <bit>
 
 namespace cps2recomp {
@@ -154,6 +155,89 @@ namespace {
         }
         return false;
     }
+    // --- A scene's frames (0161A2 and the waits on it) give each in the game the scene's controls (0162C0: D1, by the
+    // three's bits): the fourth's too
+    bool SceneWaitControlsFour(M68K &c) { // 0162E4 (rts)
+        if (FourthIn()) {
+            SetRam8(kCtl4, static_cast<uint8_t>(c.d[1]));
+        }
+        return false;
+    }
+    // At a scene's start each in the game gets off what it rides (0162E6: 01630A, D0 the place, A0 the record), is kept
+    // on the screen (0163E8: 016414, A0), is hurried up if it is down (0164AC: 0164D8, A1), and the scene waits for all
+    // to stand (016466: D1 the bits of those not standing): the fourth's after the third's
+    bool DismountFour(M68K &c) { // 016306 (after the third's)
+        if (FourthIn()) {
+            CallKeeping(c, 0x01630A, [&] {
+                c.d[0] = 3;
+                c.a[0] = kFourth;
+            });
+        }
+        return false;
+    }
+    bool OnScreenFour(M68K &c) { // 016408 (before the third's)
+        if (FourthIn()) {
+            CallKeeping(c, 0x016414, [&] { c.a[0] = kFourth; });
+        }
+        return false;
+    }
+    bool HurriedFour(M68K &c) { // 0164CC (before the third's)
+        if (FourthIn()) {
+            CallKeeping(c, 0x0164D8, [&] { c.a[1] = kFourth; });
+        }
+        return false;
+    }
+    bool StandingFour(M68K &c) { // 0164A6 (andi.w #$7,d1)
+        if (FourthIn() && Ram32(kFourth + 0x28) != 0x02000000) {
+            SetLow16(c.d[1], static_cast<uint16_t>(c.d[1] | 1)); // (not all standing: the wait goes on)
+        }
+        return false;
+    }
+    // 0159B6's second walk: each one's step set to 4 and A6+1F to all in the game, which each walker clears as it gets
+    // there and the walk waits on (015B22): the fourth's step to 4 too, or it would never clear its bit
+    bool SecondWalkFour(M68K &) { // 015A1A
+        if (FourthIn()) {
+            SetRam8(kWalk4, 4);
+        }
+        return false;
+    }
+    // 015F20: a scene with a script for each of the three (015F78, 016022, 016092: the third put down at x 80, y 50,
+    // from 0xD0 up): the fourth put down beside the third, and given no controls of its own while the scene runs
+    bool ScriptedFour(M68K &) { // 015F66 (after the three's)
+        if (!FourthIn()) {
+            return false;
+        }
+        if (Ram8(kWalk4) == 0) {
+            SetRam8(kWalk4, 2);
+            SetRam16(kFourth + 4, 0xA0);
+            SetRam16(kFourth + 8, 0x50);
+            SetRam16(kFourth + 0xC, 0xD0);
+        }
+        SetRam8(kCtl4, 0);
+        return false;
+    }
+    // After the training dummies' round (01752E on): all stood up (017598), turned one way (017B26) and walked to their
+    // places (017B3E: A1 three x and y), or the first in the game taken (017B12): the fourth too, its place left of the
+    // three's
+    bool CutscenePlaceFour(M68K &c) { // 017B3E
+        if (!FourthIn() || Ram8(kFourth) == 0) {
+            return false;
+        }
+        int16_t least = 0x7FFF;
+        for (uint32_t n = 0; n < 3; n++) {
+            least = std::min(least, static_cast<int16_t>(c.Read(c.a[1] + 4 * n, 1)));
+        }
+        SetRam16(kFourth + 0x40, static_cast<uint16_t>(least - 0x30));
+        SetRam16(kFourth + 0x44, static_cast<uint16_t>(c.Read(c.a[1] + 2, 1)));
+        SetRam32(kFourth + 0x28, 0x06040000);
+        return false;
+    }
+    bool FirstInFour(M68K &c) { // 017B24 (rts: A0 the first in the game, or past the third's with none)
+        if (g_four && Is(c.a[0], kPastThird) && Ram8(kFourth) != 0) {
+            c.a[0] = kFourth;
+        }
+        return false;
+    }
 } // namespace
 
 void RegisterFourScenes() {
@@ -190,6 +274,20 @@ void RegisterFourScenes() {
     AddHook(HookAt(0x014C04), "WalkFour", WalkFour<0x014DCC>);
     AddHook(HookAt(0x014C3A), "WalkFour", WalkFour<0x014DCC>);
     AddHook(HookAt(0x014C82), "WalkFour", WalkFour<0x014CF4>);
+    // (014AEE's other line-ups: one of the three with the fourth, 014B70's loop; the first and second with it)
+    AddHook(HookAt(0x014B96), "WalkFour", WalkFour<0x014DCC>);
+    AddHook(HookAt(0x014BCE), "WalkFour", WalkFour<0x014DCC>);
+    AddHook(HookAt(0x0162E4), "SceneWaitControlsFour", SceneWaitControlsFour);
+    AddHook(HookAt(0x016306), "DismountFour", DismountFour);
+    AddHook(HookAt(0x016408), "OnScreenFour", OnScreenFour);
+    AddHook(HookAt(0x0164CC), "HurriedFour", HurriedFour);
+    AddHook(HookAt(0x0164A6), "StandingFour", StandingFour);
+    AddHook(HookAt(0x015A1A), "SecondWalkFour", SecondWalkFour);
+    AddHook(HookAt(0x015F66), "ScriptedFour", ScriptedFour);
+    AddHook(HookAt(0x0175AA), "ThirdThenFour", ThirdThenFour<1, 6, 0x01759E>);
+    AddHook(HookAt(0x017B34), "ThirdThenFour", ThirdThenFour<0, 7, 0x017B2C>);
+    AddHook(HookAt(0x017B3E), "CutscenePlaceFour", CutscenePlaceFour);
+    AddHook(HookAt(0x017B24), "FirstInFour", FirstInFour);
     AddHook(HookAt(0x0150D6), "WalkFour", WalkFour<0x015274>);
     AddHook(HookAt(0x0158DA), "WalkFour", WalkFour<0x01594C>);
     AddHook(HookAt(0x015ABC), "WalkFour", WalkFour<0x015AC2>);

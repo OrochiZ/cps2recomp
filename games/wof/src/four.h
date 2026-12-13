@@ -84,6 +84,17 @@ template <int kA, int kD, uint32_t kLoop> bool RecordsAfterFour(M68K &c) {
     c.cycles += 10;
     return true;
 }
+// The same where the loop's dbra is not where a block starts: at the lea 0xE0(aN),aN before it (kLoop the loop's
+// start), the third's done and the count at 0, the fourth's next (the lea and dbra after it end the loop)
+template <int kA, int kD, uint32_t kLoop> bool ThirdThenFour(M68K &c) {
+    if (!g_four || !Is(c.a[kA], Player(2)) || (c.d[kD] & 0xFFFF) != 0) {
+        return false;
+    }
+    c.a[kA] = kFourth;
+    c.pc = kLoop;
+    c.cycles += 10;
+    return true;
+}
 // A loop from the third record down to the first (lea 0x3FDC(a5),aN and moveq #2,dN at kStart; kNext after them; the
 // place in dN): from the fourth's (DownFrom, at kStart), the third's after it (DownStep, at its lea -0xE0(aN),aN)
 template <int kA, int kD, uint32_t kNext> bool DownFrom(M68K &c) {

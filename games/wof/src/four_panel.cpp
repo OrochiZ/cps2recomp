@@ -53,6 +53,28 @@ namespace {
         return false;
     }
 
+    // --- The strip under the panels (rows 3-5: the bars of the enemies being hit) cleared for each in the game (000F42:
+    // 000AFA's 7, 8, 9, 16 columns from 90A014 by the place): with four, 12 columns by the place
+    bool StripsFour(M68K &c) { // 000F42
+        if (!g_four) {
+            return false;
+        }
+        const uint8_t in = Ram8(kMaskIn);
+        for (uint32_t p = 0; p < 4; p++) {
+            if (!(in & (1u << p))) {
+                continue;
+            }
+            for (uint32_t column = 0; column < kPanelColumns; column++) {
+                for (uint32_t row = 0; row < 3; row++) {
+                    c.Write(0x90A014 + Over(p) + column * kColumn + 4 * row, 2, 0xD0200000);
+                }
+            }
+        }
+        c.pc = 0x000F6C;
+        c.cycles += 400;
+        return true;
+    }
+
     // --- The fourth's run each frame (0029C4: for each place, its health, 002E10, A4 the entry, A1 the record's
     // health, D1 the place; then its ring, 002A1E, A1 the record's +29, A0 the ring) and made empty (002988)
     bool PanelRunFour(M68K &c) { // 0029D2 (the first's begun)
@@ -619,6 +641,7 @@ void RegisterFourPanel() {
     AddHook(HookAt(0x019738), "BasesFour", BasesFour);
     AddHook(HookAt(0x019742), "BasesFour", BasesFour);
     AddHook(HookAt(0x0029D2), "PanelRunFour", PanelRunFour);
+    AddHook(HookAt(0x000F42), "StripsFour", StripsFour);
     AddHook(HookAt(0x002988), "PanelEmptyFour", PanelEmptyFour);
     AddHook(HookAt(0x002FC2), "PanelEntryFour", PanelEntryFour);
     AddHook(HookAt(0x002FDA), "PanelScoreFour", PanelScoreFour);
