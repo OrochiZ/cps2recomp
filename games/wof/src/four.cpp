@@ -344,6 +344,7 @@ void RegisterFourRounds(); // four_rounds.cpp
 void RegisterFourScenes(); // four_scenes.cpp
 void RegisterFourChecks(); // four_checks.cpp
 void RegisterFourContest(); // four_contest.cpp
+void RegisterFourTally(); // four_tally.cpp
 
 void RegisterFour() {
     RegisterFourSelect();
@@ -354,6 +355,7 @@ void RegisterFour() {
     RegisterFourScenes();
     RegisterFourChecks();
     RegisterFourContest();
+    RegisterFourTally();
     AddHook(HookAt(0x0198AA), "PoolClear", PoolClear);
     AddHook(HookAt(0x0199DC), "PoolList", PoolList);
     AddHook(HookAt(0x0270B4), "PoolLookScan", PoolLook<4, 5, 0x0270B6>);
@@ -392,7 +394,7 @@ void RegisterFour() {
     AddHook(HookAt(0x015BA0), "ThreeBits", ThreeBits<0>);
     AddHook(HookAt(0x015D6E), "ThreeBits", ThreeBits<0>);
     AddHook(HookAt(0x016182), "ThreeBits", ThreeBits<1>);
-    AddHook(HookAt(0x016BAA), "ThreeBits", ThreeBits<0>);
+    // (016BAA: four_tally.cpp, ColumnsFour)
     AddHook(HookAt(0x021DEC), "ThreeBits", ThreeBits<6>);
     AddHook(HookAt(0x04B082), "ThreeBits", ThreeBits<1>);
     AddHook(HookAt(0x015222), "AddThreeBits", AddThreeBits<1>);
