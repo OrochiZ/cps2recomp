@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Set up buttons during an online match**: the match's own menu (Esc) has it now, on its Match tab. It changes only
+  your own buttons, at once, and the match goes on meanwhile (a mode you play together waits).
 - **Super Street Fighter II EX rc16** (strygo's 2026-12-12 release; `ssf2tuc` and `ssf2xuc`) is the version supported,
   in place of rc15: make the sets again with the new kit. Its news: the endings play in full again, EX CONFIGURATION has
   SUPER SELECT (choose the Turbo or the Super version from a menu after the fighter), and Versus shows each player's

@@ -1928,11 +1928,7 @@ void Port::MenuAct(Menu::Action action) {
         return;
     case Menu::Action::Command:
         if (menu.Command() < TheGame().commands.size() && !strcmp(TheGame().commands[menu.Command()].name, "button_setup")) {
-            if (net) {
-                menu.Note(recomp::i18n::Tr("Not during an online match."));
-            } else {
-                buttonSetupAsked = true; // (over the menu, which stays open: back to it after)
-            }
+            buttonSetupAsked = true; // (over the menu, which stays open: back to it after)
             return;
         }
         RunCommand(menu.Command());
@@ -2949,7 +2945,9 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     // readout, which the game's sources set every frame. Esc's question when there is no match to choose for (watching,
     // --net-arcade's wait: whether to stop hosting, the game stopped meanwhile)
     if (net && menu.OnlineOpen() && notices && menu.Compact()) { // (the window look: over it, frontend_sdl.cpp)
-        menu.Draw(px, W, H);
+        if (!onlinePanel(px, W, H)) {
+            menu.Draw(px, W, H);
+        }
         if (panels) {
             panels->push_back({0, 0, W, H});
         }
@@ -5318,6 +5316,15 @@ void Port::OpenOnlineMenu() {
                                    "The game starts again from the board's reset, for both players at once, as F3 does in "
                                    "Fightcade: for a game that got stuck. A mode running ends. The other player is told who "
                                    "reset it. F3 does this while playing."});
+    }
+    // (this player's own buttons, at any time: the panel over this menu, which stays open, as alone; frontend_sdl.cpp)
+    for (const auto &command : TheGame().commands) {
+        if (!strcmp(command.name, "button_setup")) {
+            onlineActions.push_back([this] { buttonSetupAsked = true; });
+            online.commands.push_back({Menu::kOnlinePage, command.title,
+                                       std::string(recomp::Tr(command.description)) + " " +
+                                           recomp::Tr("The match goes on for the other player meanwhile, unless a mode is running.")});
+        }
     }
     // A row of the game's feature, as `kind` says; a Fixed one shows its value alone, and isn't changed here
     auto row = [&](const Feature &feature, const std::string &page, OnlineRow kind, int mode, std::string title = {},
