@@ -5,10 +5,11 @@
 - **strygo's 2026-12-11 releases: Street Fighter Alpha EX rc5, Street Fighter Alpha 2 EX rc6 and Street Fighter Alpha 2
   Gold rc10** (`sfaexu`, `sfa2ex` and `sfa2g`) are the versions supported, in place of rc4, rc5 and rc9: make the sets
   again with the new kits. Their news: a stage select after the character select in Alpha EX's and Alpha 2 EX's Versus and
-  Training, stage music that follows the stage (Cammy's theme only on her own stage), the K.O. ring drawn again in the
-  English builds of Alpha 2 and Alpha 2 Gold, and English win quotes, story and endings in variable-width lettering. Each
-  set's program, graphics and sound program checksums and the instructions it changes are updated (each keeps every
-  address of the version before); the sets of the releases before are no longer played.
+  Training; in Alpha 2 EX and Alpha 2 Gold, stage music that follows the stage (other fighters' stages no longer play
+  Cammy's theme) and the K.O. ring drawn again; and English win quotes, story and endings in variable-width lettering in
+  all three. The sets of the releases before are no longer played.
+- **Set up buttons during an online match**: the match's own menu (Esc) has it now, on its Match tab. It changes only
+  your own buttons, at once, and the match goes on meanwhile (a mode you play together waits).
 - **Super Street Fighter II EX rc16** (strygo's 2026-12-12 release; `ssf2tuc` and `ssf2xuc`) is the version supported,
   in place of rc15: make the sets again with the new kit. Its news: the endings play in full again, EX CONFIGURATION has
   SUPER SELECT (choose the Turbo or the Super version from a menu after the fighter), and Versus shows each player's
