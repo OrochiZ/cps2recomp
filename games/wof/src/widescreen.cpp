@@ -32,6 +32,7 @@ namespace cps2recomp {
 namespace {
     using namespace wof;
     constexpr int kSide = Video::kWideSide;
+    constexpr const char *kWideFeature = "widescreen_rounds"; // (the switch: RegisterWide)
     // The two scenery screens' blank tiles (from dumps past round 1's right end, where nothing is drawn)
     constexpr uint16_t kBlank16 = 0x4800, kBlank32 = 0x1C00;
     int g_shift = 0; // worked out from the board before every frame, frames run again among them
@@ -200,7 +201,7 @@ namespace {
     std::vector<uint32_t> g_leftOut;
     constexpr uint32_t kCameraLeft = kVars - 0x574;
     bool LeftOut(M68K &cpu) { // 001194 (move.b #$0,0x1(a0): left out)
-        if (!FeatureOn("widescreen") || !StageShown()) {
+        if (!FeatureOn(kWideFeature) || !StageShown()) {
             return false;
         }
         const int place = static_cast<int16_t>(Ram16(cpu.a[0] + 4) - Ram16(kCameraLeft));
@@ -212,7 +213,7 @@ namespace {
         return false;
     }
     bool ListEnds(M68K &cpu) { // 05D268 (A4: where the list's end mark goes)
-        if (g_leftOut.empty() || !g_machine || !FeatureOn("widescreen") || !StageShown()) {
+        if (g_leftOut.empty() || !g_machine || !FeatureOn(kWideFeature) || !StageShown()) {
             g_leftOut.clear();
             return false;
         }
@@ -245,7 +246,7 @@ namespace {
     // At each bhi after the object writer's cmpi.w #$1C0,d3 (d3: the piece's column in the raster; the piece d3, d4,
     // d5, d6, as movem.w writes it at A4): a piece that is dropped is kept when, moved by the shift, it is in the picture
     bool Admit(M68K &cpu) {
-        if (!FeatureOn("widescreen") || !StageShown()) {
+        if (!FeatureOn(kWideFeature) || !StageShown()) {
             return false;
         }
         const int x = static_cast<int16_t>(cpu.d[3]);
@@ -267,7 +268,7 @@ namespace {
     // block that, moved by the shift, is in the picture is kept as the writer would have written it (05D988-05D9D4;
     // 05DA18-05DA46): its y the block's below d4, its attributes the block's with the character's colour, its tile.
     bool Shown(int left, int right) {
-        return FeatureOn("widescreen") && StageShown() && right - g_shift > 0 &&
+        return FeatureOn(kWideFeature) && StageShown() && right - g_shift > 0 &&
                left - g_shift <= Video::kFirstColumn + Video::kWidth + kSide - 1;
     }
     // (05D9AA, 05DA1C: the colour the character's +17 has if its top bit is set, or its +1E while it flashes)
@@ -377,7 +378,7 @@ void WideFrame(Machine &machine) {
         machine.video.objectsTaken = WideObjectsTaken;
     }
     auto &wide = machine.video.wide;
-    wide.side = FeatureOn("widescreen") && StageShown() ? kSide : 0;
+    wide.side = FeatureOn(kWideFeature) && StageShown() ? kSide : 0;
     // (the 16-pixel screen's own place on every line, a mode the stages here do not use, would put the columns elsewhere)
     const bool rowScroll = machine.cpsA[0x22 / 2] & 1;
     g_layout = {};
@@ -398,9 +399,13 @@ void WideFrame(Machine &machine) {
 
 void RegisterWide() {
     Game &g = TheGame();
-    g.features.push_back({"widescreen", "Display", "Widescreen", "Rounds are shown in 16:9, with more of the scenery on each side.",
-                          kFeatureFirstPage});
-    g.widestPicture = [] { return Video::kWidth + (FeatureOn("widescreen") ? 2 * kSide : 0); };
+    // (its own switch, off unless turned on: not the launcher's Widescreen, which the collection keeps for every game
+    // at once, as wof's is still being made; a name from "widescreen" on, so online play and the replays treat it as
+    // one: port/netplay.cpp, Shared)
+    g.features.push_back({kWideFeature, "Display", "Widescreen",
+                          "Rounds are shown in 16:9, with more of the scenery on each side. Its own switch, off unless "
+                          "turned on: the launcher's Widescreen does not set it."});
+    g.widestPicture = [] { return Video::kWidth + (FeatureOn(kWideFeature) ? 2 * kSide : 0); };
     for (const uint32_t at : {HookAt(0x05D89A), HookAt(0x05D8B0), HookAt(0x05D8D8), HookAt(0x05D8EE), HookAt(0x05DAA6),
                               HookAt(0x05DABE), HookAt(0x05DAF0), HookAt(0x05DB08)}) {
         AddHook(at, "WideObjectEdge", Admit);
