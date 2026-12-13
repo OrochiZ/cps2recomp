@@ -18,6 +18,7 @@
 // - Ends: left of a stage part's start (its camera begins at 0, 00B308) there is no layout, and past a stage's right
 //   end the screens are blank. There the picture is moved over by the columns missing, as Captain Commando's is.
 #include "beat.h"
+#include "hook_calls.h"
 #include "game.h"
 #include "machine.h"
 #include "state.h"
@@ -34,7 +35,7 @@ namespace {
     // The two scenery screens' blank tiles (from dumps past round 1's right end, where nothing is drawn)
     constexpr uint16_t kBlank16 = 0x4800, kBlank32 = 0x1C00;
     int g_shift = 0; // worked out from the board before every frame, frames run again among them
-    const Machine *g_machine = nullptr;
+    Machine *g_machine = nullptr;
 
     // The pieces kept on the side, for each of the game's two lists (900000 and 904000, 05D102: the one not shown is
     // made, from its start, each frame): each with the place in the list it would have had
@@ -56,8 +57,12 @@ namespace {
         }
     }
 
+    // A round shown: played (step 8) or begun (14: the stage under the round's banner and map, so the picture is wide
+    // from the stage's first frame), but not the continue scene played over it (00BB60: the game's layer flags,
+    // A5-1C68, 18xx while it is on, kept at A5-7F7A and put back at 00BCD6)
     bool StageShown() {
-        return Ram16(kStep) == kStepPlay;
+        const uint16_t step = Ram16(kStep);
+        return (step == kStepPlay || step == 0x14) && (Ram16(kVars - 0x1C68) & 0xFF00) != 0x1800;
     }
 
     // The 16-pixel screen's painter's record (A5-578: its camera at +4, kCameraX): the layout's table of blocks (+80),
@@ -183,6 +188,54 @@ namespace {
         return left - HoleSide(m, true);
     }
 
+
+    // Actors past the added columns: the game keeps an actor in its lists to draw while its place is from 40 left of
+    // the board's picture to 1C0 right of the camera (001178: its +1, 1 or 0), so a big one whose place is further but
+    // whose pieces reach the added columns (round 1's horse statue, its place right of its pieces) is not drawn. Each
+    // one that 001178 leaves out not far past either side is noted, and after the game's own lists are drawn
+    // (05D268: A4 where the list ends) it is drawn by the game's own routine for it (05D276), for the picture only:
+    // its pieces past the board's columns kept on the side (Admit, BlockRight...), and the work RAM, the lists, the
+    // registers and the time put back as they were, so the game goes on as if nothing had been drawn.
+    constexpr int kFurther = 0x140; // (how far past the side an actor's place may be, its pieces reaching back)
+    std::vector<uint32_t> g_leftOut;
+    constexpr uint32_t kCameraLeft = kVars - 0x574;
+    bool LeftOut(M68K &cpu) { // 001194 (move.b #$0,0x1(a0): left out)
+        if (!FeatureOn("widescreen") || !StageShown()) {
+            return false;
+        }
+        const int place = static_cast<int16_t>(Ram16(cpu.a[0] + 4) - Ram16(kCameraLeft));
+        const bool near = (place > 0x1C0 && place <= 0x1C0 + kFurther) || (place < -0x40 && place >= -0x40 - kFurther);
+        const uint32_t actor = cpu.a[0] & 0xFFFFFF;
+        if (near && g_leftOut.size() < 32 && std::find(g_leftOut.begin(), g_leftOut.end(), actor) == g_leftOut.end()) {
+            g_leftOut.push_back(actor);
+        }
+        return false;
+    }
+    bool ListEnds(M68K &cpu) { // 05D268 (A4: where the list's end mark goes)
+        if (g_leftOut.empty() || !g_machine || !FeatureOn("widescreen") || !StageShown()) {
+            g_leftOut.clear();
+            return false;
+        }
+        Machine &m = *g_machine;
+        const std::vector<uint8_t> ram = m.ram;
+        const std::vector<uint8_t> lists(m.videoRam.begin(), m.videoRam.begin() + std::min<size_t>(m.videoRam.size(), 0x8000));
+        for (const uint32_t actor : g_leftOut) {
+            // (one in use, its animation set, and of a kind the drawing routine has: 05D280's table)
+            if (Ram8(actor) == 0 || Ram32(actor + 0x12) == 0 || Ram16(actor + 2) > 0x20 || (Ram16(actor + 2) & 3)) {
+                continue;
+            }
+            CallKeeping(cpu, 0x05D276, [&] {
+                cpu.a[0] = 0xFF000000u | actor;
+                SetRam8(actor + 1, 1);
+                SetRam16(kVars - 0x1C38, 0x100); // (room in the list)
+            });
+            std::copy(ram.begin(), ram.end(), m.ram.begin());
+            std::copy(lists.begin(), lists.end(), m.videoRam.begin());
+        }
+        g_leftOut.clear();
+        return false;
+    }
+
     // 05D102: a list begun (A4 the one not shown): its pieces on the side from none
     bool ListBegun(M68K &) {
         g_pieces[Ram16(kListBase) == 0x9000 ? 1 : 0].clear();
@@ -268,29 +321,18 @@ namespace {
     }
 
     // The list the picture is made from, as the board has taken it: the pieces of the game's list it is (900000 or
-    // 904000, told by its first entries) put in at their places
-    uint16_t VideoWord(const Machine &m, uint32_t address) {
-        const uint32_t at = address - 0x900000;
-        return at + 1 < m.videoRam.size() ? static_cast<uint16_t>(m.videoRam[at] << 8 | m.videoRam[at + 1]) : 0;
-    }
+    // 904000, by the object base register) put in at their places
     void Taken(uint16_t *list, int &last) {
         if (!g_machine) {
             return;
         }
-        const std::vector<Piece> *pieces = nullptr;
-        for (int which = 0; which < 2 && !pieces; which++) {
-            if (g_pieces[which].empty()) {
-                continue;
-            }
-            bool same = true;
-            for (int i = 0; same && i < std::min(last + 4, 16); i++) {
-                same = list[i] == VideoWord(*g_machine, 0x900000u + 0x4000u * static_cast<uint32_t>(which) + 2u * static_cast<uint32_t>(i));
-            }
-            if (same) {
-                pieces = &g_pieces[which];
-            }
+        // (the list the board shows: its object base register, as Video::LatchObjectsCps1 reads it; 9000 or 9040)
+        const uint32_t base = (static_cast<uint32_t>(g_machine->cpsA[0]) * 256) & 0x3F800;
+        if (base != 0x00000 && base != 0x04000) {
+            return;
         }
-        if (!pieces) {
+        const std::vector<Piece> *pieces = &g_pieces[base == 0x04000 ? 1 : 0];
+        if (pieces->empty()) {
             return;
         }
         constexpr int kMost = 0x1000; // (Video's list: 1024 entries of four words)
@@ -368,6 +410,8 @@ void RegisterWide() {
     AddHook(HookAt(0x05D99C), "WideBlockLeft", BlockLeft);
     AddHook(HookAt(0x05DA0A), "WideBlockLeftFlipped", BlockLeftFlipped);
     AddHook(HookAt(0x05D102), "WideListBegun", ListBegun);
+    AddHook(HookAt(0x001194), "WideLeftOut", LeftOut);
+    AddHook(HookAt(0x05D268), "WideListEnds", ListEnds);
 }
 
 } // namespace cps2recomp

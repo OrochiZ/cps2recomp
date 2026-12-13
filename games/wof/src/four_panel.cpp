@@ -19,6 +19,7 @@
 #include "four.h"
 
 #include <algorithm>
+#include <cstring>
 
 namespace cps2recomp {
 
@@ -375,7 +376,10 @@ namespace {
             const Line line = BigLine(c, c.a[1]);
             const int width = 2 * (line.count - line.before - line.after);
             if (width > 0) {
-                int shown = within + 2 * line.before;
+                // (words, of the big letters from D400 on, in the middle of the panel: FREE over PLAY, PUSH over
+                // START; a count down's digits where the game puts them)
+                const bool letters = (c.Read(c.a[1] + 4 + 2 * static_cast<uint32_t>(line.before), 1) & 0xFFFF) >= 0xD400;
+                int shown = letters ? (columns - width) / 2 : within + 2 * line.before;
                 if (shown + width > columns) {
                     shown = std::max(0, columns - width);
                 }
@@ -398,17 +402,73 @@ namespace {
                     width++;
                 }
             }
-            // (to the left of the count down, 8 columns in, where they fit)
+            // (in the middle of the room they have: left of the count down, 8 columns, where they fit in it)
             const int room = width <= 8 ? 8 : columns;
-            int shown = within + before;
-            if (shown + width > room) {
-                shown = std::max(0, room - width);
-            }
+            const int shown = std::max(0, (room - width) / 2);
             start = panel + shown - before;
             g_smallBefore = before;
         }
         c.d[0] = static_cast<uint32_t>(static_cast<int32_t>(c.d[0]) + (start - column) * static_cast<int32_t>(kColumn));
         return false;
+    }
+    // A big line wider than its panel of 12 (CONTINUE: 8 letters, 16 columns) drawn in small letters instead, a column
+    // each, in the middle of its panel on the line's first row, its two rows cleared first (A2 where it would go, A1 at
+    // its letters, D5 its colour). The big letters are tiles from D400, two columns and two rows each, eight to a row
+    // of 16: letter n at D400 + 2 (n % 8) + 20 (n / 8).
+    bool DrawSmall(M68K &c, const char *text);
+    bool SmallInstead(M68K &c, int count) {
+        const uint32_t letters = c.a[1];
+        int first = 0, last = count - 1;
+        while (first < count && (c.Read(letters + 2 * static_cast<uint32_t>(first), 1) & 0xFFFF) == 0xD020) {
+            first++;
+        }
+        while (last > first && (c.Read(letters + 2 * static_cast<uint32_t>(last), 1) & 0xFFFF) == 0xD020) {
+            last--;
+        }
+        const int width = last - first + 1, columns = static_cast<int>(kPanelColumns);
+        if (2 * width <= columns || width > columns) {
+            return false;
+        }
+        char text[16] = {};
+        // (the continue count's CONTINUE, a picture of its own: tiles D880 on, two columns a word)
+        if ((c.Read(letters + 2 * static_cast<uint32_t>(first), 1) & 0xFFFF) == 0xD880) {
+            bool banner = true;
+            for (int i = 0; i < width; i++) {
+                banner = banner && (c.Read(letters + 2 * static_cast<uint32_t>(first + i), 1) & 0xFFFF) == 0xD880 + 2 * i;
+            }
+            if (!banner) {
+                return false;
+            }
+            std::strcpy(text, "CONTINUE");
+            return DrawSmall(c, text);
+        }
+        for (int i = 0; i < width; i++) {
+            const int code = static_cast<int>(c.Read(letters + 2 * static_cast<uint32_t>(first + i), 1) & 0xFFFF);
+            const int n = code == 0xD020 ? -1 : ((code - 0xD400) & 0x0F) / 2 + ((code - 0xD400) >> 5) * 8;
+            if (code != 0xD020 && (code < 0xD400 || (code & 1) || (code & 0x10) || n >= 26)) {
+                return false; // (not a letter of the big font)
+            }
+            text[i] = n < 0 ? ' ' : static_cast<char>('A' + n);
+        }
+        return DrawSmall(c, text);
+    }
+    bool DrawSmall(M68K &c, const char *text) {
+        const int width = static_cast<int>(std::strlen(text)), columns = static_cast<int>(kPanelColumns);
+        const int column = static_cast<int>(((c.a[2] - 0x908000) / 4 >> 5) & 0x3F);
+        const int panel = static_cast<int>(kPanelColumns) * g_wordsTo;
+        const uint32_t row = c.a[2] + static_cast<uint32_t>((panel - column) * static_cast<int>(kColumn));
+        for (int i = 0; i < columns; i++) {
+            c.Write(row + static_cast<uint32_t>(i) * kColumn, 2, 0xD0200000);
+            c.Write(row + 4 + static_cast<uint32_t>(i) * kColumn, 2, 0xD0200000);
+        }
+        const uint16_t colour = static_cast<uint16_t>(c.d[5]);
+        const uint32_t at = row + static_cast<uint32_t>((columns - width) / 2) * kColumn;
+        for (int i = 0; i < width; i++) {
+            c.Write(at + static_cast<uint32_t>(i) * kColumn, 1, 0xD000u | static_cast<uint8_t>(text[i]));
+            c.Write(at + static_cast<uint32_t>(i) * kColumn + 2, 1, colour);
+        }
+        g_wordsAfter = 0;
+        return true;
     }
     // 000A8C draws a big line (000C36: A2 where, D6 the count less one, A1 the letters), 000ABA clears one (the same,
     // a cell of 2 by 2 for each): only in its panel, A1 then past the rest (000A90, 000AE2)
@@ -418,6 +478,11 @@ namespace {
         }
         g_clipPending = false;
         const int count = static_cast<int>(c.d[6] & 0xFF) + 1;
+        if (kAfter == 0x000A90 && SmallInstead(c, count)) {
+            c.a[1] += 2 * static_cast<uint32_t>(count);
+            c.pc = kAfter;
+            return true;
+        }
         if (g_clipEnd <= g_clipFirst) {
             c.a[1] += 2 * static_cast<uint32_t>(count);
             c.pc = kAfter;
@@ -467,6 +532,72 @@ namespace {
         c.cycles += 18;
         return true;
     }
+
+    // --- The name of an enemy a player hits (002C8E: its portrait, then its name at 002CA6, from the table of names
+    // E6E4A) or of a thing it takes (002BAE: its name at 002BF4), from the panel's column 2: 10 letters fit in 12
+    // columns, and nine names are longer. With four they are shortened (the rest of the line to the panel's edge
+    // cleared); with three they are the game's.
+    struct Short {
+        const char *name, *shown;
+    };
+    constexpr Short kShort[] = {
+        {"AKKILA-ORKHAN", "AKKILA O."}, {"TEMUJIN-KHAN", "TEMUJIN K."}, {"KUBLAI-DAKAN", "KUBLAI D."},
+        {"KIKUICHIMONJI", "KIKUICHI"},   {"SAMURAI SWORD", "SAMURAI S."}, {"KUSANAGI SWORD", "KUSANAGI"},
+        {"RITEN NO YARI", "RITEN YARI"}, {"IRON HAMMER", "IRONHAMMER"},   {"PEKING DUCK", "PEKINGDUCK"},
+    };
+    const char *Shortened(M68K &c, uint32_t at) {
+        char name[24];
+        int n = 0;
+        for (; n < 23; n++) {
+            const uint8_t ch = static_cast<uint8_t>(c.Read(at + static_cast<uint32_t>(n), 0));
+            if (ch & 0x80) {
+                break;
+            }
+            name[n] = static_cast<char>(ch);
+        }
+        name[n] = 0;
+        for (const Short &s : kShort) {
+            if (std::strcmp(name, s.name) == 0) {
+                return s.shown;
+            }
+        }
+        return nullptr;
+    }
+    // (the letters from `at` on, a column each, then blanks to the panel's edge)
+    void DrawShort(M68K &c, uint32_t at, const char *shown) {
+        const int column = static_cast<int>(((at - 0x908000) / 4 >> 5) & 0x3F);
+        const int end = (column / 12 + 1) * 12, length = static_cast<int>(std::strlen(shown));
+        for (int i = 0; column + i < end; i++) {
+            const uint32_t to = at + static_cast<uint32_t>(i) * kColumn;
+            if (i < length) {
+                c.Write(to, 1, 0xD000u | static_cast<uint8_t>(shown[i]));
+                c.Write(to + 2, 1, 1);
+            } else {
+                c.Write(to, 2, 0xD0200000);
+            }
+        }
+    }
+    bool EnemyNameFour(M68K &c) { // 002CA6 (moveq #1,d3: A3 the name, A2 4 above where it goes)
+        const char *shown = g_four ? Shortened(c, c.a[3]) : nullptr;
+        if (!shown) {
+            return false;
+        }
+        DrawShort(c, c.a[2] + 4, shown);
+        c.pc = Ram32(c.a[7]) & 0xFFFFFF;
+        c.a[7] += 4;
+        c.cycles += 200;
+        return true;
+    }
+    bool ThingNameFour(M68K &c) { // 002BF4 (A3 the name, A2 where it goes)
+        const char *shown = g_four ? Shortened(c, c.a[3]) : nullptr;
+        if (!shown) {
+            return false;
+        }
+        DrawShort(c, c.a[2], shown);
+        c.pc = 0x002C0A;
+        c.cycles += 200;
+        return true;
+    }
 } // namespace
 
 // A player's words drawn by 000A58 or 00096E (D1 the number) where those of the place `from` are, moved to the panel of
@@ -490,6 +621,8 @@ void RegisterFourPanel() {
     AddHook(HookAt(0x002FDA), "PanelScoreFour", PanelScoreFour);
     AddHook(HookAt(0x002FE8), "PanelTopMarkFour", PanelTopMarkFour);
     AddHook(HookAt(0x002FFC), "PanelNameFour", PanelNameFour);
+    AddHook(HookAt(0x002CA6), "EnemyNameFour", EnemyNameFour);
+    AddHook(HookAt(0x002BF4), "ThingNameFour", ThingNameFour);
     AddHook(HookAt(0x00303C), "PanelLivesFour", PanelLivesFour);
     AddHook(HookAt(0x003066), "LivesDrawFour", LivesDrawFour);
     AddHook(HookAt(0x003072), "LivesAtFour", LivesAtFour);
