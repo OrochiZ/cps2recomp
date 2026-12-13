@@ -124,6 +124,28 @@ namespace {
         }
         return false;
     }
+    // A column's numbers (01734A: six big digits, 12 columns, at its place's column 1 for a bonus, 2 for its total):
+    // at its first column
+    bool NumbersAtFour(M68K &c) { // 01734A
+        if (!g_four) {
+            return false;
+        }
+        switch (Ram32(c.a[7]) & 0xFFFFFF) {
+        case 0x016F86: // (its vitality, 016F82)
+        case 0x01715E: // (its vitality, 01715A)
+        case 0x0172EE: // (its victory or special, 0172EA)
+        case 0x017340: // (its special, 01733C)
+            c.a[4] -= 0x80;
+            break;
+        case 0x01714C: // (its total, 017148)
+        case 0x0171F2: // (its total, 0171EE)
+            c.a[4] -= 0x100;
+            break;
+        default:
+            break;
+        }
+        return false;
+    }
 } // namespace
 
 void RegisterFourTally() {
@@ -141,6 +163,7 @@ void RegisterFourTally() {
     AddHook(HookAt(0x016C08), "ClearedFour", ClearedFour);
     AddHook(HookAt(0x000A08), "WordsFour", WordsFour);
     AddHook(HookAt(0x0173B0), "NumberAtFour", NumberAtFour);
+    AddHook(HookAt(0x01734A), "NumbersAtFour", NumbersAtFour);
 }
 
 } // namespace cps2recomp
