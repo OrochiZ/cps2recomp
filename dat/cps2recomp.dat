@@ -3373,13 +3373,13 @@
 		<rom name="ssf2xj.key" size="20" crc="160d1424" sha1="187baff83b54acfdcedd9b9222a4cc768040c622"/>
 	</game>
 	<game name="ssf2tuc" cloneof="ssf2t" romof="ssf2t">
-		<description>Super Street Fighter II EX (USA) [rc15]</description>
+		<description>Super Street Fighter II EX (USA) [rc16]</description>
 		<manufacturer>Steve Gordon (strygo)</manufacturer>
-		<rom name="sfxj.03d" size="524288" crc="d54cc193" sha1="3602a993dc5cd3356ff4491575d0f70f4e7f75da"/>
-		<rom name="sfxj.04a" size="524288" crc="559132c5" sha1="a603090ce1a5d643e2b79dda188097cb4e740429"/>
+		<rom name="sfxj.03d" size="524288" crc="daed2584" sha1="e05cabb3df6b216998b2a1cdc880326fe2118b10"/>
+		<rom name="sfxj.04a" size="524288" crc="3542cb34" sha1="4dab7a52dee4064be1dbfbbfdef643930e5c975c"/>
 		<rom name="sfxj.05" size="524288" crc="477b0a5e" sha1="30e2981dafa13bf169dcb244dbadeaaa8e4f9539"/>
-		<rom name="sfxj.06b" size="524288" crc="f483b814" sha1="b2cac16400c1b7968b070efcdd9d9c208398b905"/>
-		<rom name="sfxj.07a" size="524288" crc="c29228d0" sha1="e98800fc8122d0a06bdac87cf67f78b50fcb3132"/>
+		<rom name="sfxj.06b" size="524288" crc="d82480c6" sha1="e7eeaf1e205d9d8eeb21698378147539edc386ab"/>
+		<rom name="sfxj.07a" size="524288" crc="214661b4" sha1="68d0a98bab6254d822ee68d7314c1b2a9766a6ce"/>
 		<rom name="sfxj.08" size="524288" crc="f7587a54" sha1="72aa33ec06f196ae97671e2910fd5ad145686476"/>
 		<rom name="sfx.09" size="524288" crc="acf110a7" sha1="3ef69256236a0712a458ae76db8fcb1e0fc33190"/>
 		<rom name="sfx.13m" size="2097152" crc="e4add659" sha1="66409d414820728abfec207b7cb42fb85f501c75"/>
@@ -3390,11 +3390,11 @@
 		<rom name="sfx.16m" size="1048576" crc="dbbcfd23" sha1="363e76a1028c802315be28af65ea0a7cbbd91dfc"/>
 		<rom name="sfx.18m" size="1048576" crc="d2306bd2" sha1="55af6e9a2648d7088e8200394feedc113869db7c"/>
 		<rom name="sfx.20m" size="1048576" crc="2380f43c" sha1="cf62bd37c5365aff2b8ba6f634c1dbcbee023bac"/>
-		<rom name="sfx.21m" size="1048576" crc="607d1bfd" sha1="b82c5eae14b592045573f01a9803ce24363aad14"/>
-		<rom name="sfx.23m" size="1048576" crc="84905f31" sha1="daa8e507363bb50f4cf292270665a42a55dea6ff"/>
-		<rom name="sfx.25m" size="1048576" crc="e88e200d" sha1="f22bd78ecc64c8aa9bc97aa705bde36e8a29a4f4"/>
-		<rom name="sfx.27m" size="1048576" crc="a2807877" sha1="cf8f5537672bb460e78e2d59fc6fef8bd0118b36"/>
-		<rom name="sfx.01" size="131072" crc="567b38e8" sha1="d5790d59e410baab336a215a29877eec5e4b9b38"/>
+		<rom name="sfx.21m" size="1048576" crc="325b3cbe" sha1="2048d078478fc84bcf44bc9c095d47baefcb4a09"/>
+		<rom name="sfx.23m" size="1048576" crc="28ef0016" sha1="d21e4e3f01f7dcf6b85fdcb08b3791451b8c1610"/>
+		<rom name="sfx.25m" size="1048576" crc="cf4b60d7" sha1="2fdee6f5ea46bbfa4e9c721af838eac7cd9cc50c"/>
+		<rom name="sfx.27m" size="1048576" crc="194efa52" sha1="6b9f9b54eb679938ceb935b19e755ee5403a7e1f"/>
+		<rom name="sfx.01" size="131072" crc="f5b8c12c" sha1="f11d1672623800c1db48ea2aee33940a135755fe"/>
 		<rom name="sfx.02" size="131072" crc="0328f08c" sha1="08be688329cdaa1bb223dac3b0660b28211de516"/>
 		<rom name="sfx.11m" size="2097152" crc="e33ef750" sha1="dfe9cbde7d4681852d764eda8ec8704e5acf5cc6"/>
 		<rom name="sfx.12m" merge="sfx.12m" size="2097152" crc="a05e3aab" sha1="d4eb9cae66c74e956569fea8b815156fbd420f83"/>
@@ -3488,13 +3488,13 @@
 		<rom name="ssf2xj.key" size="20" crc="160d1424" sha1="187baff83b54acfdcedd9b9222a4cc768040c622"/>
 	</game>
 	<game name="ssf2xuc" cloneof="ssf2t" romof="ssf2t">
-		<description>Super Street Fighter II EX (Japan) [rc15]</description>
+		<description>Super Street Fighter II EX (Japan) [rc16]</description>
 		<manufacturer>Steve Gordon (strygo)</manufacturer>
-		<rom name="sfxj.03d" size="524288" crc="a2797f83" sha1="3e584a7accb85aad23f3df6e19004fc6894d666e"/>
-		<rom name="sfxj.04a" size="524288" crc="7cf6194b" sha1="b08ab13df000c1006f239e312fa46de20fedc1d6"/>
+		<rom name="sfxj.03d" size="524288" crc="78fb0e53" sha1="eb92ade43aa19981e729bcb1dfd786a6f256f09c"/>
+		<rom name="sfxj.04a" size="524288" crc="1c25e0ba" sha1="1dc20534dddb226898345acb1694f4020ae2c56f"/>
 		<rom name="sfxj.05" size="524288" crc="477b0a5e" sha1="30e2981dafa13bf169dcb244dbadeaaa8e4f9539"/>
-		<rom name="sfxj.06b" size="524288" crc="eb206bc6" sha1="6a05a6b6b856d4632e5285247723ebd8e01ea25d"/>
-		<rom name="sfxj.07a" size="524288" crc="a9301465" sha1="276ce2107e988b89eb66efd6f42b7d92e940cede"/>
+		<rom name="sfxj.06b" size="524288" crc="c7875314" sha1="4bbe6d7bbdf54431d9d8ab5a8abfb7d7daef1b19"/>
+		<rom name="sfxj.07a" size="524288" crc="a26ea41c" sha1="614759d87d8de704d9cad3456f75c6b1487ade95"/>
 		<rom name="sfxj.08" size="524288" crc="f7587a54" sha1="72aa33ec06f196ae97671e2910fd5ad145686476"/>
 		<rom name="sfx.09" size="524288" crc="e06f41f4" sha1="6af6b00f8e7e50f1836afab72fc8f2a01bfe0478"/>
 		<rom name="sfx.13m" size="2097152" crc="5ee3c4c7" sha1="fc74fead110a66bd6cd814d04bb68b0a531ef392"/>
@@ -3505,11 +3505,11 @@
 		<rom name="sfx.16m" size="1048576" crc="39655598" sha1="4b4576f1a8bdc85fcbabb918ffd0b0ff1b417060"/>
 		<rom name="sfx.18m" size="1048576" crc="30e9c369" sha1="9dc356e6037d08fa1678bddaf4ebffc3c7b472b3"/>
 		<rom name="sfx.20m" size="1048576" crc="c1595c87" sha1="17365e57ea07473bbcdffc5f79ba191f67e48c23"/>
-		<rom name="sfx.21m" size="1048576" crc="607d1bfd" sha1="b82c5eae14b592045573f01a9803ce24363aad14"/>
-		<rom name="sfx.23m" size="1048576" crc="84905f31" sha1="daa8e507363bb50f4cf292270665a42a55dea6ff"/>
-		<rom name="sfx.25m" size="1048576" crc="e88e200d" sha1="f22bd78ecc64c8aa9bc97aa705bde36e8a29a4f4"/>
-		<rom name="sfx.27m" size="1048576" crc="a2807877" sha1="cf8f5537672bb460e78e2d59fc6fef8bd0118b36"/>
-		<rom name="sfx.01" size="131072" crc="2e6944e0" sha1="9aa1068829ad1c2a372cb4dc5418b4f579cec96f"/>
+		<rom name="sfx.21m" size="1048576" crc="325b3cbe" sha1="2048d078478fc84bcf44bc9c095d47baefcb4a09"/>
+		<rom name="sfx.23m" size="1048576" crc="28ef0016" sha1="d21e4e3f01f7dcf6b85fdcb08b3791451b8c1610"/>
+		<rom name="sfx.25m" size="1048576" crc="cf4b60d7" sha1="2fdee6f5ea46bbfa4e9c721af838eac7cd9cc50c"/>
+		<rom name="sfx.27m" size="1048576" crc="194efa52" sha1="6b9f9b54eb679938ceb935b19e755ee5403a7e1f"/>
+		<rom name="sfx.01" size="131072" crc="dfeb7a6d" sha1="0b915e91c9bd9f4ec3feadf16c69c03c23ebf4d9"/>
 		<rom name="sfx.02" size="131072" crc="0328f08c" sha1="08be688329cdaa1bb223dac3b0660b28211de516"/>
 		<rom name="sfx.11m" size="2097152" crc="e33ef750" sha1="dfe9cbde7d4681852d764eda8ec8704e5acf5cc6"/>
 		<rom name="sfx.12m" merge="sfx.12m" size="2097152" crc="a05e3aab" sha1="d4eb9cae66c74e956569fea8b815156fbd420f83"/>
