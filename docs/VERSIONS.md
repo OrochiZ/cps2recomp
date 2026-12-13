@@ -190,8 +190,8 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 | [Hyper Street Fighter II English Restoration](https://arcadepatches.com/hsf2-restoration/) | `hsf2re` | rc3 | The Japanese game in English | `hsf2j` |
 | [Super Street Fighter II English Restoration](https://arcadepatches.com/ssf2-restoration/) | `ssf2re` | rc2 | The Japanese game in English | `ssf2j` |
 | [Super Street Fighter II Turbo: Grand Master Challenge](https://arcadepatches.com/ssf2t-gmc/) | `ssf2tgmc` | rc5 | Japan's Super Street Fighter II X in English | `ssf2xj` |
-| [Super Street Fighter II EX](https://arcadepatches.com/ssf2-ex/) | `ssf2tuc` | rc15 | Super Turbo with Akuma, the bonus stages and more, in English | `ssf2xj` |
-| [Super Street Fighter II EX (Japan)](https://arcadepatches.com/ssf2-ex/) | `ssf2xuc` | rc15 | The same, with the Japanese text | `ssf2xj` |
+| [Super Street Fighter II EX](https://arcadepatches.com/ssf2-ex/) | `ssf2tuc` | rc16 | Super Turbo with Akuma, the bonus stages and more, in English | `ssf2xj` |
+| [Super Street Fighter II EX (Japan)](https://arcadepatches.com/ssf2-ex/) | `ssf2xuc` | rc16 | The same, with the Japanese text | `ssf2xj` |
 
 ### Other patches
 

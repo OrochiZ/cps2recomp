@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Super Street Fighter II EX rc16** (strygo's 2026-12-12 release; `ssf2tuc` and `ssf2xuc`) is the version supported,
+  in place of rc15: make the sets again with the new kit. Its news: the endings play in full again, EX CONFIGURATION has
+  SUPER SELECT (choose the Turbo or the Super version from a menu after the fighter), and Versus shows each player's
+  wins, losses and draws.
+
 ## 2.6.0
 
 **Armored Warriors, Final Fight Anniversary Edition and Super Puzzle Fighter II X', four players in Alien vs. Predator

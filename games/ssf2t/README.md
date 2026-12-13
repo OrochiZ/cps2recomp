@@ -191,7 +191,9 @@ fighter and a console mode with a title menu (Versus, Training and Options). The
 The patch is not included: its kit makes the sets from your own `ssf2xj.zip`, as its readme says. Show the launcher the
 `ssf2tuc.zip` (USA) or `ssf2xuc.zip` (Japan) it makes in its `hbmame` folder. Each is then in the Version list on this game, with
 everything this port adds. To have the console mode, open the game's own test menu from the in-game menu, set GAME MODE to CONSOLE
-under EX CONFIGURATION, and press Start on EXIT. Version rc15 is the one supported.
+under EX CONFIGURATION, and press Start on EXIT. Version rc16 is the one supported.
+
+![SUPER SELECT, in EX CONFIGURATION: the version chosen after the fighter](../../docs/screenshots/ssf2t/ex-type.png)
 
 - **Hidden characters** is not in EX's menu: Akuma has his own place there, and two buttons at once choose a colour EX adds. The
   kit's readme has the codes for Shin and Ten Akuma and the old versions.
