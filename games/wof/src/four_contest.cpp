@@ -186,7 +186,8 @@ namespace {
         c.pc += 6;
         return true;
     }
-    bool ResultWordsLastFour(M68K &c) { // 05B5DC (rts, after the three's)
+    // (the fourth's as 05B55E begins, once a pass: 05B5DC, its rts, is the inner 05B5D0's and 05B5DE's too)
+    bool ResultWordsLastFour(M68K &c) { // 05B55E
         if (g_four && Ram8(kFourth) != 0) {
             const Kept kept(c);
             SetLow16(c.d[1], static_cast<uint16_t>(Ram16(c.a[0] + 0x40) + 2));
@@ -276,7 +277,7 @@ void RegisterFourContest() {
     AddHook(HookAt(0x05B57A), "ResultWordsFour", ResultWordsFour<0>);
     AddHook(HookAt(0x05B5A2), "ResultWordsFour", ResultWordsFour<1>);
     AddHook(HookAt(0x05B5CA), "ResultWordsFour", ResultWordsFour<2>);
-    AddHook(HookAt(0x05B5DC), "ResultWordsLastFour", ResultWordsLastFour);
+    AddHook(HookAt(0x05B55E), "ResultWordsLastFour", ResultWordsLastFour);
     AddHook(HookAt(0x0106B8), "QueuedFour", QueuedFour);
 }
 

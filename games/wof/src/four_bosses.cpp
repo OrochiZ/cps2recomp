@@ -76,7 +76,6 @@ namespace {
                 });
             }
         }
-        SetRam32(kVars - 0x7F44, 0);
         const uint32_t at = Ram32(kBossAt4), n = std::min<uint32_t>(Ram16(kBossCount4), 16);
         for (uint32_t i = 0; i < n / 2; i++) {
             const uint32_t a = at + 4 * i, b = at + 4 * (n - 1 - i), t = Ram32(a);

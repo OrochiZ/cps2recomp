@@ -29,7 +29,7 @@ namespace {
         if (!g_four) {
             return false;
         }
-        SetLow16(c.d[kCountReg], 3);
+        c.d[kCountReg] = 3; // (moveq)
         c.pc += 2;
         c.cycles += 4;
         return true;
@@ -138,7 +138,11 @@ namespace {
         if (!g_four) {
             return false;
         }
-        SetLow16(c.d[kD], 3);
+        if (kSize == 2) {
+            c.d[kD] = 3; // (moveq)
+        } else {
+            SetLow16(c.d[kD], 3); // (move.w)
+        }
         c.pc += kSize;
         c.cycles += 4 + 2 * kSize;
         return true;

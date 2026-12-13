@@ -173,7 +173,7 @@ namespace {
         const auto by = static_cast<int16_t>(c.Read(0x0030B2 + 2 * ch, 1));
         c.a[2] = static_cast<uint32_t>(static_cast<int32_t>(kLivesAt0 + Over(3)) + by);
         SetLow16(c.d[0], static_cast<uint16_t>(0xD000 | Ram8(kLives4)));
-        SetLow16(c.d[3], 1);
+        c.d[3] = 1; // (moveq)
         c.pc = 0x003046;
         c.cycles += 80;
         return true;
@@ -309,16 +309,11 @@ namespace {
         return true;
     }
 
-    // 013272 draws the panel of each player in the game (00301E), 00DACC the name and score of each taking part (002FBC)
+    // 013272 draws the panel of each player in the game (00301E): the fourth's after them (00DACC's, the ending's tally:
+    // four_bosses.cpp)
     bool PanelsDrawnFour(M68K &c) { // 013272
         if (FourthIn()) {
             CallKeeping(c, 0x00301E, [&] { c.a[0] = kFourth; });
-        }
-        return false;
-    }
-    bool NamesDrawnFour(M68K &c) { // 00DACC (moveq #2,d7: the three's after it)
-        if (g_four && (Ram8(kMaskPart) & 8)) {
-            CallKeeping(c, 0x002FBC, [&] { c.a[0] = kFourth; });
         }
         return false;
     }
@@ -330,6 +325,7 @@ namespace {
     // 000A58's lines are of big letters, 2 columns each, their count less one the second word after the line's place
     // (A1 at the first); 00096E's of small ones, a column each, after a byte of colour (A0 at it), to a 2F, FF or 00.
     int g_wordsFrom = -1, g_wordsTo = -1; // (while a player's are drawn: within one call)
+    bool g_clipPending = false;           // (a big line placed, not yet drawn or cleared: within one call too)
     bool g_wordsBig = false, g_wordsMoved = false;
     template <uint32_t kWords> bool WordsFour(M68K &c) { // 00BF56, 00BF68 (add.b d0,d1)
         if (!g_four) {
@@ -339,6 +335,8 @@ namespace {
         const int from = place < 3 ? place : 2;
         SetLow8(c.d[1], static_cast<uint8_t>(c.d[1] + (Ram8(kThreePlayers) != 0 ? from : 2 * from)));
         g_wordsFrom = from;
+    g_clipPending = false;
+        g_clipPending = false;
         g_wordsTo = place;
         g_wordsBig = kWords == 0x000A58;
         Bsr(c, kWords);
@@ -364,7 +362,6 @@ namespace {
         return line;
     }
     int g_clipFirst = 0, g_clipEnd = 0, g_wordsAfter = 0; // (the big line's letters drawn: from, to; left after)
-    bool g_clipPending = false;                           // (a big line placed, not yet drawn or cleared)
     int g_smallBefore = 0;                                // (a small line's blanks before its letters, to leave out)
     bool WordsPlaceFour(M68K &c) { // 000D32 (rts: 000D22's place made, D0)
         if (g_wordsFrom < 0) {
@@ -459,7 +456,7 @@ namespace {
         if ((c.Read(letters + 2 * static_cast<uint32_t>(first), 1) & 0xFFFF) == 0xD880) {
             bool banner = true;
             for (int i = 0; i < width; i++) {
-                banner = banner && (c.Read(letters + 2 * static_cast<uint32_t>(first + i), 1) & 0xFFFF) == 0xD880 + 2 * i;
+                banner = banner && (c.Read(letters + 2 * static_cast<uint32_t>(first + i), 1) & 0xFFFF) == static_cast<uint32_t>(0xD880 + 2 * i);
             }
             if (!banner) {
                 return false;
@@ -667,7 +664,6 @@ void RegisterFourPanel() {
     AddHook(HookAt(0x00C95A), "JoinPanelFour", JoinPanelFour);
     AddHook(HookAt(0x00C836), "JoinNameFour", JoinNameFour);
     AddHook(HookAt(0x013272), "PanelsDrawnFour", PanelsDrawnFour);
-    AddHook(HookAt(0x00DACC), "NamesDrawnFour", NamesDrawnFour);
     AddHook(HookAt(0x00BF56), "WordsFour", WordsFour<0x000A58>);
     AddHook(HookAt(0x00BF68), "WordsFour", WordsFour<0x00096E>);
     AddHook(HookAt(0x000D32), "WordsPlaceFour", WordsPlaceFour);

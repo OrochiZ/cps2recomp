@@ -69,8 +69,9 @@ constexpr uint8_t kCoinModeFreePlay = 9;
 constexpr uint32_t kFreePlay = kVars - 0x1C5A, kThreePlayers = kVars - 0x1C46, kChuteEach = kVars - 0x1C44;
 
 // The game's step (word; the jump table at 00AD8E): 0 a game begins (00ADB6), 4 a stage's start (00AE90), 8 it is
-// played (00AEC6), 0C a stage's end, 10 the ending (00B028, past the last stage), 14 a game over, 1C the clock run out
-// (011F12)
+// played (00AEC6), 0C a stage's end, 10 the ending (00B028, past the last stage), 14 a stage's scripted part (set by
+// the stage's own objects, 00FA80 on: the round's banner and map over its first frames among them), 1C the clock run
+// out (011F12)
 constexpr uint32_t kStep = kVars - 0x1CDE;
 constexpr uint16_t kStepPlay = 0x08;
 // 00ADB6: a game begins (step 0), before it takes its lives and difficulty

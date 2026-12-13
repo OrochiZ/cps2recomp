@@ -19,7 +19,7 @@ inline bool g_four = false;
 constexpr uint32_t kPool = 0xFFF03C, kPoolEntry = 0xC0;
 constexpr uint32_t kKept = 3 * kPoolEntry; // (the pool's bytes kept out)
 constexpr uint32_t kFourth = kPool;
-constexpr uint32_t kGame4 = kFourth + kPlayerSize; // (0x160)
+constexpr uint32_t kGame4 = kFourth + kPlayerSize; // (after its record: 0x160 bytes, to kFourth + kKept)
 // Its entry of the players' panels (as A5+288, +2A8, +2C8: 0x20 each)
 constexpr uint32_t kPanel4 = kGame4 + 0x00;
 // Its ring of what its panel is to show (as A5-B28, -A28, -928: 0x100 each; its next place is the panel entry's +8)
@@ -33,16 +33,14 @@ constexpr uint32_t kSpare = 0xFFFF3C;
 constexpr uint32_t kIn4 = kSpare + 0x00;
 constexpr uint32_t kChute4 = kSpare + 0x04; // its coin chute (16 bytes, as A5-1D12, -1D02, -1CF2)
 constexpr uint32_t kTask4 = kSpare + 0x14;  // its player's task record (0x80, as A5-378, -2F8, -278)
-constexpr uint32_t kOwn = kSpare + 0x94;    // (to FFFFFF: 0x2C bytes)
+constexpr uint32_t kOwn = kSpare + 0x94;    // (to FFFFFF: 0x30 bytes)
 constexpr uint32_t kKeep4 = kOwn + 0x00;    // its record's +20-23 kept as 019744 clears the game's memory
 constexpr uint32_t kCarry4 = kOwn + 0x04;   // its health carried to the next round (as A5-3A, -38, -36: 001D68)
 constexpr uint32_t kCtl4 = kOwn + 0x06;     // its controls in play: this frame's, the last's (as A5-44, -42, -40)
 constexpr uint32_t kScore4 = kOwn + 0x08;   // its score (BCD, as A5-74, -70, -6C)
 constexpr uint32_t kExtend4 = kOwn + 0x0C;  // the score of its next life (as A5-34, -30, -2C)
 constexpr uint32_t kLives4 = kOwn + 0x10;   // its lives (a byte, as A5-65, -64, -63)
-constexpr uint32_t kCalled = kOwn + 0x14;   // a byte for each place a hook runs the game's code for it (RunFor4)
-constexpr uint32_t kWalk4 = kOwn + 0x18;    // its step in a scene's walk (as the scene's record's +18, +1A, +1C)
-constexpr uint32_t kPerfect4 = kOwn + 0x19; // its PERFECT at the eating contest waiting to be drawn (a byte)
+constexpr uint32_t kWalk4 = kOwn + 0x18;    // its step in a scene's walk, a word (as the scene's record's +18, +1A, +1C)
 // The bosses it has beaten, for the ending's tally (as A5-784, -790, -7F5C, -7F50 by the place times 4: four_bosses.cpp):
 // its list's next place (a long), how many (a word), its column on the tally (a long), its total (BCD, a long)
 constexpr uint32_t kBossAt4 = kOwn + 0x1A, kBossCount4 = kOwn + 0x1E, kBossColumn4 = kOwn + 0x20,
@@ -50,6 +48,8 @@ constexpr uint32_t kBossAt4 = kOwn + 0x1A, kBossCount4 = kOwn + 0x1E, kBossColum
 // ... the list itself, 4 bytes a boss from its end down (as FF78D8 on for the first): 16, in what its game has left
 // after its panel's ring (kEvents4's 0x100), to kFourth + 0x240
 constexpr uint32_t kBossList4 = kGame4 + 0x120, kBossListEnd4 = kGame4 + 0x160;
+constexpr uint32_t kPerfect4 = kOwn + 0x28; // its PERFECT at the eating contest waiting to be drawn (a byte)
+// (kOwn + 0x14-0x17, 0x29-0x2F: free)
 
 constexpr uint32_t kTask = kVars - 0x378, kTaskSize = 0x80; // (the three's task records)
 constexpr uint32_t kTaskPlace = 0x20, kTaskState = 0x28, kTaskChute = 0x78;
@@ -109,7 +109,7 @@ template <int kA, int kD, uint32_t kNext> bool DownFrom(M68K &c) {
         return false;
     }
     c.a[kA] = kFourth;
-    SetLow16(c.d[kD], 3);
+    c.d[kD] = 3; // (moveq)
     c.pc = kNext;
     c.cycles += 12;
     return true;
@@ -119,12 +119,6 @@ template <int kA> bool DownStep(M68K &c) {
         c.a[kA] = Player(2) + kPlayerSize;
     }
     return false;
-}
-
-// The game's code run for the fourth as a bsr would run it (hook_calls.h's RunAsBsr), the byte kCalled + n saying it
-// is back
-inline bool RunFor4(M68K &c, uint32_t n, uint32_t routine) {
-    return RunAsBsr(c, kCalled + n, routine);
 }
 
 } // namespace cps2recomp::wof::four

@@ -268,7 +268,7 @@ namespace {
     // block that, moved by the shift, is in the picture is kept as the writer would have written it (05D988-05D9D4;
     // 05DA18-05DA46): its y the block's below d4, its attributes the block's with the character's colour, its tile.
     bool Shown(int left, int right) {
-        return FeatureOn(kWideFeature) && StageShown() && right - g_shift > 0 &&
+        return FeatureOn(kWideFeature) && StageShown() && right + 16 - g_shift > 0 && // (right: its last tile's column)
                left - g_shift <= Video::kFirstColumn + Video::kWidth + kSide - 1;
     }
     // (05D9AA, 05DA1C: the colour the character's +17 has if its top bit is set, or its +1E while it flashes)
@@ -324,8 +324,8 @@ namespace {
     // The list the picture is made from, as the board has taken it: the pieces of the game's list it is (900000 or
     // 904000, by the object base register) put in at their places
     void Taken(uint16_t *list, int &last) {
-        if (!g_machine) {
-            return;
+        if (!g_machine || !g_machine->video.wide.side) {
+            return; // (a list kept while wide, shown the frame it is not: its pieces' x would wrap into the picture)
         }
         // (the list the board shows: its object base register, as Video::LatchObjectsCps1 reads it; 9000 or 9040)
         const uint32_t base = (static_cast<uint32_t>(g_machine->cpsA[0]) * 256) & 0x3F800;

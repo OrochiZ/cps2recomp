@@ -41,7 +41,12 @@ namespace {
             return false;
         }
         c.a[kReg] += kKept;
-        SetLow16(c.d[kCount], static_cast<uint16_t>(0x13 - kKept / kPoolEntry));
+        const auto count = static_cast<uint16_t>(0x13 - kKept / kPoolEntry);
+        if (kLoop == 0x0270B6) {
+            c.d[kCount] = count; // (moveq)
+        } else {
+            SetLow16(c.d[kCount], count); // (move.w)
+        }
         c.pc = kLoop;
         c.cycles += 8;
         return true;
