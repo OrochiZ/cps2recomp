@@ -38,10 +38,11 @@ namespace {
         }
         return false;
     }
-    // The steps after: from the fourth down. 00B45A on gives each player in state 0206 its +63 first.
+    // The steps after: from the fourth down. 00B45A on gives each player in state 0206 63 at its +8B first (A5+3EA7,
+    // +3F87, +4067).
     bool StepFromFour(M68K &c) { // 00B484 (lea 0x3FDC(a5),a0)
         if (g_four && Ram16(kFourth + 0x28) == 0x206) {
-            SetRam8(kFourth + 0x63, 0x63);
+            SetRam8(kFourth + 0x8B, 0x63);
         }
         return DownFrom<0, 7, 0x00B48A>(c);
     }
@@ -112,6 +113,46 @@ namespace {
         }
         return false;
     }
+    // --- The ranking at a game over (00C616: the player's score from 00C6E0, by its task's place, the third's for any
+    // past the second; an entry for it put in, 00C644: its +7 the place plus one while its initials are typed, the
+    // character times 4 once they are, 00C69A; 00C666 moves on the typing player's place in the entry, A5-378, -2F8,
+    // -278 by +7's low bits, when an entry is pushed down). The fourth's: its own score, its entry's +7 80 while it
+    // types (none of the three's, nor a character's), and its own task moved on for it.
+    constexpr uint8_t kTyping4 = 0x80;
+    bool RankScoreFour(M68K &c) { // 00C6E0
+        if (!g_four || !IsTask4(c.a[6])) {
+            return false;
+        }
+        c.d[0] = Ram32(kScore4);
+        Return(c);
+        c.cycles += 30;
+        return true;
+    }
+    bool RankEntryFour(M68K &c) { // 00C644 (move.l d0,(a1)+: A1 the entry, D4 its place times 2)
+        if (!g_four || !IsTask4(c.a[6])) {
+            return false;
+        }
+        SetRam32(c.a[1], c.d[0]);
+        c.a[1] += 4;
+        SetRam32(c.a[6] + 0x50, c.a[1]);
+        SetRam32(c.a[1], 0);
+        SetRam8(c.a[1] + 3, kTyping4);
+        SetRam8(c.a[6] + 0x58, static_cast<uint8_t>(c.d[4]));
+        SetRam8(c.a[6] + 0x59, static_cast<uint8_t>(c.d[4]));
+        Return(c);
+        c.cycles += 90;
+        return true;
+    }
+    bool RankPushedFour(M68K &c) { // 00C666 (A2 the entry pushed down)
+        if (!g_four || Ram8(c.a[2] + 7) != kTyping4) {
+            return false;
+        }
+        SetRam32(kTask4 + 0x50, Ram32(kTask4 + 0x50) + 8);
+        SetRam8(kTask4 + 0x58, static_cast<uint8_t>(Ram8(kTask4 + 0x58) + 2));
+        Return(c);
+        c.cycles += 40;
+        return true;
+    }
 } // namespace
 
 void RegisterFourRounds() {
@@ -127,6 +168,9 @@ void RegisterFourRounds() {
     AddHook(HookAt(0x00B7A0), "WaitFromFour", WaitFromFour);
     AddHook(HookAt(0x00B7B8), "DownStep", DownStep<0>);
     AddHook(HookAt(0x00C74A), "JoinControlsFour", JoinControlsFour);
+    AddHook(HookAt(0x00C6E0), "RankScoreFour", RankScoreFour);
+    AddHook(HookAt(0x00C644), "RankEntryFour", RankEntryFour);
+    AddHook(HookAt(0x00C666), "RankPushedFour", RankPushedFour);
     AddHook(HookAt(0x00C778), "AnyControlsFour", AnyControlsFour);
     AddHook(HookAt(0x00C77A), "JoinCharacterFour", JoinCharacterFour);
     AddHook(HookAt(0x002180), "AnyHeldFour", AnyHeldFour);

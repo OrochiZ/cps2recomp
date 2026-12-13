@@ -199,10 +199,18 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
   the fourth can win (A5+204) or stand at time up.
 - The ending's line-up (00BD5E): four places when the fourth is among those lined up. The character ranking counts the
   fourth's pick as the others' (A5-1C98, 018182 and 00C1C6).
+- The score ranking at a game over (four_rounds.cpp, 00C616 on): the fourth's own score put in (00C6E0 gives any place
+  past the second the third's), its initials typed with its own controls in its panel, its entry marked 80 while it
+  types (+7: the place plus one for the three, the character times 4 once typed, so a 4 would be Kassar's) and its own
+  task moved on when a better score pushes its entry down (00C666). Checked with a game over that put the fourth's
+  95,600 second, its initials and Kadan's picture with it.
+- Its panel's words: the nine enemy and thing names longer than 10 letters shortened (AKKILA O., TEMUJIN K.,
+  KUBLAI D., SAMURAI S., KIKUICHI, KUSANAGI, RITEN YARI, IRONHAMMER, PEKINGDUCK), the rest of the line cleared; words
+  in the middle of their panel; CONTINUE (a picture of 16 columns) and any big word wider than 12 in small letters.
 
 Not done: the fourth's in-round "4P" mark takes palette 12 as each stage loads it (its colour varies by stage). Online
 play stays a match of two (port/netplay.cpp's MatchPlayers: only the tag-team fighters ask for more), so four play is
-for one machine. The game has no initials entry (its ranking is the characters').
+for one machine.
 
 Checked: `tools/check.sh` (translated code against the interpreter, and two runs alike) with four in both choices and
 with three: 8,000 frames from round 1; 5,000 through the eating contest; 9,600 to round 4's tally; 4,000 of the
