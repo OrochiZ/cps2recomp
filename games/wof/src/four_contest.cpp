@@ -30,7 +30,7 @@ namespace {
     // Each seat run each frame (05A8B6: the third's with three): the fourth's after them
     bool SeatsRunFour(M68K &c) { // 05A8DA
         if (g_four) {
-            CallKeeping(c, 0x05ABBE, [&] { c.a[0] = kFourth; });
+            CallKeeping(c, 0x05ABBE, [&] { c.a[0] = InRegister(kFourth); });
         }
         return false;
     }
@@ -58,13 +58,13 @@ namespace {
     // The players in the contest started (05AAA8, 05AB62: 001D68 each)
     bool StartedFour(M68K &c) { // 05AACC (jsr $13272: after the three's)
         if (FourthIn()) {
-            CallKeeping(c, 0x001D68, [&] { c.a[0] = kFourth; });
+            CallKeeping(c, 0x001D68, [&] { c.a[0] = InRegister(kFourth); });
         }
         return false;
     }
     bool StartedAgainFour(M68K &c) { // 05AB62
         if (g_four && Ram8(kFourth) != 0) {
-            CallKeeping(c, 0x001D68, [&] { c.a[0] = kFourth; });
+            CallKeeping(c, 0x001D68, [&] { c.a[0] = InRegister(kFourth); });
         }
         return false;
     }
@@ -83,7 +83,7 @@ namespace {
         if (!g_four || (c.d[0] & 0xFFFF) != 0x0C) {
             return false;
         }
-        c.a[1] = kIn4;
+        c.a[1] = InRegister(kIn4);
         c.pc = 0x05AD94;
         c.cycles += 8;
         return true;
@@ -134,7 +134,7 @@ namespace {
         SetRam8(c.a[4], static_cast<uint8_t>(Ram8(c.a[4]) + 0x10));
         SetRam16(c.a[0] + 0x24, static_cast<uint16_t>(kFourth));
         SetRam8(kPerfect4, 1);
-        c.a[1] = kFourth;
+        c.a[1] = InRegister(kFourth);
         c.pc = 0x05B358;
         c.cycles += 60;
         return true;
@@ -167,7 +167,7 @@ namespace {
         if (g_four && Ram8(kFourth) != 0) {
             const uint32_t judge = 0xFF0000u | Ram16(c.a[0] + 0x24);
             CallKeeping(c, 0x05B64C, [&] {
-                c.a[1] = kFourth;
+                c.a[1] = InRegister(kFourth);
                 c.a[2] = Moved(0x90B5CC, 2, 3);
                 c.a[3] = judge + 0x10;
                 c.a[6] = c.a[0] + 0x4E;

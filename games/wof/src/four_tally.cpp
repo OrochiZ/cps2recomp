@@ -39,7 +39,7 @@ namespace {
     // the fourth's
     bool LoopFour(M68K &c) {
         if (g_four && (c.d[7] & 0xFFFF) == 0 && (c.a[0] & 0xFFFFFF) == kPastThird - 0xE0) {
-            c.a[0] = kFourth - 0xE0;
+            c.a[0] = InRegister(kFourth - 0xE0);
             SetLow16(c.d[7], 1);
         }
         return false;

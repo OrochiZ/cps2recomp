@@ -40,7 +40,7 @@ namespace {
                 break;
             }
         }
-        c.a[0] = 0xFF000000u | lone;
+        c.a[0] = InRegister(lone);
         c.pc = 0x012C16;
         c.cycles += 60;
         return true;

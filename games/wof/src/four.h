@@ -133,7 +133,7 @@ template <int kA, int kD, uint32_t kLoop> bool RecordsAfterFour(M68K &c) {
     if (!g_four || !Is(c.a[kA], kPastThird) || (c.d[kD] & 0xFFFF) != 0) {
         return false;
     }
-    c.a[kA] = kFourth;
+    c.a[kA] = InRegister(kFourth);
     c.pc = kLoop;
     c.cycles += 10;
     return true;
@@ -144,7 +144,7 @@ template <int kA, int kD, uint32_t kLoop> bool ThirdThenFour(M68K &c) {
     if (!g_four || !Is(c.a[kA], Player(2)) || (c.d[kD] & 0xFFFF) != 0) {
         return false;
     }
-    c.a[kA] = kFourth;
+    c.a[kA] = InRegister(kFourth);
     c.pc = kLoop;
     c.cycles += 10;
     return true;
@@ -155,7 +155,7 @@ template <int kA, int kD, uint32_t kNext> bool DownFrom(M68K &c) {
     if (!g_four) {
         return false;
     }
-    c.a[kA] = kFourth;
+    c.a[kA] = InRegister(kFourth);
     c.d[kD] = 3; // (moveq)
     c.pc = kNext;
     c.cycles += 12;
@@ -163,7 +163,7 @@ template <int kA, int kD, uint32_t kNext> bool DownFrom(M68K &c) {
 }
 template <int kA> bool DownStep(M68K &c) {
     if (g_four && IsFourth(c.a[kA])) {
-        c.a[kA] = Player(2) + kPlayerSize;
+        c.a[kA] = InRegister(Player(2) + kPlayerSize);
     }
     return false;
 }
@@ -187,6 +187,7 @@ void RegisterFourTitle();
 void RegisterFourCamera();
 void RegisterFourBosses();
 void RegisterFourEnding();
+void RegisterFourLabel();
 
 // A player's words drawn by 000A58 or 00096E (D1 the number) where those of the place `from` are, moved to the panel
 // of the place `to` (`moved`: its small lines as a contest seat's results are): four_panel.cpp

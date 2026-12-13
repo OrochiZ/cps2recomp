@@ -63,7 +63,7 @@ namespace {
         SetRam16(kCursor4 + 0x04, kCursorX4);
         SetRam8(kCursor4 + 0x17, kPalette4);
         CallKeeping(c, 0x00252C, [&] {
-            c.a[0] = kCursor4;
+            c.a[0] = InRegister(kCursor4);
             c.a[4] = kCursorLook;
         });
         return false;
@@ -74,8 +74,8 @@ namespace {
         if (!g_four || Ram16(kFourth + 0x3A) != static_cast<uint16_t>(kCursor4)) {
             return false;
         }
-        CallKeeping(c, 0x002520, [&] { c.a[0] = kCursor4; });
-        CallKeeping(c, 0x0015F8, [&] { c.a[0] = kCursor4; });
+        CallKeeping(c, 0x002520, [&] { c.a[0] = InRegister(kCursor4); });
+        CallKeeping(c, 0x0015F8, [&] { c.a[0] = InRegister(kCursor4); });
         return false;
     }
 
@@ -101,7 +101,7 @@ namespace {
         const uint8_t fresh = now & ~before;
         if (fresh == 8) {
             SetRam8(c.a[6] + kStarted, now);
-            c.a[1] = kCursor4;
+            c.a[1] = InRegister(kCursor4);
             c.d[0] = 3;
             c.pc = 0x0183D6;
             c.cycles += 40;
@@ -115,7 +115,7 @@ namespace {
         if (!g_four || (c.d[0] & 0xFFFF) != 6) {
             return false;
         }
-        c.a[1] = kChar4;
+        c.a[1] = InRegister(kChar4);
         c.pc = 0x0183EE;
         c.cycles += 14;
         return true;
@@ -128,8 +128,8 @@ namespace {
             return false;
         }
         c.d[2] = 3;
-        c.a[1] = kIn4;
-        c.a[2] = kChar4;
+        c.a[1] = InRegister(kIn4);
+        c.a[2] = InRegister(kChar4);
         c.pc = 0x018142;
         c.cycles += 4;
         return true;
@@ -138,8 +138,8 @@ namespace {
         if (!g_four || (c.d[2] & 0xFFFF) != 3) {
             return false;
         }
-        c.a[1] = kVars - 0x1C78 + 4;
-        c.a[2] = kVars + 0x3FFC + kPlayerSize;
+        c.a[1] = InRegister(kVars - 0x1C78 + 4);
+        c.a[2] = InRegister(kVars + 0x3FFC + kPlayerSize);
         return false;
     }
 
@@ -148,7 +148,7 @@ namespace {
         if (!g_four || (c.d[2] & 0xFFFF) != 3) {
             return false;
         }
-        c.a[1] = kChar4;
+        c.a[1] = InRegister(kChar4);
         c.pc = 0x018376;
         c.cycles += 14;
         return true;

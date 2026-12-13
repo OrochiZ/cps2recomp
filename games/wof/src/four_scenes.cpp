@@ -74,8 +74,8 @@ namespace {
             return false;
         }
         const Kept kept(c);
-        c.a[1] = kFourth;
-        c.a[0] = kWalk4;
+        c.a[1] = InRegister(kFourth);
+        c.a[0] = InRegister(kWalk4);
         c.d[0] = 3;
         c.d[4] = 3;
         Bsr(c, kWalker);
@@ -149,7 +149,7 @@ namespace {
     bool EndingFourthFour(M68K &c) { // 00BD58 (jmp $5D05E)
         if (g_four && (Ram8(kVars - 0x7F7B) & 8)) {
             CallKeeping(c, 0x00BD5E, [&] {
-                c.a[0] = 0xFF000000u | kFourth;
+                c.a[0] = InRegister(kFourth);
                 SetLow16(c.d[1], 0x0C);
             });
         }
@@ -170,20 +170,20 @@ namespace {
         if (FourthIn()) {
             CallKeeping(c, 0x01630A, [&] {
                 c.d[0] = 3;
-                c.a[0] = kFourth;
+                c.a[0] = InRegister(kFourth);
             });
         }
         return false;
     }
     bool OnScreenFour(M68K &c) { // 016408 (before the third's)
         if (FourthIn()) {
-            CallKeeping(c, 0x016414, [&] { c.a[0] = kFourth; });
+            CallKeeping(c, 0x016414, [&] { c.a[0] = InRegister(kFourth); });
         }
         return false;
     }
     bool HurriedFour(M68K &c) { // 0164CC (before the third's)
         if (FourthIn()) {
-            CallKeeping(c, 0x0164D8, [&] { c.a[1] = kFourth; });
+            CallKeeping(c, 0x0164D8, [&] { c.a[1] = InRegister(kFourth); });
         }
         return false;
     }
@@ -234,7 +234,7 @@ namespace {
     }
     bool FirstInFour(M68K &c) { // 017B24 (rts: A0 the first in the game, or past the third's with none)
         if (g_four && Is(c.a[0], kPastThird) && Ram8(kFourth) != 0) {
-            c.a[0] = kFourth;
+            c.a[0] = InRegister(kFourth);
         }
         return false;
     }

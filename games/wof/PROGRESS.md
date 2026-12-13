@@ -135,13 +135,16 @@ A5 is FF8000.
     +30 left 0 (the move's data made the players' code go wrong), and the player kept standing on the ground (+28
     02000000, +0C 0): a jump's frames had the player's routine take it up, land, and a frame put on the landing's state
     crashed the game.
-- **Widescreen** (widescreen.cpp, `widescreen_rounds`): 64 columns more on each side while a round is played (step 8, and
-  14, a stage's scene: the attract show's demonstrations and the rounds' dialogue too, not the bonus rounds' tallies).
+- **Widescreen** (widescreen.cpp, `widescreen_rounds`): 64 columns more on each side while a round is shown: played (step
+  8), in a stage's scene (14), and as it begins (4) and ends (0C: the last blows, the tally) while the maps have the
+  stage; not the stories' pictures, nor the bonus rounds' tallies. By steps 8 and 14 alone, the stage's first frames
+  and its tally were 4:3.
   - *Play*: the sides are open, but with Invisible walls (`widescreen_walls`), which leaves the game's state as the
     board's. A player is kept 20 to 160 from the camera (001E62; 016414 in a scene): those bounds 64 further out, or,
     the picture moved over at a stage's end, as far as it goes. The enemies' bounds are worked out each frame (0184EA:
     the camera's record's +1E and +1C, 30 past the picture): as much further, inside the 80 left and 200 right of the
-    camera that 0026DA puts everything back to. What the game tests for being on the screen is always a place from the
+    camera that 0026DA puts everything back to. Nobody goes past the part's own ends (the record's +1A and +18, the
+    camera's least and most): what is seen past them is scenery (in round 1 they stood on its rock, behind its tree). What the game tests for being on the screen is always a place from the
     camera with a margin, compared unsigned (001178, the actor drawn at all; 34 places in all: a blow's and a charge's
     reach, horses, things thrown), or an edge at a time: each takes the wide screen's. Left as they are: the sound's
     place from left to right (0059C0 on), and the thirds of the screen the enemies choose by (60 and 120). What the
@@ -175,6 +178,9 @@ A5 is FF8000.
     every tile (018E4A). The game animates water and fire by changing the map's tiles: what it has changed in the
     board's columns is changed in the layout's too. Checked: the board's own columns' tiles, so taken, are the map's in
     all 12 parts but for those.
+  - *Beginnings*: where a part begins (its least across, 01856C; round 6, played leftwards, its most) the picture ends
+    where the board's does and has all its added columns on the other side, so that the enemies come in from outside it
+    as on the board, and not out of scenery the board never shows.
   - *Ends*: left of a part's start (its camera begins at 0, 00B308) there is no layout; past a round's end both
     screens are blank (4800 and 1C00: looked for in the layout, the map having blanks where it is not painted yet, which
     moved round 6's picture over and back, and an animation's blank frame); and outside where the game is played the layout has a filler, two tiles one above
@@ -238,6 +244,15 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
   (0162C0-0164D8), a walk that waited on the fourth forever (015A1A), a scripted scene (015F20), the cutscene after
   the training dummies (017598, 017B12-017B3E), the strip under the panels (000F42) and two walk-ins (014B96, 014BCE),
   the ending's figures (05BB88: its table read past its end with the fourth's bit) and heroes (05C64A).
+
+- Its record's address in a register is FFFFF03C, as the game's own are (wof.h's InRegister), not FFF03C: the program
+  compares them whole ("is this one me?": cmpa.w a0,a1, 0091FE and nine more), and with FFF03C every blow of the
+  fourth's struck itself.
+- The object list (four_label.cpp): the board shows 256 objects and the game leaves out an actor with more pieces than
+  there is room for (A5-1C38); the fourth, drawn last, was not at the eating contest under its words and its totals.
+  With four the room is 384, the rest of the list put after the board's 256 in the picture's. (05D798 makes the room
+  left in D1 and then puts the picture's kind in its low byte alone, a jump by the word: the high one cleared.)
+- Its cursor blinks by its "4P", the arrow alone left: the purple is the arrow's too.
 
 - The ending's tally of the bosses each beat (four_bosses.cpp, 00D934 on): the fourth's kept as it beats them (its
   own list of 16, four.h), and with it taking part the tally in two halves of the game's lines for two (the first and

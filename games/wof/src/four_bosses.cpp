@@ -80,8 +80,8 @@ namespace {
             SetRam32(b, t);
         }
         c.d[7] = 0;
-        c.a[1] = kAt;
-        c.a[2] = kCount;
+        c.a[1] = InRegister(kAt);
+        c.a[2] = InRegister(kCount);
         c.pc = 0x00D9C0;
         c.cycles += 2000;
         return true;
@@ -183,7 +183,7 @@ namespace {
         }
         SetRam32(kBossColumn4, TotalAt(3));
         DrawTotal(c, TotalAt(3), kBossTotal4, false);
-        CallKeeping(c, 0x002FBC, [&] { c.a[0] = kFourth; });
+        CallKeeping(c, 0x002FBC, [&] { c.a[0] = InRegister(kFourth); });
         return false;
     }
 

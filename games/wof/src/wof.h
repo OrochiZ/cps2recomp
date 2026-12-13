@@ -12,6 +12,11 @@
 namespace cps2recomp::wof {
 
 constexpr uint32_t kVars = 0xFF8000; // A5
+// An address of the work RAM as the program has it in an address register: from A5 (FFFF8000) or a word, its sign in the
+// top byte, which its compares take too (cmpa.w a0,a1: whether a player found is the one looking)
+constexpr uint32_t InRegister(uint32_t address) {
+    return 0xFF000000u | address;
+}
 
 // The board's start (006AA2): the version's screen, then a wait of 0x78 frames (006B78); the warning (006B98), then
 // one of 0xB4 (006B9E); then the attract show's task is started (006BC6), whose first part is the title. "Straight to

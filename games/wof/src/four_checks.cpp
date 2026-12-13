@@ -52,7 +52,7 @@ namespace {
     // 016FD8: the one in the game who has done the most (+AA; A0 its record, D0 how much: the later on a tie)
     bool MostFour(M68K &c) { // 01701A (tst.w d0)
         if (FourthIn() && !(static_cast<uint16_t>(c.d[0]) > Ram16(kFourth + 0xAA))) {
-            c.a[0] = kFourth;
+            c.a[0] = InRegister(kFourth);
             SetLow16(c.d[0], Ram16(kFourth + 0xAA));
         }
         return false;
@@ -62,7 +62,7 @@ namespace {
         if (!FourthIn() || Ram8(kFourth + 0x63) == 0) {
             return false;
         }
-        c.a[0] = kFourth;
+        c.a[0] = InRegister(kFourth);
         c.pc = 0x017BC8;
         c.cycles += 12;
         return true;

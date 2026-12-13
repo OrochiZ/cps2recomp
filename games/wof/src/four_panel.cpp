@@ -74,14 +74,14 @@ namespace {
         }
         Based();
         CallKeeping(c, 0x002E10, [&] {
-            c.a[4] = kPanel4;
-            c.a[1] = kFourth + 0x82;
+            c.a[4] = InRegister(kPanel4);
+            c.a[1] = InRegister(kFourth + 0x82);
             c.d[1] = 3;
         });
         CallKeeping(c, 0x002A1E, [&] {
-            c.a[4] = kPanel4;
-            c.a[1] = kFourth + 0x29;
-            c.a[0] = kEvents4;
+            c.a[4] = InRegister(kPanel4);
+            c.a[1] = InRegister(kFourth + 0x29);
+            c.a[0] = InRegister(kEvents4);
             c.d[1] = 3;
         });
         return false;
@@ -93,7 +93,7 @@ namespace {
         Based();
         if (Ram8(kMaskPart) & 8) {
             CallKeeping(c, 0x002DE0, [&] {
-                c.a[4] = kPanel4;
+                c.a[4] = InRegister(kPanel4);
                 c.d[0] = 0;
             });
             SetRam8(kPanel4 + 4, 0);
@@ -110,7 +110,7 @@ namespace {
             return false;
         }
         Based();
-        c.a[4] = kPanel4;
+        c.a[4] = InRegister(kPanel4);
         c.pc = 0x002FCA;
         c.cycles += 18;
         return true;
@@ -119,7 +119,7 @@ namespace {
         if (!g_four || !IsFourth(c.a[0])) {
             return false;
         }
-        c.a[3] = kScore4 - 0x0C;
+        c.a[3] = InRegister(kScore4 - 0x0C);
         c.pc = 0x002FDE;
         c.cycles += 8;
         return true;
@@ -146,7 +146,7 @@ namespace {
         if (!g_four || !IsFourth(c.a[0])) {
             return false;
         }
-        c.a[1] = kLives4;
+        c.a[1] = InRegister(kLives4);
         c.pc = 0x003040;
         c.cycles += 12;
         return true;
@@ -184,7 +184,7 @@ namespace {
         if (!g_four || (c.d[0] & 0xFFFF) != 0x0C) {
             return false;
         }
-        c.a[1] = kScore4;
+        c.a[1] = InRegister(kScore4);
         c.pc = kNext;
         c.cycles += 16;
         return true;
@@ -304,7 +304,7 @@ namespace {
     // four_bosses.cpp)
     bool PanelsDrawnFour(M68K &c) { // 013272
         if (FourthIn()) {
-            CallKeeping(c, 0x00301E, [&] { c.a[0] = kFourth; });
+            CallKeeping(c, 0x00301E, [&] { c.a[0] = InRegister(kFourth); });
         }
         return false;
     }

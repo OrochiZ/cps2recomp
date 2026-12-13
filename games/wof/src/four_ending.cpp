@@ -29,7 +29,7 @@ namespace {
         if (!g_four || (c.d[7] & 0xFFFF) != 3 || !(Ram8(kLeft) & 8)) {
             return false;
         }
-        c.a[0] = kFourth;
+        c.a[0] = InRegister(kFourth);
         c.pc = 0x00D68C;
         c.cycles += 20;
         return true;

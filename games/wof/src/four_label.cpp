@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
-// Warriors of Fate's fourth player (four.cpp): its "4P".
+// Warriors of Fate's fourth player (four.cpp): its "4P", and the object list a longer one.
+//
+// The board shows 256 objects, and the game makes its list within them (05D102: A5-1C38 the room left, an actor with
+// more pieces than that left out). With four there is not always the room for all: the fourth, drawn after the three,
+// was not at the eating contest under its words and its totals. With four the room is 384: the list goes on in the
+// video memory past the board's 256, where nothing else is (900000 and 904000 the two lists, 0x4000 apart), and what
+// is past them is put after them in the list the picture is made from.
 //
 // A player's cursor at the select and its mark as it comes in are objects of the same tiles: the digit (0573 "1",
 // 03C6 "2", 030F "3"), the "P" (0583) and an arrow (0592, 0593), in the player's colour; the fourth's are the first's
@@ -32,6 +38,48 @@ namespace {
     constexpr size_t kTileBytes = 128;
     constexpr uint32_t kBoardTiles = 0x8000, kOne = 0x0573;
     constexpr uint16_t kFourPalette = 0x12;
+    constexpr int kMostWords = 0x1000; // (the list taken: four words an object)
+    constexpr int kBoardObjects = 0x100, kRoom4 = 0x180;
+    const Machine *g_machine = nullptr;
+
+    bool RoomFour(M68K &c) { // 05D106 (D0 the room, as the list is begun)
+        if (g_four) {
+            SetLow16(c.d[0], kRoom4);
+        }
+        return false;
+    }
+    // Which writer draws an actor goes by its picture's first byte, put in D1 over the room left after it (05D798), and
+    // the word is taken: right while that room is under 256, as the board's always is
+    bool WriterFour(M68K &c) { // 05D7C2 (movea.l $5D7C8(pc,d1.w),a6)
+        if (g_four) {
+            SetLow16(c.d[1], static_cast<uint16_t>(c.d[1] & 0xFF));
+        }
+        return false;
+    }
+    // The list taken, of the board's 256 with no end among them: the rest of it, from the one of the two it is
+    void RestOfList(uint16_t *list, int &last) {
+        if (!g_machine || last != 4 * (kBoardObjects - 1)) {
+            return;
+        }
+        for (const size_t base : {size_t{0x0000}, size_t{0x4000}}) {
+            const uint8_t *from = &g_machine->videoRam[base];
+            const auto word = [&](int n) { return static_cast<uint16_t>(from[2 * n] << 8 | from[2 * n + 1]); };
+            bool same = true;
+            for (int n = 0; n < 4 * kBoardObjects && same; n++) {
+                same = word(n) == list[n];
+            }
+            if (!same) {
+                continue;
+            }
+            for (int n = 4 * kBoardObjects; n < 4 * kRoom4 && (word(n + 3) & 0xFF00) != 0xFF00; n += 4) {
+                for (int i = 0; i < 4; i++) {
+                    list[n + i] = word(n + i);
+                }
+                last = n;
+            }
+            return;
+        }
+    }
     uint32_t g_new = 0; // (the "4", after the board's graphics; 0 when not made)
 
     // (the "4": pens as hex digits, '.' clear)
@@ -70,8 +118,17 @@ namespace {
     bool OfTheMark(uint16_t tile) {
         return tile == g_new || tile == 0x0583 || tile == 0x0592 || tile == 0x0593;
     }
+    // The three's palettes for theirs (at the select, then in a round): never the 4P's, so that one of its tiles is known
+    // by its palette
+    bool OfTheThree(int palette) {
+        return palette == 0x10 || palette == 0x11 || palette == 0x13 || palette == 0x1E || palette == 0x09 || palette == 0x08;
+    }
     void FourObjects(uint16_t *list, int &last) {
+        RestOfList(list, last);
         WideObjectsTaken(list, last);
+        if (last + 7 < kMostWords) {
+            list[last + 7] = 0xFF00; // (its end, for MarkColours: what is past it is the lists' before)
+        }
         bool used[32] = {}, mark = false;
         for (int i = 0; i <= last; i += 4) {
             const int palette = list[i + 3] & 0x1F;
@@ -89,7 +146,7 @@ namespace {
         }
         int free = -1;
         for (int p = 31; p >= 0 && free < 0; p--) {
-            free = used[p] ? -1 : p;
+            free = used[p] || OfTheThree(p) ? -1 : p;
         }
         if (free < 0) {
             return; // (every palette in use: the 4P keeps 12's, as the board would show it)
@@ -101,25 +158,29 @@ namespace {
         }
     }
 
-    // The 4P's colours, in the palette its "4" has in the list the board has taken (the list is part of a save state,
+    // The 4P's colours, in the palette its tiles have (the "4", or the arrow alone: the cursor blinks by its "4P") in the list the board has taken (the list is part of a save state,
     // so they follow from the game's state alone): outline 1, fill 2-8 from dark to light, as the first's green
     constexpr uint16_t kPurple[16] = {0xF111, 0xF606, 0xF828, 0xFA3A, 0xFC5C, 0xFD8D, 0xFEBE, 0xFFCF,
                                       0xFFFF, 0xF000, 0xF000, 0xF000, 0xF000, 0xF000, 0xF000, 0xF000};
-    const Machine *g_machine = nullptr;
     void MarkColours(native_video::PaletteUpload &upload) {
         if (!wof::four::g_four || !g_machine || g_new == 0 || !(upload.pages & 1)) {
             return;
         }
         const uint16_t *list = g_machine->video.LatchedObjects();
-        for (int i = 0; i < 0x1000; i += 4) {
-            if (list[i + 2] == g_new) {
-                const int palette = list[i + 3] & 0x1F;
+        for (int i = 0; i < kMostWords && (list[i + 3] & 0xFF00) != 0xFF00; i += 4) {
+            const int palette = list[i + 3] & 0x1F;
+            if (list[i + 2] == g_new || (OfTheMark(list[i + 2]) && !OfTheThree(palette))) {
                 std::copy(std::begin(kPurple), std::end(kPurple), &upload.colours[0][palette * 16]);
                 return;
             }
         }
     }
 } // namespace
+
+void RegisterFourLabel() {
+    AddHook(HookAt(0x05D106), "RoomFour", RoomFour);
+    AddHook(HookAt(0x05D7C2), "WriterFour", WriterFour);
+}
 
 // Each frame: the object list's "4" while four play is on, and its colours
 void LabelFrame(Machine &machine) {

@@ -37,7 +37,7 @@ namespace {
         SetLow16(c.d[0], 0x300);
         SetLow16(c.d[5], static_cast<uint16_t>(0x300 + at));
         SetLow16(c.d[6], static_cast<uint16_t>((at + 0x10) & 0xFF));
-        c.a[4] = kEvents4 + at;
+        c.a[4] = InRegister(kEvents4 + at);
         Return(c);
         return true;
     }
@@ -50,8 +50,8 @@ namespace {
         SetLow16(c.d[0], static_cast<uint16_t>(0x300 + at));
         SetLow16(c.d[4], static_cast<uint16_t>((at + 8) & 0xFF));
         SetRam16(kPanel4 + 8, static_cast<uint16_t>((at + 8) & 0xFF));
-        c.a[2] = kPanel4 + 8;
-        c.a[4] = kEvents4 + at + 2;
+        c.a[2] = InRegister(kPanel4 + 8);
+        c.a[4] = InRegister(kEvents4 + at + 2);
         Return(c);
         return true;
     }
@@ -63,7 +63,7 @@ namespace {
         if (!Is4x4(c.d[0])) {
             return false;
         }
-        c.a[4] = kScore4 + 4;
+        c.a[4] = InRegister(kScore4 + 4);
         c.pc = 0x000D5C;
         c.cycles += 16;
         return true;
@@ -72,7 +72,7 @@ namespace {
         if (!Is4x4(c.d[0])) {
             return false;
         }
-        c.a[1] = kExtend4 - kPlace4x4;
+        c.a[1] = InRegister(kExtend4 - kPlace4x4);
         c.pc = 0x000D76;
         c.cycles += 8;
         return true;
@@ -81,7 +81,7 @@ namespace {
         if (!g_four || (c.d[5] & 0xFFFF) != kPlace4) {
             return false;
         }
-        c.a[1] = kLives4 - kPlace4;
+        c.a[1] = InRegister(kLives4 - kPlace4);
         c.pc = 0x000DCE;
         c.cycles += 8;
         return true;
@@ -92,7 +92,7 @@ namespace {
         if (!g_four || !IsFourth(c.a[0])) {
             return false;
         }
-        c.a[1] = kLives4;
+        c.a[1] = InRegister(kLives4);
         c.pc = 0x01ABFE;
         c.cycles += 8;
         return true;
@@ -101,7 +101,7 @@ namespace {
         if (!g_four || !IsTask4(c.a[6])) {
             return false;
         }
-        c.a[4] = kLives4;
+        c.a[4] = InRegister(kLives4);
         c.pc = 0x00C08E;
         c.cycles += 12;
         return true;
@@ -110,7 +110,7 @@ namespace {
         if (!Is4x4(c.d[0]) || !IsTask4(c.a[6])) {
             return false;
         }
-        c.a[1] = kScore4 - kPlace4x4;
+        c.a[1] = InRegister(kScore4 - kPlace4x4);
         c.pc = 0x00C2E8;
         c.cycles += 8;
         return true;

@@ -40,10 +40,10 @@ namespace {
         }
         const uint8_t turn = static_cast<uint8_t>(c.d[6]);
         if (turn == 2) {
-            c.a[1] = Player(2);
+            c.a[1] = InRegister(Player(2));
             SetRam8(c.a[0] + kField, 3);
         } else {
-            c.a[1] = kFourth;
+            c.a[1] = InRegister(kFourth);
             SetRam8(c.a[0] + kField, 0);
             SetLow8(c.d[6], 3);
         }
@@ -88,7 +88,7 @@ namespace {
         if (!g_four || (c.d[6] & 0xFFFF) != 6) {
             return false;
         }
-        c.a[1] = kFourth;
+        c.a[1] = InRegister(kFourth);
         c.pc = 0x003D40;
         c.cycles += 14;
         return true;
@@ -152,9 +152,9 @@ namespace {
             return false;
         }
         if (Is(c.a[kA], kPastThird)) {
-            c.a[kA] = kFourth;
+            c.a[kA] = InRegister(kFourth);
         } else if (Is(c.a[kA], kFourth + kPlayerSize)) {
-            c.a[kA] = Player(0);
+            c.a[kA] = InRegister(Player(0));
         } else {
             return false;
         }
@@ -208,7 +208,7 @@ namespace {
             return false;
         }
         const uint32_t a1 = c.a[1];
-        c.a[1] = kFourth;
+        c.a[1] = InRegister(kFourth);
         Bsr(c, 0x04AF94);
         c.a[1] = a1;
         return false;
@@ -233,7 +233,7 @@ namespace {
             return false;
         }
         const uint32_t a1 = c.a[1], d0 = c.d[0];
-        c.a[1] = kFourth;
+        c.a[1] = InRegister(kFourth);
         c.d[0] = 3;
         Bsr(c, 0x04B2A6);
         c.a[1] = a1;
@@ -248,7 +248,7 @@ namespace {
             return false;
         }
         if (Is(c.a[6], kPastThird)) {
-            c.a[6] = kFourth;
+            c.a[6] = InRegister(kFourth);
             SetLow16(c.d[1], 0);
         } else if (Is(c.a[6], Player(2))) {
             SetLow16(c.d[1], 0x2A0); // (the fourth's next: kPastThird, made the fourth's above)

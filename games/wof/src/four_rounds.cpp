@@ -28,7 +28,7 @@ namespace {
     // --- The round's end: each player stopped, the controls cleared, then each one in play waited for
     bool StopFour(M68K &c) { // 00AF78 (after the three's: bsr $B068)
         if (g_four) {
-            CallKeeping(c, 0x00B068, [&] { c.a[0] = kFourth; });
+            CallKeeping(c, 0x00B068, [&] { c.a[0] = InRegister(kFourth); });
         }
         return false;
     }

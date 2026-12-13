@@ -110,8 +110,8 @@ namespace {
         SetRam16(kChute4 + 4, Ram16(kChute + 2 * kChuteSize + 4));
         const bool each = Ram8(kChuteEach) != 0;
         CallKeeping(c, 0x007348, [&] {
-            c.a[0] = kChute4;
-            c.a[1] = each ? kChute4 : kChute;
+            c.a[0] = InRegister(kChute4);
+            c.a[1] = InRegister(each ? kChute4 : kChute);
         });
         return false;
     }
@@ -135,8 +135,8 @@ namespace {
             return false;
         }
         CallKeeping(c, 0x00BE24, [&] {
-            c.a[6] = kTask4;
-            c.a[0] = kFourth;
+            c.a[6] = InRegister(kTask4);
+            c.a[0] = InRegister(kFourth);
         });
         return false;
     }
@@ -144,7 +144,7 @@ namespace {
     bool StartRecordsFour(M68K &c) { // 002156 (movea.l (a7)+,a0)
         if (FourthIn()) {
             CallKeeping(c, 0x00301E, [&] {
-                c.a[0] = kFourth;
+                c.a[0] = InRegister(kFourth);
                 SetRam16(kFourth, 0x101);
             });
         }
@@ -156,7 +156,7 @@ namespace {
     // panel. 00AFC8 and 01751A carry each one's health to the next round.
     bool RoundStartFour(M68K &c) { // 01279E (bsr $12F78)
         if (FourthIn()) {
-            CallKeeping(c, 0x001D68, [&] { c.a[0] = kFourth; });
+            CallKeeping(c, 0x001D68, [&] { c.a[0] = InRegister(kFourth); });
         }
         return false;
     }
@@ -164,7 +164,7 @@ namespace {
         if (!IsFourth(c.a[0])) {
             return false;
         }
-        c.a[1] = kCarry4;
+        c.a[1] = InRegister(kCarry4);
         c.pc = 0x001D78;
         c.cycles += 8;
         return true;
@@ -173,7 +173,7 @@ namespace {
         if (!IsFourth(c.a[0])) {
             return false;
         }
-        c.a[1] = kPanel4;
+        c.a[1] = InRegister(kPanel4);
         c.pc = 0x001DCE;
         c.cycles += 8;
         return true;
@@ -194,7 +194,7 @@ namespace {
     // in order (two places from 00B2BA, or three from 00B2C2 with all three): with the fourth taking part, four places
     bool ReadyFour(M68K &c) { // 00B212 (after the three's)
         if (g_four) {
-            CallKeeping(c, 0x00B21E, [&] { c.a[0] = kFourth; });
+            CallKeeping(c, 0x00B21E, [&] { c.a[0] = InRegister(kFourth); });
         }
         return false;
     }
@@ -255,7 +255,7 @@ namespace {
             SetRam16(kFourth + 0xA0, Ram16(kCtl4));
         }
         if (in206 == kIn206) {
-            CallKeeping(c, 0x019BE2, [&] { c.a[0] = kFourth; });
+            CallKeeping(c, 0x019BE2, [&] { c.a[0] = InRegister(kFourth); });
         }
         return false;
     }
@@ -356,6 +356,7 @@ void RegisterFour() {
     RegisterFourCamera();
     RegisterFourBosses();
     RegisterFourEnding();
+    RegisterFourLabel();
     AddHook(HookAt(0x0198AA), "PoolClear", PoolClear);
     AddHook(HookAt(0x0199DC), "PoolList", PoolList);
     AddHook(HookAt(0x0270B4), "PoolLookScan", PoolLook<4, 5, 0x0270B6>);

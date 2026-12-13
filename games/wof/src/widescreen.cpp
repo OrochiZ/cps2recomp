@@ -17,6 +17,7 @@
 //   columns are the map's, with what the game changes in it as it plays (its water and fire). Where it has not (round 6
 //   is played from right to left), they are the stage's layout's, as the painters take it (018CB2, 0194D6), changed as
 //   the board's columns are.
+// - Where a part begins, the picture ends where the board's does, and has all it adds on the other side.
 // - Ends: left of a stage part's start (its camera begins at 0, 00B308) there is no layout, and past a stage's right
 //   end the screens are blank. There the picture is moved over by the columns missing, as Captain Commando's is.
 #include "beat.h"
@@ -60,12 +61,10 @@ namespace {
         }
     }
 
-    // A round shown: played (step 8) or begun (14: the stage under the round's banner and map, so the picture is wide
-    // from the stage's first frame), but not the continue scene played over it (00BB60: the game's layer flags,
-    // A5-1C68, 18xx while it is on, kept at A5-7F7A and put back at 00BCD6)
+    // Whether a round is shown, worked out before every frame (WideFrame): the picture is wide then
+    bool g_shown = false;
     bool StageShown() {
-        const uint16_t step = Ram16(kStep);
-        return (step == kStepPlay || step == 0x14) && (Ram16(kVars - 0x1C68) & 0xFF00) != 0x1800;
+        return g_shown;
     }
 
     // The two scenery screens' painters' records: the 16-pixel one's (A5-578: its camera at +4, kCameraX) and the
@@ -207,6 +206,37 @@ namespace {
         }
     }
 
+    // Whether a scenery screen's map has the stage in the board's columns: three in four of the tiles the layout has
+    // there (its blank ones not counted, nor a screen with few others)
+    bool HasStage(const Machine &m, int which) {
+        const int size = 8 << which;
+        int tiles = 0, drawn = 0, same = 0;
+        uint16_t code = 0, attributes = 0, mapCode = 0, mapAttributes = 0;
+        for (int x = Video::kFirstColumn; x < Video::kFirstColumn + Video::kWidth; x += size) {
+            for (int y = 0; y < Video::kHeight; y += size, tiles++) {
+                const int across = g_layout[which].scroll + x, row = RowAt(m, which, y);
+                if (LayoutAt(which, across, row, code, attributes) && code != (which == 1 ? kBlank16 : kBlank32) &&
+                    MapAt(m, which, (across / size) & 63, row, mapCode, mapAttributes)) {
+                    drawn++;
+                    same += code == mapCode;
+                }
+            }
+        }
+        return 4 * drawn >= tiles && 4 * same >= 3 * drawn;
+    }
+    // A round shown: played (step 8) or in a scene of its own (14: under the round's banner and map too), but not the
+    // continue scene played over it (00BB60: the game's layer flags, A5-1C68, 18xx while it is on, kept at A5-7F7A and
+    // put back at 00BCD6). And as it begins (4: its first frames, after the select or a story's picture) and ends (0C:
+    // its last blows and the tally over it), while the stage is what the maps have: either one's, as the near one may
+    // be all water, which the game animates.
+    bool RoundShown(const Machine &m) {
+        const uint16_t step = Ram16(kStep);
+        if ((Ram16(kVars - 0x1C68) & 0xFF00) == 0x1800) {
+            return false;
+        }
+        return step == kStepPlay || step == 0x14 || ((step == 4 || step == 0x0C) && (HasStage(m, 1) || HasStage(m, 2)));
+    }
+
     // The picture's tile of a scenery screen in the added columns: the map's where it is the stage's, else the layout's
     bool LayoutTile(int which, int column, int row, int at, uint16_t &code, uint16_t &attributes) {
         if (which < 1 || !g_layout[which].table || ((g_layout[which].painted >> column) & 1)) {
@@ -289,9 +319,16 @@ namespace {
     // Columns to move the picture's contents left, showing more of the stage's right (right if less than 0): the scroll
     // screens' wide.scroll and the objects' wide.object say it so
     int Shift(const Machine &m) {
-        const int camera = static_cast<int16_t>(Ram16(kCameraX));
-        const int left = std::max(HoleSide(m, false), std::clamp(kSide - camera, 0, kSide));
-        return left - HoleSide(m, true);
+        // Where a part begins, the picture ends where the board's does, all its added columns on the other side: past it
+        // is scenery the board never shows, which the enemies come out of (round 1's tree and rock). The part's least
+        // across as it begins (01856C, 16 bytes a part, the sixth word; round 6, part 8, begins at its most, the fifth).
+        const int camera = static_cast<int16_t>(Ram16(kCameraX)), part = Ram8(kStage);
+        const int least = static_cast<int16_t>(Word(0x01856C + 16 * static_cast<uint32_t>(part) + 10));
+        const int most = static_cast<int16_t>(Word(0x01856C + 16 * static_cast<uint32_t>(part) + 8));
+        const int begins = part < 14 && camera >= least ? std::clamp(kSide - (camera - least), 0, kSide) : 0;
+        const int beginsRight = part == 8 && camera <= most ? std::clamp(kSide - (most - camera), 0, kSide) : 0;
+        const int left = std::max({HoleSide(m, false), std::clamp(kSide - camera, 0, kSide), begins});
+        return left - std::max(HoleSide(m, true), beginsRight);
     }
 
 
@@ -331,7 +368,7 @@ namespace {
                 continue;
             }
             CallKeeping(cpu, 0x05D276, [&] {
-                cpu.a[0] = 0xFF000000u | actor;
+                cpu.a[0] = InRegister(actor);
                 SetRam8(actor + 1, 1);
                 SetRam16(kVars - 0x1C38, 0x100); // (room in the list)
             });
@@ -358,16 +395,30 @@ namespace {
     }
     constexpr int kPlayerLeft = 0x20, kPlayerRight = 0x160; // (a player's place from the camera: 001E72, 001E84)
 
-    // 001E62: a player kept in the picture (D1 1 when it was not): its place from the camera, as the board's bounds moved
+    // The part's own ends, the camera's least and most across (its record's +1A and +18): what is past the picture there is
+    // seen, and is not the stage's to walk on (round 1's tree and rock): nobody goes where the board's camera could not
+    // have shown them.
+    int PartLeft() {
+        return static_cast<int16_t>(Ram16(kNearPainter + 0x1A));
+    }
+    int PartRight() {
+        return static_cast<int16_t>(Ram16(kNearPainter + 0x18));
+    }
+    // A player's place across, kept in the wide picture and the part, and never tighter than the board keeps it
+    int PlayerAt(int x) {
+        const int camera = static_cast<int16_t>(Ram16(kCameraX));
+        const int left = std::min(camera, std::max(camera - OpenLeft(), PartLeft()));
+        const int right = std::max(camera, std::min(camera + OpenRight(), PartRight()));
+        return std::clamp(x, left + kPlayerLeft, right + kPlayerRight);
+    }
+    // 001E62: a player kept in the picture (D1 1 when it was not)
     bool PlayerKept(M68K &cpu) { // 001E68
         if (!Open()) {
             return false;
         }
-        const int camera = static_cast<int16_t>(Ram16(kCameraX));
-        const int x = static_cast<int16_t>(Ram16(cpu.a[0] + 4)) - camera;
-        const int kept = std::clamp(x, kPlayerLeft - OpenLeft(), kPlayerRight + OpenRight());
+        const int x = static_cast<int16_t>(Ram16(cpu.a[0] + 4)), kept = PlayerAt(x);
         if (kept != x) {
-            SetRam16(cpu.a[0] + 4, static_cast<uint16_t>(camera + kept));
+            SetRam16(cpu.a[0] + 4, static_cast<uint16_t>(kept));
         }
         cpu.d[1] = kept != x ? 1 : 0; // (moveq)
         cpu.cycles += 60;
@@ -379,9 +430,7 @@ namespace {
         if (!Open()) {
             return false;
         }
-        const int camera = static_cast<int16_t>(Ram16(kCameraX));
-        const int x = static_cast<int16_t>(Ram16(cpu.a[0] + 4));
-        const int kept = std::clamp(x, camera + kPlayerLeft - OpenLeft(), camera + kPlayerRight + OpenRight());
+        const int x = static_cast<int16_t>(Ram16(cpu.a[0] + 4)), kept = PlayerAt(x);
         if (kept != x) {
             SetRam16(cpu.a[0] + 4, static_cast<uint16_t>(kept));
         }
@@ -389,22 +438,18 @@ namespace {
         cpu.pc = 0x016434;
         return true;
     }
-    // 0184EA: the enemies' bounds (the camera's record's +1E and +1C: 30 past the board's picture, or the stage's end),
-    // each frame: as far past the wide picture, and never short of where a player can stand. 0026DA puts back what is 80
-    // left of the camera or 200 right of it, so they stay inside that.
+    // 0184EA: the enemies' bounds (the camera's record's +1E and +1C: 30 past the board's picture, or the part's ends),
+    // each frame: as far past the wide picture, or the part's ends. 0026DA puts back what is 80 left of the camera or
+    // 200 right of it, so they stay inside that.
     bool EnemyBounds(M68K &cpu) { // 01851C
         if (!Open()) {
             return false;
         }
-        const uint32_t a0 = cpu.a[0];
-        const auto at = [&](uint32_t offset) { return static_cast<int>(static_cast<int16_t>(Ram16(a0 + offset))); };
-        const int camera = at(4);
-        const int left = std::min(std::max(camera - 0x30 - OpenLeft(), at(0x1A)),
-                                  camera + kPlayerLeft - 0x10 - OpenLeft());
-        const int right = std::max(std::min(camera + 0x30 + OpenRight(), at(0x18)) + 0x17F,
-                                   camera + kPlayerRight + 0x10 + OpenRight());
-        SetRam16(a0 + 0x1E, static_cast<uint16_t>(std::max(left, camera - 0x78)));
-        SetRam16(a0 + 0x1C, static_cast<uint16_t>(std::min(right, camera + 0x1F8)));
+        const int camera = static_cast<int16_t>(Ram16(kCameraX));
+        const int left = std::max({camera - 0x30 - OpenLeft(), PartLeft(), camera - 0x78});
+        const int right = std::min({camera + 0x30 + OpenRight(), PartRight(), camera + 0x1F8 - 0x17F}) + 0x17F;
+        SetRam16(kNearPainter + 0x1E, static_cast<uint16_t>(left));
+        SetRam16(kNearPainter + 0x1C, static_cast<uint16_t>(right));
         return false;
     }
     // 002824 reads what the ground is (D0 x, D1 y; in D0 the tile's attributes) from the 16-pixel screen's map, painted
@@ -616,11 +661,11 @@ void WideFrame(Machine &machine) {
         machine.video.objectsTaken = WideObjectsTaken;
     }
     auto &wide = machine.video.wide;
-    wide.side = FeatureOn(kWideFeature) && StageShown() ? kSide : 0;
+    const bool on = FeatureOn(kWideFeature);
     // (the 16-pixel screen's own place on every line, a mode the stages here do not use, would put the columns elsewhere)
     const bool rowScroll = machine.cpsA[0x22 / 2] & 1;
     g_layout[1] = g_layout[2] = {};
-    for (int which = 1; which < 3 && wide.side && !rowScroll; which++) {
+    for (int which = 1; which < 3 && on && !rowScroll; which++) {
         const uint32_t painter = which == 1 ? kNearPainter : kFarPainter;
         Layout &layout = g_layout[which];
         layout.table = Ram32(painter + 0x80);
@@ -629,11 +674,15 @@ void WideFrame(Machine &machine) {
         layout.setByBlock = which == 1 && Ram8(painter + 0x6C) != 0;
         layout.changed = which == 1 && (Ram8(kPaintChange) & 0x20);
         layout.scroll = static_cast<int16_t>(machine.cpsA[6 + 2 * which]);
+    }
+    g_shown = on && RoundShown(machine);
+    wide.side = g_shown ? kSide : 0;
+    for (int which = 1; which < 3 && g_shown && g_layout[which].table; which++) {
         LookAtMap(machine, which);
     }
     g_shift = wide.side ? Shift(machine) : 0;
     wide.scroll[1] = wide.scroll[2] = -g_shift;
-    wide.tile = g_layout[1].table || g_layout[2].table ? LayoutTile : nullptr;
+    wide.tile = g_shown && (g_layout[1].table || g_layout[2].table) ? LayoutTile : nullptr;
     wide.object = wide.side ? +[](uint32_t, uint16_t, int) { return g_shift; } : nullptr; // (+: a pointer, which GCC wants here)
     wide.signedCps1X = wide.side != 0;
 }
