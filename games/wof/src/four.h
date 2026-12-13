@@ -43,6 +43,13 @@ constexpr uint32_t kLives4 = kOwn + 0x10;   // its lives (a byte, as A5-65, -64,
 constexpr uint32_t kCalled = kOwn + 0x14;   // a byte for each place a hook runs the game's code for it (RunFor4)
 constexpr uint32_t kWalk4 = kOwn + 0x18;    // its step in a scene's walk (as the scene's record's +18, +1A, +1C)
 constexpr uint32_t kPerfect4 = kOwn + 0x19; // its PERFECT at the eating contest waiting to be drawn (a byte)
+// The bosses it has beaten, for the ending's tally (as A5-784, -790, -7F5C, -7F50 by the place times 4: four_bosses.cpp):
+// its list's next place (a long), how many (a word), its column on the tally (a long), its total (BCD, a long)
+constexpr uint32_t kBossAt4 = kOwn + 0x1A, kBossCount4 = kOwn + 0x1E, kBossColumn4 = kOwn + 0x20,
+                   kBossTotal4 = kOwn + 0x24;
+// ... the list itself, 4 bytes a boss from its end down (as FF78D8 on for the first): 16, in what its game has left
+// after its panel's ring (kEvents4's 0x100), to kFourth + 0x240
+constexpr uint32_t kBossList4 = kGame4 + 0x120, kBossListEnd4 = kGame4 + 0x160;
 
 constexpr uint32_t kTask = kVars - 0x378, kTaskSize = 0x80; // (the three's task records)
 constexpr uint32_t kTaskPlace = 0x20, kTaskState = 0x28, kTaskChute = 0x78;

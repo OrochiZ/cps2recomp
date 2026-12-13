@@ -125,10 +125,15 @@ namespace {
             c.cycles += 60;
             return true;
         }
-        const uint32_t three = part & 7;
-        const uint32_t at = 0x05BBE6 + (c.Read(0x05BBE4 + 2 * three, 1) & 0xFFFF) + 4 * place;
-        SetRam16(o + 4, static_cast<uint16_t>(c.Read(at, 1)));
-        SetRam16(o + 8, static_cast<uint16_t>(c.Read(at + 2, 1)));
+        if (place == 3) { // (the fourth's: at the end of the three's line, one more of its steps)
+            SetRam16(o + 4, static_cast<uint16_t>(-0x20));
+            SetRam16(o + 8, 0x60);
+        } else {
+            const uint32_t three = part & 7;
+            const uint32_t at = 0x05BBE6 + (c.Read(0x05BBE4 + 2 * three, 1) & 0xFFFF) + 4 * place;
+            SetRam16(o + 4, static_cast<uint16_t>(c.Read(at, 1)));
+            SetRam16(o + 8, static_cast<uint16_t>(c.Read(at + 2, 1)));
+        }
         const uint32_t record = kVars + 0x3E1C + Ram16(o + 0x26);
         const uint16_t character = Ram16(record + 0x20);
         SetRam16(o + 0x22, character);
@@ -143,6 +148,28 @@ namespace {
         c.pc = 0x05BBE0;
         c.cycles += 200;
         return true;
+    }
+    // The throne room's script (05D024, run by 05C922: each entry a word to wait for, then the object's +20, x, y, +22,
+    // +24, +26) has the three's figures (+20 2, the place, it times 4, the record's offset from the first's): the
+    // fourth's after them, its record's offset the fourth's (0x3220)
+    bool FourthFigureFour(M68K &c) { // 05C956 (A6 past the entry)
+        if (!g_four || !Is(c.a[6], 0x05D04E) || !(Ram8(kMaskPart) & 8)) {
+            return false;
+        }
+        const Kept kept(c);
+        Bsr(c, 0x001426); // (a free object, A1; carry set when none)
+        if (!c.flagC) {
+            const uint32_t o = c.a[1];
+            SetRam16(o, 0x101);
+            SetRam16(o + 0x20, 2);
+            SetRam16(o + 4, 0);
+            SetRam16(o + 8, 0);
+            SetRam16(o + 0x22, 3);
+            SetRam16(o + 0x24, 0x0C);
+            SetRam16(o + 0x26, static_cast<uint16_t>(kFourth - (kVars + 0x3E1C)));
+        }
+        kept.Put(c);
+        return false;
     }
     // 05C588's five heroes: the three's characters where they started (05C624), then the first not taken (05C64A, the
     // fourth and fifth): the fourth's its character where it started
@@ -169,6 +196,7 @@ void RegisterFourChecks() {
     AddHook(HookAt(0x04D4DE), "PassedFour", PassedFour);
     AddHook(HookAt(0x05C588), "CharactersFour", CharactersFour);
     AddHook(HookAt(0x05BB88), "EndingFigureFour", EndingFigureFour);
+    AddHook(HookAt(0x05C956), "FourthFigureFour", FourthFigureFour);
     AddHook(HookAt(0x05C64A), "FourthHeroFour", FourthHeroFour);
     AddHook(HookAt(0x0124A8), "TimeUpFour", TimeUpFour);
 }

@@ -221,10 +221,16 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
   the training dummies (017598, 017B12-017B3E), the strip under the panels (000F42) and two walk-ins (014B96, 014BCE),
   the ending's figures (05BB88: its table read past its end with the fourth's bit) and heroes (05C64A).
 
-Not done: the ending's run of each player's character and name (00D632: the fourth's left out; its "nP" words a table
-of three), the round's pick-up bonus (00DB0E: the fourth has none), and small things: a cutscene's two extras
-(014F54: the fourth's character can be one), each one's shout (054878), the eating contest's words for an empty seat
-(05AE9E), the ending's names (05BB20). Online play stays a match of two (port/netplay.cpp's MatchPlayers: only the tag-team fighters ask for more), so four play is
+- The ending's tally of the bosses each beat (four_bosses.cpp, 00D934 on): the fourth's kept as it beats them (its
+  own list of 16, four.h), and with it taking part the tally in two halves of the game's lines for two (the first and
+  second above, the third and fourth below), TOTAL and the totals four along the bottom in 12 columns, the fourth's
+  counted into its score. The ending where each player is shown in turn (four_ending.cpp, 00D632: "4PLAYER" and its
+  character after the third's), its figure kneeling in the throne room after the three's (05D024's script; at the end
+  of their line, -20, 60), the names the emperor thanks (05BB20), each one's shout (054878), a scene's two
+  characters nobody plays (014F54: with four taken the one left is both), the eating contest's empty seats cleared by
+  12 columns (000AFA's E-10, the fourth's too).
+
+Online play stays a match of two (port/netplay.cpp's MatchPlayers: only the tag-team fighters ask for more), so four play is
 for one machine.
 
 Checked: `tools/check.sh` (translated code against the interpreter, and two runs alike) with four in both choices and

@@ -23,6 +23,7 @@ namespace {
     bool Is4x4(uint32_t reg) {
         return g_four && (reg & 0xFFFF) == kPlace4x4;
     }
+    void BossesEmptied(); // (below)
 
     // --- What its panel is to show. 000F76 gives the place's next entry (16 bytes, A4) of its ring (A5-B28 by the
     // place times 0x100), its next place in its panel's entry (A5+290 by the place times 0x20); 002966 the same, with
@@ -120,16 +121,31 @@ namespace {
             SetRam8(kLives4, static_cast<uint8_t>(c.d[1]));
             SetRam32(kExtend4, c.d[0]);
             SetRam32(kScore4, 0);
+            BossesEmptied();
         }
         return false;
     }
 
-    // --- What it picks up for the round's tally. 011C0C puts each thing picked up on its player's list (A5-784 its
-    // end by the place times 4, the object's +7E; A5-790 how many); 00BF9E empties the place's list as it joins. The
-    // tally (00D9B8, 00DC94) goes through the three's: the fourth's things are not kept for now.
+    // --- The bosses it beats, for the ending's tally (four_bosses.cpp). 011C0C puts each on its player's list (A5-784
+    // its next place by the place times 4, the boss's +7E; two words down: the boss's +5E, then A5+1DE; A5-790 how
+    // many); 00BF9E empties the place's list as it joins, 01965A all three as a game starts. The fourth's its own
+    // (four.h), 16 at most.
+    void BossesEmptied() {
+        SetRam32(kBossAt4, kBossListEnd4);
+        SetRam16(kBossCount4, 0);
+    }
     bool PickedFour(M68K &c) { // 011C0C (lea -0x784(a5),a3)
         if (!g_four || Ram16(c.a[0] + 0x7E) != kPlace4x4) {
             return false;
+        }
+        uint32_t at = Ram32(kBossAt4);
+        if (at >= kBossList4 + 4 && at <= kBossListEnd4) {
+            at -= 2;
+            SetRam16(at, Ram16(c.a[0] + 0x5E));
+            at -= 2;
+            SetRam16(at, Ram16(kVars + 0x1DE));
+            SetRam32(kBossAt4, at);
+            SetRam16(kBossCount4, static_cast<uint16_t>(Ram16(kBossCount4) + 1));
         }
         Return(c);
         return true;
@@ -138,6 +154,7 @@ namespace {
         if (!g_four || !IsTask4(c.a[6])) {
             return false;
         }
+        BossesEmptied();
         c.pc = 0x00BFB8;
         c.cycles += 40;
         return true;
