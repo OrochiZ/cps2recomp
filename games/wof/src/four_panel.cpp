@@ -305,7 +305,7 @@ namespace {
     // 000A58's lines are of big letters, 2 columns each, their count less one the second word after the line's place
     // (A1 at the first); 00096E's of small ones, a column each, after a byte of colour (A0 at it), to a 2F, FF or 00.
     int g_wordsFrom = -1, g_wordsTo = -1; // (while a player's are drawn: within one call)
-    bool g_wordsBig = false;
+    bool g_wordsBig = false, g_wordsMoved = false;
     template <uint32_t kWords> bool WordsFour(M68K &c) { // 00BF56, 00BF68 (add.b d0,d1)
         if (!g_four) {
             return false;
@@ -349,7 +349,29 @@ namespace {
         const int within = column - 16 * g_wordsFrom, panel = static_cast<int>(kPanelColumns) * g_wordsTo;
         const int columns = static_cast<int>(kPanelColumns);
         int start = panel + within; // (where the line's first letter goes)
-        if (g_wordsBig) {
+        // (big or small by who asks: 000A58's drawing 000A86, its clearing 000AB4; 00096E's 00099C)
+        const uint32_t caller = Ram32(c.a[7]) & 0xFFFFFF;
+        const bool big = caller == 0x000A86 || caller == 0x000AB4 || (caller != 0x00099C && g_wordsBig);
+        if (!big && g_wordsMoved) {
+            // (a seat's results: its lines as far in as 4 less, or two thirds; "x1000=" and the like left out)
+            if (c.Read(c.a[0] + 1, 0) == 'x') {
+                start = 50; // (past the screen's 48 columns)
+            } else {
+                int width = 0;
+                for (uint32_t at = c.a[0] + 1; width < 48; at++, width++) {
+                    const uint8_t ch = static_cast<uint8_t>(c.Read(at, 0));
+                    if (ch == 0 || ch == 0x2F || ch == 0xFF) {
+                        break;
+                    }
+                }
+                int shown = within >= 4 ? within - 4 : within * 2 / 3;
+                if (shown + width > columns) {
+                    shown = std::max(0, columns - width);
+                }
+                start = panel + shown;
+            }
+            g_clipPending = false;
+        } else if (big) {
             const Line line = BigLine(c, c.a[1]);
             const int width = 2 * (line.count - line.before - line.after);
             if (width > 0) {
@@ -446,6 +468,18 @@ namespace {
         return true;
     }
 } // namespace
+
+// A player's words drawn by 000A58 or 00096E (D1 the number) where those of the place `from` are, moved to the panel of
+// the place `to` as a task's are, or (`moved`) its small lines as a contest seat's results are (four_contest.cpp)
+void WordsOf(M68K &c, uint32_t routine, int from, int to, bool moved) {
+    g_wordsFrom = from;
+    g_wordsTo = to;
+    g_wordsBig = routine == 0x000A58;
+    g_wordsMoved = moved;
+    Bsr(c, routine);
+    g_wordsFrom = g_wordsTo = -1;
+    g_wordsMoved = false;
+}
 
 void RegisterFourPanel() {
     AddHook(HookAt(0x019738), "BasesFour", BasesFour);
