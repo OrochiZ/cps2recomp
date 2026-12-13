@@ -346,6 +346,7 @@ void RegisterFourChecks(); // four_checks.cpp
 void RegisterFourContest(); // four_contest.cpp
 void RegisterFourTally(); // four_tally.cpp
 void RegisterFourVersus(); // four_versus.cpp
+void RegisterFourTitle(); // four_title.cpp
 
 void RegisterFour() {
     RegisterFourSelect();
@@ -358,6 +359,7 @@ void RegisterFour() {
     RegisterFourContest();
     RegisterFourTally();
     RegisterFourVersus();
+    RegisterFourTitle();
     AddHook(HookAt(0x0198AA), "PoolClear", PoolClear);
     AddHook(HookAt(0x0199DC), "PoolList", PoolList);
     AddHook(HookAt(0x0270B4), "PoolLookScan", PoolLook<4, 5, 0x0270B6>);

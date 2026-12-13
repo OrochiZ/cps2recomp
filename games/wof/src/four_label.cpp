@@ -9,9 +9,16 @@
 // in the digits' own hand (outline and fill pens 1-8 as they have them, the fill lighter at the top), put after the
 // graphics (the board's 0x8000 tiles: from 8000, as an object's tile number takes; nothing of the game's is there),
 // and the "1" of an object in palette 12 made it in the object list the board takes.
+//
+// Palette 12 is the game's own to fill: at the select a copy of the first's green, in a round whatever the stage puts
+// there, so the 4P's colour went with the stage. It has its own instead, a purple (the first's green ramp with red
+// and blue for green), put in the palette the board takes (Video::paletteTaken), the game's left as it is; and where
+// another object in the list has palette 12 too, the 4P's are moved to one no object in the list has.
 #include "four.h"
 #include "machine.h"
 
+#include <algorithm>
+#include <iterator>
 #include <vector>
 
 namespace cps2recomp {
@@ -59,18 +66,65 @@ namespace {
     }
     const bool kFourAdded = SetGraphicsAdjust(AddFour);
 
+    // (the 4P's tiles: the "4", the "P", the arrow)
+    bool OfTheMark(uint16_t tile) {
+        return tile == g_new || tile == 0x0583 || tile == 0x0592 || tile == 0x0593;
+    }
     void FourObjects(uint16_t *list, int &last) {
         WideObjectsTaken(list, last);
+        bool used[32] = {}, mark = false;
         for (int i = 0; i <= last; i += 4) {
-            if (list[i + 2] == kOne && (list[i + 3] & 0x1F) == kFourPalette) {
+            const int palette = list[i + 3] & 0x1F;
+            if (list[i + 2] == kOne && palette == kFourPalette) {
                 list[i + 2] = static_cast<uint16_t>(g_new);
+            }
+            if (palette == kFourPalette && OfTheMark(list[i + 2])) {
+                mark = true;
+            } else {
+                used[palette] = true;
+            }
+        }
+        if (!mark || !used[kFourPalette]) {
+            return;
+        }
+        int free = -1;
+        for (int p = 31; p >= 0 && free < 0; p--) {
+            free = used[p] ? -1 : p;
+        }
+        if (free < 0) {
+            return; // (every palette in use: the 4P keeps 12's, as the board would show it)
+        }
+        for (int i = 0; i <= last; i += 4) {
+            if ((list[i + 3] & 0x1F) == kFourPalette && OfTheMark(list[i + 2])) {
+                list[i + 3] = static_cast<uint16_t>((list[i + 3] & ~0x1F) | free);
+            }
+        }
+    }
+
+    // The 4P's colours, in the palette its "4" has in the list the board has taken (the list is part of a save state,
+    // so they follow from the game's state alone): outline 1, fill 2-8 from dark to light, as the first's green
+    constexpr uint16_t kPurple[16] = {0xF111, 0xF606, 0xF828, 0xFA3A, 0xFC5C, 0xFD8D, 0xFEBE, 0xFFCF,
+                                      0xFFFF, 0xF000, 0xF000, 0xF000, 0xF000, 0xF000, 0xF000, 0xF000};
+    const Machine *g_machine = nullptr;
+    void MarkColours(native_video::PaletteUpload &upload) {
+        if (!wof::four::g_four || !g_machine || g_new == 0 || !(upload.pages & 1)) {
+            return;
+        }
+        const uint16_t *list = g_machine->video.LatchedObjects();
+        for (int i = 0; i < 0x1000; i += 4) {
+            if (list[i + 2] == g_new) {
+                const int palette = list[i + 3] & 0x1F;
+                std::copy(std::begin(kPurple), std::end(kPurple), &upload.colours[0][palette * 16]);
+                return;
             }
         }
     }
 } // namespace
 
-// Each frame: the object list's "4" while four play is on
+// Each frame: the object list's "4" while four play is on, and its colours
 void LabelFrame(Machine &machine) {
+    g_machine = &machine;
+    machine.video.paletteTaken = machine.nativeVideo.paletteTaken = MarkColours;
     if (wof::four::g_four && g_new != 0) {
         machine.video.objectsTaken = FourObjects;
     } else if (machine.video.objectsTaken == FourObjects) {

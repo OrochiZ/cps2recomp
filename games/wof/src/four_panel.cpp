@@ -23,6 +23,8 @@
 
 namespace cps2recomp {
 
+bool TitleWordsPlace(M68K &c); // four_title.cpp
+
 namespace {
     using namespace wof;
     using namespace four;
@@ -344,6 +346,7 @@ namespace {
     int g_smallBefore = 0;                                // (a small line's blanks before its letters, to leave out)
     bool WordsPlaceFour(M68K &c) { // 000D32 (rts: 000D22's place made, D0)
         if (g_wordsFrom < 0) {
+            TitleWordsPlace(c); // (the title's chutes: four_title.cpp)
             return false;
         }
         const int column = static_cast<int>(((c.d[0] - 0x908000) / 4 >> 5) & 0x3F);
