@@ -2497,37 +2497,37 @@
 		<rom name="sz2.12m" size="2097152" crc="2237bc53" sha1="96d5693047e4cf1ed10a8ee1905cea267a278e92"/>
 	</game>
 	<game name="sfa2ex" cloneof="sfz2al" romof="sfz2al">
-		<description>Street Fighter Alpha 2 EX (USA) [Enhanced rc5]</description>
+		<description>Street Fighter Alpha 2 EX (USA) [Enhanced rc6]</description>
 		<manufacturer>Steve Gordon (strygo)</manufacturer>
-		<rom name="szaa.03" size="524288" crc="cab02ec5" sha1="bf55b877f07dfa48b439ac4a597fb06b94f10657"/>
-		<rom name="szaa.04" size="524288" crc="ac70fe47" sha1="fa30774287db5731a5705b9251420322c83c7343"/>
-		<rom name="szaa.05" size="524288" crc="b1c15635" sha1="ee69fe072a4c73b69107807f6efef8abcc2843c4"/>
+		<rom name="szaa.03" size="524288" crc="364acc47" sha1="7a32cba9888bc35709e528a9337e653941165768"/>
+		<rom name="szaa.04" size="524288" crc="2dd78ce9" sha1="17fd32b998a2c8df876f5c699fdb5b3030ea4e66"/>
+		<rom name="szaa.05" size="524288" crc="cce081ef" sha1="6e193cc061ac7b2cdb7ea42f74cff2ae028268c2"/>
 		<rom name="szaa.06" merge="szaa.06" size="524288" crc="cfc0e7a8" sha1="31ed58451c7a6ac88a8fccab369167694698f044"/>
-		<rom name="szaa.07" size="524288" crc="c9e88963" sha1="8f30487f1a54e81c97eba0c597598ff59b152cab"/>
-		<rom name="szaa.08" size="524288" crc="f4f009ef" sha1="4b907eee0340bc2fd76219d7cba549d6cf47e7e1"/>
-		<rom name="sza.13m" size="4194304" crc="de625384" sha1="a6c5b005a489529ba7e8abc8d140efeb96715dda"/>
-		<rom name="sza.15m" size="4194304" crc="81afcd2f" sha1="fe02bdf4866e49bc88b46000873141aad8ee579d"/>
-		<rom name="sza.17m" size="4194304" crc="c126e330" sha1="6ea14fc691eeb9425a15484bd5868881e0042a45"/>
-		<rom name="sza.19m" size="4194304" crc="4c5e071f" sha1="cbb1cd678f269ca221ef31ca09e75d9a66b4f9b7"/>
+		<rom name="szaa.07" size="524288" crc="3871316e" sha1="8d4bf23de933705c42a39949db0c136a4f2b9a87"/>
+		<rom name="szaa.08" size="524288" crc="21bed5de" sha1="cd9876250122f6f8a59b5329cfbef87b7e8e8d2c"/>
+		<rom name="sza.13m" size="4194304" crc="e6916bd4" sha1="650977dcafea9456784c76a29a23fc6ab99573ad"/>
+		<rom name="sza.15m" size="4194304" crc="5318d916" sha1="66e96e3a0e1296b02684b0cd1f7264b0c962c06a"/>
+		<rom name="sza.17m" size="4194304" crc="d8913c84" sha1="4caf0bb53874ab84c20a166730348c9c074c402b"/>
+		<rom name="sza.19m" size="4194304" crc="77348684" sha1="2a711cc4151220dc69323c9286eb60a02935a9f1"/>
 		<rom name="sza.14m" size="1048576" crc="33403c39" sha1="60138a36ec6e95d063fd3fdfd92fcae566796cf7"/>
 		<rom name="sza.16m" size="1048576" crc="f947ab53" sha1="af3531643ac527d604b5fd3294c251afc112ec6b"/>
 		<rom name="sza.18m" size="1048576" crc="998bcd46" sha1="d013495081fdcd7caf16e210a6b7c26ec044b25a"/>
 		<rom name="sza.20m" size="1048576" crc="736317fa" sha1="bc1b6a2e9353e39bd1a730510dd63db4143be391"/>
-		<rom name="sza.01" size="131072" crc="4e851238" sha1="99ef14643d04ac216058b4a9ea7175f5f591ff6d"/>
+		<rom name="sza.01" size="131072" crc="4fcf2e1a" sha1="18c830feed205aa79dab06983ce74fec42d2338a"/>
 		<rom name="sza.02" size="131072" crc="c45ee83c" sha1="d13eec22b188dc78b607cc82e2ed13bf6902f010"/>
 		<rom name="sza.11m" size="4194304" crc="f23db54d" sha1="2354b0bb3f937ece496cfdcba6c430973031bf3f"/>
 		<rom name="sza.12m" size="4194304" crc="c824a1ea" sha1="c2885908c63f29521d6f209e57dfa8f12849297d"/>
 		<rom name="sfz2al.key" merge="sfz2al.key" size="20" crc="2904963e" sha1="f4fa44646746ab4c6f2e76eaba57a7aee32e2933"/>
 	</game>
 	<game name="sfa2g" cloneof="sfz2al" romof="sfz2al">
-		<description>Street Fighter Alpha 2 Gold (USA) [Backport rc9]</description>
+		<description>Street Fighter Alpha 2 Gold (USA) [Backport rc10]</description>
 		<manufacturer>Steve Gordon (strygo)</manufacturer>
-		<rom name="szaa.03" size="524288" crc="7d3538de" sha1="654e298d9a65b0995b8e278de63c1fb33a162e30"/>
-		<rom name="szaa.04" size="524288" crc="c93524dc" sha1="11088cb6f6859a5ef1537b985bd1a8c5340d8d7f"/>
+		<rom name="szaa.03" size="524288" crc="76099cf2" sha1="4089841036a514d0da6b9ae87ca11488ddab9220"/>
+		<rom name="szaa.04" size="524288" crc="b1d4c5bf" sha1="c11c5e0fa01968882899dea7aa75c98fe46e061b"/>
 		<rom name="szaa.05" size="524288" crc="b1c15635" sha1="ee69fe072a4c73b69107807f6efef8abcc2843c4"/>
 		<rom name="szaa.06" merge="szaa.06" size="524288" crc="cfc0e7a8" sha1="31ed58451c7a6ac88a8fccab369167694698f044"/>
 		<rom name="szaa.07" size="524288" crc="04ae74fc" sha1="5581741e42d11a496b001791fe69b39bc36dfa6e"/>
-		<rom name="szaa.08" size="524288" crc="634c4e4f" sha1="6139dfa732227858528c6249cf4cd14b718df46e"/>
+		<rom name="szaa.08" size="524288" crc="389aa78a" sha1="d6ac0167683962f06291cdee4b1ce0ba266e71b3"/>
 		<rom name="sza.13m" size="4194304" crc="0be1771d" sha1="d0021cd665a6dbfe51e396640b32ba728fdd63cc"/>
 		<rom name="sza.15m" size="4194304" crc="895cab31" sha1="df7acc86b821aae0b954046322e831489927e783"/>
 		<rom name="sza.17m" size="4194304" crc="118cba69" sha1="a14a0abbe119f59a5b75eb5f3b3070d856986b8a"/>
@@ -2730,17 +2730,17 @@
 		<rom name="sfa3u.key" size="20" crc="4a8f98c1" sha1="11953de12ed8fbb6f60ad03b1ba5e22a429b7cfa"/>
 	</game>
 	<game name="sfaexu" cloneof="sfa" romof="sfa">
-		<description>Street Fighter Alpha EX (USA) [Enhanced rc4]</description>
+		<description>Street Fighter Alpha EX (USA) [Enhanced rc5]</description>
 		<manufacturer>Steve Gordon (strygo)</manufacturer>
-		<rom name="sfzj.03c" size="524288" crc="4a41cb2b" sha1="f503a7683be9c80c44a96f60a254193737f9cf08"/>
+		<rom name="sfzj.03c" size="524288" crc="ab214870" sha1="075d5b74e3f46c2b60b2818f26520b5bbb386d04"/>
 		<rom name="sfz.04b" size="524288" crc="8d9b2480" sha1="405305c1572908d00eab735f28676fbbadb4fac6"/>
-		<rom name="sfz.05a" size="524288" crc="8cf0a98f" sha1="285f6a2aa5efc6d2c6e659dac119b444a9750d45"/>
-		<rom name="sfz.06" size="524288" crc="abb7c1e4" sha1="a43725617be4bdc20a0ccc0b1a08b04bf019104f"/>
-		<rom name="sfz.14m" size="2097152" crc="3bde48c1" sha1="c894948622568c7b060c5f707cd3146482c725c1"/>
-		<rom name="sfz.16m" size="2097152" crc="fc141c24" sha1="e1ac9120ab47a603f09fdc72c6bf774c6f71edd6"/>
-		<rom name="sfz.18m" size="2097152" crc="3f4bd971" sha1="c0babb5ae20314e3beb8d87a372870170732081c"/>
-		<rom name="sfz.20m" size="2097152" crc="28e80350" sha1="a8d467f1542583e5e13f49c40a7ba3073f500c94"/>
-		<rom name="sfz.01" size="131072" crc="4d1ae4aa" sha1="a67e7e4b44dc895eede68580ed4947e679f4c01e"/>
+		<rom name="sfz.05a" size="524288" crc="850f4a9e" sha1="ba5a1918f4bb0f9ccb048b573edbac2e2f7e0fcc"/>
+		<rom name="sfz.06" size="524288" crc="0619f32d" sha1="366a91813942a83fe85b9b673585d7ce199dc4b7"/>
+		<rom name="sfz.14m" size="2097152" crc="ff2ac658" sha1="a1fbc5936789069008ed826486356adbe5fe20e6"/>
+		<rom name="sfz.16m" size="2097152" crc="9dfe65e1" sha1="106cf7b7c457475cb65842adecf7e9b5fbd2b06e"/>
+		<rom name="sfz.18m" size="2097152" crc="890afdc6" sha1="8464f1508238a263b286a4cc1af760dc86eafd4e"/>
+		<rom name="sfz.20m" size="2097152" crc="46c5dc73" sha1="81a22f8162cea83c0abc236485fe1e2dcd469ab7"/>
+		<rom name="sfz.01" size="131072" crc="76bfd33a" sha1="e2b5d78cc583289250c148edcc1f596418cdf485"/>
 		<rom name="sfz.02" merge="sfz.02" size="131072" crc="45f46a08" sha1="e32dbd27b52ab708278045b5a829376e55a4ca81"/>
 		<rom name="sfz.11m" merge="sfz.11m" size="2097152" crc="c4b093cd" sha1="256526bb693a0b72443f047e060304c9b739acd1"/>
 		<rom name="sfz.12m" merge="sfz.12m" size="2097152" crc="8bdbc4b4" sha1="0e21c9a75a17a7e7dfd8bb51098c2b9dc4c933ec"/>

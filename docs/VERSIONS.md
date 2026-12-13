@@ -169,7 +169,7 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 
 | Patch | Set | Version | What it is | Made from your own |
 | --- | --- | --- | --- | --- |
-| [Street Fighter Alpha EX](https://arcadepatches.com/sfa-ex/) | `sfaexu` | rc4 | Alpha with a console mode, its own training, Akuma, Dan and M. Bison on the character screen, and six colours a fighter | `sfzj` |
+| [Street Fighter Alpha EX](https://arcadepatches.com/sfa-ex/) | `sfaexu` | rc5 | Alpha with a console mode, its own training, Akuma, Dan and M. Bison on the character screen, and six colours a fighter | `sfzj` |
 | [Street Fighter Alpha English Restoration](https://arcadepatches.com/sfa-restoration/) | `sfaru` | rc2 | The Japanese game in English | `sfzj` |
 | [Street Fighter Zero English Restoration (Asia)](https://arcadepatches.com/sfa-restoration/) | `sfzra` | rc2 | In English, with the Zero title | `sfzj` |
 | [Street Fighter Zero Restoration (Japan)](https://arcadepatches.com/sfa-restoration/) | `sfzrj` | rc2 | The Japanese text, with its fixes | `sfzj` |
@@ -179,8 +179,8 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 | [Street Fighter Alpha 3 MAX](https://arcadepatches.com/sfa3-double-upper-cps2/) | `sfa3max` | rc2 | The PSP's Alpha 3 MAX as an arcade set, with Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu, Shin Akuma, Eagle, Maki, Yun and Ingrid | `sfa3`, `sfa3u`, `sfz3j` and `qsound`, Alpha Anthology disc (PlayStation 2, USA), Zero Fighter's Generation disc (PlayStation 2, Japan), Zero 3 Upper GD-ROM (NAOMI) and Alpha 3 MAX disc (PSP, USA) |
 | [Street Fighter Alpha 3 English Restoration](https://arcadepatches.com/sfa3-restoration/) | `sfa3ru` | rc7 | The Japanese game in English | `sfz3j` |
 | [Street Fighter Zero 3 Restoration (Japan)](https://arcadepatches.com/sfa3-restoration/) | `sfz3rj` | rc7 | The Japanese text, with its fixes | `sfz3j` |
-| [Street Fighter Alpha 2 EX](https://arcadepatches.com/sfa2-ex/) | `sfa2ex` | rc5 | Alpha 2 Gold with a console mode, its own training and more | `sfz2al` and Street Fighter Alpha Anthology disc (PlayStation 2, USA) |
-| [Street Fighter Alpha 2 Gold](https://arcadepatches.com/sfa2-gold/) | `sfa2g` | rc9 | The home version's Cammy and the rest put into Zero 2 Alpha | `sfz2al` and Street Fighter Alpha Anthology disc (PlayStation 2, USA) |
+| [Street Fighter Alpha 2 EX](https://arcadepatches.com/sfa2-ex/) | `sfa2ex` | rc6 | Alpha 2 Gold with a console mode, its own training and more | `sfz2al` and Street Fighter Alpha Anthology disc (PlayStation 2, USA) |
+| [Street Fighter Alpha 2 Gold](https://arcadepatches.com/sfa2-gold/) | `sfa2g` | rc10 | The home version's Cammy and the rest put into Zero 2 Alpha | `sfz2al` and Street Fighter Alpha Anthology disc (PlayStation 2, USA) |
 | [Street Fighter Zero 2 Alpha English Restoration](https://arcadepatches.com/sfz2al-restoration/) | `sfz2alr` | rc2 | The Japanese script in English | `sfz2al` |
 
 ### Street Fighter II patches
