@@ -31,16 +31,13 @@ namespace {
     bool TallyFour() {
         return g_four && (Ram8(kMaskPart) & 8) != 0;
     }
-    uint32_t TextAt(int column, int row) { // (000D22's place: a column 0x80, a row 4)
-        return static_cast<uint32_t>(0x90A008 + column * 0x80 + row * 4);
-    }
     // The places by the place: a column of bosses, its name, its total (its first byte's place: none of the game's
     // totals reach a million, so the three bytes after it fill the 12 columns)
     constexpr int kListColumn[4] = {2, 26, 2, 26}, kListRow[4] = {4, 4, 15, 15};
     constexpr int kNameColumn[4] = {8, 32, 8, 32}, kNameRow[4] = {3, 3, 14, 14};
     constexpr int kTotalsRow = 26, kWordsRow = 24;
     uint32_t TotalAt(int place) {
-        return TextAt(12 * place - 4, kTotalsRow);
+        return TextAt(kPanelColumns * place - 4, kTotalsRow);
     }
 
     // The fourth's in the third's places, or back
@@ -116,19 +113,6 @@ namespace {
         return false;
     }
 
-    // (a big letter: 2 columns and 2 rows, the letter n's tiles from D400 + 2 (n % 8) + 20 (n / 8), as 000C36 draws)
-    void BigWord(M68K &c, int column, int row, const char *word, uint16_t colour) {
-        for (int i = 0; word[i]; i++, column += 2) {
-            const int n = word[i] - 'A';
-            const auto code = static_cast<uint16_t>(0xD400 + 2 * (n % 8) + 0x20 * (n / 8));
-            for (int x = 0; x < 2; x++) {
-                for (int y = 0; y < 2; y++) {
-                    c.Write(TextAt(column + x, row + y), 1, static_cast<uint16_t>(code + x + 0x10 * y));
-                    c.Write(TextAt(column + x, row + y) + 2, 1, colour);
-                }
-            }
-        }
-    }
     // TOTAL under each taking part (00DA16: the game's line by their bits, 3 at most)
     bool TotalWordsFour(M68K &c) { // 00DA16
         if (!TallyFour()) {
@@ -137,7 +121,7 @@ namespace {
         const uint8_t part = Ram8(kMaskPart);
         for (int p = 0; p < 4; p++) {
             if (part & (1 << p)) {
-                BigWord(c, 12 * p + 1, kWordsRow, "TOTAL", 1);
+                BigWord(c, kPanelColumns * p + 1, kWordsRow, "TOTAL", 1);
             }
         }
         c.pc = 0x00DA32;
@@ -237,10 +221,7 @@ namespace {
         SetRam8(kVars - 0x7F42, amount[2]); // (the pass goes on)
         Subtracted(kBossTotal4, amount);
         const uint32_t at = Ram32(kBossColumn4);
-        for (uint32_t column = 1; column <= 12; column++) { // (12 columns from its first digit's, 2 rows)
-            c.Write(at + 0x200 + (column - 1) * 0x80, 2, 0xD0200000);
-            c.Write(at + 0x200 + (column - 1) * 0x80 + 4, 2, 0xD0200000);
-        }
+        Blanked(c, at + 4 * kTextColumn, kPanelColumns, 2); // (from its first digit's place)
         DrawTotal(c, at, kBossTotal4, true);
         CallKeeping(c, 0x0012AE, [&] {
             c.d[0] = 0x18;

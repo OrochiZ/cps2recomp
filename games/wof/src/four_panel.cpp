@@ -23,20 +23,16 @@
 
 namespace cps2recomp {
 
-bool TitleWordsPlace(M68K &c); // four_title.cpp
-
 namespace {
     using namespace wof;
     using namespace four;
 
-    constexpr uint32_t kColumn = 0x80, kPanelColumns = 12;
     // (the places in the first panel, by the three's own: each moved over by 12 columns a place)
-    constexpr uint32_t kBase0 = 0x90A11C, kName0 = 0x90A008, kTopMark0 = 0x90A308 - 4 * kColumn,
-                       kScoreAt0 = 0x90A408 - 4 * kColumn, kLivesAt0 = 0x90A50C;
-    constexpr uint8_t kMarkPalette4 = 0x92; // (as its cursor at the select: the players' are 9E, 89, 88)
+    constexpr uint32_t kBase0 = 0x90A11C, kName0 = 0x90A008, kTopMark0 = 0x90A308 - 4 * kTextColumn,
+                       kScoreAt0 = 0x90A408 - 4 * kTextColumn, kLivesAt0 = 0x90A50C;
 
     uint32_t Over(uint32_t place) {
-        return place * kPanelColumns * kColumn;
+        return place * kPanelColumns * kTextColumn;
     }
     void Based() {
         SetRam32(kPanel4, kBase0 + Over(3));
@@ -61,13 +57,8 @@ namespace {
         }
         const uint8_t in = Ram8(kMaskIn);
         for (uint32_t p = 0; p < 4; p++) {
-            if (!(in & (1u << p))) {
-                continue;
-            }
-            for (uint32_t column = 0; column < kPanelColumns; column++) {
-                for (uint32_t row = 0; row < 3; row++) {
-                    c.Write(0x90A014 + Over(p) + column * kColumn + 4 * row, 2, 0xD0200000);
-                }
+            if (in & (1u << p)) {
+                Blanked(c, kText + 4 * 3 + Over(p), kPanelColumns, 3);
             }
         }
         c.pc = 0x000F6C;
@@ -273,9 +264,9 @@ namespace {
         if (!g_four) {
             return false;
         }
-        const uint32_t column = ((c.a[1] - 0x908000) / 4 >> 5) & 0x3F;
+        const int column = TextColumn(c.a[1]);
         if (column >= kPanelColumns) {
-            c.a[1] -= 4 * kColumn;
+            c.a[1] -= 4 * kTextColumn;
         }
         c.a[1] += Over(Ram16(c.a[6] + 0x20));
         Return(c);
@@ -299,7 +290,7 @@ namespace {
                 const uint32_t low = big & 0xFF;
                 small = static_cast<uint16_t>(0xD000 | ('A' + (low >> 5) * 8 + ((low & 0x1F) >> 1)));
             }
-            const uint32_t at = c.a[2] + n * kColumn;
+            const uint32_t at = c.a[2] + n * kTextColumn;
             c.Write(at, 1, small);
             c.Write(at + 2, 1, colour);
             c.Write(at + 4, 1, 0xD020);
@@ -368,9 +359,9 @@ namespace {
             TitleWordsPlace(c); // (the title's chutes: four_title.cpp)
             return false;
         }
-        const int column = static_cast<int>(((c.d[0] - 0x908000) / 4 >> 5) & 0x3F);
-        const int within = column - 16 * g_wordsFrom, panel = static_cast<int>(kPanelColumns) * g_wordsTo;
-        const int columns = static_cast<int>(kPanelColumns);
+        const int column = TextColumn(c.d[0]);
+        const int within = column - 16 * g_wordsFrom, panel = kPanelColumns * g_wordsTo;
+        const int columns = kPanelColumns;
         int start = panel + within; // (where the line's first letter goes)
         // (big or small by who asks: 000A58's drawing 000A86, its clearing 000AB4; 00096E's 00099C)
         const uint32_t caller = Ram32(c.a[7]) & 0xFFFFFF;
@@ -430,7 +421,7 @@ namespace {
             start = panel + shown - before;
             g_smallBefore = before;
         }
-        c.d[0] = static_cast<uint32_t>(static_cast<int32_t>(c.d[0]) + (start - column) * static_cast<int32_t>(kColumn));
+        c.d[0] = static_cast<uint32_t>(static_cast<int32_t>(c.d[0]) + (start - column) * static_cast<int32_t>(kTextColumn));
         return false;
     }
     // A big line wider than its panel of 12 (CONTINUE: 8 letters, 16 columns) drawn in small letters instead, a column
@@ -447,7 +438,7 @@ namespace {
         while (last > first && (c.Read(letters + 2 * static_cast<uint32_t>(last), 1) & 0xFFFF) == 0xD020) {
             last--;
         }
-        const int width = last - first + 1, columns = static_cast<int>(kPanelColumns);
+        const int width = last - first + 1, columns = kPanelColumns;
         if (2 * width <= columns || width > columns) {
             return false;
         }
@@ -475,19 +466,16 @@ namespace {
         return DrawSmall(c, text);
     }
     bool DrawSmall(M68K &c, const char *text) {
-        const int width = static_cast<int>(std::strlen(text)), columns = static_cast<int>(kPanelColumns);
-        const int column = static_cast<int>(((c.a[2] - 0x908000) / 4 >> 5) & 0x3F);
-        const int panel = static_cast<int>(kPanelColumns) * g_wordsTo;
-        const uint32_t row = c.a[2] + static_cast<uint32_t>((panel - column) * static_cast<int>(kColumn));
-        for (int i = 0; i < columns; i++) {
-            c.Write(row + static_cast<uint32_t>(i) * kColumn, 2, 0xD0200000);
-            c.Write(row + 4 + static_cast<uint32_t>(i) * kColumn, 2, 0xD0200000);
-        }
+        const int width = static_cast<int>(std::strlen(text)), columns = kPanelColumns;
+        const int column = TextColumn(c.a[2]);
+        const int panel = kPanelColumns * g_wordsTo;
+        const uint32_t row = c.a[2] + static_cast<uint32_t>((panel - column) * static_cast<int>(kTextColumn));
+        Blanked(c, row, columns, 2);
         const uint16_t colour = static_cast<uint16_t>(c.d[5]);
-        const uint32_t at = row + static_cast<uint32_t>((columns - width) / 2) * kColumn;
+        const uint32_t at = row + static_cast<uint32_t>((columns - width) / 2) * kTextColumn;
         for (int i = 0; i < width; i++) {
-            c.Write(at + static_cast<uint32_t>(i) * kColumn, 1, 0xD000u | static_cast<uint8_t>(text[i]));
-            c.Write(at + static_cast<uint32_t>(i) * kColumn + 2, 1, colour);
+            c.Write(at + static_cast<uint32_t>(i) * kTextColumn, 1, 0xD000u | static_cast<uint8_t>(text[i]));
+            c.Write(at + static_cast<uint32_t>(i) * kTextColumn + 2, 1, colour);
         }
         g_wordsAfter = 0;
         return true;
@@ -522,7 +510,7 @@ namespace {
             return false;
         }
         c.a[0] += static_cast<uint32_t>(g_smallBefore);
-        c.a[1] += kColumn * static_cast<uint32_t>(g_smallBefore);
+        c.a[1] += kTextColumn * static_cast<uint32_t>(g_smallBefore);
         g_smallBefore = 0;
         return false;
     }
@@ -549,7 +537,7 @@ namespace {
         if (!g_four || !IsFourth(c.a[1])) {
             return false;
         }
-        SetRam8(c.a[0] + 0x17, kMarkPalette4);
+        SetRam8(c.a[0] + 0x17, kPalette4);
         c.pc = 0x020C04;
         c.cycles += 18;
         return true;
@@ -587,15 +575,15 @@ namespace {
     }
     // (the letters from `at` on, a column each, then blanks to the panel's edge)
     void DrawShort(M68K &c, uint32_t at, const char *shown) {
-        const int column = static_cast<int>(((at - 0x908000) / 4 >> 5) & 0x3F);
-        const int end = (column / 12 + 1) * 12, length = static_cast<int>(std::strlen(shown));
+        const int column = TextColumn(at);
+        const int end = (column / kPanelColumns + 1) * kPanelColumns, length = static_cast<int>(std::strlen(shown));
         for (int i = 0; column + i < end; i++) {
-            const uint32_t to = at + static_cast<uint32_t>(i) * kColumn;
+            const uint32_t to = at + static_cast<uint32_t>(i) * kTextColumn;
             if (i < length) {
                 c.Write(to, 1, 0xD000u | static_cast<uint8_t>(shown[i]));
                 c.Write(to + 2, 1, 1);
             } else {
-                c.Write(to, 2, 0xD0200000);
+                c.Write(to, 2, kBlank);
             }
         }
     }
@@ -605,9 +593,8 @@ namespace {
             return false;
         }
         DrawShort(c, c.a[2] + 4, shown);
-        c.pc = Ram32(c.a[7]) & 0xFFFFFF;
-        c.a[7] += 4;
-        c.cycles += 200;
+        Return(c);
+        c.cycles += 184;
         return true;
     }
     bool ThingNameFour(M68K &c) { // 002BF4 (A3 the name, A2 where it goes)

@@ -23,14 +23,14 @@ namespace {
     // list made (0199CC: from its first entry up, so the last given out first) and its entries looked through (0270B0,
     // 04E3F0) from its fourth entry on while four play is on: the first three are the fourth's.
     bool PoolClear(M68K &c) { // 0198AA (bra, A0 the pool, D7 its longs less one)
-        if (g_four && (c.a[0] & 0xFFFFFF) == kPool) {
+        if (g_four && Is(c.a[0], kPool)) {
             c.a[0] += kKept;
             c.d[7] -= kKept / 4;
         }
         return false;
     }
     bool PoolList(M68K &c) { // 0199DC (bsr $199EA, A0 the pool, D7 its entries less one)
-        if (g_four && (c.a[0] & 0xFFFFFF) == kPool) {
+        if (g_four && Is(c.a[0], kPool)) {
             c.a[0] += kKept;
             c.d[7] -= kKept / kPoolEntry;
         }
@@ -340,21 +340,6 @@ void FourCheats(bool health, bool lives) {
 void SetFourPlayers(bool on) {
     four::g_four = on;
 }
-
-void RegisterFourSelect(); // four_select.cpp
-void RegisterFourTables(); // four_tables.cpp
-void RegisterFourPanel();  // four_panel.cpp
-void RegisterFourEnemies(); // four_enemies.cpp
-void RegisterFourRounds(); // four_rounds.cpp
-void RegisterFourScenes(); // four_scenes.cpp
-void RegisterFourChecks(); // four_checks.cpp
-void RegisterFourContest(); // four_contest.cpp
-void RegisterFourTally(); // four_tally.cpp
-void RegisterFourVersus(); // four_versus.cpp
-void RegisterFourTitle(); // four_title.cpp
-void RegisterFourCamera(); // four_camera.cpp
-void RegisterFourBosses(); // four_bosses.cpp
-void RegisterFourEnding(); // four_ending.cpp
 
 void RegisterFour() {
     RegisterFourSelect();

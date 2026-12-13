@@ -76,6 +76,53 @@ inline uint32_t Record(int n) {
 
 constexpr uint32_t kPastThird = kVars + 0x40BC; // (the third record's end: FFC0BC)
 
+// --- The text screen (scroll 1, 8-pixel tiles, from 908000: a column of 32 rows is 0x80 bytes, and the picture's rows
+// from 90A008, as 000D22 makes a place of a column and a row), a long a tile: its code (D000 and a letter, the big
+// letters from D400, two columns by two rows each) and its colour. With four its 48 columns are four panels of 12.
+constexpr uint32_t kText = 0x90A008, kTextColumn = 0x80;
+constexpr uint32_t kBlank = 0xD0200000; // (a blank, colour 0)
+constexpr int kPanelColumns = 12;
+inline uint32_t TextAt(int column, int row) {
+    return static_cast<uint32_t>(static_cast<int>(kText) + column * static_cast<int>(kTextColumn) + row * 4);
+}
+// (the column of a place on the text screen)
+inline int TextColumn(uint32_t at) {
+    return static_cast<int>(((at - 0x908000) / 4 >> 5) & 0x3F);
+}
+// (the place `columns` by `rows` from `at` made blank)
+inline void Blanked(M68K &c, uint32_t at, int columns, int rows) {
+    for (int column = 0; column < columns; column++) {
+        for (int row = 0; row < rows; row++) {
+            c.Write(at + static_cast<uint32_t>(column) * kTextColumn + 4 * static_cast<uint32_t>(row), 2, kBlank);
+        }
+    }
+}
+// A big letter's tiles (the letter n's from D400 + 2 (n % 8) + 20 (n / 8): its left column, then +1; its lower row +10)
+inline uint16_t BigLetter(char letter) {
+    const int n = letter - 'A';
+    return static_cast<uint16_t>(0xD400 + 2 * (n % 8) + 0x20 * (n / 8));
+}
+// A word of big letters (a blank, D020, for a space) from a column and a row, as 000C36 draws them
+inline void BigWord(M68K &c, int column, int row, const char *word, uint16_t colour) {
+    for (int i = 0; word[i]; i++, column += 2) {
+        const bool blank = word[i] == ' ';
+        const uint16_t code = blank ? 0xD020 : BigLetter(word[i]);
+        for (int x = 0; x < 2; x++) {
+            for (int y = 0; y < 2; y++) {
+                c.Write(TextAt(column + x, row + y), 1, blank ? code : static_cast<uint16_t>(code + x + 0x10 * y));
+                c.Write(TextAt(column + x, row + y) + 2, 1, colour);
+            }
+        }
+    }
+}
+
+// A number put in the text queue (0012AE: a routine's and a number, 01068E draws them) with this in its high byte is the
+// fourth's (the routines take the low byte alone): four_title.cpp's and four_contest.cpp's
+constexpr uint16_t kFourthMark = 0x5A00;
+// The fourth's palette for its "4P" cursor and mark (objects' 12, as the others' 10, 11, 13 at the select and 1E, 09,
+// 08 in a round: four_label.cpp makes its colours)
+constexpr uint8_t kPalette4 = 0x92;
+
 inline bool Is(uint32_t a, uint32_t b) {
     return (a & 0xFFFFFF) == (b & 0xFFFFFF);
 }
@@ -122,3 +169,29 @@ template <int kA> bool DownStep(M68K &c) {
 }
 
 } // namespace cps2recomp::wof::four
+
+namespace cps2recomp {
+
+// The parts of the fourth (four.cpp's RegisterFour calls each)
+void RegisterFourSelect();
+void RegisterFourTables();
+void RegisterFourPanel();
+void RegisterFourEnemies();
+void RegisterFourRounds();
+void RegisterFourScenes();
+void RegisterFourChecks();
+void RegisterFourContest();
+void RegisterFourTally();
+void RegisterFourVersus();
+void RegisterFourTitle();
+void RegisterFourCamera();
+void RegisterFourBosses();
+void RegisterFourEnding();
+
+// A player's words drawn by 000A58 or 00096E (D1 the number) where those of the place `from` are, moved to the panel
+// of the place `to` (`moved`: its small lines as a contest seat's results are): four_panel.cpp
+void WordsOf(M68K &c, uint32_t routine, int from, int to, bool moved);
+// A small line's place when it is a chute's words under the title: four_title.cpp
+bool TitleWordsPlace(M68K &c);
+
+} // namespace cps2recomp

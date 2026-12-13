@@ -5,12 +5,12 @@
 > play.
 
 An unofficial native PC port of the arcade game *Warriors of Fate* (Capcom, 1992, CPS-1 board with QSound) for macOS,
-Linux (Steam Deck included) and Windows, made by static recompilation: a beat-'em-up for up to three players, with free
-play, widescreen, a round to start at, a score attack, a viewer for its stages, the board's own settings and cheats.
+Linux (Steam Deck included) and Windows, made by static recompilation: a beat-'em-up for up to three players, or four with
+the port's own fourth, with free play, widescreen, a round to start at, a score attack, a viewer for its stages, the board's own settings and cheats.
 
-> **Beta.** The game plays from each of its rounds, with one player and with three, and its code is checked
-> instruction by instruction, but it has not been played through to its ending yet, and has been played on few machines
-> and controllers. Expect rough edges, and please [report what you find](#feedback-and-contributing).
+> **Beta.** The game plays from each of its rounds, with one player, three and four, and through its last fight to its
+> ending, and its code is checked instruction by instruction, but it has not been played from its first round to its
+> ending in one go yet, and has been played on few machines and controllers. Expect rough edges, and please [report what you find](#feedback-and-contributing).
 
 **No game files are included.** You need your own copy of the game: the arcade ROM set `wof` (World, 921031), from a
 board you own. This project cannot help you get one.
@@ -28,8 +28,8 @@ Fate* is a trademark of its owners.
 
 The game's 68000 program is translated ahead of time into C++ and compiled into the port, and so is its sound
 program. What the program expects of the board is code written for this project, not an emulator: the CPS-1's
-video (its objects among the scroll screens, as its layer control orders them), its inputs for three players, its
-settings memory and QSound. It is the same board as Cadillacs and Dinosaurs'.
+video (its objects among the scroll screens, as its layer control orders them), its inputs for three players (a
+fourth's are the port's), its settings memory and QSound. It is the same board as Cadillacs and Dinosaurs'.
 
 The board's sound CPU deciphers its program as it reads it (Capcom's Kabuki chip), and no ROM set carries its key.
 The port works the key out from your own ROM when it loads it, from how Capcom's sound program always starts, in

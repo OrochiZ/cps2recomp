@@ -58,19 +58,12 @@ namespace {
         }
         const uint8_t in = Ram8(kMaskIn);
         for (int p = 0; p < 4; p++) {
-            if ((in >> p) & 1) {
-                continue;
-            }
-            for (uint32_t column = 0; column < 12; column++) {
-                const uint32_t at = 0x90A008 + kColumn * static_cast<uint32_t>(p) + column * 0x80;
-                for (uint32_t row = 0; row < 4; row++) {
-                    c.Write(at + row * 4, 2, 0xD0200000);
-                }
+            if (!((in >> p) & 1)) {
+                Blanked(c, TextAt(kPanelColumns * p, 0), kPanelColumns, 4);
             }
         }
-        c.pc = Ram32(c.a[7]) & 0xFFFFFF;
-        c.a[7] += 4;
-        c.cycles += 400;
+        Return(c);
+        c.cycles += 384;
         return true;
     }
     // A column's words (000A08: A1 its colour then its letters to a negative, A2 its place, a column on each 0x80),
@@ -106,11 +99,11 @@ namespace {
         for (int column = 0; column < 12; column++) {
             const int i = column - start;
             const uint8_t ch = i >= 0 && i < width ? static_cast<uint8_t>(letters[first + i]) : ' ';
-            c.Write(c.a[2] + static_cast<uint32_t>(column) * 0x80, 1, 0xD000u | ch);
-            c.Write(c.a[2] + static_cast<uint32_t>(column) * 0x80 + 2, 1, colour);
+            c.Write(c.a[2] + static_cast<uint32_t>(column) * kTextColumn, 1, 0xD000u | ch);
+            c.Write(c.a[2] + static_cast<uint32_t>(column) * kTextColumn + 2, 1, colour);
         }
         c.a[1] = at;
-        c.a[2] += 12 * 0x80;
+        c.a[2] += kPanelColumns * kTextColumn;
         SetLow16(c.d[1], colour);
         c.pc = from;
         c.a[7] += 4;

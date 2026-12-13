@@ -31,7 +31,6 @@ namespace {
     constexpr uint32_t kTaken = 0x18, kStarted = 0x1D; // (the select's record)
     constexpr uint16_t kFirstChar4 = 3;
     constexpr uint16_t kCursorX4 = 0x100; // (character 3's: 018218)
-    constexpr uint8_t kCursorPalette4 = 0x92;
     constexpr uint32_t kCursorLook = 0x000A569A; // (the first's: 01805A's table)
 
     bool Started4(M68K &c) {
@@ -62,7 +61,7 @@ namespace {
         SetRam16(kCursor4 + 0x02, 0x1C);
         SetRam16(kCursor4 + 0x0C, 0x34);
         SetRam16(kCursor4 + 0x04, kCursorX4);
-        SetRam8(kCursor4 + 0x17, kCursorPalette4);
+        SetRam8(kCursor4 + 0x17, kPalette4);
         CallKeeping(c, 0x00252C, [&] {
             c.a[0] = kCursor4;
             c.a[4] = kCursorLook;

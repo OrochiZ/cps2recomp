@@ -42,7 +42,8 @@ A5 is FF8000.
     continue 2"; A5-1C48: 010804's table), +10 extend (0 none, 1 100,000, 2 300,000, 3 four scores; A5-1C57)
   - Coin mode 9 has the coin set-up set the game's own free play (A5-1C5A, `st`) and clear a chute each.
 - **The game's step**, A5-1CDE (word; jump table at 00AD8E): 0 a game begins (00ADB6), 4 a stage's start (00AE90), 8
-  it is played (00AEC6), 0C a stage's end, 10 the ending, 14 a game over, 1C the clock run out.
+  it is played (00AEC6), 0C a stage's end, 10 the ending, 14 a stage's scene (set by the stage objects' own scripts, 19
+  places from 00FA80 on: the stage under its round's banner among them), 1C the clock run out.
 - **The stage**, A5-78 (byte, 0-0D): 00AE3A-00AE48 set it as a game begins (from a byte of the board's that is 0, and
   the game takes it as it is when it is); 00B01C steps it on; past 0D, the ending. Started at each (`start_stage`) and
   looked at: 0 round 1, 1 round 2, 2 the feast and the eating contest, 3 round 3, 4 its second half (the hall, the
@@ -292,6 +293,6 @@ way.
 
 ## Next
 
-- Play it through to the ending, with three players.
+- Play it through from round 1 to the ending in one go, with three players and with four.
 - Widescreen: the players kept to the board's bounds, as in Captain Commando; walking into the added columns would need
   The Punisher's way (the players' bounds and the enemies' own).

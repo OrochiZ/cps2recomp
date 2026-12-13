@@ -23,14 +23,9 @@ namespace {
     using namespace wof;
     using namespace four;
 
-    constexpr uint32_t kText = 0x90A008, kColumn = 0x80; // (000D22: a column 0x80, a row 4)
-    constexpr int kColumns = 12, kWordsRow = 0x17, kCreditsRow = 0x1B;
-    constexpr uint16_t kFourthMark = 0x5A00;
+    constexpr int kWordsRow = 0x17, kCreditsRow = 0x1B;
     constexpr uint32_t kTwoCoins = kVars - 0x1C4B;
 
-    uint32_t At(int column, int row) {
-        return kText + static_cast<uint32_t>(column) * kColumn + static_cast<uint32_t>(row) * 4;
-    }
     uint32_t ChuteOf(int place) {
         return place < 3 ? kChute + kChuteSize * static_cast<uint32_t>(place) : kChute4;
     }
@@ -72,9 +67,9 @@ namespace {
 
     // --- The credits (0074BA): four columns' on their row, it cleared first
     void Put(M68K &c, int &column, uint16_t code) {
-        if (column >= 0 && column < 4 * kColumns) {
-            c.Write(At(column, kCreditsRow), 1, code);
-            c.Write(At(column, kCreditsRow) + 2, 1, 1);
+        if (column >= 0 && column < 4 * kPanelColumns) {
+            c.Write(TextAt(column, kCreditsRow), 1, code);
+            c.Write(TextAt(column, kCreditsRow) + 2, 1, 1);
         }
         column++;
     }
@@ -82,14 +77,12 @@ namespace {
         if (!g_four) {
             return false;
         }
-        for (int column = 0; column < 4 * kColumns; column++) {
-            c.Write(At(column, kCreditsRow), 2, 0xD0200000);
-        }
+        Blanked(c, TextAt(0, kCreditsRow), 4 * kPanelColumns, 1);
         const char *const label = Ram8(kTwoCoins) != 0 ? "COIN" : "CREDIT";
         for (int place = 0; place < 4; place++) {
             const uint32_t chute = ChuteOf(place);
             const bool part = Ram8(chute + 4) != 1; // (coins counted towards a credit, 007460)
-            int column = kColumns * place + (part ? 0 : 1);
+            int column = kPanelColumns * place + (part ? 0 : 1);
             for (const char *p = label; *p; p++) {
                 Put(c, column, static_cast<uint16_t>(0xD000 | static_cast<uint8_t>(*p)));
             }
@@ -158,32 +151,14 @@ namespace {
         c.pc = 0x007262; // (rts)
         return true;
     }
-    // (a big letter: 2 columns and 2 rows of tiles, the letter n's from D400 + 2 (n % 8) + 20 (n / 8); a blank D020)
-    void BigLetter(M68K &c, int column, int row, char ch, uint16_t colour) {
-        const int n = ch - 'A';
-        const uint16_t code = ch == ' ' ? 0xD020 : static_cast<uint16_t>(0xD400 + 2 * (n % 8) + 0x20 * (n / 8));
-        const bool blank = ch == ' ';
-        for (int x = 0; x < 2; x++) {
-            for (int y = 0; y < 2; y++) {
-                c.Write(At(column + x, row + y), 1, blank ? code : static_cast<uint16_t>(code + x + 0x10 * y));
-                c.Write(At(column + x, row + y) + 2, 1, colour);
-            }
-        }
-    }
     bool BigLineFour(M68K &c) { // 000A58 (D1 the line's number)
         if (!g_four || (c.d[1] & 0xFFFF) != (kFourthMark | 0x3C)) {
             return false;
         }
         static const char kLine[] = "UP TO FOUR PLAYERS";
         constexpr int kLength = sizeof(kLine) - 1, kRow = 0x18;
-        for (int column = 4; column < 44; column++) { // (where the game's three lines reach)
-            c.Write(At(column, kRow), 2, 0xD0200000);
-            c.Write(At(column, kRow + 1), 2, 0xD0200000);
-        }
-        const int first = (4 * kColumns - 2 * kLength) / 2 - 1; // (as the game's: 17 letters from 6, 19 from 4)
-        for (int i = 0; i < kLength; i++) {
-            BigLetter(c, first + 2 * i, kRow, kLine[i], 0x13);
-        }
+        Blanked(c, TextAt(4, kRow), 40, 2); // (where the game's three lines reach)
+        BigWord(c, (4 * kPanelColumns - 2 * kLength) / 2 - 1, kRow, kLine, 0x13); // (as the game's: 17 letters from 6)
         Return(c);
         return true;
     }
@@ -196,12 +171,12 @@ bool TitleWordsPlace(M68K &c) {
         return false;
     }
     const uint32_t off = c.d[0] - kText;
-    const int column = static_cast<int>(off / kColumn), row = static_cast<int>(off % kColumn) / 4;
+    const int column = static_cast<int>(off / kTextColumn), row = static_cast<int>(off % kTextColumn) / 4;
     if (row < kWordsRow || row > kCreditsRow || (column - 3) % 15 != 0 || column < 3 || column > 33) {
         return false;
     }
     const int place = g_fourthWords ? 3 : (column - 3) / 15;
-    c.d[0] = At(kColumns * place + 1, row);
+    c.d[0] = TextAt(kPanelColumns * place + 1, row);
     return true;
 }
 

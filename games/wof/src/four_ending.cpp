@@ -100,7 +100,7 @@ namespace {
             }
             c.Write(at, 1, static_cast<uint16_t>(0xD000 | ch));
             c.Write(at + 2, 1, 0x0A);
-            at += 0x80;
+            at += kTextColumn;
         }
         c.a[3] = at;
         return false;

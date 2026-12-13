@@ -21,8 +21,6 @@
 
 namespace cps2recomp {
 
-void WordsOf(M68K &c, uint32_t routine, int from, int to, bool moved); // four_panel.cpp
-
 namespace {
     using namespace wof;
     using namespace four;
@@ -94,10 +92,10 @@ namespace {
     // A place on the text screen in the column of 16 of the place `from` moved to the column of 12 of `to`: 4 to the
     // left if past the fourth, else two thirds as far in
     uint32_t Moved(uint32_t at, int from, int to) {
-        const int column = static_cast<int>(((at - 0x908000) / 4 >> 5) & 0x3F);
+        const int column = TextColumn(at);
         int within = column - 16 * from;
         within = within >= 4 ? within - 4 : within * 2 / 3;
-        return at + static_cast<uint32_t>((12 * to + within - column) * 0x80);
+        return at + static_cast<uint32_t>((kPanelColumns * to + within - column) * static_cast<int>(kTextColumn));
     }
     int Place(uint32_t timesFour) {
         return static_cast<int>((timesFour & 0xFFFF) / 4);
@@ -226,18 +224,13 @@ namespace {
     }
     // --- An empty seat's panel cleared (05AE9E: for each place not in the game, 0012AE's 4 with 000AFA's E, F or 10:
     // 16 columns by 4 rows from its column of 16): with four, its panel's 12 columns, and the fourth's too
-    constexpr uint16_t kFourthSeat = 0x5A10; // (10 marked as the fourth's: 000AFA's own index takes the word)
+    constexpr uint16_t kFourthSeat = kFourthMark | 0x10; // (10 marked as the fourth's: 000AFA's own index takes the word)
     bool SeatClearedFour(M68K &c) { // 000AFA (D1 the entry)
         const auto entry = static_cast<uint16_t>(c.d[1]);
         if (!g_four || !((entry >= 0x0E && entry <= 0x10) || entry == kFourthSeat)) {
             return false;
         }
-        const uint32_t place = entry == kFourthSeat ? 3 : entry - 0x0E;
-        for (uint32_t column = 0; column < 12; column++) {
-            for (uint32_t row = 0; row < 4; row++) {
-                c.Write(0x90A008 + (12 * place + column) * 0x80 + 4 * row, 2, 0xD0200000);
-            }
-        }
+        Blanked(c, TextAt(kPanelColumns * (entry == kFourthSeat ? 3 : entry - 0x0E), 0), kPanelColumns, 4);
         Return(c);
         c.cycles += 400;
         return true;
