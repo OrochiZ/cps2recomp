@@ -2154,6 +2154,18 @@ void Port::SyncBoardFreePlay(bool start) {
         boardFreePlay.put = wanted;
     } else {
         boardFreePlay.test = boardFreePlay.test || machine->testSwitch;
+        // (not until the game has left its settings memory alone for a second: a new one's defaults are written and read
+        // back over several frames, and a byte changed in between is the game's EEPROM ERROR, where it stops)
+        constexpr uint64_t kQuiet = 60;
+        if (eeprom.used) {
+            eeprom.used = false;
+            boardFreePlay.usedAt = machine->frame;
+        }
+        // (either way: a state put back may be from before it)
+        const uint64_t now = machine->frame, at = boardFreePlay.usedAt;
+        if ((now > at ? now - at : at - now) < kQuiet) {
+            return;
+        }
     }
     if (!board && BoardFreePlayAgrees(eeprom)) {
         const int setting = BoardFreePlaySetting(eeprom); // (the coin mode free play goes back to when it is switched off)
