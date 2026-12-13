@@ -40,8 +40,9 @@ namespace {
         return false;
     }
     // 0102CE: whether any in the game has health left (0102FC on), else D0 0
+    // (0102FC comes back here, the answer 0, while either of A5+1AE and +1AD is set: not sent there again)
     bool AnyStandsFour(M68K &c) { // 0102F8 (moveq #0,d0: none of the three)
-        if (!FourthIn() || Health4() < 0) {
+        if (!FourthIn() || Health4() < 0 || Ram8(kVars + 0x1AE) != 0 || Ram8(kVars + 0x1AD) != 0) {
             return false;
         }
         c.pc = 0x0102FC;

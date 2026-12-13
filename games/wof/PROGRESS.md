@@ -135,9 +135,18 @@ A5 is FF8000.
     +30 left 0 (the move's data made the players' code go wrong), and the player kept standing on the ground (+28
     02000000, +0C 0): a jump's frames had the player's routine take it up, land, and a frame put on the landing's state
     crashed the game.
-- **Widescreen** (widescreen.cpp): 64 columns more on each side while a round is played (step 8: the attract show's
-  demonstrations and the rounds' dialogue too, not the bonus rounds' tallies). The players, the enemies and the camera
-  keep the board's bounds.
+- **Widescreen** (widescreen.cpp, `widescreen_rounds`): 64 columns more on each side while a round is played (step 8, and
+  14, a stage's scene: the attract show's demonstrations and the rounds' dialogue too, not the bonus rounds' tallies).
+  - *Play*: the sides are open, but with Invisible walls (`widescreen_walls`), which leaves the game's state as the
+    board's. A player is kept 20 to 160 from the camera (001E62; 016414 in a scene): those bounds 64 further out, or,
+    the picture moved over at a stage's end, as far as it goes. The enemies' bounds are worked out each frame (0184EA:
+    the camera's record's +1E and +1C, 30 past the picture): as much further, inside the 80 left and 200 right of the
+    camera that 0026DA puts everything back to. What the game tests for being on the screen is always a place from the
+    camera with a margin, compared unsigned (001178, the actor drawn at all; 34 places in all: a blow's and a charge's
+    reach, horses, things thrown), or an edge at a time: each takes the wide screen's. Left as they are: the sound's
+    place from left to right (0059C0 on), and the thirds of the screen the enemies choose by (60 and 120). What the
+    ground is (002824) is read from the 16-pixel screen's map, which is painted from 20 left of the camera: further
+    left, from the layout.
   - *Objects*: an actor is kept from 40 columns left of the screen to 40 right of it (001178), but the object writer
     (05D896 on) drops each 16-pixel piece past the board's last column, 1C0, or left of the raster's first (an unsigned
     compare). The game still drops them: hooks on its eight `bhi`s (05D89A ... 05DB08) keep the pieces that fall in the
@@ -147,25 +156,33 @@ A5 is FF8000.
     write them, as at first, changed its video memory and its time: a match's record, replayed with widescreen where
     the match had none, came apart from frame 841 (`check_online.sh`), and the game's state differed with widescreen
     on and off. Now its state is the same either way (hashes without the picture, 6,000 frames, with three and with
-    four), and the pieces kept are in the save state (frames put back show the lists as they were).
+    four; since the sides are open, with Invisible walls), and the pieces kept are in the save state (frames put back show the lists as they were).
     The characters' writer (05D950 on) draws blocks of pieces and has its own tests, a block from 1C0 on (05D976,
     05D9FE) or one whose right end is left of 30 (05D998, 05DA06): hooked the same way, each piece kept as the writer
     would have made it (its y below d4, the character's colour, flipped when facing left). A piece is in the picture by its
     column less the shift (the picture moves the objects left by it: Video::DrawObjectsCps1); taken the other way, the
     tests let nothing through where the picture was shifted (round 2's left end: an enemy's arm cut off).
-  - *The near scroll screen* (16-pixel tiles): its record's painter (018CB2) paints a column 200 ahead of the camera
-    going right and only 20 behind going left, so a round played from right to left (round 6) has columns in its left
-    side that the map kept from long before. The added columns' tiles are taken from the stage's layout as the painter
-    takes them: the record's +80, a table of blocks 256 pixels square (a word for each, by x bits 8-12 and ~y bits 8-9);
-    +A4, the blocks, each 8 by 8 cells of 32 pixels (a word for each); +84, the tiles' set, four tiles a cell, or (with
-    +6C) the set by the block's number (018DAC); and A5-1C6D bit 5, the game's own change of every tile (018E4A).
-    Checked: the board's own columns' tiles, so taken, are the map's, every one.
+    The characters' tables are the program's: read as work RAM at first, every character past the edge was drawn in
+    pieces of other ones (horses above all).
+  - *The scroll screens*: a screen's record's painter (018CB2 the 16-pixel one's, 0194D6 the 32-pixel one's, its record
+    at A5-478) paints a column 200 ahead of the camera going right and only 20 behind going left, so a round played
+    from right to left (round 6) has columns in its left side that the map kept from long before; and after a camera
+    held at a fight is let go, some on the right. An added column is the map's when three in four of its tiles are the
+    layout's, and the layout's when not, taken as the painters take it: the record's +80, a table of blocks 256 pixels
+    square (a word for each, by x bits 8-12 and ~y bits 8-9); +A4, the blocks, 8 by 8 cells of 32 pixels (the 32-pixel
+    screen's, 4 by 4 of 64; a word for each); +84, the tiles' set, four tiles a cell (added as a signed word), or (the
+    16-pixel screen's, with +6C) the set by the block's number (018DAC); and A5-1C6D bit 5, the game's own change of
+    every tile (018E4A). The game animates water and fire by changing the map's tiles: what it has changed in the
+    board's columns is changed in the layout's too. Checked: the board's own columns' tiles, so taken, are the map's in
+    all 12 parts but for those.
   - *Ends*: left of a part's start (its camera begins at 0, 00B308) there is no layout; past a round's end both
-    screens are blank (4800 and 1C00); and outside where the game is played the layout has a filler, two tiles one above
+    screens are blank (4800 and 1C00: looked for in the layout, the map having blanks where it is not painted yet, which
+    moved round 6's picture over and back, and an animation's blank frame); and outside where the game is played the layout has a filler, two tiles one above
     the other all the way down (left of round 7's ship's first room, 1152-1279; past rounds 1's and 6's ends). There the
     picture is moved over by the columns missing, as Captain Commando's is. (The camera's +9A and +9C, its most and
     least, are the fights' locks, not the stage's ends.)
-  - The far screen (32-pixel tiles, its record at A5-478) is the map's; nothing wrong was seen on it.
+  - *Known*: in round 2, where the camera passes 2303 the game puts another far screen in, blank at its left, and the
+    picture moves over by 49 columns at once.
 - **Side art** (game.cfg): the title, the story's map and illustration (its text, on scroll 1, left out), the character
   ranking's five (its objects only, without the CAPCOM logo on scroll 1) and Portor on his horse, made by
   `--make-side-art` and looked at.
@@ -279,8 +296,15 @@ way.
   each looked at, and none with a run of 40 black pixels down any of its added columns; round 1 to its right end; the
   stage's layout taken as the painter takes it the same as the map in the board's own columns (266 tiles); work RAM
   the same with it on and off after 20,000 frames; `--video check` over 6,000 frames of round 6 with it on;
-  `tools/check.sh` (20,000 frames from round 6), `check_rollback.sh` (FEATURES=widescreen, 12,000 frames) and
-  `check_online.sh` (HOST_FEATURES and JOIN_FEATURES widescreen, 5,998 frames, its replay too), all the same.
+  `tools/check.sh` (20,000 frames from round 6), `check_rollback.sh` (FEATURES=widescreen_rounds, 12,000 frames) and
+  `check_online.sh` (HOST_FEATURES and JOIN_FEATURES widescreen_rounds, 5,998 frames, its replay too), all the same.
+- Widescreen with the sides open (2026-12-13): four made-up players from each of the 12 parts that are rounds, 24,000
+  frames each: no freeze, the picture never moved over at once but at a cut and round 2's far screen (above), pictures
+  of each looked at. With Invisible walls, and with widescreen off, the game's state as without it (9,000 frames from
+  rounds 2 and 6). `tools/check.sh` (9,000 frames from rounds 4 and 6, four players), `check_rollback.sh` (8,000 from
+  round 6, four players) and `check_online.sh` (4,000, both machines in widescreen, its replay too): all the same.
+- The four-player freeze before round 4 (2026-12-13): the fourth's answer to "does anyone stand" (0102F8) sent the game
+  to 0102FC, which comes back to it while A5+1AE or +1AD is set: round for ever. Not sent there then.
 - Free play with no coin; the settings memory's coin mode set to 9 with it and back to 0 without; the test menu's
   System Configuration page with it (FREE PLAY, and the rest as a new board has them).
 - Infinite health, lives and time with player 1 standing among the enemies of round 1: health at 0x68, lives at 2
@@ -294,5 +318,4 @@ way.
 ## Next
 
 - Play it through from round 1 to the ending in one go, with three players and with four.
-- Widescreen: the players kept to the board's bounds, as in Captain Commando; walking into the added columns would need
-  The Punisher's way (the players' bounds and the enemies' own).
+- Widescreen: once played by people, the collection's own switch (`widescreen`) as the other games' is.
