@@ -209,7 +209,10 @@ with three: 8,000 frames from round 1; 5,000 through the eating contest; 9,600 t
 training dummies; 12,000 through the last fight and the ending; and three players over the same rounds.
 `tools/check_rollback.sh` with four (board_player_mode=4: 12,000 frames, 3,801 rollbacks, the same in all three
 ways; 8,000 frames again after the widescreen change below). `tools/check_online.sh` (two machines, 3,000 frames;
-4,800 with both machines in widescreen): the machines and the record's replay the same. Pictures of each along the
+4,800 with both machines in widescreen): the machines and the record's replay the same. Four with widescreen:
+`check.sh` 8,000 frames from round 1 and 9,600 to round 4's tally, `check_online.sh` (board_player_mode=4, both
+machines in widescreen, 4,000 frames), the game's state the same with widescreen on and off (6,000 frames); the panels
+stay in the middle 384 columns, and the bonus rounds and scenes stay 4:3 as with three. Pictures of each along the
 way.
 
 ## What was checked

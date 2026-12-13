@@ -92,6 +92,8 @@ have.
 - The bonus rounds: four seats at the eating contest (the computer at a seat nobody plays), and the fourth among those
   fighting each other in the training dummies' round, who can win it.
 - The fourth in the ending's line-up, and its character counted in the character ranking.
+- With **Widescreen** too: the rounds are 16:9 as with three, the four panels staying in the middle, over the board's
+  own columns.
 - For four players: a gamepad each, or keys chosen for the other players on the Controllers page.
 
 ![Four players: Abaka, Kassar, Subutai and Kadan in round 1](../../docs/screenshots/wof/four-players.png)
