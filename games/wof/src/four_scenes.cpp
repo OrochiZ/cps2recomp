@@ -63,9 +63,12 @@ namespace {
     }
 
     // A scene's walk: its steps cleared (016170), and each frame its walker run for the fourth after the third
+    // (who is still walking, the record's +1E and +1F, is then the mask of those in the game whole, the fourth's bit
+    // with it, which its walker clears: cut to three bits, the scenes went on without it, and it was left in the water
+    // under round 4's roof, and in a closed place past it, the camera held by it)
     bool WalkClearedFour(M68K &) { // 016172
         if (g_four) {
-            SetRam8(kWalk4, 0);
+            SetRam16(kWalk4, 0);
         }
         return false;
     }
@@ -203,7 +206,7 @@ namespace {
     }
     // 015F20: a scene with a script for each of the three (015F78, 016022, 016092: the third put down at x 80, y 50,
     // from 0xD0 up): the fourth put down beside the third, and given no controls of its own while the scene runs
-    bool ScriptedFour(M68K &) { // 015F66 (after the three's)
+    bool ScriptedFour(M68K &c) { // 015F66 (after the three's)
         if (!FourthIn()) {
             return false;
         }
@@ -212,6 +215,7 @@ namespace {
             SetRam16(kFourth + 4, 0xA0);
             SetRam16(kFourth + 8, 0x50);
             SetRam16(kFourth + 0xC, 0xD0);
+            SetRam8(c.a[6] + 0x1E, static_cast<uint8_t>(Ram8(c.a[6] + 0x1E) & ~8)); // (there, as the third at once)
         }
         SetRam8(kCtl4, 0);
         return false;

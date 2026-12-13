@@ -137,8 +137,10 @@ A5 is FF8000.
     crashed the game.
 - **Widescreen** (widescreen.cpp, `widescreen_rounds`): 64 columns more on each side while a round is shown: played (step
   8), in a stage's scene (14), and as it begins (4) and ends (0C: the last blows, the tally) while the maps have the
-  stage; not the stories' pictures, nor the bonus rounds' tallies. By steps 8 and 14 alone, the stage's first frames
-  and its tally were 4:3.
+  stage; not the stories' pictures and scenes between rounds, nor the bonus rounds' tallies. By steps 8 and 14 alone,
+  the stage's first frames and its tally were 4:3. Once a round is over the maps also count as the stage's while the
+  near screen has three in four of the tiles it had in play: round 3's street burns on the far screen, a frame of the
+  fire at a time, and with the boss killed while it did the rest was 4:3.
   - *Play*: the sides are open, but with Invisible walls (`widescreen_walls`), which leaves the game's state as the
     board's. A player is kept 20 to 160 from the camera (001E62; 016414 in a scene): those bounds 64 further out, or,
     the picture moved over at a stage's end, as far as it goes. The enemies' bounds are worked out each frame (0184EA:
@@ -150,6 +152,15 @@ A5 is FF8000.
     place from left to right (0059C0 on), and the thirds of the screen the enemies choose by (60 and 120). What the
     ground is (002824) is read from the 16-pixel screen's map, which is painted from 20 left of the camera: further
     left, from the layout.
+    The camera going right waits for the player farthest back at 32 from it (+AE, 018860 on; +AC going left): at the wide
+    picture's edge instead, or anyone in the added columns held it.
+  - *What comes in*: the game makes it just past the board's picture, in the wide one: the part's list (00F65E: an
+    entry when the camera is at its place) and its waves (052D56, 052D7E: places from the camera). An entry is made as
+    soon as the wide picture's edge comes to its place, if the camera may go to the entry's own, and an enemy made just
+    past the board's edges is put as far past the wide ones. Before it, in round 1's made-up play 34 of 40 enemies were
+    first seen standing in the picture; after it 3 of 45, all where the game has them (a pot, a drop from above).
+  - *The dialogue's box and portrait* (05544A, one actor) are objects and its words the text screen's, which does not
+    move with the picture: its pieces (told at 05D166) are given the shift back.
   - *Objects*: an actor is kept from 40 columns left of the screen to 40 right of it (001178), but the object writer
     (05D896 on) drops each 16-pixel piece past the board's last column, 1C0, or left of the raster's first (an unsigned
     compare). The game still drops them: hooks on its eight `bhi`s (05D89A ... 05DB08) keep the pieces that fall in the
@@ -178,17 +189,18 @@ A5 is FF8000.
     every tile (018E4A). The game animates water and fire by changing the map's tiles: what it has changed in the
     board's columns is changed in the layout's too. Checked: the board's own columns' tiles, so taken, are the map's in
     all 12 parts but for those.
-  - *Beginnings*: where a part begins (its least across, 01856C; round 6, played leftwards, its most) the picture ends
-    where the board's does and has all its added columns on the other side, so that the enemies come in from outside it
-    as on the board, and not out of scenery the board never shows.
+  - *The part's area* (the camera's least and most across, the record's +1A and +18, changed as the part goes on): the
+    picture stays in it, moved over at its ends, so that the enemies come in from outside it as on the board, and not
+    out of scenery the board never shows or another place's.
+  - *Moving over* goes 4 columns a frame, at once only at a cut (the camera jumped, or the picture was not wide): in
+    round 2, where the game puts another far screen in as the camera passes 2303, the picture jumped 49 columns. The
+    shift is kept in the save state, as the play's bounds go by it.
   - *Ends*: left of a part's start (its camera begins at 0, 00B308) there is no layout; past a round's end both
     screens are blank (4800 and 1C00: looked for in the layout, the map having blanks where it is not painted yet, which
     moved round 6's picture over and back, and an animation's blank frame); and outside where the game is played the layout has a filler, two tiles one above
     the other all the way down (left of round 7's ship's first room, 1152-1279; past rounds 1's and 6's ends). There the
     picture is moved over by the columns missing, as Captain Commando's is. (The camera's +9A and +9C, its most and
     least, are the fights' locks, not the stage's ends.)
-  - *Known*: in round 2, where the camera passes 2303 the game puts another far screen in, blank at its left, and the
-    picture moves over by 49 columns at once.
 - **Side art** (game.cfg): the title, the story's map and illustration (its text, on scroll 1, left out), the character
   ranking's five (its objects only, without the CAPCOM logo on scroll 1) and Portor on his horse, made by
   `--make-side-art` and looked at.
@@ -213,7 +225,9 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
   the words of a panel (ready, continue, game over, the join screen's name and count) fitted to its 12 columns.
 - The enemies (four_enemies.cpp): their targets (turn counters, the nearest, at random, by table, who hit them), what
   is in front and ahead, their attack loops; the rounds' ends, the scenes' walks and the checks of the three by name
-  (four_rounds.cpp, four_scenes.cpp, four_checks.cpp).
+  (four_rounds.cpp, four_scenes.cpp, four_checks.cpp). A scene's walkers still on their way are a bit each (016170: the
+  record's +1E and +1F), the fourth's too: without it round 4's scenes went on before it was there, left it in the water,
+  and the top of the play area (A5-4E2) then went up without end and took everyone off the screen.
 - The round's tally (four_tally.cpp, 01691A on): each player's column its record's +D6, the four panels' with four;
   the loops of the three go on to the fourth, which is given the round's bonus and time; the tally's words fitted to
   12 columns, its numbers (six big digits) at a column's left.
@@ -314,10 +328,16 @@ way.
   `tools/check.sh` (20,000 frames from round 6), `check_rollback.sh` (FEATURES=widescreen_rounds, 12,000 frames) and
   `check_online.sh` (HOST_FEATURES and JOIN_FEATURES widescreen_rounds, 5,998 frames, its replay too), all the same.
 - Widescreen with the sides open (2026-12-13): four made-up players from each of the 12 parts that are rounds, 24,000
-  frames each: no freeze, the picture never moved over at once but at a cut and round 2's far screen (above), pictures
+  frames each: no freeze, the picture never moved over at once but at a cut, pictures
   of each looked at. With Invisible walls, and with widescreen off, the game's state as without it (9,000 frames from
   rounds 2 and 6). `tools/check.sh` (9,000 frames from rounds 4 and 6, four players), `check_rollback.sh` (8,000 from
   round 6, four players) and `check_online.sh` (4,000, both machines in widescreen, its replay too): all the same.
+- Four made-up players pushing on from each of the 12 parts that are rounds, in widescreen (2026-12-13, 24,000 frames
+  each): none held in a scene, nobody off the play area. Round 3's boss killed in 8 fights, the street
+  burning in two, the tally wide in all; and one from a moment saved on the build before: 4:3 there, wide now.
+- The shadows that blink after a boss, and half of them gone in the tally, are the board's: each is drawn on every other
+  frame by the frames' count (A5-1CCC) and its place in the list, the count going at half speed there, then stopped
+  (the same with three; with four the list never had less than 88 places left).
 - The four-player freeze before round 4 (2026-12-13): the fourth's answer to "does anyone stand" (0102F8) sent the game
   to 0102FC, which comes back to it while A5+1AE or +1AD is set: round for ever. Not sent there then.
 - Free play with no coin; the settings memory's coin mode set to 9 with it and back to 0 without; the test menu's

@@ -213,8 +213,13 @@ namespace {
     // (002F28, 002F48: to a player's bar's length)
     // (once a bar: a hook can be asked again at the same place, as the fourth's, drawn from a hook, is)
     bool g_barShortened = false;
+    // (a boss's along the bottom, 0032E8-0037BA, as the game has it: in two parts when its health is more than one's)
+    bool BossBar(M68K &c) {
+        const uint32_t from = Ram32(c.a[7]) & 0xFFFFFF;
+        return from >= 0x0032E8 && from < 0x0037BC;
+    }
     bool BarFour(M68K &c) { // 002EC2 (move.w d1,d2)
-        if (!g_four || g_barShortened) {
+        if (!g_four || g_barShortened || BossBar(c)) {
             return false;
         }
         g_barShortened = true;
@@ -229,7 +234,7 @@ namespace {
         return false;
     }
     template <uint8_t kTo> bool BarEndFour(M68K &c) { // 002F28, 002F48 (moveq #$A or #$B,d6)
-        if (!g_four) {
+        if (!g_four || BossBar(c)) {
             return false;
         }
         c.d[6] = kTo;
