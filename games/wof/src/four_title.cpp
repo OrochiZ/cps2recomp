@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
-// Warriors of Fate's fourth player (four.cpp): the title's coin chutes, four along the bottom.
+// Warriors of Fate's fourth player (four.cpp): the title's coin chutes, four along the bottom; with one chute, UP TO
+// FOUR PLAYERS (below).
 //
 // Under the title each chute has its words (PUSH START BUTTON, INSERT COIN, or INSERT ADDITIONAL COIN: 00096E's numbers
 // 0x2B-0x2D, 0x28-0x2A, 2-4, the place added; rows 0x17-0x19) and its credits (CREDIT and the count, or COIN with two
@@ -130,6 +131,62 @@ namespace {
         CallKeeping(c, 0x006FC2);
         return false;
     }
+
+    // --- One chute: PUSH START BUTTON and, by the credits, ONLY ONE PLAYER, UP TO TWO PLAYERS or UP TO THREE PLAYERS
+    // (000A58's big lines 0x3A-0x3C, queued as 0x1C: 0071C4; with two coins to start, by half the credits, 00722A).
+    // With four and credits for four, UP TO FOUR PLAYERS: the game has no such line, so it is queued as 0x3C marked
+    // as the fourth's and drawn here, in the middle as the others are (row 0x18; colour 13).
+    void QueueFour(M68K &c) {
+        CallKeeping(c, 0x0012AE, [&] {
+            c.d[0] = 0x1C;
+            c.d[1] = kFourthMark | 0x3C;
+        });
+    }
+    bool UpToFour(M68K &c) { // 0071E8 (cmp.w d2,d1: D1 the credits)
+        if (!g_four || (c.d[1] & 0xFFFF) < 4) {
+            return false;
+        }
+        QueueFour(c);
+        c.pc = 0x0071FA; // (PUSH START BUTTON after it, as the game queues it)
+        return true;
+    }
+    bool UpToFourTwoCoins(M68K &c) { // 00724A (subq.w #2,d3: D3 half the credits; PUSH START BUTTON queued)
+        if (!g_four || (c.d[3] & 0xFFFF) < 4) {
+            return false;
+        }
+        QueueFour(c);
+        c.pc = 0x007262; // (rts)
+        return true;
+    }
+    // (a big letter: 2 columns and 2 rows of tiles, the letter n's from D400 + 2 (n % 8) + 20 (n / 8); a blank D020)
+    void BigLetter(M68K &c, int column, int row, char ch, uint16_t colour) {
+        const int n = ch - 'A';
+        const uint16_t code = ch == ' ' ? 0xD020 : static_cast<uint16_t>(0xD400 + 2 * (n % 8) + 0x20 * (n / 8));
+        const bool blank = ch == ' ';
+        for (int x = 0; x < 2; x++) {
+            for (int y = 0; y < 2; y++) {
+                c.Write(At(column + x, row + y), 1, blank ? code : static_cast<uint16_t>(code + x + 0x10 * y));
+                c.Write(At(column + x, row + y) + 2, 1, colour);
+            }
+        }
+    }
+    bool BigLineFour(M68K &c) { // 000A58 (D1 the line's number)
+        if (!g_four || (c.d[1] & 0xFFFF) != (kFourthMark | 0x3C)) {
+            return false;
+        }
+        static const char kLine[] = "UP TO FOUR PLAYERS";
+        constexpr int kLength = sizeof(kLine) - 1, kRow = 0x18;
+        for (int column = 4; column < 44; column++) { // (where the game's three lines reach)
+            c.Write(At(column, kRow), 2, 0xD0200000);
+            c.Write(At(column, kRow + 1), 2, 0xD0200000);
+        }
+        const int first = (4 * kColumns - 2 * kLength) / 2 - 1; // (as the game's: 17 letters from 6, 19 from 4)
+        for (int i = 0; i < kLength; i++) {
+            BigLetter(c, first + 2 * i, kRow, kLine[i], 0x13);
+        }
+        Return(c);
+        return true;
+    }
 } // namespace
 
 // A small line's place (000D32, from 00099C: D0) when it is a chute's words under the title, from its column of 16 (3,
@@ -156,6 +213,9 @@ void RegisterFourTitle() {
     AddHook(HookAt(0x0074BA), "CreditsFour", CreditsFour);
     AddHook(HookAt(0x006EF0), "WaitCreditFour", WaitCreditFour);
     AddHook(HookAt(0x006F54), "ShownFour", ShownFour);
+    AddHook(HookAt(0x0071E8), "UpToFour", UpToFour);
+    AddHook(HookAt(0x00724A), "UpToFourTwoCoins", UpToFourTwoCoins);
+    AddHook(HookAt(0x000A58), "BigLineFour", BigLineFour);
 }
 
 } // namespace cps2recomp
