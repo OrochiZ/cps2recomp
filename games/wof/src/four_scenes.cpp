@@ -11,6 +11,8 @@
 // its record and step (A1, A0; the place in D4 or D0), into A5-44, -42, -40: the fourth's own step, its controls.
 #include "four.h"
 
+#include <bit>
+
 namespace cps2recomp {
 
 namespace {
@@ -106,6 +108,52 @@ namespace {
         }
         return false;
     }
+    // 00BD5E: an ending's player (A0) shown: its walk by its character (00BDA0), its place by the players there and
+    // its own (00BDA4: by A5-7F7B times 16, D1 its place times 4, x and y); with the fourth there, the places of four
+    bool EndingPlaceFour(M68K &c) { // 00BD5E
+        const uint8_t there = Ram8(kVars - 0x7F7B);
+        if (!g_four || !(there & 8)) {
+            return false;
+        }
+        static constexpr uint16_t kFour[4][2] = {{0x118, 0x70}, {0x168, 0x70}, {0x0F0, 0x88}, {0x190, 0x88}};
+        static constexpr uint8_t kFewer[4] = {0, 1, 3, 7}; // (the game's own places for 1, 2 and 3: P1's, P1 and P2's...)
+        const int place = static_cast<int>((c.d[1] & 0xFFFF) / 4);
+        const int count = std::popcount(static_cast<unsigned>(there));
+        const int slot = std::popcount(static_cast<unsigned>(there & ((1u << place) - 1)));
+        uint16_t x, y;
+        if (count == 4) {
+            x = kFour[slot][0];
+            y = kFour[slot][1];
+        } else {
+            const uint32_t at = 0x00BDA4 + 16u * kFewer[count] + 4u * static_cast<uint32_t>(slot);
+            x = static_cast<uint16_t>(c.Read(at, 1));
+            y = static_cast<uint16_t>(c.Read(at + 2, 1));
+        }
+        const uint32_t a = c.a[0];
+        SetRam16(a, 1);
+        SetRam16(a + 2, 0x1C);
+        SetRam32(a + 0x12, static_cast<uint32_t>(c.Read(0x00BDA0 + 4u * Ram16(a + 0x20), 2)));
+        SetRam16(a + 4, x);
+        SetRam16(a + 8, y);
+        SetRam32(a + 0x0C, 0);
+        SetRam16(a + 0x10, 0);
+        SetRam8(a + 0x16, 0);
+        SetRam8(a + 0x17, 0);
+        c.d[0] = 0;
+        c.pc = 0x0015F8;
+        c.cycles += 150;
+        return true;
+    }
+    // ... and the fourth's after the three's
+    bool EndingFourthFour(M68K &c) { // 00BD58 (jmp $5D05E)
+        if (g_four && (Ram8(kVars - 0x7F7B) & 8)) {
+            CallKeeping(c, 0x00BD5E, [&] {
+                c.a[0] = 0xFF000000u | kFourth;
+                SetLow16(c.d[1], 0x0C);
+            });
+        }
+        return false;
+    }
 } // namespace
 
 void RegisterFourScenes() {
@@ -127,6 +175,8 @@ void RegisterFourScenes() {
     AddHook(HookAt(0x05B234), "SameFour", SameFour<0x28, 1, 0>);
     AddHook(HookAt(0x05B2B8), "SameFour", SameFour<0x2B, 1, kClear>);
     AddHook(HookAt(0x00BD08), "EndingShownFour", EndingShownFour);
+    AddHook(HookAt(0x00BD5E), "EndingPlaceFour", EndingPlaceFour);
+    AddHook(HookAt(0x00BD58), "EndingFourthFour", EndingFourthFour);
     AddHook(HookAt(0x0160EE), "NotInClearedFour", NotInClearedFour<0x08>);
     AddHook(HookAt(0x01611C), "NotInClearedFour", NotInClearedFour<0x04>);
     AddHook(HookAt(0x0163D0), "SceneControlsFour", SceneControlsFour);
