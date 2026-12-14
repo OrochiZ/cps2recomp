@@ -37,7 +37,7 @@
 
 #include <SDL3/SDL.h>
 
-#include "game_covers.h"
+#include "../recomp-common/game_covers.h"
 #include "png_write.h"
 
 #include <algorithm>
