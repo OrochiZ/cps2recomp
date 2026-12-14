@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Captain Commando: Choose any character** (Game tab, off as the board is): a player select before the first stage, for
+  all four players. The board gives each player the character of their place when it is set for four; its select is only
+  for cabinets of two or three. Coming in later or continuing, you choose in your panel at the top.
 - **Covers as side art**: two more choices on the Side art picture row (Display > Bezels and side art)
   (recomp-common #189). **Cover** shows the cover the launcher shows for the game on both sides of the picture, and **Two
   covers** its next cover on the right. The covers are the ones the launcher downloads (Tools > Covers), or your own; a
