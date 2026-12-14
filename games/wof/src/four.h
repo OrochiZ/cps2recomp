@@ -41,8 +41,9 @@ constexpr uint32_t kScore4 = kOwn + 0x08;   // its score (BCD, as A5-74, -70, -6
 constexpr uint32_t kExtend4 = kOwn + 0x0C;  // the score of its next life (as A5-34, -30, -2C)
 constexpr uint32_t kLives4 = kOwn + 0x10;   // its lives (a byte, as A5-65, -64, -63)
 constexpr uint32_t kWalk4 = kOwn + 0x18;    // its step in a scene's walk, a word (as the scene's record's +18, +1A, +1C)
-// The bosses it has beaten, for the ending's tally (as A5-784, -790, -7F5C, -7F50 by the place times 4: four_bosses.cpp):
-// its list's next place (a long), how many (a word), its column on the tally (a long), its total (BCD, a long)
+// The bosses it has beaten, for the ending's tally (as A5-784, -790, -7F5C, -7F50 by the place times 4:
+// four_bosses.cpp): its list's next place (a long), how many (a word), its column on the tally (a long), its total
+// (BCD, a long)
 constexpr uint32_t kBossAt4 = kOwn + 0x1A, kBossCount4 = kOwn + 0x1E, kBossColumn4 = kOwn + 0x20,
                    kBossTotal4 = kOwn + 0x24;
 // ... the list itself, 4 bytes a boss from its end down (as FF78D8 on for the first): 16, in what its game has left
@@ -116,8 +117,8 @@ inline void BigWord(M68K &c, int column, int row, const char *word, uint16_t col
     }
 }
 
-// A number put in the text queue (0012AE: a routine's and a number, 01068E draws them) with this in its high byte is the
-// fourth's (the routines take the low byte alone): four_title.cpp's and four_contest.cpp's
+// A number put in the text queue (0012AE: a routine's and a number, 01068E draws them) with this in its high byte is
+// the fourth's (the routines take the low byte alone): four_title.cpp's and four_contest.cpp's
 constexpr uint16_t kFourthMark = 0x5A00;
 // The fourth's palette for its "4P" cursor and mark (objects' 12, as the others' 10, 11, 13 at the select and 1E, 09,
 // 08 in a round: four_label.cpp makes its colours)

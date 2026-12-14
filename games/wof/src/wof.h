@@ -12,8 +12,8 @@
 namespace cps2recomp::wof {
 
 constexpr uint32_t kVars = 0xFF8000; // A5
-// An address of the work RAM as the program has it in an address register: from A5 (FFFF8000) or a word, its sign in the
-// top byte, which its compares take too (cmpa.w a0,a1: whether a player found is the one looking)
+// An address of the work RAM as the program has it in an address register: from A5 (FFFF8000) or a word, its sign in
+// the top byte, which its compares take too (cmpa.w a0,a1: whether a player found is the one looking)
 constexpr uint32_t InRegister(uint32_t address) {
     return 0xFF000000u | address;
 }
@@ -103,8 +103,8 @@ constexpr uint32_t kInPlay = 0x00;    // byte: 1 while the player is in the game
 constexpr uint32_t kCharacter = 0x20; // word: who it is (003080)
 constexpr uint32_t kHealth = 0x82;    // word: health (0x68 full: 05ACC4 as a life begins; below 0 when it is lost)
 constexpr int16_t kHealthFull = 0x68;
-// Lives (a byte each player, from FF7F9B: 003038 shows the number less one by the player's name; 2 as a game begins with
-// a new board's settings) and scores (BCD longs from FF7F8C, 002FDA)
+// Lives (a byte each player, from FF7F9B: 003038 shows the number less one by the player's name; 2 as a game begins
+// with a new board's settings) and scores (BCD longs from FF7F8C, 002FDA)
 constexpr uint32_t kLives = kVars - 0x65, kScores = kVars - 0x74;
 
 } // namespace cps2recomp::wof

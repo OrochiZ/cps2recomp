@@ -238,8 +238,8 @@ namespace {
         SetRam8(kCtl4, now);
         return false;
     }
-    // (012BDC, 016942: the training dummies' round and a round's tally begin; without it the fourth went on as the scene
-    // before had it walk, off to the left after round 6's)
+    // (012BDC, 016942: the training dummies' round and a round's tally begin; without it the fourth went on as the
+    // scene before had it walk, off to the left after round 6's)
     bool PlayControlsClearFour(M68K &) { // 00B264, 00B45A, 00B5E8 (after the three's cleared; 00B7A0's: four_rounds.cpp)
         if (g_four) {
             SetRam16(kCtl4, 0);
@@ -296,9 +296,9 @@ namespace {
 
     // --- The masks of who plays (A5-3E, -1C59, -1C58) have the fourth's bit 3 as the task's code sets it (bset by the
     // place), and keep it: what looks at them a bit at a time sees the fourth. Where the game takes a mask whole for a
-    // table's index (of eight: where the players stand, how hard the game is, a jump by who plays) it is given the three's
-    // bits alone, a table of the game's own each; the fourth's own are made where they are needed. With the fourth alone
-    // in, the first's: a table's row for nobody is no row (a place in a scene nobody could walk to).
+    // table's index (of eight: where the players stand, how hard the game is, a jump by who plays) it is given the
+    // three's bits alone, a table of the game's own each; the fourth's own are made where they are needed. With the
+    // fourth alone in, the first's: a table's row for nobody is no row (a place in a scene nobody could walk to).
     uint32_t Three(uint32_t mask) {
         return (mask & 0xF) == 8 ? 1 : mask & 7;
     }

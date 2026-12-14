@@ -159,9 +159,9 @@ Linux, the Steam Deck and Windows can play each other.
   (best effort: the same set is surest).
 - Each player presses Start to come in, as at the arcade. The match uses the host's board settings (difficulty,
   timer, rounds); cheats are off.
-- **Four players**: in the tag-team games, with Tag team at 2 vs 2 on the host, and in Warriors of Fate, with Players
-  at four on the host's Board page, a match is four people, each on their
-  own machine or two at a machine (**People at this machine** on the Online page), all joining with the one code.
+- **Four players**: in the tag-team games, with Tag team at 2 vs 2 on the host, and in Warriors of Fate, with Players at
+  four on the host's Board page, a match is four people, each on their own machine or two at a machine (**People at this
+  machine** on the Online page), all joining with the one code.
 - **Ball battle and tag team online**: in two-person matches, the host starts either from its page in the in-game menu
   (Esc), at once for both, with the host's options. The other player changes their own fighter from their menu (the
   game pauses for both meanwhile), and the mode starts again with it.

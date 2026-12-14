@@ -118,10 +118,11 @@ namespace {
     bool OfTheMark(uint16_t tile) {
         return tile == g_new || tile == 0x0583 || tile == 0x0592 || tile == 0x0593;
     }
-    // The three's palettes for theirs (at the select, then in a round): never the 4P's, so that one of its tiles is known
-    // by its palette
+    // The three's palettes for theirs (at the select, then in a round): never the 4P's, so that one of its tiles is
+    // known by its palette
     bool OfTheThree(int palette) {
-        return palette == 0x10 || palette == 0x11 || palette == 0x13 || palette == 0x1E || palette == 0x09 || palette == 0x08;
+        return palette == 0x10 || palette == 0x11 || palette == 0x13 || // (at the select)
+               palette == 0x1E || palette == 0x09 || palette == 0x08;   // (in a round)
     }
     void FourObjects(uint16_t *list, int &last) {
         RestOfList(list, last);
@@ -158,8 +159,9 @@ namespace {
         }
     }
 
-    // The 4P's colours, in the palette its tiles have (the "4", or the arrow alone: the cursor blinks by its "4P") in the list the board has taken (the list is part of a save state,
-    // so they follow from the game's state alone): outline 1, fill 2-8 from dark to light, as the first's green
+    // The 4P's colours, in the palette its tiles have (the "4", or the arrow alone: the cursor blinks by its "4P") in
+    // the list the board has taken (the list is part of a save state, so they follow from the game's state alone):
+    // outline 1, fill 2-8 from dark to light, as the first's green
     constexpr uint16_t kPurple[16] = {0xF111, 0xF606, 0xF828, 0xFA3A, 0xFC5C, 0xFD8D, 0xFEBE, 0xFFCF,
                                       0xFFFF, 0xF000, 0xF000, 0xF000, 0xF000, 0xF000, 0xF000, 0xF000};
     void MarkColours(native_video::PaletteUpload &upload) {

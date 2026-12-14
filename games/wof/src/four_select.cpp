@@ -14,8 +14,8 @@
 //
 // The fourth's: character 3 at first (Kadan's: the others' are the place's), its cursor the object after the three's
 // (A5+47BC, which nothing on the screen has), its turn first in the controls' loop, and it is run as the third's is
-// wherever the game names the third's. Its cursor is the first's for now, in palette 92 (the players' are 90, 91, 93):
-// a "4P" is for later.
+// wherever the game names the third's. Its cursor is the first's in palette 92 (the players' are 90, 91, 93), its "1"
+// made a "4" in the object list the board takes: four_label.cpp.
 #include "four.h"
 
 #include <bit>

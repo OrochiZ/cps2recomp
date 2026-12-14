@@ -241,8 +241,8 @@ namespace {
         return false;
     }
 
-    // --- A horse with nobody on it looks at one player a frame for one to get on (020606: the record by its +A0, 0, E0,
-    // 1C0, then 0 again): the fourth's after the third's
+    // --- A horse with nobody on it looks at one player a frame for one to get on (020606: the record by its +A0, 0,
+    // E0, 1C0, then 0 again): the fourth's after the third's
     bool HorseFour(M68K &c) { // 020628 (move.w d1,0xA0(a0): D1 the next, A6 this frame's)
         if (!g_four) {
             return false;

@@ -5,8 +5,8 @@
 //
 // The camera (0186AC, each frame) follows the players by their x (01882C) and their y (018728): the three's, given in
 // D1-D3 to 0187B4 (the largest and the least of those in the game: D0, D1) or to 018760 (the middle of those two: D0),
-// each a jump by the three bits of who is in the game (A5-3E). With the fourth in, both are worked out here of all four,
-// the fourth's x or y as its caller asks (01873C: y; 018846, 018860: x).
+// each a jump by the three bits of who is in the game (A5-3E). With the fourth in, both are worked out here of all
+// four, the fourth's x or y as its caller asks (01873C: y; 018846, 018860: x).
 #include "four.h"
 
 #include <algorithm>

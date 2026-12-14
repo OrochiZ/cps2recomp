@@ -5,12 +5,14 @@
 > play.
 
 An unofficial native PC port of the arcade game *Warriors of Fate* (Capcom, 1992, CPS-1 board with QSound) for macOS,
-Linux (Steam Deck included) and Windows, made by static recompilation: a beat-'em-up for up to three players, or four with
-the port's own fourth, with free play, widescreen, a round to start at, a score attack, a viewer for its stages, the board's own settings and cheats.
+Linux (Steam Deck included) and Windows, made by static recompilation: a beat-'em-up for up to three players, or four
+with the port's own fourth, with free play, widescreen, a round to start at, a score attack, viewers for its stages and
+its characters, the board's own settings and cheats.
 
 > **Beta.** The game plays from each of its rounds, with one player, three and four, and through its last fight to its
-> ending, and its code is checked instruction by instruction, but it has not been played from its first round to its
-> ending in one go yet, and has been played on few machines and controllers. Expect rough edges, and please [report what you find](#feedback-and-contributing).
+> ending; its rounds have been played by hand with four in widescreen, and its code is checked instruction by
+> instruction. But it has been played on few machines and controllers: expect rough edges, and please
+> [report what you find](#feedback-and-contributing).
 
 **No game files are included.** You need your own copy of the game: the arcade ROM set `wof` (World, 921031), from a
 board you own. This project cannot help you get one.
@@ -22,7 +24,7 @@ Fate* is a trademark of its owners.
 
 ![Three players: Portor, Kassar and Subutai in round 1](../../docs/screenshots/wof/three-players.png)
 
-![Round 2's forest, in widescreen](../../docs/screenshots/wof/widescreen.png)
+![Widescreen: four players in round 6, the crowd cheering on the hill](../../docs/screenshots/wof/widescreen.png)
 
 ## What it is
 

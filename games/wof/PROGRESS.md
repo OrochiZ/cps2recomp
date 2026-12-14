@@ -160,6 +160,9 @@ A5 is FF8000.
     soon as the wide picture's edge comes to its place, if the camera may go to the entry's own, and an enemy made just
     past the board's edges is put as far past the wide ones. Before it, in round 1's made-up play 34 of 40 enemies were
     first seen standing in the picture; after it 3 of 45, all where the game has them (a pot, a drop from above).
+    Round 9's onlookers across the bridge (001426's, 464 from the camera on the board) are made well outside too. One
+    made further out starts at the y the ground would give it at its own place: the game puts some a little inside a
+    wall's edge, and round 6's second, made where that wall ends on a slant, walked into it and stayed.
   - *The dialogue's box and portrait* (05544A, one actor) are objects and its words the text screen's, which does not
     move with the picture: its pieces (told at 05D166) are given the shift back.
   - *Objects*: an actor is kept from 40 columns left of the screen to 40 right of it (001178), but the object writer
@@ -261,14 +264,20 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
   is in front and ahead, their attack loops; the rounds' ends, the scenes' walks and the checks of the three by name
   (four_rounds.cpp, four_scenes.cpp, four_checks.cpp). A scene's walkers still on their way are a bit each (016170: the
   record's +1E and +1F), the fourth's too: without it round 4's scenes went on before it was there, left it in the water,
-  and the top of the play area (A5-4E2) then went up without end and took everyone off the screen.
+  and the top of the play area (A5-4E2) then went up without end and took everyone off the screen. Its step is cleared
+  with theirs, and in the six scenes that have them hop back and run out (0164E8) too: it ran at once there, past round
+  7's pillar. And 0160EE, which the clearing of those not in a scene (0160D0) goes on to, is called by itself as each
+  lands on round 4's roof: cleared there, the fourth was put back down at the raft.
+- Asked whether anyone stands (0102F8), the fourth's answer sends the game to 0102FC, which comes back while A5+1AE or
+  +1AD is set: not sent there then (round for ever, it froze before round 4).
 - The round's tally (four_tally.cpp, 01691A on): each player's column its record's +D6, the four panels' with four;
   the loops of the three go on to the fourth, which is given the round's bonus and time; the tally's words fitted to
   12 columns, its numbers (six big digits) at a column's left.
 - The eating contest (four_contest.cpp, 05A934 on): four seats under the panels (x 30, 90, F0, 150), the fourth's run,
   started and fed by its controls, the computer at a seat nobody plays; the judge, counts and results in four columns.
 - The training dummies' round (four_versus.cpp): the fourth among those standing (A5+202), one left of four ends it,
-  the fourth can win (A5+204) or stand at time up.
+  the fourth can win (A5+204) or stand at time up. Its controls are cleared as it begins, as the three's are (012BD0):
+  it walked off by itself, as the scene before had it.
 - The ending's line-up (00BD5E): four places when the fourth is among those lined up. The character ranking counts the
   fourth's pick as the others' (A5-1C98, 018182 and 00C1C6).
 - The score ranking at a game over (four_rounds.cpp, 00C616 on): the fourth's own score put in (00C6E0 gives any place
@@ -279,7 +288,6 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
 - Its panel's words: the nine enemy and thing names longer than 10 letters shortened (AKKILA O., TEMUJIN K.,
   KUBLAI D., SAMURAI S., KIKUICHI, KUSANAGI, RITEN YARI, IRONHAMMER, PEKINGDUCK), the rest of the line cleared; words
   in the middle of their panel; CONTINUE (a picture of 16 columns) and any big word wider than 12 in small letters.
-
 - The title (four_title.cpp): a chute each, four columns of 12 (words and credits), the fourth's from its own chute
   (a credit there alone lets the title go on); one chute, UP TO FOUR PLAYERS from four credits on.
 - The "4P" (four_label.cpp): a purple of its own in the palette the board takes, moved to a palette no other object
@@ -292,7 +300,6 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
   (0162C0-0164D8), a walk that waited on the fourth forever (015A1A), a scripted scene (015F20), the cutscene after
   the training dummies (017598, 017B12-017B3E), the strip under the panels (000F42) and two walk-ins (014B96, 014BCE),
   the ending's figures (05BB88: its table read past its end with the fourth's bit) and heroes (05C64A).
-
 - Its record's address in a register is FFFFF03C, as the game's own are (wof.h's InRegister), not FFF03C: the program
   compares them whole ("is this one me?": cmpa.w a0,a1, 0091FE and nine more), and with FFF03C every blow of the
   fourth's struck itself.
@@ -301,7 +308,6 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
   With four the room is 384, the rest of the list put after the board's 256 in the picture's. (05D798 makes the room
   left in D1 and then puts the picture's kind in its low byte alone, a jump by the word: the high one cleared.)
 - Its cursor blinks by its "4P", the arrow alone left: the purple is the arrow's too.
-
 - The ending's tally of the bosses each beat (four_bosses.cpp, 00D934 on): the fourth's kept as it beats them (its
   own list of 16, four.h), and with it taking part the tally in two halves of the game's lines for two (the first and
   second above, the third and fourth below), TOTAL and the totals four along the bottom in 12 columns, the fourth's
@@ -378,28 +384,16 @@ way.
   14 parts again (15,000 frames each), three players' runs and Invisible walls' as before it, `tools/check.sh` (7,000
   frames from the eating contest and rounds 4 and 6), `check_rollback.sh` (8,000 from rounds 1, 3 and 4 and the eating
   contest, four players) and `check_online.sh` (3,000, both machines in widescreen, its replay too): all the same.
-- From a play-through with four (2026-12-13): the fourth walked off by itself as the players' fight began: the three's
-  controls are cleared there (012BD0) and the fourth's were not, which went on as they last were (put there by hand in a
-  saved moment: it walks off on the build before, and stands now). The contest was wide for its last half second, the
-  scene after it 4:3 for its first. Every round's scenery drawn whole from its layouts, with the camera's ends, and
-  pictures along each round (four players, 24,000 to 34,000 frames) looked at: nothing of another place at the sides.
-- From its next part (2026-12-14): the above, each made to happen again first (the enemies from a state saved there), and
-  the fourth, on round 4's way from the raft to the roof, put back down at the raft by each of the others landing:
-  0160EE, which the clearing of those not in a scene (0160D0) goes on to, is called by itself there.
-- The fourth in the scenes that have them hop back and run out (0164E8, six of them): its step was not cleared there,
-  so from the second on it ran at once, past round 7's pillar. Round 9's onlookers across the bridge are made well
-  outside the wide picture (001426's, 464 from the camera on the board).
-- The board's own, looked at for the port's: one thrown by a player beside a railing may land beyond it (round 8's, 24
-  fights beside it each way: 11 times in 4:3, 11 in widescreen); round 9's stairs can be stood on for the 240 frames
-  before the scene that takes them up; and the scenes' walks pass in front of what stands there.
-- An enemy made further out than the board makes it starts at the y the ground would give it at its own place: the game
-  puts some a little inside a wall's edge, and round 6's second, made where that wall ends on a slant, walked into it
-  and stayed at the picture's corner. And it is always outside the picture, also where that is moved over.
-- The shadows that blink after a boss, and half of them gone in the tally, are the board's: each is drawn on every other
-  frame by the frames' count (A5-1CCC) and its place in the list, the count going at half speed there, then stopped
-  (the same with three; with four the list never had less than 88 places left).
-- The four-player freeze before round 4 (2026-12-13): the fourth's answer to "does anyone stand" (0102F8) sent the game
-  to 0102FC, which comes back to it while A5+1AE or +1AD is set: round for ever. Not sent there then.
+- Its rounds played by hand with four in widescreen (2026-12-14), what was seen in them made to happen again and put
+  right. After each change: made-up play from all 14 parts (6,000 frames), three players' state as before it, Invisible
+  walls' as 4:3's (rounds 1, 4 and 6), `tools/check.sh` (three parts), `check_rollback.sh` with four (five
+  parts, 8,000 frames), and `check_online.sh` (both machines in widescreen; PEOPLE 2,2 too): all the same.
+- Seen in play and left, as the board does it: the shadows that blink after a boss, half of them gone in the tally (each
+  is drawn on every other frame by the frames' count, A5-1CCC, and its place in the list, the count at half speed
+  there, then stopped; the same with three); one thrown by a player beside a railing landing beyond it (round 8's, 24
+  fights beside it each way: 11 times in 4:3, 11 in widescreen); round 9's stairs stood on for the 240 frames before the
+  scene that takes them up; and the scenes' walks in front of what stands there.
+- What widescreen costs: 0.6 ms a frame with its picture (1.4 ms without it, headless, over 6,000 frames of three parts).
 - Free play with no coin; the settings memory's coin mode set to 9 with it and back to 0 without; the test menu's
   System Configuration page with it (FREE PLAY, and the rest as a new board has them).
 - Infinite health, lives and time with player 1 standing among the enemies of round 1: health at 0x68, lives at 2
@@ -413,4 +407,4 @@ way.
 ## Next
 
 - Play it through from round 1 to the ending in one go, with three players and with four.
-- Widescreen: once played by people, the collection's own switch (`widescreen`) as the other games' is.
+- Widescreen: whether it takes the collection's own switch (`widescreen`), as the other games' do.

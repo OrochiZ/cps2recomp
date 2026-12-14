@@ -4,8 +4,8 @@
 // Warriors of Fate: the menu's "Alternative modes" (the toolkit's beat/beat.h): what they need of the game.
 //
 // The show is a task of its own (009E6C, started at 006BC6) that goes round a loop (009EC8): a frame's wait, the story
-// (00A1AA), then three times the title (009F1A), a demonstration (00A058: a game of the game's own task, 00AD64, with no
-// credit paid), the score ranking (00A13A), the character ranking (00A5B4) and the characters' profiles (00A60C).
+// (00A1AA), then three times the title (009F1A), a demonstration (00A058: a game of the game's own task, 00AD64, with
+// no credit paid), the score ranking (00A13A), the character ranking (00A5B4) and the characters' profiles (00A60C).
 // Attract mode leaves a part out by returning from its routine as it is called; the show goes on to the next, and the
 // loop's wait keeps it from going round with no frame passing. The show's sound is on whatever the board's demo sound
 // says (board.cpp).

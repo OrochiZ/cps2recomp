@@ -26,7 +26,7 @@ void ViewerState(Archive &ar);
 void RegisterWide(); // widescreen.cpp
 void RegisterFour(); // four.cpp
 void FourCheats(bool health, bool lives); // four.cpp
-void LabelFrame(Machine &machine);         // four_label.cpp
+void LabelFrame(Machine &machine); // four_label.cpp
 void WideFrame(Machine &machine);
 void WideState(Archive &ar);
 
@@ -154,13 +154,14 @@ void RegisterGame() {
                              "A new game starts at the beginning of the round chosen (the board starts at round 1).",
                              0,
                              // (the stage byte's 14 parts, each started from here and seen: the number on a round's
-                             // banner; the parts with none are the bonus rounds, two rounds' second halves, and the last
-                             // fight)
+                             // banner; the parts with none are the bonus rounds, two rounds' second halves, and the
+                             // last fight)
                              {"Round 1", "Round 2", "Bonus: the eating contest", "Round 3", "Round 3, second half",
                               "Round 4", "Round 5", "Round 5, second half", "Round 6", "Bonus: the training dummies",
                               "Round 7", "Round 8", "Round 9", "The last fight: Akkila-Orkhan"}});
     game.features.push_back({"infinite_health", "Cheats", "Infinite health", "No player's health goes down."});
-    game.features.push_back({"infinite_lives", "Cheats", "Infinite lives", "A player who goes down always has another life."});
+    game.features.push_back({"infinite_lives", "Cheats", "Infinite lives",
+                             "A player who goes down always has another life."});
     game.features.push_back({"infinite_time", "Cheats", "Infinite time", "The stage's clock stands still."});
     AddHook(HookAt(kVersionWait), "VersionWait", SkipWait<kVersionWaitOver>);
     AddHook(HookAt(kWarningWait), "WarningWait", SkipWait<kWarningWaitOver>);

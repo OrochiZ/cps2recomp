@@ -10,8 +10,7 @@
 // others by a table of three); its panel by its place: four_panel.cpp. The game
 // asks whether any player taking part holds or presses a button (00215A, 002186) of the three by name.
 //
-// The round's tally (00D934: a column for each, laid out by who takes part) has room for three: the fourth is not in
-// it (what it picks up is not kept for it: four_tables.cpp).
+// The round's tally is four_tally.cpp's, the ending's (00D934) four_bosses.cpp's.
 #include "four.h"
 
 namespace cps2recomp {
@@ -178,5 +177,3 @@ void RegisterFourRounds() {
 }
 
 } // namespace cps2recomp
-
-

@@ -6,8 +6,8 @@
 //
 // Under the title each chute has its words (PUSH START BUTTON, INSERT COIN, or INSERT ADDITIONAL COIN: 00096E's numbers
 // 0x2B-0x2D, 0x28-0x2A, 2-4, the place added; rows 0x17-0x19) and its credits (CREDIT and the count, or COIN with two
-// coins to start: 0x25-0x27 or 0x2E-0x30, row 0x1B, the count after it from 007460), three columns of 16 from columns 3,
-// 18 and 33. 006FC2 puts the words in the queue of what is drawn (0012AE: a word of what, 0 for 00096E's, and its
+// coins to start: 0x25-0x27 or 0x2E-0x30, row 0x1B, the count after it from 007460), three columns of 16 from columns
+// 3, 18 and 33. 006FC2 puts the words in the queue of what is drawn (0012AE: a word of what, 0 for 00096E's, and its
 // number), a chute at a time and the third's twice; with two coins to start (A5-1C4B) 00704E does, by the credits
 // alone. 0074BA draws the credits at once.
 //

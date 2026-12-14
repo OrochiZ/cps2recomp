@@ -62,25 +62,19 @@ namespace {
         return false;
     }
 
-    // A scene's walk: its steps cleared (016170), and each frame its walker run for the fourth after the third
-    // (who is still walking, the record's +1E and +1F, is then the mask of those in the game whole, the fourth's bit
-    // with it, which its walker clears: cut to three bits, the scenes went on without it, and it was left in the water
-    // under round 4's roof, and in a closed place past it, the camera held by it)
-    bool WalkClearedFour(M68K &) { // 016172
+    // A scene's walk: its steps cleared (016170, and 0164E8: below), and each frame its walker run for the fourth after
+    // the third (who is still walking, the record's +1E and +1F, is then the mask of those in the game whole, the
+    // fourth's bit with it, which its walker clears: cut to three bits, the scenes went on without it, and it was left
+    // in the water under round 4's roof, and in a closed place past it, the camera held by it)
+    bool WalkClearedFour(M68K &) { // 016172, 0164E8
         if (g_four) {
             SetRam16(kWalk4, 0);
         }
         return false;
     }
-    // 0164E8: the scene that has them hop back, then run out to the next place (six of them do: 013730, 0138D0...). It
-    // clears the three's steps itself: the fourth's too, or it goes on from the last scene's end and runs at once, past
-    // round 7's pillar while the others hop. And it ends (01659E) with each of them standing.
-    bool HopClearedFour(M68K &) { // 0164E8
-        if (g_four) {
-            SetRam16(kWalk4, 0);
-        }
-        return false;
-    }
+    // The scene that has them hop back, then run out to the next place (0164E8: six of them do, 013730, 0138D0...)
+    // clears the three's steps itself: the fourth's by WalkClearedFour too, or it goes on from the last scene's end and
+    // runs at once, past round 7's pillar while the others hop. And it ends with each of them standing.
     bool HopEndFour(M68K &c) { // 01659E
         if (FourthIn()) {
             CallKeeping(c, 0x0165CA, [&] { c.a[1] = InRegister(kFourth); });
@@ -113,8 +107,8 @@ namespace {
         return false;
     }
     // 0160D0 and 0160FE: the y, or the x, of those not in D1 (a bit by place) cleared, then all put in order by it. (As
-    // it begins: 0160EE, the order alone, is called by itself each time one lands on round 4's roof, 014248, D1 anything,
-    // and the fourth was put back down at the raft by each of them.)
+    // it begins: 0160EE, the order alone, is called by itself each time one lands on round 4's roof, 014248, D1
+    // anything, and the fourth was put back down at the raft by each of them.)
     template <uint32_t kField> bool NotInClearedFour(M68K &c) { // 0160D0, 0160FE
         if (g_four && !(c.d[1] & 8)) {
             SetRam16(kFourth + kField, 0);
@@ -286,7 +280,7 @@ void RegisterFourScenes() {
     AddHook(HookAt(0x0160FE), "NotInClearedFour", NotInClearedFour<0x04>);
     AddHook(HookAt(0x0163D0), "SceneControlsFour", SceneControlsFour);
     AddHook(HookAt(0x016172), "WalkClearedFour", WalkClearedFour);
-    AddHook(HookAt(0x0164E8), "HopClearedFour", HopClearedFour);
+    AddHook(HookAt(0x0164E8), "WalkClearedFour", WalkClearedFour);
     AddHook(HookAt(0x01659E), "HopEndFour", HopEndFour);
     AddHook(HookAt(0x013CF4), "WalkFour", WalkFour<0x013D7A>);
     AddHook(HookAt(0x014154), "WalkFour", WalkFour<0x0141CE>);

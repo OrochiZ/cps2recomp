@@ -16,17 +16,19 @@
 //
 // Each part's way is where the camera went in made-up play from that part's start (camera and stage every 100 frames,
 // 30,000 frames with the cheats on; 80,000 for rounds 7 to 9): the furthest it got, in order. The game takes the camera
-// on by itself as the players clear each fight, and back and forth within it, so the way goes from its start to its end.
+// on by itself as the players clear each fight, and back and forth within it, so the way goes from its start to its
+// end.
 //
 // Some parts go on in another place: the game puts the camera there at once and gives the screens' records another
 // set of tiles (+84, +A4 the blocks, +6C the set by the block) and the far screen another layout (+80), the board
 // another layer control and priority masks (A5-1C68 on) and the scroll screens other palettes (A5-57), as the players
 // clear a place (round 7's ships and their hold, rounds 8 and 9 after their first fights). Each such place is a stage
-// of the viewer's own: the part is begun as for its first place, and then the viewer does what the game does there (Jump):
-// the records' tiles, both cameras and the layers as the game had them on arriving (from the same made-up play), the
-// far screen told the near one has not moved (+9E and +A0: it follows the near one by how far it went, 018F96), the near
-// screen drawn again by the game's own routine for a part's start (018BD2), on the next frame the far screen by its own
-// (01937E), and on the next the palettes loaded at their full brightness (0078B8, as a place's are once faded in).
+// of the viewer's own: the part is begun as for its first place, and then the viewer does what the game does there
+// (Jump): the records' tiles, both cameras and the layers as the game had them on arriving (from the same made-up
+// play), the far screen told the near one has not moved (+9E and +A0: it follows the near one by how far it went,
+// 018F96), the near screen drawn again by the game's own routine for a part's start (018BD2), on the next frame the far
+// screen by its own (01937E), and on the next the palettes loaded at their full brightness (0078B8, as a place's are
+// once faded in).
 //
 // The two bonus rounds are one screen each, played at steps 18 and 20 (24 for the training of a game of one), not 8,
 // each with a clock of its own (the eating contest's in its record, 05B240). While one is viewed the game's tasks are
@@ -61,12 +63,17 @@ namespace {
         uint8_t palettes; // (A5-57: the scroll screens' palettes, 0078B8 loads them)
     };
     constexpr uint16_t kShips[4] = {0x139C, 0x003F, 0x01FF, 0x7FFF};
-    constexpr Place kShip2 = {0x0BCEEA, 0x0B2EEA, 0, 0x0D85F2, 0x0DA99A, 1280, 0, {kShips[0], kShips[1], kShips[2], kShips[3]}, 0x0A};
-    constexpr Place kShip3 = {0x0CE5DA, 0x0B2EEA, 0, 0x0D85F2, 0x0DA99A, 2720, 0, {kShips[0], kShips[1], kShips[2], kShips[3]}, 0x0A};
-    constexpr Place kHold = {0x0CAB1A, 0x0B2EEA, 0xFF, 0x0D8662, 0x0DA99A, 256, 256, {kShips[0], kShips[1], kShips[2], kShips[3]}, 0x0A};
-    constexpr Place kHoldUp = {0x0BCEEA, 0x0B2EEA, 0xFF, 0x0D8662, 0x0DA99A, 606, 57, {0x1C9C, 0x003F, 0x01FF, 0x7FFF}, 0x0A};
+    constexpr Place kShip2 = {0x0BCEEA, 0x0B2EEA, 0, 0x0D85F2, 0x0DA99A, 1280, 0,
+                              {kShips[0], kShips[1], kShips[2], kShips[3]}, 0x0A};
+    constexpr Place kShip3 = {0x0CE5DA, 0x0B2EEA, 0, 0x0D85F2, 0x0DA99A, 2720, 0,
+                              {kShips[0], kShips[1], kShips[2], kShips[3]}, 0x0A};
+    constexpr Place kHold = {0x0CAB1A, 0x0B2EEA, 0xFF, 0x0D8662, 0x0DA99A, 256, 256,
+                             {kShips[0], kShips[1], kShips[2], kShips[3]}, 0x0A};
+    constexpr Place kHoldUp = {0x0BCEEA, 0x0B2EEA, 0xFF, 0x0D8662, 0x0DA99A, 606, 57,
+                               {0x1C9C, 0x003F, 0x01FF, 0x7FFF}, 0x0A};
     constexpr Place kRound8 = {0x0C31CA, 0x0B2EEA, 0, 0x0D8762, 0x0DC27A, 0, 0, {0x12DC, 0x07FF, 0x40FF, 0x7FFF}, 0x11};
-    constexpr Place kRound8End = {0x0C31CA, 0x0B2EEA, 0, 0x0D8762, 0x0DC27A, 1280, 0, {0x12DC, 0x07FF, 0x40FF, 0x7FFF}, 0x12};
+    constexpr Place kRound8End = {0x0C31CA, 0x0B2EEA, 0, 0x0D8762, 0x0DC27A, 1280, 0,
+                                  {0x12DC, 0x07FF, 0x40FF, 0x7FFF}, 0x12};
     constexpr Place kRound9 = {0x0D39AA, 0x0BAEEA, 0, 0x0D87E2, 0x0DD4BA, 0, 208, {0x139C, 0x0000, 0x0000, 0x7FFF}, 0x13};
     constexpr uint32_t kLayers = kVars - 0x1C68, kPalettes = kVars - 0x57;
 
@@ -414,8 +421,8 @@ namespace {
         SetRam32(p + 0x12, picture);
         SetRam16(p + 0x6C, Word(picture - 2));
         SetRam32(p + 0x6E, Long(picture - 6));
-        // (+30 is the move's: what it does on the frame, hits and the like, and its top bit has 0024BE call what the move
-        // put at +64. The viewer runs no move, and the picture is +12's and +6C's alone.)
+        // (+30 is the move's: what it does on the frame, hits and the like, and its top bit has 0024BE call what the
+        // move put at +64. The viewer runs no move, and the picture is +12's and +6C's alone.)
         SetRam32(p + 0x30, 0);
         SetRam32(p + 0x2C, NextFrame(frame));
         SetRam16(p + 0x34, static_cast<uint16_t>(standing ? std::max(FrameTime(frame), 1) : 0x7FFF));
@@ -472,7 +479,9 @@ void DescribeViewer(beat::Description &d) {
     d.nextFrame = NextFrame;
     d.isFrame = IsFrame;
     d.showFrame = ShowFrame;
-    d.characterObject = [](uint32_t, uint16_t attributes) { return (attributes & 0x1F) == kColours[beat::ViewedCharacter()]; };
+    d.characterObject = [](uint32_t, uint16_t attributes) {
+        return (attributes & 0x1F) == kColours[beat::ViewedCharacter()];
+    };
     // (the camera's place across is the picture's left edge; the feet are found from the picture)
     d.standing = [](int &x, int &y) {
         x = static_cast<int16_t>(Ram16(Player(0) + 4) - Ram16(kCameraX));

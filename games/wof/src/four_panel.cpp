@@ -49,8 +49,8 @@ namespace {
         return false;
     }
 
-    // --- The strip under the panels (rows 3-5: the bars of the enemies being hit) cleared for each in the game (000F42:
-    // 000AFA's 7, 8, 9, 16 columns from 90A014 by the place): with four, 12 columns by the place
+    // --- The strip under the panels (rows 3-5: the bars of the enemies being hit) cleared for each in the game
+    // (000F42: 000AFA's 7, 8, 9, 16 columns from 90A014 by the place): with four, 12 columns by the place
     bool StripsFour(M68K &c) { // 000F42
         if (!g_four) {
             return false;
@@ -305,8 +305,8 @@ namespace {
         return true;
     }
 
-    // 013272 draws the panel of each player in the game (00301E): the fourth's after them (00DACC's, the ending's tally:
-    // four_bosses.cpp)
+    // 013272 draws the panel of each player in the game (00301E): the fourth's after them (00DACC's, the ending's
+    // tally: four_bosses.cpp)
     bool PanelsDrawnFour(M68K &c) { // 013272
         if (FourthIn()) {
             CallKeeping(c, 0x00301E, [&] { c.a[0] = InRegister(kFourth); });
@@ -331,7 +331,6 @@ namespace {
         const int from = place < 3 ? place : 2;
         SetLow8(c.d[1], static_cast<uint8_t>(c.d[1] + (Ram8(kThreePlayers) != 0 ? from : 2 * from)));
         g_wordsFrom = from;
-    g_clipPending = false;
         g_clipPending = false;
         g_wordsTo = place;
         g_wordsBig = kWords == 0x000A58;
@@ -426,7 +425,7 @@ namespace {
             start = panel + shown - before;
             g_smallBefore = before;
         }
-        c.d[0] = static_cast<uint32_t>(static_cast<int32_t>(c.d[0]) + (start - column) * static_cast<int32_t>(kTextColumn));
+        c.d[0] += static_cast<uint32_t>((start - column) * static_cast<int32_t>(kTextColumn));
         return false;
     }
     // A big line wider than its panel of 12 (CONTINUE: 8 letters, 16 columns) drawn in small letters instead, a column
@@ -452,7 +451,8 @@ namespace {
         if ((c.Read(letters + 2 * static_cast<uint32_t>(first), 1) & 0xFFFF) == 0xD880) {
             bool banner = true;
             for (int i = 0; i < width; i++) {
-                banner = banner && (c.Read(letters + 2 * static_cast<uint32_t>(first + i), 1) & 0xFFFF) == static_cast<uint32_t>(0xD880 + 2 * i);
+                const uint32_t code = c.Read(letters + 2 * static_cast<uint32_t>(first + i), 1) & 0xFFFF;
+                banner = banner && code == static_cast<uint32_t>(0xD880 + 2 * i);
             }
             if (!banner) {
                 return false;

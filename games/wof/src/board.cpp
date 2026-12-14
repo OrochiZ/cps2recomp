@@ -71,7 +71,8 @@ namespace {
         return false;
     }
 
-    // 00ADB6: a game begins (step 0), before it takes its lives: the coin set-up again with the choices, if any are made
+    // 00ADB6: a game begins (step 0), before it takes its lives: the coin set-up again with the choices, if any are
+    // made
     bool GameStarts(M68K &c) {
         if (PutChoices()) {
             // (the game goes on here as it would have: its registers and its place as they were)
@@ -108,13 +109,16 @@ void BoardFrame(Machine &machine) {
 
 void RegisterBoard() {
     Game &game = TheGame();
-    game.pages.push_back({kPage, "", "The board's own settings, as its test menu has them (Configuration): each as the board is set "
-                                     "unless chosen here."});
+    game.pages.push_back({kPage, "",
+                          "The board's own settings, as its test menu has them (Configuration): each as the board is "
+                          "set unless chosen here."});
     constexpr const char *kAsSet = "As the board is set";
     game.features.push_back({"board_player_mode", kPage, "Players",
-                             "How many can play at once, and whether they share one coin chute or have one each. A new board: "
-                             "three, a chute each. Four is the port's own: the game was made for three.",
-                             0, {kAsSet, "Three, a chute each", "Three, one chute", "Two, one chute", "Four, one chute", "Four, a chute each"}});
+                             "How many can play at once, and whether they share one coin chute or have one each. A new "
+                             "board: three, a chute each. Four is the port's own: the game was made for three.",
+                             0,
+                             {kAsSet, "Three, a chute each", "Three, one chute", "Two, one chute", "Four, one chute",
+                              "Four, a chute each"}});
     // Online: with four chosen by the host, a match is for four people, on two to four machines (two at a machine sit
     // side by side: players 1 and 2, or 3 and 4). With any other choice it is for two, as everywhere.
     game.matchPlayers = [] { return FeatureValue("board_player_mode") >= kFourOneChute ? 4 : 2; };
@@ -128,8 +132,10 @@ void RegisterBoard() {
                               "2, continue 3", "3, continue 4", "4, continue 5"}});
     game.features.push_back({"board_extend", kPage, "Extend", "The scores that give a life. A new board: 300,000.", 0,
                              {kAsSet, "None", "100,000", "300,000", "100,000, 300,000, 500,000 and 1,000,000"}});
-    game.features.push_back({"board_continue", kPage, "Continue", "Whether a game over can be continued.", 0, {kAsSet, "Off", "On"}});
-    game.features.push_back({"board_demo_sound", kPage, "Demo sound", "Whether the attract mode plays sound.", 0, {kAsSet, "Off", "On"}});
+    game.features.push_back({"board_continue", kPage, "Continue", "Whether a game over can be continued.", 0,
+                             {kAsSet, "Off", "On"}});
+    game.features.push_back({"board_demo_sound", kPage, "Demo sound", "Whether the attract mode plays sound.", 0,
+                             {kAsSet, "Off", "On"}});
     AddHook(HookAt(kCoinSetUp), "CoinSetUp", CoinSetUp);
     AddHook(HookAt(kGameStarts), "GameStarts", GameStarts);
 }
