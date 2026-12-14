@@ -103,8 +103,8 @@ void ChoosingState(Archive &ar) {
 }
 
 void RegisterChoosing() {
-    // (not in EX, whose character select is largely its own)
-    if (!IsEx()) {
+    // (not in EX or Ultra, whose character select is largely their own)
+    if (!OwnSelect()) {
         AddHook(HookAt(kSelectOpens), "SelectOpens", SelectOpens);
         TheGame().features.push_back({"pick_again", "Game", "Both players pick again",
                                       "With two players, both choose a character at every character select. On the board the "
@@ -113,8 +113,9 @@ void RegisterChoosing() {
     if (!family::kTurbo) {
         return; // (Super Street Fighter II has no hidden characters)
     }
-    if (IsEx()) {
-        return; // (Akuma has a cell of his own there, and two buttons at once choose one of the colours it adds)
+    if (OwnSelect()) {
+        return; // (Akuma has a cell of his own there; in EX two buttons at once choose one of the colours it adds, and
+                // Ultra has a colour select)
     }
     AddHook(HookAt(At(0x00EA5C)), "Chose", Chose);
     AddHook(HookAt(At(0x00E93A)), "ChoiceFinal", Final);
