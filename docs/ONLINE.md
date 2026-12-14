@@ -1,7 +1,7 @@
 # Online play
 
-Two players, each on their own machine, play a match with **rollback** netcode; in the tag-team games, four players on
-up to four machines. Any mix of macOS, Linux, the Steam Deck and Windows can play each other.
+Two players, each on their own machine, play a match with **rollback** netcode; in the tag-team games and
+Warriors of Fate, four players on up to four machines. Any mix of macOS, Linux, the Steam Deck and Windows can play each other.
 
 ![The launcher's Online page: the Discord link, open matches, and hosting with the set format](screenshots/launcher-online.png)
 
@@ -293,6 +293,9 @@ When anyone is watching, **N SPECTATORS** shows at the top right for the players
   the match's, and so are the modes made for it (Marvel vs. Capcom's Cross Fever). With **Co-op vs. computer** the two
   players are one team against the computer, one at each machine. The rest is as for two: rollback, the checks, the
   names (each of a side's people along the top, on its side).
+- **Four players in Warriors of Fate**: the same, with **Players** at one of its two choices of four on the host's Board
+  page in place of Tag team. All four play together, and two at a machine are side by side: the host's players 1 and 2,
+  the next machine's 3 and 4. Its own Widescreen is the host's for all. With any other choice a match is for two.
 - **Rollback**: each machine runs the game with every player's controls, its own players' held back by its own delay
   (0 frames unless chosen; `--net-delay N`, 0 to 8), and the others' guessed until they come. When a guess
   was wrong, the game goes back to that frame and runs on again with the real ones, unseen and unheard, in the time of

@@ -115,6 +115,10 @@ void RegisterBoard() {
                              "How many can play at once, and whether they share one coin chute or have one each. A new board: "
                              "three, a chute each. Four is the port's own: the game was made for three.",
                              0, {kAsSet, "Three, a chute each", "Three, one chute", "Two, one chute", "Four, one chute", "Four, a chute each"}});
+    // Online: with four chosen by the host, a match is for four people, on two to four machines (two at a machine sit
+    // side by side: players 1 and 2, or 3 and 4). With any other choice it is for two, as everywhere.
+    game.matchPlayers = [] { return FeatureValue("board_player_mode") >= kFourOneChute ? 4 : 2; };
+    game.matchOwner = [](int side, int pick) { return 2 * side + pick; };
     game.features.push_back({"board_difficulty", kPage, "Difficulty", "How hard the game is. A new board: 3, normal.", 0,
                              {kAsSet, "0, extra easy", "1, very easy", "2, easy", "3, normal", "4, hard", "5, very hard",
                               "6, extra hard", "7, hardest"}});

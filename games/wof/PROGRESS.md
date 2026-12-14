@@ -279,8 +279,12 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
   characters nobody plays (014F54: with four taken the one left is both), the eating contest's empty seats cleared by
   12 columns (000AFA's E-10, the fourth's too).
 
-Online play stays a match of two (port/netplay.cpp's MatchPlayers: only the tag-team fighters ask for more), so four
-play is for one machine.
+Online, a match is for four people when the host's Players is at one of the two choices of four (board.cpp gives
+Game::matchPlayers, which only the tag teams gave before, and Game::matchOwner: two at a machine are players 1 and 2, or
+3 and 4), and for two with any other. Checked with `tools/check_online.sh` (3,600 frames, 50 ms late and one packet in
+twenty lost, HOST_FEATURES=board_player_mode=5,widescreen_rounds): PEOPLE 2,2, then 2,1,1, then 1,2,1, then 1,1,1,1, and
+2,2 from the eating contest, every machine and the record's replay the same; and 2,2 from round 4 for 5,400 frames,
+its pictures looked at.
 
 Checked: `tools/check.sh` (translated code against the interpreter, and two runs alike) with four in both choices and
 with three: 8,000 frames from round 1; 5,000 through the eating contest; 9,600 to round 4's tally; 4,000 of the

@@ -1147,11 +1147,16 @@ void RegisterPortFeatures() {
     TheGame().features.push_back({"online_unlisted", "Online", "Unlisted match",
                                   "Keeps matches you host out of the public lobby. Anyone you give the code to can "
                                   "still join.", 0});
-    // How many physical controllers at this machine will play in the match.
-    if (std::any_of(TheGame().features.begin(), TheGame().features.end(), [](const Feature &f) { return !strcmp(f.name, tag::kFeature); })) {
+    // How many physical controllers at this machine will play in the match (one a game's sources make for more than two:
+    // the tag teams', or a co-operative game's, whose host chooses it on the Board page).
+    if (TheGame().matchPlayers) {
+        const bool teams = std::any_of(TheGame().features.begin(), TheGame().features.end(),
+                                       [](const Feature &f) { return !strcmp(f.name, tag::kFeature); });
         TheGame().features.push_back({"online_people", "Online", "People at this machine",
-                                      "1: your own controller. 2: two people sharing this machine in a tag match (the "
-                                      "host sets team sizes under Tag team).",
+                                      teams ? "1: your own controller. 2: two people sharing this machine in a tag match (the "
+                                              "host sets team sizes under Tag team)."
+                                            : "1: your own controller. 2: two people sharing this machine in a match of four (the "
+                                              "host sets Players to four on the Board page).",
                                       0, {"1", "2"}});
     }
     // (display_drawn: the CPU's picture, --video native, unless the GPU's is chosen, --video gpu; docs/NATIVE_VIDEO.md; read
@@ -2125,11 +2130,13 @@ std::string InvitationLine(const Netplay &net) {
 }
 
 // (online) the side of the screen a board player (0-3) plays for, -1 for none: as tag team's mode has the people
-// (fight/tag.h), or the board's own two
+// (fight/tag.h), as the game's sources seat a match of more than two (Game::matchOwner), or the board's own two
 int ScreenSide(int player) {
+    const Game &game = TheGame();
+    const bool seated = tag::Chosen() == tag::kOff && game.matchOwner && game.matchPlayers && game.matchPlayers() > 2;
     for (int side = 0; side < 2; side++) {
         for (int pick = 0; pick < 2; pick++) {
-            if (tag::Person(side, pick) == player) {
+            if ((seated ? game.matchOwner(side, pick) : tag::Person(side, pick)) == player) {
                 return side;
             }
         }
@@ -2748,8 +2755,8 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                 named = named || !name.empty();
                 if (teams) {
                     lines.push_back({"P" + std::to_string(player + 1) + (name.empty() ? "" : " " + name), point < 0 || point == player});
-                } else if (!name.empty()) {
-                    lines.push_back({name, true});
+                } else if (!name.empty() && (lines.empty() || lines.back().first != name)) {
+                    lines.push_back({name, true}); // (two at one machine: its name once)
                 }
             }
             if (!named) {

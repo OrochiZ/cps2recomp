@@ -6,7 +6,7 @@
   QSound, Cadillacs and Dinosaurs' board. Three players, or four: the Board page's Players has "Four, a chute each"
   and "Four, one chute", with four panels along the top, a purple "4P" at the character select and over the fourth as
   it comes in, its own coin chute and credits under the title, its place in the ranking, and the enemies three would
-  meet. The port adds free play (the board's own coin mode), straight to the title, a round to start at, the Board
+  meet; online too, four people on two to four machines. The port adds free play (the board's own coin mode), straight to the title, a round to start at, the Board
   page (players and chutes, difficulty, lives, extend, continue, demo sound), cheats, the kept ranking, attract mode
   show selection, score attack, the stage viewer, the model viewer, widescreen (the rounds shown and played in 16:9, or
   with Invisible walls only shown; its own switch under Display, off unless turned on), side art and a named custom
