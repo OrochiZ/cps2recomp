@@ -184,23 +184,35 @@ A5 is FF8000.
     at A5-478) paints a column 200 ahead of the camera going right and only 20 behind going left, so a round played
     from right to left (round 6) has columns in its left side that the map kept from long before; and after a camera
     held at a fight is let go, some on the right. Each cell the painters paint (018E40, 019626: D3 the stage's x of the
-    column, or of a row's first cell) is written down with the stage's column it holds, in the save state; an added tile
-    is the map's when its cell holds the column wanted, and the layout's when not. (Told by comparing the two at first,
-    three tiles in four alike, it was wrong where the game had put much in the map, round 6's crowd and round 7's white
+    column, or of a row's first cell) is written down with the stage's column it holds and the layout it is of (its
+    table, blocks and set), in the save state, and forgotten when the map is cleared (0077AC, 0077C2); an added tile
+    is the map's when its cell holds the column wanted of the stage played, and the layout's when not (by the column
+    alone, round 3's grass, left in the map, stood over round 4's roof). (Told by comparing the two at first, three
+    tiles in four alike, it was wrong where the game had put much in the map, round 6's crowd and round 7's white
     boards, or where two places have the same floor: round 3's street had the doors 1024 further on at its left.) The
-    layout's is taken as the painters take it: the record's +80, a table of blocks 256 pixels
-    square (a word for each, by x bits 8-12 and ~y bits 8-9); +A4, the blocks, 8 by 8 cells of 32 pixels (the 32-pixel
-    screen's, 4 by 4 of 64; a word for each); +84, the tiles' set, four tiles a cell (added as a signed word), or (the
-    16-pixel screen's, with +6C) the set by the block's number (018DAC); and A5-1C6D bit 5, the game's own change of
-    every tile (018E4A). Round 6 changes its tiles' set on the way, the camera near 2340, for the stage left of 2304. The
-    game animates water and fire by changing the map's tiles: what it has changed in the
-    board's columns is changed in the layout's too. Checked: the board's own columns' tiles, so taken, are the map's in
-    all 12 parts but for those.
+    layout's is taken as the painters take it: the record's +80, a table of blocks 256 pixels square (a word for each,
+    by x bits 8-12 and ~y bits 8-9); +A4, the blocks, 8 by 8 cells of 32 pixels (the 32-pixel screen's, 4 by 4 of 64;
+    a word for each); +84, the tiles' set, four tiles a cell (added as a signed word), or (the 16-pixel screen's, with
+    +6C) the set by the block's number (018DAC); and A5-1C6D bit 5, the game's own change of every tile (018E4A).
+    Round 6 changes its tiles' sets and the near screen's blocks on the way (00FF02), the camera near 2340, for the
+    stage left of 2304. Where a round burns (round 3's street, round 7's ship) the 16-pixel screen has a place of its
+    own on every line (the row scroll), 3 columns from its one at most: the same tiles. The game animates water and
+    fire by changing the map's tiles: what it has changed in the board's columns is changed in the layout's too.
+    Checked: the board's own columns' tiles, so taken, are the map's in all 12 parts but for those.
   - *The part's area* (the camera's least and most across, the record's +1A and +18, changed as the part goes on): the
     picture stays in it, moved over at its ends, so that the enemies come in from outside it as on the board, and not
     out of scenery the board never shows or another place's. Three places are kept in more: round 4's raft, which has
     only water at its left; the roof after it, by an embankment whose art is cut off; and round 9's bridge, which turns
     to water 32 past the board's picture as it falls and no further.
+    And short of a barrier the part's list has yet to make (its next entry at A5-138, kind 08, +20 1), held back by a
+    lock of the camera before it: round 9's second is drawn in the scenery past the fight at 1424, and is solid from 1425
+    on. A scene that walks the players out past the part's right end (round 7's hall, 3200 from 3104) ends at the
+    board's picture.
+  - *The ground* (002824) is read from the near screen's map: past the board's picture on either side, from the layout
+    where the map has not got it. With round 6's wrong blocks two enemies hung at the bounds and never came; in round 7's
+    last room the ship's deck was in the map still, and the enemies walked through the wall.
+  - *Put back* (0026A2): nobody goes past 80 left of the camera or 1FF right of it; that far past the wide picture here.
+    At a stage's end the picture is moved over to just there, and one running away as the boss fell ran on the spot.
   - *Arrivals*: in some rounds' first scene the game keeps the players 55 past the board's edge (0163D6) while the camera
     comes to them: the picture ends where the board's does on that side till the round is played (round 7's stood on the
     water).
@@ -362,6 +374,9 @@ way.
   saved moment: it walks off on the build before, and stands now). The contest was wide for its last half second, the
   scene after it 4:3 for its first. Every round's scenery drawn whole from its layouts, with the camera's ends, and
   pictures along each round (four players, 24,000 to 34,000 frames) looked at: nothing of another place at the sides.
+- From its next part (2026-12-14): the above, each made to happen again first (the enemies from a state saved there), and
+  the fourth, on round 4's way from the raft to the roof, put back down at the raft by each of the others landing:
+  0160EE, which the clearing of those not in a scene (0160D0) goes on to, is called by itself there.
 - The shadows that blink after a boss, and half of them gone in the tally, are the board's: each is drawn on every other
   frame by the frames' count (A5-1CCC) and its place in the list, the count going at half speed there, then stopped
   (the same with three; with four the list never had less than 88 places left).

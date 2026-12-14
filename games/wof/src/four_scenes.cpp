@@ -97,8 +97,10 @@ namespace {
         }
         return false;
     }
-    // 0160D0 and 0160FE: the y, or the x, of those not in D1 (a bit by place) cleared
-    template <uint32_t kField> bool NotInClearedFour(M68K &c) { // 0160EE, 01611C
+    // 0160D0 and 0160FE: the y, or the x, of those not in D1 (a bit by place) cleared, then all put in order by it. (As
+    // it begins: 0160EE, the order alone, is called by itself each time one lands on round 4's roof, 014248, D1 anything,
+    // and the fourth was put back down at the raft by each of them.)
+    template <uint32_t kField> bool NotInClearedFour(M68K &c) { // 0160D0, 0160FE
         if (g_four && !(c.d[1] & 8)) {
             SetRam16(kFourth + kField, 0);
         }
@@ -265,8 +267,8 @@ void RegisterFourScenes() {
     AddHook(HookAt(0x00BD08), "EndingShownFour", EndingShownFour);
     AddHook(HookAt(0x00BD5E), "EndingPlaceFour", EndingPlaceFour);
     AddHook(HookAt(0x00BD58), "EndingFourthFour", EndingFourthFour);
-    AddHook(HookAt(0x0160EE), "NotInClearedFour", NotInClearedFour<0x08>);
-    AddHook(HookAt(0x01611C), "NotInClearedFour", NotInClearedFour<0x04>);
+    AddHook(HookAt(0x0160D0), "NotInClearedFour", NotInClearedFour<0x08>);
+    AddHook(HookAt(0x0160FE), "NotInClearedFour", NotInClearedFour<0x04>);
     AddHook(HookAt(0x0163D0), "SceneControlsFour", SceneControlsFour);
     AddHook(HookAt(0x016172), "WalkClearedFour", WalkClearedFour);
     AddHook(HookAt(0x013CF4), "WalkFour", WalkFour<0x013D7A>);

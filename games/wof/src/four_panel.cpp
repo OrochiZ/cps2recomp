@@ -578,11 +578,12 @@ namespace {
         }
         return nullptr;
     }
-    // (the letters from `at` on, a column each, then blanks to the panel's edge)
+    // (the letters from `at` on, a column each, then blanks to the panel's edge; all the letters, as over a boss's long
+    // bar they begin a column further in: TEMUJIN K. was without its dot there)
     void DrawShort(M68K &c, uint32_t at, const char *shown) {
         const int column = TextColumn(at);
         const int end = (column / kPanelColumns + 1) * kPanelColumns, length = static_cast<int>(std::strlen(shown));
-        for (int i = 0; column + i < end; i++) {
+        for (int i = 0; i < length || column + i < end; i++) {
             const uint32_t to = at + static_cast<uint32_t>(i) * kTextColumn;
             if (i < length) {
                 c.Write(to, 1, 0xD000u | static_cast<uint8_t>(shown[i]));
