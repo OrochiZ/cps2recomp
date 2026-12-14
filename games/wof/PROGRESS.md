@@ -202,6 +202,10 @@ A5 is FF8000.
   - *What stands still at the sides*: the game animates the map where the board may show it, round 4's water to x 1023: a
     tile of the map still as painted, of those at another frame now, is shown at that frame; and one the board's picture
     has nowhere goes as far on as most of its eight (an animation goes by eight tiles, whatever their colours).
+  - *An animation past the picture's edge* is told from the rest of its eight tiles only where all of those on the board
+    have moved, by eights: from two of the crowd's tiles, the haystacks of rounds 5 and 6 were drawn with bits of a tent.
+  - *Round 6's crowd on the hill* (0519F2) is put in the map 256 columns at a time as the board's picture comes to it,
+    its last soldier nowhere in the layout: the sides have it from the actor's tables, and the map as it is painted.
   - *Round 8's floor giving way* (the camera at 3072, from 772 down): the way down is drawn for the board's picture
     alone; the sides are that picture mirrored at its edges.
   - *The part's area* (the camera's least and most across, the record's +1A and +18, changed as the part goes on): the

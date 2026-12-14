@@ -116,6 +116,37 @@ namespace {
     uint32_t LayoutKey(uint32_t table, uint32_t blocks, uint32_t set) {
         return ((table & 0xFFFFFF) * 31 + (blocks & 0xFFFFFF)) * 31 + (set & 0xFFFFFF);
     }
+    bool Open(); // (below: the sides played in)
+    // Round 6's crowd cheering on the hill is no part of the layout all along: an actor (the painters' list's kind 3C,
+    // 0x14: 0519F2) puts it in the 32-pixel screen's map, 256 columns at a time, every 12 frames, each from when the
+    // camera brings it into the board's picture. Its last soldier on the left, whom the layout has nowhere, came late in
+    // the wide one. Where the crowd's tile is in the program, by the actor's tables, as it is now (0 where there is none).
+    uint32_t CrowdTile(int x, int row) {
+        constexpr int kFrom = 0xA00, kTo = 0x1200;
+        constexpr uint32_t kActors = kVars + 0x727C, kActorSize = 0xC0;
+        if (x < kFrom || x >= kTo || (row & 63) < 48 || Ram8(kStage) != 8) {
+            return 0;
+        }
+        const bool low = (row & 63) >= 56; // (the lower 256 lines)
+        const int block = (x - kFrom) >> 8;
+        if (block == 0 && !low) {
+            return 0;
+        }
+        for (uint32_t n = 0; n < 17; n++) {
+            const uint32_t actor = kActors + n * kActorSize;
+            if (Ram8(actor) != 1 || Ram16(actor + 2) != 0x18 || Ram16(actor + 0x20) != 4 || Ram16(actor + 0x22) != 0x14 ||
+                Ram8(actor + 0x28) != 2) {
+                continue;
+            }
+            const uint32_t table = block == 0 ? 0x052176 : 0x0520F6 + static_cast<uint32_t>(block - 1) * 16 + (low ? 8 : 0);
+            const uint32_t cells = Word(table + (Ram16(actor + 0x26) & 6));
+            const uint32_t set = cells < 0x800 ? 0x0DA99A : cells < 0x1000 ? 0x0DC27A : cells < 0x1800 ? 0x0DD4BA : 0x0DE77A;
+            const uint32_t at = static_cast<uint32_t>(((x & 0xC0) >> 6) * 4 + ((row & 7) >> 1)) * 2;
+            const auto cell = static_cast<int16_t>(Word(0x0D899A + cells + at) << 4);
+            return set + static_cast<uint32_t>(cell + 4 * (((x >> 5) & 1) * 2 + (row & 1)));
+        }
+        return 0;
+    }
     // A cell painted (A2 its place in the map): D3 is the stage's x of the column, or of a row's first cell, the others
     // of the row on its right
     template <int kWhich> bool CellPainted(M68K &cpu) { // 018E40, 019626
@@ -131,6 +162,14 @@ namespace {
             const bool setByBlock = kWhich == 1 && Ram8(painter + 0x6C) != 0;
             g_holds[kWhich][cell] = static_cast<int16_t>(first + ((column - first) & (kCells - 1)));
             g_from[kWhich][cell] = LayoutKey(Ram32(painter + 0x80), Ram32(painter + 0xA4), setByBlock ? 0 : Ram32(painter + 0x84));
+            // (the crowd with it, seen in the sides already: without it until the actor's next time)
+            if (const uint32_t crowd = kWhich == 2 && Open() ? CrowdTile(g_holds[kWhich][cell] * 64, row * 2) : 0) {
+                cpu.a[1] += 2;
+                cpu.a[6] = crowd;
+                cpu.pc = 0x019630;
+                cpu.cycles += 40;
+                return true;
+            }
         }
         return false;
     }
@@ -217,12 +256,16 @@ namespace {
         }
         // (one the board's picture has nowhere: an animation goes by eight tiles at a time, whatever their colours and the
         // way they face, so it is as far on as another of its eight. Round 4's water, at the roof's left end.)
-        // (As far as most of its eight: one or two of them may be something else's.)
+        // (As far as most of its eight: one or two of them may be something else's. And none of them is as the layout has
+        // it, and they go on by eights: round 6's haystack, its tiles next to the crowd's, was drawn with bits of a tent.)
+        if (std::any_of(layout.same.begin(), layout.same.end(), [&](const Layout::Change &c) { return c.code >> 3 == code >> 3; })) {
+            return true;
+        }
         const auto eight = [&](const Layout::Change &c) { return c.code >> 3 == code >> 3 && c.attributes == c.nowAttributes; };
         const auto step = [](const Layout::Change &c) { return static_cast<uint16_t>(c.nowCode - c.code); };
         const auto all = std::count_if(layout.changes.begin(), layout.changes.end(), eight);
         for (const Layout::Change &change : layout.changes) {
-            if (eight(change) && 2 * std::count_if(layout.changes.begin(), layout.changes.end(), [&](const Layout::Change &c) {
+            if (eight(change) && (step(change) & 7) == 0 && 2 * std::count_if(layout.changes.begin(), layout.changes.end(), [&](const Layout::Change &c) {
                                      return eight(c) && step(c) == step(change);
                                  }) > all) {
                 code = static_cast<uint16_t>(code + step(change));
@@ -394,6 +437,11 @@ namespace {
         const int x = column * size;
         const int across = x + lap * ((g_layout[which].scroll + g_shift + at - x + lap / 2) >> (9 + which));
         if ((Falling() || (Landed() && across < 3072)) && MirroredTile(which, across, row & 63, code, attributes)) {
+            return true;
+        }
+        if (const uint32_t crowd = which == 2 ? CrowdTile(across, row & 63) : 0) {
+            code = Word(crowd);
+            attributes = Word(crowd + 2);
             return true;
         }
         // (as the map has it where that is what it holds, with all the game has put in it since: round 6's crowd on the
