@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Covers as side art**: two more choices on the Side art picture row (Display > Bezels and side art)
+  (recomp-common #189). **Cover** shows the cover the launcher shows for the game on both sides of the picture, and **Two
+  covers** its next cover on the right. The covers are the ones the launcher downloads (Tools > Covers), or your own; a
+  game downloads nothing itself. Games with no pictures of their own (Armored Warriors, Mars Matrix and the
+  Slam Masters series) now have Side art's On and Split too.
 - **Launcher: messages from the developer**: news about the port (online play being down, say) in a strip like the new
   version's, with Dismiss until the launcher is next opened, or for good with "Do not show again". Read from GitHub when
   the launcher opens, with the update check, and switched off with it.
