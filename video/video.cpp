@@ -299,12 +299,12 @@ void Video::DrawObjects(int rasterLine, uint16_t *pens, uint8_t *priority, const
     }
 }
 
-void Video::LatchObjectsCps1(int register_) {
+void Video::LatchObjectsCps1(int register_, const uint8_t *kept) {
     m_priorityControl = 0;
     const uint32_t base = (static_cast<uint32_t>(register_ >= 0 ? register_ : m_src.cpsA[0]) * 256) & ~0x7FFu & 0x3FFFF;
     std::fill(std::begin(m_objects), std::end(m_objects), 0);
     for (int n = 0; n < 0x400 && base + n * 2 + 1 < 0x30000; n++) {
-        m_objects[n] = Word(&m_src.videoRam[base + n * 2]);
+        m_objects[n] = Word(kept ? &kept[n * 2] : &m_src.videoRam[base + n * 2]);
     }
     // The list ends at the first entry whose attributes' high byte is FF
     m_lastObject = 0x400 - 4;

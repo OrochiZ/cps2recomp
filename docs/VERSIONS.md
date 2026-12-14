@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 129 of Capcom's, 1 community game, 52 patched ones, and 2 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 129 of Capcom's, 1 community game, 54 patched ones, and 2 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -137,6 +137,8 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 | [Darkstalkers EX](https://arcadepatches.com/dstlk-ex/) | `dstlkex` | rc1 | Console mode, Huitzil and Pyron to play, Night Warriors colours and restored moves, with the English Restoration | `vampj` |
 | [Vampire EX (Japan)](https://arcadepatches.com/dstlk-ex/) | `dstlkexj` | rc1 | The same, in Japanese | `vampj` |
 | [Darkstalkers English Restoration](https://arcadepatches.com/dstlk-restoration/) | `vamprest` | rc2 | The Japanese game in English | `vampj` |
+| [Night Warriors EX](https://arcadepatches.com/nwarr-ex/) | `nwarrex` | rc1 | Console mode (Versus, Training and Options), the first Darkstalkers' music, colours and scenery, with the English Restoration | `vhuntj` and `vampj` |
+| [Vampire Hunter EX (Japan)](https://arcadepatches.com/nwarr-ex/) | `nwarrexj` | rc1 | Night Warriors EX in Japanese | `vhuntj` and `vampj` |
 | [Night Warriors English Restoration](https://arcadepatches.com/nwarr-restoration/) | `nwarrru` | rc2 | The Japanese game in English | `vhuntj` |
 | [Vampire Hunter 2 English Translation](https://arcadepatches.com/vhunt2-english/) | `vhunt2s01` | rc4 | The Japan-only game in English, as Night Warriors 2 | `vhunt2` |
 | [Night Warriors 2 Arrange](https://arcadepatches.com/vhunt2-arrange/) | `vhunt2s02` | rc6 | The arranged Vampire Hunter 2 of the PlayStation 2 collection as an arcade set, with Jedah, Lilith, Q-Bee, B.B. Hood and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
