@@ -163,8 +163,9 @@ this set (peon2/fbneo-training-mode, `games/ssf2t`) named some of them first; ea
   graphics ROMs and two more of samples, on the ordinary board. The interpreter runs what they change.
 - Its new fighters are Ryu, Ken and Akuma to the game, with a byte a player of the patch's own for the form (FFFA85 and FFFA95):
   1 Evil Ryu, 2 Violent Ken, 3 Shin Akuma (seen by writing it there; how a player reaches him was not looked for). `FighterName`
-  in `ssf2t.h` names them for the move log and the pictures beside the game, and `NotHidden` clears the byte when a mode chooses
-  the fighters, so that the one a player chose before does not stay on.
+  in `ssf2t.h` names them for the move log (the pictures beside the game and the opponent's stages go by Ryu, Ken and Akuma,
+  as those are named), and `NotHidden` clears the byte when a mode chooses the fighters, so that the one a player chose
+  before does not stay on.
 - Custom colours is left out: the game's own sets at 0BFAF2 are there but unused. Ultra colours a fighter from eleven sets of one
   palette each at 3FCE52, as its colour select says (0BFA6C jumps to 3E85F4). Files for the game's sets changed nothing.
 - The select screen is its own, so Both players pick again and Hidden characters are left out, as with EX.

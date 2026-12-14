@@ -264,6 +264,17 @@ mode, the Alternative modes and the menus' character lists have the new fighters
 
 ![Alpha 3 MAX's character screen](../../docs/screenshots/sfa3/max-select.png)
 
+## Street Fighter Alpha 3 Upper and Zero 3 Double Upper
+
+[Street Fighter Alpha 3 Upper](https://arcadepatches.com/sfa3-upper-cps2/) by Steve Gordon (strygo) is the NAOMI's Upper as an
+arcade set: Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu and Shin Akuma join the fighters, with stages and endings of their
+own. Its kit makes `sfa3up.zip` (USA, in English) and `sfz3up.zip` (Japan); version rc5 is the one supported. *Street Fighter
+Zero 3 Double Upper* (`sfz3dup.zip`, rc2) is Alpha 3 MAX as Japan has it, from [MAX's kit](https://arcadepatches.com/sfa3-double-upper-cps2/).
+Show the launcher the zip, HBMAME's or FBNeo's; it is then in the Version list. The new fighters are in the training mode,
+the Alternative modes and the menus' character lists, as MAX's are.
+
+![Alpha 3 Upper's character screen](../../docs/screenshots/sfa3/upper-select.png)
+
 ## What you need
 
 - The ROM set `sfa3u` (*Street Fighter Alpha 3*, USA 980904): `sfa3u.zip` (with `sfa3.zip` beside it if your collection

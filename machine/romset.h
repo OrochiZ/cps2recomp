@@ -162,6 +162,13 @@ struct RomFile {
     // bytes and second the odd (anywhere in the list: Board::programPairs is only for those it starts with); in the graphics, eight files that each give one byte of the 64-bit words. Empty: one
     // file, this one.
     std::vector<RomFile> parts;
+    // The larger file this one's bytes may come in instead, written after the checksum: "name:crc/gfx.N=FILE=CRC", place N
+    // (0-7) of eight graphics files woven together two bytes at a time, four to each half of it; or "name:crc/snd=FILE=CRC",
+    // samples with each pair of bytes the other way round. HBMAME's layout of strygo's CPS+ sets, whose kits also write
+    // the files apart (FBNeo's). `crc` is checked once it is taken out. packedCrc 0: none.
+    std::string packed;
+    uint32_t packedCrc = 0;
+    int packedPlace = -1; // (-1: the samples' kind)
     // (graphics) "@ADDRESS" written before a file: its group of files starts at that address of the graphics, the
     // gap before it left empty (19XX: four small ROMs at 0, four larger ones at 0x800000). 0: follows the one before.
     size_t at = 0;
