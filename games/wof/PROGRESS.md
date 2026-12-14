@@ -386,7 +386,7 @@ way.
   14 parts again (15,000 frames each), three players' runs and Invisible walls' as before it, `tools/check.sh` (7,000
   frames from the eating contest and rounds 4 and 6), `check_rollback.sh` (8,000 from rounds 1, 3 and 4 and the eating
   contest, four players) and `check_online.sh` (3,000, both machines in widescreen, its replay too): all the same.
-- Its rounds played by hand with four in widescreen (2026-12-14), what was seen in them made to happen again and put
+- Played by hand from round 1 to the ending with four in widescreen (2026-12-14), what was seen in them made to happen again and put
   right. After each change: made-up play from all 14 parts (6,000 frames), three players' state as before it, Invisible
   walls' as 4:3's (rounds 1, 4 and 6), `tools/check.sh` (three parts), `check_rollback.sh` with four (five
   parts, 8,000 frames), and `check_online.sh` (both machines in widescreen; PEOPLE 2,2 too): all the same.
@@ -405,7 +405,3 @@ way.
   board started again from that saves folder had the same table at frame 300 and at 9,000.
 - The Board page: lives "3, continue 3" gave three lives each, "Two, one chute" two players, difficulty 7 the
   variable 7.
-
-## Next
-
-- Play it through from round 1 to the ending in one go, with three players and with four.
