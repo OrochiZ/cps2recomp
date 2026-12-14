@@ -388,6 +388,9 @@ way.
 - The board's own, looked at for the port's: one thrown by a player beside a railing may land beyond it (round 8's, 24
   fights beside it each way: 11 times in 4:3, 11 in widescreen); round 9's stairs can be stood on for the 240 frames
   before the scene that takes them up; and the scenes' walks pass in front of what stands there.
+- An enemy made further out than the board makes it starts at the y the ground would give it at its own place: the game
+  puts some a little inside a wall's edge, and round 6's second, made where that wall ends on a slant, walked into it
+  and stayed at the picture's corner. And it is always outside the picture, also where that is moved over.
 - The shadows that blink after a boss, and half of them gone in the tally, are the board's: each is drawn on every other
   frame by the frames' count (A5-1CCC) and its place in the list, the count going at half speed there, then stopped
   (the same with three; with four the list never had less than 88 places left).

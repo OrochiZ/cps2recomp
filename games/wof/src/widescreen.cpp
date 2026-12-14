@@ -803,12 +803,24 @@ namespace {
     // A place from the camera just past the board's picture, put as far past the wide one
     int PlaceOut(int from) {
         if (from >= Video::kWidth - 8 && from < Video::kWidth + OpenRight() + kOut) {
-            return std::min(Video::kWidth + OpenRight() + kOut, 0x1F8); // (0026DA's most)
+            return Video::kWidth + OpenRight() + kOut;
         }
         if (from <= 8 && from > -OpenLeft() - kOut) {
-            return std::max(-OpenLeft() - kOut, -0x78);
+            return -OpenLeft() - kOut;
         }
         return from;
+    }
+    // The y an enemy made at (x, y) has once the ground there has had its say (002784's 1 and 2: below or above the
+    // tile). One made further out starts with it: the game puts some a little inside a wall's edge, and round 6's
+    // second, made where that wall ends on a slant, not pushed off it, walked into the slant and stayed.
+    int OffTheWall(int x, int y) {
+        const int row = (~y >> 4) & 63;
+        uint16_t code = 0, attributes = 0;
+        if (!g_layout[1].table || !LayoutAt(1, x, row, code, attributes)) {
+            return y;
+        }
+        const int shape = attributes >> 10;
+        return shape == 1 ? (y & ~15) - 1 : shape == 2 ? (y & ~15) + 16 : y;
     }
     // Where an entry of the list puts what it makes (A6 at its kind), or -1 for one that makes nothing (a lock of the
     // camera, a change of the screens): by the routine of its kind (00F6AE's table)
@@ -851,15 +863,31 @@ namespace {
         }
         const int camera = static_cast<int16_t>(Ram16(kCameraX));
         const int from = static_cast<int16_t>(Ram16(cpu.a[1] + 4)) - camera;
-        SetRam16(cpu.a[1] + 4, static_cast<uint16_t>(camera + PlaceOut(from)));
-        return false;
+        const int out = PlaceOut(from);
+        SetRam16(cpu.a[1] + 4, static_cast<uint16_t>(camera + out));
+        if (out == from || Word(cpu.pc) != 0x335E) { // (move.w (a6)+,0x8(a1): its y, from the list)
+            return false;
+        }
+        const int y = OffTheWall(camera + from, static_cast<int16_t>(Word(cpu.a[6] & 0xFFFFFF)));
+        SetRam16(cpu.a[1] + 8, static_cast<uint16_t>(y));
+        cpu.a[6] += 2;
+        cpu.pc += 4;
+        cpu.cycles += 16;
+        return true;
     }
     bool WaveOut(M68K &cpu) { // 052DAC (D0 its place from the camera)
-        if (Open()) {
-            const int from = PlaceOut(static_cast<int16_t>(cpu.d[0]));
-            cpu.d[0] = (cpu.d[0] & 0xFFFF0000) | static_cast<uint16_t>(from);
+        const int from = static_cast<int16_t>(cpu.d[0]), out = PlaceOut(from);
+        if (!Open() || out == from) {
+            return false;
         }
-        return false;
+        const int camera = static_cast<int16_t>(Ram16(kCameraX));
+        const int y = static_cast<int16_t>(Word(cpu.a[6] & 0xFFFFFF) + Ram16(kCameraX + 4)); // (A6: its y from the camera)
+        SetRam16(cpu.a[1] + 4, static_cast<uint16_t>(camera + out));
+        SetRam16(cpu.a[1] + 8, static_cast<uint16_t>(OffTheWall(camera + from, y)));
+        cpu.a[6] += 2;
+        cpu.pc = 0x052DBE;
+        cpu.cycles += 60;
+        return true;
     }
 
     // --- The dialogue's box and portrait (05544A-055490: one actor, its place the camera's and a constant) are objects,
