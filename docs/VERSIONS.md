@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 129 of Capcom's, 1 community game, 47 patched ones, and 2 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 129 of Capcom's, 1 community game, 49 patched ones, and 2 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -192,6 +192,8 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 | [Super Street Fighter II Turbo: Grand Master Challenge](https://arcadepatches.com/ssf2t-gmc/) | `ssf2tgmc` | rc5 | Japan's Super Street Fighter II X in English | `ssf2xj` |
 | [Super Street Fighter II EX](https://arcadepatches.com/ssf2-ex/) | `ssf2tuc` | rc16 | Super Turbo with Akuma, the bonus stages and more, in English | `ssf2xj` |
 | [Super Street Fighter II EX (Japan)](https://arcadepatches.com/ssf2-ex/) | `ssf2xuc` | rc16 | The same, with the Japanese text | `ssf2xj` |
+| [Ultra Street Fighter II (Japan)](https://arcadepatches.com/usf2-backport/) | `usf2j` | rc9 | The Switch's game as an arcade set, with the Japanese text | `ssf2xj` and Ultra Street Fighter II (Nintendo Switch) |
+| [Ultra Street Fighter II](https://arcadepatches.com/usf2-backport/) | `usf2u` | rc9 | The Switch's game as an arcade set, with Evil Ryu, Violent Ken and Akuma to choose, a stage select, its sounds and endings, and a console mode, in English | `ssf2xj` and Ultra Street Fighter II (Nintendo Switch) |
 
 ### Other patches
 
