@@ -913,10 +913,8 @@ void RegisterPortFeatures() {
     // (the page of what fills the window beside the picture: kBesidePage)
 #ifdef __ANDROID__
     TheGame().pages.push_back({kBesidePage, "Display", "What fills the screen beside the picture: bezels."});
-#elif defined(GAME_SIDE_ART_LINES)
-    TheGame().pages.push_back({kBesidePage, "Display", "What fills the window beside the picture: bezels, the game's own pictures, or a blur of the game."});
 #else
-    TheGame().pages.push_back({kBesidePage, "Display", "What fills the window beside the picture: bezels, or a blur of the game."});
+    TheGame().pages.push_back({kBesidePage, "Display", "What fills the window beside the picture: bezels, the game's own pictures or its cover, or a blur of the game."});
 #endif
     // (display_bezel: bezel.h, issue #519; the window opens 16:9 with one)
     TheGame().features.push_back({"display_bezel", kBesidePage, "Bezels",
@@ -929,58 +927,66 @@ void RegisterPortFeatures() {
                                   std::vector<const char *>(std::begin(kBezelIds), std::end(kBezelIds))});
     // (side_art*: side_art.h, the game's own pictures beside the picture, made from the player's ROM set by this program
     // run again, by the launcher; not on Android, where it cannot be. Blurred game, backdrop.h, needs no pictures and is in
-    // every game: one with none has only that. Kept by name (Feature::ids), so that a game's choice stays what it was when
+    // every game, as its cover is. Kept by name (Feature::ids), so that a game's choice stays what it was when
     // pictures are added to it; SideArtNow reads it)
 #ifndef __ANDROID__
-#ifdef GAME_SIDE_ART_LINES
     {
-        static const std::vector<std::string> names = SideArtNames(ReadSideArtPlan(GAME_SIDE_ART_LINES));
+        static const SideArtPlan plan = ReadSideArtPlan(Port::SideArtLines());
+        static const std::vector<std::string> names = SideArtNames(plan), nameIds = SideArtIds(plan);
         // (the first: the first two pictures game.cfg makes that are not a fighter's portrait, in every game its title
-        // and a picture of its opening or attract mode)
-        static std::vector<const char *> pictures = {"Title and opening"};
-        static const bool fighters = TheGame().fighterName && std::string(GAME_SIDE_ART_LINES).find(kSideArtFighter) != std::string::npos;
-        if (pictures.size() == 1) {
+        // and a picture of its opening or attract mode; the last: its covers, recomp-common/game_covers.h)
+        static const bool art = !plan.moments.empty();
+        static const bool fighters = TheGame().fighterName && std::string(Port::SideArtLines()).find(kSideArtFighter) != std::string::npos;
+        static std::vector<const char *> pictures, ids;
+        if (pictures.empty()) {
+            if (art) {
+                pictures.push_back("Title and opening");
+                ids.push_back("game");
+            }
             if (fighters) {
                 pictures.push_back("Follow the fighters");
+                ids.push_back("follow");
             }
-            for (const std::string &name : names) {
-                pictures.push_back(name.c_str());
+            for (size_t i = 0; i < names.size(); i++) {
+                pictures.push_back(names[i].c_str());
+                ids.push_back(nameIds[i].c_str());
             }
+            pictures.insert(pictures.end(), {"Cover", "Two covers"});
+            ids.insert(ids.end(), {"cover", "covers"});
         }
         TheGame().features.push_back({"side_art", kBesidePage, "Side art",
-                                      "What fills the room a 4:3 picture leaves in a wide window (with widescreen on, only what is "
-                                      "left beside its wider picture): the game's own pictures (its title, the art of its opening and "
-                                      "its fighters' portraits), or a blur of the game itself. On: one each side. Split: one picture across both sides, its "
-                                      "left half on the left and its right half on the right. Made from your ROM set on the launcher "
-                                      "(Tools > Make side art), never while a game plays, and kept in the game's saves folder (side-art/); "
-                                      "your own left.png, right.png or split.png there is shown instead. Over the bezel, where there is "
-                                      "one. Blurred game: no pictures needed: each side shows the game's own picture as it plays, "
-                                      "enlarged to cover the side, blurred and dimmed, in place of the bezels. With it on the window opens 16:9.",
+                                      art ? "What fills the room a 4:3 picture leaves in a wide window (with widescreen on, only what is "
+                                            "left beside its wider picture): the game's own pictures (its title, the art of its opening and "
+                                            "its fighters' portraits), its cover, or a blur of the game itself. On: one each side. Split: one "
+                                            "picture across both sides, its left half on the left and its right half on the right. The game's "
+                                            "pictures are made from your ROM set on the launcher (Tools > Make side art), never while a game "
+                                            "plays, and kept in the game's saves folder (side-art/); your own left.png, right.png or split.png "
+                                            "there is shown instead. Covers are the launcher's (Tools > Covers). Over the bezel, where there is "
+                                            "one. Blurred game: no pictures needed: each side shows the game's own picture as it plays, "
+                                            "enlarged to cover the side, blurred and dimmed, in place of the bezels. With it on the window opens 16:9."
+                                          : "What fills the room a 4:3 picture leaves in a wide window (with widescreen on, only what is left "
+                                            "beside its wider picture): the game's cover, or a blur of the game itself. On: one each side. "
+                                            "Split: one cover across both sides, its left half on the left and its right half on the right. "
+                                            "Covers are the launcher's (Tools > Covers); your own left.png, right.png or split.png in side-art/ "
+                                            "in the game's saves folder is shown instead. Over the bezel, where there is one. Blurred game: each "
+                                            "side shows the game's own picture as it plays, enlarged to cover the side, blurred and dimmed, in "
+                                            "place of the bezels. With it on the window opens 16:9.",
                                       0, {"Off", "On", "Split", "Blurred game"}, {"off", "on", "split", "blur"}, {"off", "on", "split"}});
         SideArtBlurFeature();
         TheGame().features.push_back({"side_art_size", kBesidePage, "Side art size",
                                       "Fit: each picture whole, as large as fits, over a blurred copy of itself. Fill: made as large as "
                                       "fills the side, cut where it is larger.",
                                       0, {"Fit", "Fill"}});
-        if (pictures.size() > 2) {
-            TheGame().features.push_back({"side_art_picture", kBesidePage, "Side art picture",
-                                          fighters ? "Which pictures: Title and opening (the game's title on the left and a picture from "
-                                                     "its opening on the right; Split: the title); Follow the fighters: in a match, each player's fighter's portrait "
-                                                     "on their side (from character select), the game's own between matches; or one of them "
-                                                     "for both sides."
-                                                   : "Which pictures: Title and opening (the game's title on the left and a picture from "
-                                                     "its opening on the right; Split: the title), or one of them for both sides.",
-                                          0, pictures});
-        }
+        static const std::string about =
+            std::string(art ? "Which pictures: Title and opening (the game's title on the left and a picture from its opening on the "
+                              "right; Split: the title); " : "Which pictures: ") +
+            (fighters ? "Follow the fighters: in a match, each player's fighter's portrait on their side (from character select), the "
+                        "game's own between matches; " : "") +
+            (art ? "one of them for both sides; " : "") +
+            "Cover: the cover the launcher shows for the game, on both sides; or Two covers: its next cover on the right, where it has "
+            "more than one.";
+        TheGame().features.push_back({"side_art_picture", kBesidePage, "Side art picture", about.c_str(), 0, pictures, ids});
     }
-#else
-    TheGame().features.push_back({"side_art", kBesidePage, "Side art",
-                                  "What fills the room a 4:3 picture leaves in a wide window (with widescreen on, only what is left "
-                                  "beside its wider picture). Blurred game: each side shows the game's own picture as it plays, "
-                                  "enlarged to cover the side, blurred and dimmed, in place of the bezels. With it on the window opens 16:9.",
-                                  0, {"Off", "Blurred game"}, {"off", "blur"}});
-    SideArtBlurFeature();
-#endif
 #endif
     // (display_shader: Port::ShaderPreset, shading.h; the presets are in shaders/ beside the program, kShaderPresets.
     // librashader is in each release, tools/librashader.sh; on Android the presets are unpacked by GameActivity.java)
@@ -1034,19 +1040,20 @@ void RegisterPortFeatures() {
                                   "screen's 59.6). Fewer means this machine is not keeping up (run-ahead's frames, a heavy shader, "
                                   "a slow processor). The game's own slowdown is not counted here (the board's screen goes on at "
                                   "its rate); slow motion and fast forward are said at the bottom."});
-    // (speedrun_timer: Port::TimerStartStop, run_timer.h)
-    TheGame().features.push_back({"speedrun_timer", "Display", "Speedrun timer",
+    // (speedrun_timer: Port::TimerStartStop, run_timer.h; its own page under Display, off until chosen there)
+    TheGame().pages.push_back({"Speedrun timer", "Display", "A stopwatch on the picture, for timing a run."});
+    TheGame().features.push_back({"speedrun_timer", "Speedrun timer", "Timer",
                                   "A stopwatch at the top right of the picture, for timing a run: F4 (or Start timer below) "
                                   "starts and stops it, Shift+F4 (Reset timer) sets it back to 0:00.00. Real time: the clock on "
                                   "the wall, which goes on while the game is stopped, slowed or in this menu. Game time: the "
                                   "frames the game has run, at the board's 59.6 a second, so the same play gives the same time on "
                                   "any machine. It is in screenshots and recorded videos too, and changes nothing of the game.",
                                   0, {"Off", "Real time", "Game time"}});
-    TheGame().commands.push_back({"timer_start", "Display", "Start timer",
+    TheGame().commands.push_back({"timer_start", "Speedrun timer", "Start timer",
                                   "Starts the speedrun timer from the time it shows (in real time, if Speedrun timer was off); "
                                   "this row again (Stop timer) stops it with its time kept. Also F4.",
                                   nullptr});
-    TheGame().commands.push_back({"timer_reset", "Display", "Reset timer",
+    TheGame().commands.push_back({"timer_reset", "Speedrun timer", "Reset timer",
                                   "Stops the speedrun timer and sets it back to 0:00.00. Also Shift+F4.", nullptr});
     // (online play's readout, each player's own: Port::Shown)
     TheGame().features.push_back({"online_ping", "Online", "Ping",
@@ -1224,11 +1231,7 @@ Bezel DisplayBezel() {
 }
 SideArtMode SideArtNow() {
     const int choice = FeatureValue("side_art");
-#ifdef GAME_SIDE_ART_LINES
     return static_cast<SideArtMode>(std::clamp(choice, 0, 3));
-#else
-    return choice ? SideArtMode::Blurred : SideArtMode::Off; // (a game with no pictures: Off and Blurred game alone)
-#endif
 }
 Shape DisplayShape() {
     return static_cast<Shape>(std::clamp(FeatureValue("display_shape"), 0, 2));
@@ -1932,11 +1935,7 @@ void Port::MenuAct(Menu::Action action) {
         return;
     case Menu::Action::Command:
         if (menu.Command() < TheGame().commands.size() && !strcmp(TheGame().commands[menu.Command()].name, "button_setup")) {
-            if (net) {
-                menu.Note(recomp::i18n::Tr("Not during an online match."));
-            } else {
-                buttonSetupAsked = true; // (over the menu, which stays open: back to it after)
-            }
+            buttonSetupAsked = true; // (over the menu, which stays open: back to it after)
             return;
         }
         RunCommand(menu.Command());
@@ -2160,6 +2159,18 @@ void Port::SyncBoardFreePlay(bool start) {
         boardFreePlay.put = wanted;
     } else {
         boardFreePlay.test = boardFreePlay.test || machine->testSwitch;
+        // (not until the game has left its settings memory alone for a second: a new one's defaults are written and read
+        // back over several frames, and a byte changed in between is the game's EEPROM ERROR, where it stops)
+        constexpr uint64_t kQuiet = 60;
+        if (eeprom.used) {
+            eeprom.used = false;
+            boardFreePlay.usedAt = machine->frame;
+        }
+        // (either way: a state put back may be from before it)
+        const uint64_t now = machine->frame, at = boardFreePlay.usedAt;
+        if ((now > at ? now - at : at - now) < kQuiet) {
+            return;
+        }
     }
     if (!board && BoardFreePlayAgrees(eeprom)) {
         const int setting = BoardFreePlaySetting(eeprom); // (the coin mode free play goes back to when it is switched off)
@@ -2500,6 +2511,18 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     DrawHud(px, W, H, panels, hudParts, &onlineOpacity);
     if (hudParts & port::kHudText) {
         MatchBar(px, W, H); // (a match replay being watched: where it is, and its controls)
+        // (... and a replay of an online set: its score as it stood at this frame, as online play drew it)
+        if (matches.playing && matches.play.set.known && !net) {
+            const ReplayHead::Set &set = matches.play.set;
+            std::string names[2];
+            if (!FeatureOn("online_hide_names")) {
+                for (int side = 0; side < 2; ++side) {
+                    names[side] = SmallHudName(set.names[side]);
+                    if (names[side].empty()) names[side] = "Player " + std::to_string(side + 1);
+                }
+            }
+            DrawSetStrip(px, W, H, onlineOpacity, set.Score(0, matches.at), set.target, set.Score(1, matches.at), names, panels);
+        }
         if (!caption.empty()) {
             // (--keys T: a caption, for videos of features)
             const recomp::text::Canvas canvas{px, W, H};
@@ -2696,50 +2719,17 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         // (the score: a set's, or in Casual the games each side has won, in a fighting game: FirstTo::Counting)
         const bool strip = net->Set().Counting();
         if (strip) {
-            // Keep the score centred even when the players' names have different lengths.
-            constexpr float size = 1;
-            // Whole font dots stay sharp; the small letters keep the strip clear of the life bars.
-            auto smallText = [&](float x, const std::string &text, recomp::text::Color colour) {
-                colour.a = onlineOpacity.ink;
-                canvas.SmallText(std::floor(x), 1, size, colour, text.c_str());
-            };
-            const std::string left = std::to_string(net->Set().Score(0));
-            const std::string format = net->Set().Target() ? "FT" + std::to_string(net->Set().Target()) : "-";
-            const std::string right = std::to_string(net->Set().Score(1));
-            const float leftWidth = recomp::text::SmallTextWidth(left.c_str(), size);
-            const float formatWidth = recomp::text::SmallTextWidth(format.c_str(), size);
-            const float rightWidth = recomp::text::SmallTextWidth(right.c_str(), size);
-            const float centre = (W - formatWidth) / 2.0f;
-            const float leftAt = centre - 6 - leftWidth;
-            const float rightAt = centre + formatWidth + 6;
-            float stripLeft = leftAt, stripRight = rightAt + rightWidth;
             std::string names[2];
-            float nameX[2] = {};
             if (!teams && !hidden) {
                 for (int side = 0; side < 2; ++side) {
                     names[side] = SmallHudName(net->Name(side));
                     if (names[side].empty()) names[side] = "Player " + std::to_string(side + 1);
-                    const float space = side == 0 ? leftAt - 12 : W - rightAt - rightWidth - 12;
-                    names[side].resize(recomp::text::Bytes(names[side].data(), names[side].size(),
-                            static_cast<size_t>(std::max(0.0f, space) / recomp::text::kSmallCharWidth)));
-                    const float width = recomp::text::SmallTextWidth(names[side].c_str(), size);
-                    nameX[side] = side == 0 ? leftAt - 9 - width : rightAt + rightWidth + 9;
-                    stripLeft = std::min(stripLeft, nameX[side]);
-                    stripRight = std::max(stripRight, nameX[side] + width);
                 }
             }
-            const int x0 = std::max(0, static_cast<int>(std::floor(stripLeft)) - 3);
-            const int x1 = std::min(W, static_cast<int>(std::ceil(stripRight)) + 3);
+            const auto [x0, x1] = DrawSetStrip(px, W, H, onlineOpacity, net->Set().Score(0), net->Set().Target(), net->Set().Score(1),
+                                               names, panels);
             room[0] = x0;
             room[1] = W - x1;
-            canvas.Fill(x0, 0, x1 - x0, kNamesHeight, {20, 22, 30, onlineOpacity.panel});
-            smallText(leftAt, left, {0, 220, 220, 255});
-            smallText(centre, format, {255, 210, 80, 255});
-            smallText(rightAt, right, {0, 220, 220, 255});
-            for (int side = 0; side < 2; ++side) {
-                if (!names[side].empty()) smallText(nameX[side], names[side], {255, 255, 255, 255});
-            }
-            if (panels) panels->push_back({x0, 0, x1 - x0, kNamesHeight});
         }
         // (each side's names, where the score's strip hasn't them, and its win streak: one line a side along the top)
         for (int side = 0; side < 2 && !hidden; side++) {
@@ -2964,7 +2954,9 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     // readout, which the game's sources set every frame. Esc's question when there is no match to choose for (watching,
     // --net-arcade's wait: whether to stop hosting, the game stopped meanwhile)
     if (net && menu.OnlineOpen() && notices && menu.Compact()) { // (the window look: over it, frontend_sdl.cpp)
-        menu.Draw(px, W, H);
+        if (!onlinePanel(px, W, H)) {
+            menu.Draw(px, W, H);
+        }
         if (panels) {
             panels->push_back({0, 0, W, H});
         }
@@ -3303,6 +3295,13 @@ std::string Port::PlayerFolder() const {
 
 // Side art's pictures (side_art.h): side-art/ in the folder the saves are in (beside the program's own folder when
 // there is none: a run of the program by itself)
+const char *Port::SideArtLines() {
+#ifdef GAME_SIDE_ART_LINES
+    return GAME_SIDE_ART_LINES;
+#else
+    return "";
+#endif
+}
 std::string Port::SideArtFolder() const {
     return PlayerFolder() + "side-art";
 }
@@ -4747,6 +4746,9 @@ void Port::MatchWon(int side) {
     }
     streak[side]++;
     streak[1 - side] = 0;
+    if (matches.recording) {
+        matches.wonNow = side; // (the replay being kept counts it on this confirmed frame: MatchConfirmed)
+    }
     if (net->Players() > 2) {
         fprintf(stderr, "online: %s team won the match (%d in a row)\n", side ? "right" : "left", streak[side]);
     } else {
@@ -5331,6 +5333,15 @@ void Port::OpenOnlineMenu() {
                                    "Fightcade: for a game that got stuck. A mode running ends. The other player is told who "
                                    "reset it. F3 does this while playing."});
     }
+    // (this player's own buttons, at any time: the panel over this menu, which stays open, as alone; frontend_sdl.cpp)
+    for (const auto &command : TheGame().commands) {
+        if (!strcmp(command.name, "button_setup")) {
+            onlineActions.push_back([this] { buttonSetupAsked = true; });
+            online.commands.push_back({Menu::kOnlinePage, command.title,
+                                       std::string(recomp::Tr(command.description)) + " " +
+                                           recomp::Tr("The match goes on for the other player meanwhile, unless a mode is running.")});
+        }
+    }
     // A row of the game's feature, as `kind` says; a Fixed one shows its value alone, and isn't changed here
     auto row = [&](const Feature &feature, const std::string &page, OnlineRow kind, int mode, std::string title = {},
                    std::string description = {}) {
@@ -5879,7 +5890,8 @@ void Port::RunFrame() {
         // (an online match's record, begun at the title: the board's reset taken there first, as the match was)
         OnlineSkipIntro();
     }
-    if (!opt.moviePlay.empty()) {
+    // (with a movie and made-up play both, the movie plays up to the made-up play's first frame: a check's way into a fight)
+    if (!opt.moviePlay.empty() && !(opt.autoPlay && frame >= opt.autoFrom)) {
         // (the change at this frame or the last before it: the same as each change in turn, and right after the
         // frame count goes back, rewind's or the practice point's)
         auto it = playMovie.changes.upper_bound(frame);
@@ -6496,7 +6508,7 @@ void Usage() {
             "                         j/J HEX then hold player 1's / 2's controls to work its viewer; PmX/Y,\n"
             "                         PdX/Y, PuX/Y and PwN the mouse: moved, pressed, let go, the wheel\n"
             "  --record FILE          record an input movie\n"
-            "  --auto SEED[:FROM[:N]] made-up input (from frame FROM; for N players, 2 unless said)\n"
+            "  --auto SEED[:FROM[:N]] made-up input (from frame FROM, a --movie up to it; for N players, 2 unless said)\n"
             "  --rollback-test SEED   each frame run as online play's rollback would: the other players' controls late\n"
             "                         and guessed, and the frames guessed wrong run again (--hash-log must not change)\n"
             "  --early-test           what is pressed together first run with a part of it, then again with all, as Early\n"

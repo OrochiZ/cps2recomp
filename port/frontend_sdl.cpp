@@ -236,24 +236,34 @@ namespace {
 
 // The Display page's Side art, a picture's time while it is on (side_art.h): its pictures loaded (never made here: only
 // the launcher's Tools > Make side art makes them, so a game never makes art as it plays; a notice says so while they are
-// not made), and chosen as the page says (Follow the fighters: each player's fighter's portrait while they fight)
+// not made), and chosen as the page says (Follow the fighters: each player's fighter's portrait while they fight; Cover:
+// the game's covers, which the launcher downloads; a notice says so where there is none)
 void Port::SideArtFrame() {
-#if defined(GAME_SIDE_ART_LINES) && !defined(__ANDROID__)
-    static const SideArtPlan plan = ReadSideArtPlan(GAME_SIDE_ART_LINES);
-    if (!sideArt.Any() && !sideArtTried) {
+#ifndef __ANDROID__
+    static const SideArtPlan plan = ReadSideArtPlan(SideArtLines());
+    // (the Side art picture row's choices, RegisterPortFeatures: 0 the game's order, then Follow the fighters where the
+    // game has it, then the pictures by name, and last Cover and Two covers, all there is in a game with no pictures)
+    static const std::vector<std::string> names = SideArtNames(plan);
+    static const bool follows = TheGame().fighterName && std::any_of(plan.moments.begin(), plan.moments.end(), [](const SideArtMoment &m) { return m.Fighter(); });
+    const int choice = FeatureValue("side_art_picture");
+    const int covers = static_cast<int>(names.size()) + (plan.moments.empty() ? 0 : follows ? 2 : 1); // (Cover's number)
+    const int cover = std::clamp(choice - covers + 1, 0, 2); // (1 Cover, 2 Two covers)
+    if (!sideArtTried) {
         sideArtTried = true;
         // (pictures made before, for an older list, are shown until the launcher makes them again)
-        if (!SideArtMade(SideArtFolder(), plan)) {
+        if (!cover && !SideArtMade(SideArtFolder(), plan)) {
             shotSaid = "SIDE ART: MAKE IT ON THE LAUNCHER, TOOLS > MAKE SIDE ART";
             shotTicks = kSpeedTicks;
         }
         sideArt.Load(SideArtFolder());
     }
-    // (the Side art picture row's choices, runtime/game.h's features: 0 the game's order, then Follow the fighters
-    // where the game has it, then the pictures by name)
-    static const std::vector<std::string> names = SideArtNames(plan);
-    static const bool follows = TheGame().fighterName && std::any_of(plan.moments.begin(), plan.moments.end(), [](const SideArtMoment &m) { return m.Fighter(); });
-    const int choice = FeatureValue("side_art_picture");
+    if (!cover) {
+        sideArtNoCover = false;
+    } else if (!sideArt.HasCover() && !sideArtNoCover) {
+        sideArtNoCover = true; // (said once each time it is chosen)
+        shotSaid = "NO COVER FOR THIS GAME: SEE THE LAUNCHER, TOOLS > COVERS";
+        shotTicks = kSpeedTicks;
+    }
     int pick = -1;
     std::string left, right;
     if (follows && choice == 1) {
@@ -267,7 +277,7 @@ void Port::SideArtFrame() {
             }
         }
     }
-    sideArt.Choose(SideArtNow() == SideArtMode::Split, FeatureValue("side_art_size") == 1, pick, left, right);
+    sideArt.Choose(SideArtNow() == SideArtMode::Split, FeatureValue("side_art_size") == 1, pick, left, right, cover);
 #endif
 }
 
@@ -704,6 +714,18 @@ int RunWindowed(Port &port) {
     // The menu's Set up buttons (recomp-common's button_panel.h): over the menu, which stays open, every key and gamepad
     // event its until it closes; what it sets goes into the bindings at once and into settings.ini
     recomp::sdl::ButtonSetup buttonSetup;
+    // (online, in place of the match's menu while it is open: the game goes on under it)
+    port.onlinePanel = [&](uint32_t *pixels, int w, int h) {
+        if (!buttonSetup.IsOpen()) {
+            return false;
+        }
+        buttonSetup.Draw(pixels, w, h, SDL_GetTicks(), port.menu.Compact());
+        return true;
+    };
+    struct PanelGone { // (it draws what is this function's own: gone with it)
+        Port &port;
+        ~PanelGone() { port.onlinePanel = [](uint32_t *, int, int) { return false; }; }
+    } panelGone{port};
     auto buttonSetupEvent = [&](const SDL_Event &ev) {
         switch (ev.type) {
         case SDL_EVENT_KEY_DOWN: case SDL_EVENT_KEY_UP: case SDL_EVENT_TEXT_INPUT:
@@ -1423,8 +1445,11 @@ int RunWindowed(Port &port) {
                 const size_t count = static_cast<size_t>(ow) * oh;
                 onlineMenuPicture.assign(count, 0xFF000000u);
                 onlineMenuWhite.assign(count, 0xFFFFFFFFu);
-                port.menu.Draw(onlineMenuPicture.data(), ow, oh);
-                port.menu.Draw(onlineMenuWhite.data(), ow, oh);
+                for (std::vector<uint32_t> *under : {&onlineMenuPicture, &onlineMenuWhite}) {
+                    if (!port.onlinePanel(under->data(), ow, oh)) {
+                        port.menu.Draw(under->data(), ow, oh);
+                    }
+                }
                 for (size_t i = 0; i < count; i++) {
                     const uint32_t black = onlineMenuPicture[i], white = onlineMenuWhite[i];
                     const unsigned through = ((white >> 8) & 0xFF) - ((black >> 8) & 0xFF); // (how much of what is under shows)
@@ -1467,21 +1492,23 @@ int RunWindowed(Port &port) {
             }
             crtPicture.Start(Arcade().Geometry());
         }
-        // Set up buttons asked for in the menu: over it, the menu open beneath (the game stands still)
+        // Set up buttons asked for in the menu: over it, the menu open beneath (the game stands still; online it goes on)
         if (port.buttonSetupAsked) {
             port.buttonSetupAsked = false;
-            if (!port.net) {
-                if (!port.menu.IsOpen()) {
-                    port.menu.Open(true);
-                    menuBase.clear();
-                }
-                buttonSetup.Start(ButtonSetupSteps(), Players(), playerOf, [&](int player, bool gamepad, int action) {
+            if (!port.net && !port.menu.IsOpen()) {
+                port.menu.Open(true);
+                menuBase.clear();
+            }
+            if (!port.net || port.menu.OnlineOpen()) {
+                // (online: for those playing on this machine, whose controls are its first players')
+                const int players = port.net ? port.net->People(port.net->Local()) : Players();
+                buttonSetup.Start(ButtonSetupSteps(), players, playerOf, [&](int player, bool gamepad, int action) {
                     return gamepad ? recomp::sdl::PanelInput{g_bindings.pad[player][action].button, g_bindings.pad[player][action].axis, SDL_SCANCODE_UNKNOWN}
                                    : recomp::sdl::PanelInput{-1, -1, g_bindings.key[player][action]};
                 });
             }
         }
-        if (buttonSetup.IsOpen() && (!port.menu.IsOpen() || port.net)) {
+        if (buttonSetup.IsOpen() && !(port.net ? port.menu.OnlineOpen() : port.menu.IsOpen())) {
             buttonSetup = recomp::sdl::ButtonSetup(); // (the menu gone from under it: a match begun, say)
         }
         if (again && (crtPicture.IsOpen() || port.menu.IsOpen())) {

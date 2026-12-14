@@ -39,7 +39,9 @@ public:
         : m_src(sources) {}
     // A CPS-1's object list (256 entries of four words) is where its CPS-A says, in video RAM: the board copies
     // it at the start of vertical blanking for the next picture, as the CPS-2 does its object memory
-    void LatchObjectsCps1(int base = -1); // (base: the object base register's value to take it from, -1: CPS-A's own)
+    // (base: the object base register's value to take it from, -1: CPS-A's own; kept: the list itself, Machine::kCps1List
+    // bytes, in place of what is there, or null)
+    void LatchObjectsCps1(int base = -1, const uint8_t *kept = nullptr);
 
     void Reset();
     // The palette is copied from video RAM when the game writes its address register

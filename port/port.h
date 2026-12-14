@@ -188,6 +188,8 @@ struct Port {
     bool paused = false;
     int steps = 0;        // frames to go on by while stopped
     bool buttonSetupAsked = false; // (the menu's Set up buttons: frontend_sdl.cpp opens it over the menu, recomp-common's button_panel.h)
+    // (online: that panel drawn over the game in place of the match's menu, if it is open: frontend_sdl.cpp's)
+    std::function<bool(uint32_t *pixels, int w, int h)> onlinePanel = [](uint32_t *, int, int) { return false; };
     bool crtPictureAsked = false; // (the menu's CRT picture: frontend_sdl.cpp opens it, recomp-common's crt_picture.h)
     // In a Multi game run (runtime/game.h, MultiGame): held, the game runs kHurry frames a tick, unheard
     static constexpr int kHurry = 4;
@@ -212,7 +214,8 @@ struct Port {
     std::unique_ptr<ArtScan> artScan; // (--art-scan: looked at every few frames, in the frame hook)
     // ... and while it is on: its pictures, made only by the launcher, and the folder
     SideArt sideArt;
-    bool sideArtTried = false;
+    bool sideArtTried = false, sideArtNoCover = false; // (looked for; said that the game has no cover)
+    static const char *SideArtLines(); // (game.cfg's side_art lines; "": the game has no pictures, only its cover)
     std::string SideArtFolder() const; // (side-art/ beside the saves)
     std::string BezelFolder() const;   // (Your own bezel's, bezel.h: bezels/ beside settings.ini; "": no settings)
     void SideArtFrame();               // (a picture's time, with Side art on: loaded, chosen; frontend_sdl.cpp)
@@ -405,6 +408,7 @@ struct Port {
     void MatchBegin(const std::vector<uint8_t> *from = nullptr); // (from: the state it begins with, online; else the game now)
     void MatchFrame(const uint16_t *pressed, bool fighting);     // (a frame of it: its controls, and the round's marks)
     bool MatchRanOut() const;
+    void MatchSetRestarted();
     void MatchEnd(bool keep = true);
     void MatchConfirmed(const ConfirmedFrame &f);
     void MatchBefore(uint16_t *pressed);
@@ -527,6 +531,7 @@ struct Port {
     struct BoardFreePlay {
         bool put = false, test = false;
         int off = -1; // (the board's coin mode when free play was last off: -1, none seen)
+        uint64_t usedAt = 0; // (the machine's frame when the game was last seen to use its settings memory)
     } boardFreePlay;
     void SyncBoardFreePlay(bool start);
     // Esc's question answered yes: the match left, and the game with it unless it was hosted from the menu
@@ -711,7 +716,7 @@ Shape DisplayShape();
 inline constexpr const char *kBesidePage = "Bezels and side art";
 Bezel DisplayBezel(); // (its Bezels: bezel.h)
 // Its Side art's choice (main.cpp): nothing beside the picture, the game's pictures (one each side, or one across
-// both: side_art.h), or the game itself blurred (backdrop.h), which a game with no pictures has too
+// both: side_art.h), or the game itself blurred (backdrop.h)
 enum class SideArtMode { Off, On, Split, Blurred };
 SideArtMode SideArtNow();
 // Something is to be shown beside the picture, so the window opens 16:9 at least

@@ -278,6 +278,10 @@ The launcher lists it under the game as a mod with its own settings and saves, a
 tile as that version. Online and in match replays it is known by its set's name, and plays
 only with itself.
 
+A file that HBMAME's zip has packed into another one is listed with where it is there: `NAME:CRC/gfx.N=FILE=CRC` (the `N`th of
+the eight files woven into a `.gfx`, from 0) or `NAME:CRC/snd=FILE=CRC` (a `.snd`, its bytes swapped in pairs). The set then plays
+from either layout; `games/sfa3/patched/sfa3up.cfg` has both.
+
 ## A CPS-1 game
 
 The CPS-2 grew out of the CPS-1, and the toolkit runs CPS-1 games with QSound (the "CPS-1.5": Cadillacs and Dinosaurs,

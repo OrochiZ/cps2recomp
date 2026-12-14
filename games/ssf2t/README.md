@@ -191,12 +191,34 @@ fighter and a console mode with a title menu (Versus, Training and Options). The
 The patch is not included: its kit makes the sets from your own `ssf2xj.zip`, as its readme says. Show the launcher the
 `ssf2tuc.zip` (USA) or `ssf2xuc.zip` (Japan) it makes in its `hbmame` folder. Each is then in the Version list on this game, with
 everything this port adds. To have the console mode, open the game's own test menu from the in-game menu, set GAME MODE to CONSOLE
-under EX CONFIGURATION, and press Start on EXIT. Version rc15 is the one supported.
+under EX CONFIGURATION, and press Start on EXIT. Version rc16 is the one supported.
+
+![SUPER SELECT, in EX CONFIGURATION: the version chosen after the fighter](../../docs/screenshots/ssf2t/ex-type.png)
 
 - **Hidden characters** is not in EX's menu: Akuma has his own place there, and two buttons at once choose a colour EX adds. The
   kit's readme has the codes for Shin and Ten Akuma and the old versions.
 - **Custom colours**: the colours EX adds are the old version's two sets in the colour editor.
 - **Tournament Battle**, which links several boards, is not supported.
+
+## Ultra Street Fighter II
+
+[Ultra Street Fighter II](https://arcadepatches.com/usf2-backport/) by Steve Gordon (strygo) brings the Nintendo Switch game to the
+arcade board: Evil Ryu, Violent Ken and Akuma on the character screen, a colour select and a stage select, the Switch game's
+sounds and endings, and a console mode with a title menu (Arcade, Versus, Training and Options).
+
+![Ultra's character screen, with Evil Ryu and Violent Ken chosen](../../docs/screenshots/ssf2t/ultra-select.png)
+
+![Evil Ryu against Violent Ken, in widescreen](../../docs/screenshots/ssf2t/ultra-fight.png)
+
+The patch is not included: its kit makes the sets from your own `ssf2xj.zip` and Switch game, as its readme says. Show the launcher
+the `usf2u.zip` (USA) or `usf2j.zip` (Japan) it makes. Each is then in the Version list on this game, with what this port adds. To
+have the console mode, open the game's own test menu from the in-game menu, set GAME MODE to CONSOLE under ULTRA CONFIGURATION, and
+press Start on EXIT. Version rc9 is the one supported.
+
+- **Hidden characters** and **Custom colours** are not in Ultra's menu: the fighters have their own places, and the colours are
+  Ultra's own, chosen on its colour select.
+- The fighting modes' own lists (Team Battle and the rest) have the sixteen fighters, not Evil Ryu, Violent Ken or Akuma.
+- The arranged music the patch streams on a MiSTer is not played; its music is the board's.
 
 ## Grand Master Challenge, in English
 

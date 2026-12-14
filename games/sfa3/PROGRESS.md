@@ -274,6 +274,28 @@ listing.
 - Checked 2026-12-04: `--cpu native` and `--cpu blocks` the same over versus (12,000 frames) and the ladder (42,000);
   `--video check` over versus; online's rollback; every rewrite over its movies (`ROM=<set> sh games/sfa3/check_rewrites.sh`).
 
+## Alpha 3 MAX, Double Upper and Upper (`patched/`)
+
+Four CPS+ sets of strygo's, all Alpha 3's own program (Japan's) with a second ROM (`PlusSet()` in `sfa3.h`):
+
+- `sfa3max` (USA) and `sfz3dup` (Japan), rc2: MAX and Double Upper (`MaxSet()`). One program but for text and some tables: the copy
+  of the hit's routines (`kMaxHitCopy`), the colour table (B676A0) and the tune's place (B9A650) are the same in both.
+- `sfa3up` (USA) and `sfz3up` (Japan), rc5: Upper, which MAX is built on (`UpperSet()`). The first six of MAX's fighters, by the same
+  numbers (17, 20-24: each seen in a fight, with its name plate, 2026-12-14). The hit's routines are where the game has
+  them, so the stock hooks do; the colour table is at C72124 (E2150), the tune's place is F9180 as in MAX. The
+  computer's tables are in the second ROM, so `ComputerThinks` and `AnswerNow` are the game's own code there too.
+- **Two layouts.** The kits' FBNeo files are the chips one by one. HBMAME's zips have the last 32 MB of graphics in one
+  `.gfx` (the eight files' 16-bit words in turn, four files to each half) and the third sample ROM in a `.snd` (its bytes
+  swapped in pairs). The configs of Upper and Double Upper name both (`/gfx.N=`, `/snd=`: `RomFile::packed`, machine/romset.h),
+  and each piece is checked against its own checksum. MAX's names only FBNeo's: the `.gfx`'s checksum is still wanted.
+- **Checked 2026-12-14** from the HBMAME zips, all three new sets: `--cpu native` and `--cpu blocks` the same over versus (12,000
+  frames), the ladder (40,000) and made-up two-player play after the versus movie (20,000, two seeds); `--video check` over
+  versus; online's rollback; `check_rewrites.sh` on `sfa3up` and `sfz3dup`. Training and the endless battle in widescreen were
+  looked at. MAX itself was not run again (its rc2 set is not here).
+- **The panel** (`ThePanel`): on all four, player 1's bar is in colour set 0E, tiles 55040 on (the second half of the graphics),
+  and the new fighters' faces are at 55000 and 1FE00 on; before 2026-12-14 those stayed when a mode hid the panel.
+- Not done: nobody has played them by hand or heard them, and no real online match.
+
 ## Checks
 
 Run on 2026-10-25, macOS (Apple silicon), each alone:

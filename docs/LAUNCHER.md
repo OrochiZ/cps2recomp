@@ -87,7 +87,8 @@ sfa2 --soundtrack ~/music/sfa2-arranged          # a custom soundtrack's folder 
 sfa2 --help                                     # what a game's program takes
 ```
 
-The games' ids are the names of their folders in [`games/`](../games). `--features` may be given more than once, and
+For frontends, arcade cabinets and the list of ids: [CABINET.md](CABINET.md). The games' ids are the names of their
+folders in [`games/`](../games). `--features` may be given more than once, and
 a later one wins.
 
 ## Coming from a game's own download

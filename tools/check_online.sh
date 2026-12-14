@@ -54,8 +54,8 @@
 # The court (in the host's widescreen) must be the same on every machine and no wider than the board places its objects
 # in (a CPS-1's 512 columns). STAGE=N plays on the menu's stage N (2 unless said); SHOTS=N and PRESENTS=N write each
 # machine's picture (--shot-every) and window's frame (--present-every) every N frames into work/<id>/check, to look at.
-# WIDESCREEN=H:J (each 0 or 1; 1:0 unless said) gives the host and the joining side their own Widescreen: the match has it
-# when both do, so 0:1 is a 4:3 host with a joining side that likes widescreen, and 1:0 the reverse. A 4:3
+# WIDESCREEN=H:J (each 0 or 1; 1:1 unless said, 1:0 with BALL) gives the host and the joining side their own Widescreen:
+# the match is widescreen only when both have it (netplay.cpp), so 0:1 and 1:0 are 4:3 matches. A 4:3
 # Ball battle is looked at through a frame of the wider court (Port::Framed), made from the picture without the game's panel,
 # and a fighter the panel's test takes for the panel is missing from it (the Street Fighter II games' fighters, whose colour
 # sets vary): the court's log then says how many pixels that picture has different from the game's, and a fighter is
@@ -157,9 +157,9 @@ done
 # (the features that change play, as tools/check_rollback.sh has them, but for the custom colours: each player's own)
 play=$("build/$GAME/$GAME" --list-features 2>&1 | awk -F'\t' '($2=="Game"||$2=="Cheats"||$2=="Display") && NF==5 &&
     $1 !~ /^(display_|window_size|run_ahead|custom_soundtrack|widescreen_walls|custom_colours)/ {print $1}' | paste -sd, -)
-# (WIDESCREEN=H:J, each 0 or 1: the host's and the joining side's own widescreen; the match has it when both do, and
-# the host's alone in a match of more than two of a game that says so: Game::hostsWidescreen)
-wide=${WIDESCREEN:-1:0}
+# (WIDESCREEN=H:J, each 0 or 1: the host's and the joining side's own widescreen; the match has it when
+# both do, and the host's alone in a match of more than two of a game that says so: Game::hostsWidescreen)
+wide=${WIDESCREEN:-$([ -n "${BALL:-}" ] && echo 1:0 || echo 1:1)}
 case "$wide" in [01]:[01]) ;; *) echo "WIDESCREEN: HOST:JOIN, each 0 or 1"; exit 1 ;; esac
 [ "${wide%%:*}" = 1 ] && play="${play:+$play,}widescreen"
 [ "${wide#*:}" = 1 ] && guest_set="${guest_set:+$guest_set,}widescreen"
@@ -260,6 +260,11 @@ fi
 # on all sides: the replay is given the same)
 cheats=$("build/$GAME/$GAME" --list-features 2>&1 | awk -F'\t' '$2=="Cheats" || int($3 / 2048) % 2 == 1 {print $1}')
 match=$(printf '%s\n' "$play" | tr ',' '\n' | grep -vxF "$cheats" | paste -sd, -)
+# (a match is widescreen only when it is of two players and both have it on, and one of four with no tag team when the
+# host has it: port/netplay.cpp, Game::hostsWidescreen)
+if [ "$wide" != 1:1 ] || [ $(( $(printf '%s+' "${counts[@]}") 0 )) -gt 2 ] && ! [ "$side_by_side${wide%%:*}" = 11 ]; then
+    match=$(printf '%s\n' "$match" | tr ',' '\n' | grep -vx 'widescreen' | paste -sd, -)
+fi
 port=$((7900 + RANDOM % 1000))
 side() { # host | join..., then the program's arguments
     name=$1; shift
@@ -620,8 +625,6 @@ if [ -n "$training" ]; then
     exit $status
 fi
 # And the match is what the game does with those controls: every player's (--record), replayed without the network
-# (in 4:3 as the match was, when a machine has widescreen off)
-grep -q '^online: widescreen off for the match' "$work/online-host.err" && match="$match,-widescreen"
 : > "$work/online-replay.ini"
 "build/$GAME/$GAME" --rom "$ROM" --headless --frames "$lines" --settings "$work/online-replay.ini" --features "$match" \
     --movie "$work/online-host.mov" --hash-log "$work/online-replay.txt" --hash-no-picture --hash-no-sound 2> /dev/null
