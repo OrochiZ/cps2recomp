@@ -182,6 +182,7 @@ Linux, the Steam Deck and Windows can play each other.
 
 - **A PC that only plays**: the launcher can open with the computer, full screen, straight into a game, and restart or
   shut the computer down from the game's menu, so a stick is all it needs (the launcher's Start up card).
+  Each game also starts by itself from a command or a frontend ([more](docs/CABINET.md)).
 - **Widescreen** in the fighting games: 16:9, with more of the stage on each side ([more](docs/PICTURE.md#widescreen)).
 - **Other games' stages**: Vampire Savior Definitive, the other Vampire Savior games, the Alpha games and the Street
   Fighter II games can fight on every other fighting game's stages in the collection, as those games show them, their
