@@ -46,7 +46,11 @@ public:
     void CopyPalette();
     // ... that upload, as the native interface has it (native.h: the board's side of --video check)
     native_video::PaletteUpload DecodePalette() const {
-        return native_video::DecodePalette(m_src.videoRam, m_src.cpsA, m_src.cpsB, m_src.board);
+        native_video::PaletteUpload upload = native_video::DecodePalette(m_src.videoRam, m_src.cpsA, m_src.cpsB, m_src.board);
+        if (paletteTaken) {
+            paletteTaken(upload);
+        }
+        return upload;
     }
     // At the start of vertical blanking the board keeps a copy of the object list for the next picture (and,
     // with a second set of graphics, which of its entries are drawn from that: a byte an entry, or none)
@@ -103,6 +107,14 @@ public:
     // list, with the copy the picture is made from, to change. `list` is 1024 entries of four words;
     // `last` is where the last entry in use starts in it (-4: none), and is to be kept right.
     void (*objectsTaken)(uint16_t *list, int &last) = nullptr;
+    // (the list as it was taken, objectsTaken's change and all)
+    const uint16_t *LatchedObjects() const {
+        return m_objects;
+    }
+    // For a game's own sources that draw with colours the game's buffer has not got (a fourth player's): called with
+    // each upload of the palette as the chip takes it, to change. The colours taken are kept in a save state, so what it
+    // puts there must follow from the game's state alone. NativeVideo has its own, to be set to the same.
+    void (*paletteTaken)(native_video::PaletteUpload &upload) = nullptr;
 
     // A wider picture, for a game's own sources (a widescreen feature). The board draws 384 of the 512
     // columns its raster counts; the scroll screens and the object list reach further, and `side` more

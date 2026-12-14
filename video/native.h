@@ -152,6 +152,8 @@ public:
     void SetGraphics(const uint8_t *graphics, size_t size) {
         m_raster.SetGraphics(graphics, size);
     }
+    // The game's side's uploads changed as the board's are (Video::paletteTaken: set to the same)
+    void (*paletteTaken)(native_video::PaletteUpload &upload) = nullptr;
     // The game wrote a word of video RAM (its maps, its row scroll's table, its palettes' buffers): for the frame drawn
     // at once (below), with the line it came before
     void VideoWritten(uint32_t address);

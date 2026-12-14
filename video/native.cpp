@@ -562,7 +562,13 @@ void NativeVideo::BoardLine(int line, const uint32_t *pixels, const native_video
     }
 }
 
-void NativeVideo::Palette(const native_video::PaletteUpload &upload) {
+void NativeVideo::Palette(const native_video::PaletteUpload &taken) {
+    native_video::PaletteUpload changed;
+    if (paletteTaken) {
+        changed = taken;
+        paletteTaken(changed);
+    }
+    const native_video::PaletteUpload &upload = paletteTaken ? changed : taken;
     m_raster.Upload(upload); // (the game's side's palette: its uploads'; kept always, as the list is)
     if (!Active()) {
         return;
