@@ -72,6 +72,21 @@ namespace {
         }
         return false;
     }
+    // 0164E8: the scene that has them hop back, then run out to the next place (six of them do: 013730, 0138D0...). It
+    // clears the three's steps itself: the fourth's too, or it goes on from the last scene's end and runs at once, past
+    // round 7's pillar while the others hop. And it ends (01659E) with each of them standing.
+    bool HopClearedFour(M68K &) { // 0164E8
+        if (g_four) {
+            SetRam16(kWalk4, 0);
+        }
+        return false;
+    }
+    bool HopEndFour(M68K &c) { // 01659E
+        if (FourthIn()) {
+            CallKeeping(c, 0x0165CA, [&] { c.a[1] = InRegister(kFourth); });
+        }
+        return false;
+    }
     template <uint32_t kWalker> bool WalkFour(M68K &c) { // (after the third's controls are written)
         if (!FourthIn()) {
             return false;
@@ -271,6 +286,8 @@ void RegisterFourScenes() {
     AddHook(HookAt(0x0160FE), "NotInClearedFour", NotInClearedFour<0x04>);
     AddHook(HookAt(0x0163D0), "SceneControlsFour", SceneControlsFour);
     AddHook(HookAt(0x016172), "WalkClearedFour", WalkClearedFour);
+    AddHook(HookAt(0x0164E8), "HopClearedFour", HopClearedFour);
+    AddHook(HookAt(0x01659E), "HopEndFour", HopEndFour);
     AddHook(HookAt(0x013CF4), "WalkFour", WalkFour<0x013D7A>);
     AddHook(HookAt(0x014154), "WalkFour", WalkFour<0x0141CE>);
     AddHook(HookAt(0x014330), "WalkFour", WalkFour<0x0143A2>);

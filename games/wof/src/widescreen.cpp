@@ -88,6 +88,7 @@ namespace {
             uint16_t code, attributes, nowCode, nowAttributes;
         };
         std::vector<Change> changes;
+        std::vector<Change> same; // (those there as the layout has them)
     } g_layout[3];            // (by the screen: 1, 2)
 
     // A word of the program's (its tables: their addresses may have something in the top byte, which the 68000 has no
@@ -204,10 +205,27 @@ namespace {
         if (!LayoutAt(which, x, row, code, attributes)) {
             return false;
         }
-        for (const Layout::Change &change : g_layout[which].changes) {
-            if (change.code == code && change.attributes == attributes) {
-                code = change.nowCode;
-                attributes = change.nowAttributes;
+        const auto is = [&](const Layout::Change &c) { return c.code == code && c.attributes == attributes; };
+        const Layout &layout = g_layout[which];
+        if (const auto at = std::find_if(layout.changes.begin(), layout.changes.end(), is); at != layout.changes.end()) {
+            code = at->nowCode;
+            attributes = at->nowAttributes;
+            return true;
+        }
+        if (std::any_of(layout.same.begin(), layout.same.end(), is)) {
+            return true;
+        }
+        // (one the board's picture has nowhere: an animation goes by eight tiles at a time, whatever their colours and the
+        // way they face, so it is as far on as another of its eight. Round 4's water, at the roof's left end.)
+        // (As far as most of its eight: one or two of them may be something else's.)
+        const auto eight = [&](const Layout::Change &c) { return c.code >> 3 == code >> 3 && c.attributes == c.nowAttributes; };
+        const auto step = [](const Layout::Change &c) { return static_cast<uint16_t>(c.nowCode - c.code); };
+        const auto all = std::count_if(layout.changes.begin(), layout.changes.end(), eight);
+        for (const Layout::Change &change : layout.changes) {
+            if (eight(change) && 2 * std::count_if(layout.changes.begin(), layout.changes.end(), [&](const Layout::Change &c) {
+                                     return eight(c) && step(c) == step(change);
+                                 }) > all) {
+                code = static_cast<uint16_t>(code + step(change));
                 break;
             }
         }
@@ -226,7 +244,7 @@ namespace {
         Layout &layout = g_layout[which];
         const int size = 8 << which;
         uint16_t code = 0, attributes = 0, mapCode = 0, mapAttributes = 0;
-        std::vector<Layout::Change> same;
+        std::vector<Layout::Change> &same = layout.same;
         for (int x = Video::kFirstColumn; x < Video::kFirstColumn + Video::kWidth; x += size) {
             for (int y = 0; y < Video::kHeight; y += size) {
                 const int across = layout.scroll + x, row = RowAt(m, which, y);
@@ -333,6 +351,39 @@ namespace {
                (step == 0x0C && (AsPlayed(m) || (!g_layout[1].table && MapHeld(m))));
     }
 
+    // Round 8's floor giving way (part 11, the camera at 3072 going down from 772): the way down is drawn for the board's
+    // picture alone, and what the layout has beside it is another place's. The sides are the board's picture mirrored at
+    // its edges, on the rows the scene has changed and those under the room. And the left side so at its foot, while the
+    // picture moves over from the room's right end to the cave's left one.
+    bool Falling() {
+        return Ram8(kStage) == 11 && Ram16(kStep) == 0x14 && Ram16(kCameraX) == 3072 && Ram16(kCameraX + 4) <= 772;
+    }
+    bool Landed() {
+        return Ram8(kStage) == 11 && Ram16(kStep) == kStepPlay && static_cast<int16_t>(Ram16(kNearPainter + 0x1A)) == 3072;
+    }
+    bool MirroredTile(int which, int across, int row, uint16_t &code, uint16_t &attributes) {
+        const int size = 8 << which, first = 3072 / size, last = first + Video::kWidth / size, column = across / size;
+        if (!g_machine || (column >= first && column < last)) {
+            return false;
+        }
+        bool changed = ((row * size) & 0x3FF) >= 256; // (the far screen's map is twice as high)
+        // (by the near screen's rows for the far one's too: the dark behind the rocks goes with them)
+        uint16_t mapCode = 0, mapAttributes = 0;
+        for (int y = row * size; y < (row + 1) * size && !changed; y += 16) {
+            for (int x = 3072; x < 3072 + Video::kWidth && !changed; x += 16) {
+                changed = MapAt(*g_machine, 1, (x / 16) & 63, (y / 16) & 63, mapCode, mapAttributes) &&
+                          LayoutAt(1, x, (y / 16) & 63, code, attributes) &&
+                          (code != mapCode || attributes != mapAttributes);
+            }
+        }
+        const int from = column < first ? 2 * first - 1 - column : 2 * last - 1 - column;
+        if (!changed || !MapAt(*g_machine, which, from & 63, row, code, attributes)) {
+            return false;
+        }
+        attributes ^= 0x20; // (the other way round)
+        return true;
+    }
+
     // The picture's tile of a scenery screen in the added columns: the map's where it is the stage's, else the layout's
     bool LayoutTile(int which, int column, int row, int at, uint16_t &code, uint16_t &attributes) {
         if (which < 1 || !g_layout[which].table) {
@@ -342,12 +393,20 @@ namespace {
         const int size = 8 << which, lap = 64 * size;
         const int x = column * size;
         const int across = x + lap * ((g_layout[which].scroll + g_shift + at - x + lap / 2) >> (9 + which));
+        if ((Falling() || (Landed() && across < 3072)) && MirroredTile(which, across, row & 63, code, attributes)) {
+            return true;
+        }
         // (as the map has it where that is what it holds, with all the game has put in it since: round 6's crowd on the
         // march, a street on fire)
-        if (Held(which, across, row)) {
-            return false;
+        if (!Held(which, across, row)) {
+            return LayoutNow(which, across, row, code, attributes);
         }
-        return LayoutNow(which, across, row, code, attributes);
+        // (but for a tile still as it was painted, of those the game has at another frame of their animation now, the same
+        // colours, all over the board's picture: it animates round 4's water to x 1023, 16 short of the picture's edge)
+        uint16_t mapCode = 0, mapAttributes = 0, plain = 0, plainAttributes = 0;
+        return g_machine && MapAt(*g_machine, which, column, row, mapCode, mapAttributes) &&
+               LayoutAt(which, across, row, plain, plainAttributes) && mapCode == plain && mapAttributes == plainAttributes &&
+               LayoutNow(which, across, row, code, attributes) && attributes == plainAttributes && code != plain;
     }
     uint16_t SceneryAt(const Machine &m, int which, int x, int y) {
         const int across = static_cast<int16_t>(m.cpsA[6 + 2 * which]) + x, row = RowAt(m, which, y);
@@ -592,11 +651,14 @@ namespace {
     }
     constexpr int kPlayerLeft = 0x20, kPlayerRight = 0x160; // (a player's place from the camera: 001E72, 001E84)
 
+    // (round 4's raft, the picture moved over to its right: they go to its end there, where its far side is, so that they
+    // are on it as the scene after walks them up to jump)
+    constexpr int kRaftEnd = 972;
     // A player's place across, kept in the wide picture and the part, and never tighter than the board keeps it
     int PlayerAt(int x) {
         const int camera = static_cast<int16_t>(Ram16(kCameraX));
         const int left = std::min(camera, std::max(camera - OpenLeft(), PartLeft()));
-        const int right = std::max(camera, std::min(camera + OpenRight(), PartRight()));
+        const int right = OnRaft() ? kRaftEnd - kPlayerRight : std::max(camera, std::min(camera + OpenRight(), PartRight()));
         return std::clamp(x, left + kPlayerLeft, right + kPlayerRight);
     }
     // 001E62: a player kept in the picture (D1 1 when it was not)
@@ -635,7 +697,8 @@ namespace {
         }
         const int camera = static_cast<int16_t>(Ram16(kCameraX));
         const int left = std::max({camera - 0x30 - OpenLeft(), PartLeft(), camera - 0x78});
-        const int right = std::min({camera + 0x30 + OpenRight(), PartRight(), camera + 0x1F8 - 0x17F}) + 0x17F;
+        const int right = OnRaft() ? kRaftEnd + 0x18
+                                   : std::min({camera + 0x30 + OpenRight(), PartRight(), camera + 0x1F8 - 0x17F}) + 0x17F;
         SetRam16(kNearPainter + 0x1E, static_cast<uint16_t>(left));
         SetRam16(kNearPainter + 0x1C, static_cast<uint16_t>(right));
         return false;
@@ -753,7 +816,7 @@ namespace {
         switch (EntryRoutine(entry)) {
         case 0x00F762: return Word(entry + 6);
         case 0x00F77A: case 0x00F7D2: case 0x00F810: case 0x00F856: case 0x00F890: return Word(entry + 4);
-        case 0x00F8C2: case 0x0013B4: case 0x00140A: case 0x001448: case 0x0013D2: return Word(entry + 2);
+        case 0x00F8C2: case 0x0013B4: case 0x00140A: case 0x001448: case 0x0013D2: case 0x001426: return Word(entry + 2);
         default: return -1;
         }
     }
@@ -769,8 +832,11 @@ namespace {
             return false;
         }
         const int most = static_cast<int16_t>(Ram16(kNearPainter + 0x9A)), least = static_cast<int16_t>(Ram16(kNearPainter + 0x9C));
+        // (those that only stand there, 001426's, are as wide as the enemies, and wait for one another in the list: well
+        // ahead. Round 9's, who look on from across the bridge, came out of nowhere there.)
+        const int ahead = EntryRoutine(cpu.a[6] & 0xFFFFFF) == 0x001426 ? kOut + 0x50 : kOut;
         const bool due = kLeft ? place - at <= 8 && place >= camera - OpenLeft() - kOut && least <= at
-                               : place - at >= Video::kWidth - 8 && place <= camera + Video::kWidth + OpenRight() + kOut && most >= at;
+                               : place - at >= Video::kWidth - 8 && place <= camera + Video::kWidth + OpenRight() + ahead && most >= at;
         if (!due) {
             return false;
         }

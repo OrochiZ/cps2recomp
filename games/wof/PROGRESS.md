@@ -199,15 +199,20 @@ A5 is FF8000.
     own on every line (the row scroll), 3 columns from its one at most: the same tiles. The game animates water and
     fire by changing the map's tiles: what it has changed in the board's columns is changed in the layout's too.
     Checked: the board's own columns' tiles, so taken, are the map's in all 12 parts but for those.
+  - *What stands still at the sides*: the game animates the map where the board may show it, round 4's water to x 1023: a
+    tile of the map still as painted, of those at another frame now, is shown at that frame; and one the board's picture
+    has nowhere goes as far on as most of its eight (an animation goes by eight tiles, whatever their colours).
+  - *Round 8's floor giving way* (the camera at 3072, from 772 down): the way down is drawn for the board's picture
+    alone; the sides are that picture mirrored at its edges.
   - *The part's area* (the camera's least and most across, the record's +1A and +18, changed as the part goes on): the
     picture stays in it, moved over at its ends, so that the enemies come in from outside it as on the board, and not
     out of scenery the board never shows or another place's. Three places are kept in more: round 4's raft, which has
-    only water at its left; the roof after it, by an embankment whose art is cut off; and round 9's bridge, which turns
-    to water 32 past the board's picture as it falls and no further.
-    And short of a barrier the part's list has yet to make (its next entry at A5-138, kind 08, +20 1), held back by a
-    lock of the camera before it: round 9's second is drawn in the scenery past the fight at 1424, and is solid from 1425
-    on. A scene that walks the players out past the part's right end (round 7's hall, 3200 from 3104) ends at the
-    board's picture.
+    only water at its left (the players go to its right end, 972, past the 880 of the board, and the enemies); the
+    roof after it, by an embankment whose art is cut off; and round 9's bridge, which turns to water 32 past the
+    board's picture as it falls and no further. And short of a barrier the part's list has yet to make (its next entry
+    at A5-138, kind 08, +20 1), held back by a lock of the camera before it: round 9's second is drawn in the scenery
+    past the fight at 1424, and is solid from 1425 on. A scene that walks the players out past the part's right end
+    (round 7's hall, 3200 from 3104) ends at the board's picture.
   - *The ground* (002824) is read from the near screen's map: past the board's picture on either side, from the layout
     where the map has not got it. With round 6's wrong blocks two enemies hung at the bounds and never came; in round 7's
     last room the ship's deck was in the map still, and the enemies walked through the wall.
@@ -377,6 +382,12 @@ way.
 - From its next part (2026-12-14): the above, each made to happen again first (the enemies from a state saved there), and
   the fourth, on round 4's way from the raft to the roof, put back down at the raft by each of the others landing:
   0160EE, which the clearing of those not in a scene (0160D0) goes on to, is called by itself there.
+- The fourth in the scenes that have them hop back and run out (0164E8, six of them): its step was not cleared there,
+  so from the second on it ran at once, past round 7's pillar. Round 9's onlookers across the bridge are made well
+  outside the wide picture (001426's, 464 from the camera on the board).
+- The board's own, looked at for the port's: one thrown by a player beside a railing may land beyond it (round 8's, 24
+  fights beside it each way: 11 times in 4:3, 11 in widescreen); round 9's stairs can be stood on for the 240 frames
+  before the scene that takes them up; and the scenes' walks pass in front of what stands there.
 - The shadows that blink after a boss, and half of them gone in the tally, are the board's: each is drawn on every other
   frame by the frames' count (A5-1CCC) and its place in the list, the count going at half speed there, then stopped
   (the same with three; with four the list never had less than 88 places left).
