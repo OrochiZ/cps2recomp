@@ -47,9 +47,9 @@ about a second. No key is in this repository.
 - **Pure** plays exactly as the board does. **Enhanced** (the default) adds free play. Every other feature is a
   switch of its own.
 - **Widescreen**: the rounds are shown and played in 16:9, with more of the scenery on each side: the players and the
-  enemies go to the wide picture's edges. The bonus rounds' tallies and the story's scenes stay 4:3. It is a switch of
-  the game's own (the Features page, Display), off unless you turn it on: the launcher's Widescreen does not set it.
-  With **Invisible walls** beside it, the rounds are still shown in 16:9 but played exactly as on the board.
+  enemies go to the wide picture's edges. The bonus rounds' tallies and the story's scenes stay 4:3. It is the
+  launcher's Widescreen, off unless you turn it on. With **Invisible walls** beside it, the rounds are still shown in
+  16:9 but played exactly as on the board.
 - **Start at stage**: a new game starts at the beginning of any of its nine rounds, the two bonus rounds, the second
   halves of rounds 3 and 5, or the last fight.
 - **Alternative modes**, at the head of the in-game menu:

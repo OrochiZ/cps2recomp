@@ -40,7 +40,7 @@ namespace cps2recomp {
 namespace {
     using namespace wof;
     constexpr int kSide = Video::kWideSide;
-    constexpr const char *kWideFeature = "widescreen_rounds"; // (the switch: RegisterWide)
+    constexpr const char *kWideFeature = "widescreen"; // (the switch: RegisterWide)
     // The two scenery screens' blank tiles (from dumps past round 1's right end, where nothing is drawn)
     constexpr uint16_t kBlank16 = 0x4800, kBlank32 = 0x1C00;
     int g_shift = 0; // worked out from the board before every frame, frames run again among them
@@ -1204,13 +1204,12 @@ void WideFrame(Machine &machine) {
 
 void RegisterWide() {
     Game &g = TheGame();
-    // (its own switch, off unless turned on: not the launcher's Widescreen, which the collection keeps for every game
-    // at once, as wof's is still being made; a name from "widescreen" on, so online play and the replays treat it as
-    // one: port/netplay.cpp, Shared)
+    // (not in the Enhanced preset, as the other games': it changes how the game plays)
     g.features.push_back({kWideFeature, "Display", "Widescreen",
                           "Rounds are shown and played in 16:9, with more of the scenery on each side: the players can go "
-                          "to the wide picture's edges. Its own switch, off unless turned on (it changes how the game "
-                          "plays): the launcher's Widescreen does not set it."});
+                          "to the wide picture's edges, and the enemies past them. Off unless switched on here, in every "
+                          "preset: it changes how the game plays.",
+                          kFeatureFirstPage});
     g.features.push_back({kWallsFeature, "Display", "Invisible walls",
                           "With widescreen: rounds are still shown in 16:9, but played exactly as on the board. The players "
                           "are stopped where the board's picture ends, by walls that are not seen. Nothing without "

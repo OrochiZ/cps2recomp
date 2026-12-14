@@ -280,7 +280,7 @@ When anyone is watching, **N SPECTATORS** shows at the top right for the players
   (difficulty, timer, rounds, the Marvel games' game speed and turbo...) and the host's features that change play (free
   play, the slowdown, hidden characters, the stage chosen on the menu's Stage page...), for the match
   only (widescreen only when every player has it on: otherwise the match is 4:3, and the chat says so at the start; a
-  match of more than two machines is 4:3): the other player's own are left as they are. The host chooses them before hosting (the launcher's pages, or the in-game menu before choosing Host); during
+  match for more than two people is 4:3, but Warriors of Fate's, which is as the host has it): the other player's own are left as they are. The host chooses them before hosting (the launcher's pages, or the in-game menu before choosing Host); during
   the match the in-game menu shows them as the match has them and doesn't change them.
 - **Four players** (the tag-team games: X-Men vs. Street Fighter, Marvel Super Heroes vs. Street Fighter, Marvel vs.
   Capcom): with **Tag team** at **2 vs 2** on the host (Alternative modes), a match is four people, on two, three or
@@ -295,7 +295,7 @@ When anyone is watching, **N SPECTATORS** shows at the top right for the players
   names (each of a side's people along the top, on its side).
 - **Four players in Warriors of Fate**: the same, with **Players** at one of its two choices of four on the host's Board
   page in place of Tag team. All four play together, and two at a machine are side by side: the host's players 1 and 2,
-  the next machine's 3 and 4. Its own Widescreen is the host's for all. With any other choice a match is for two.
+  the next machine's 3 and 4. Widescreen is the host's for all in it. With any other choice a match is for two.
 - **Rollback**: each machine runs the game with every player's controls, its own players' held back by its own delay
   (0 frames unless chosen; `--net-delay N`, 0 to 8), and the others' guessed until they come. When a guess
   was wrong, the game goes back to that frame and runs on again with the real ones, unseen and unheard, in the time of

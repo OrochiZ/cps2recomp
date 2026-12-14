@@ -9,8 +9,7 @@
   too, four people on two to four machines. The port adds free play (the board's own coin mode), straight to the title,
   a round to start at, the Board page (players and chutes, difficulty, lives, extend, continue, demo sound), cheats, the
   kept ranking, attract mode show selection, score attack, the stage viewer, the model viewer, widescreen (the rounds
-  shown and played in 16:9, or with Invisible walls only shown; its own switch under Display, off unless turned on),
-  side art and a named custom soundtrack.
+  shown and played in 16:9, or with Invisible walls only shown), side art and a named custom soundtrack.
 - **Puzzle Fighter: Up drops the pair is off by default**, no longer on in Enhanced, and it never works in online play,
   where both players play the board's game.
 - **Four players in Alien vs. Predator** (a three-player game): the Board page's Players has "Four, one chute" and

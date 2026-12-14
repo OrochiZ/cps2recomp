@@ -178,6 +178,9 @@ struct Game {
     // How many players an online match is for, as the host's features have it now (fight/tag.h sets it to three or four
     // for split-team versus). Not given: two.
     int (*matchPlayers)() = nullptr;
+    // A match of more than two is played in the host's widescreen, whoever comes (a co-operative game's); not given, in
+    // 4:3, as it is welcomed before every machine has said whether it has widescreen on.
+    bool hostsWidescreen = false;
     int onlineBottomInset = 0; // board pixels occupied by native gauges under online notices
     // Owner of the indicated team and fighter (0-based). A local pair can sit together on a split team.
     int (*matchOwner)(int side, int pick) = nullptr;

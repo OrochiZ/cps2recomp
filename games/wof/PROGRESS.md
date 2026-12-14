@@ -135,7 +135,7 @@ A5 is FF8000.
     +30 left 0 (the move's data made the players' code go wrong), and the player kept standing on the ground (+28
     02000000, +0C 0): a jump's frames had the player's routine take it up, land, and a frame put on the landing's state
     crashed the game.
-- **Widescreen** (widescreen.cpp, `widescreen_rounds`): 64 columns more on each side while a round is shown: played (step
+- **Widescreen** (widescreen.cpp, `widescreen`): 64 columns more on each side while a round is shown: played (step
   8), in a stage's scene (14), and as it begins (4) and ends (0C: the last blows, the tally) while the maps have the
   stage, or while what was painted in them is one stretch of it (round 3's first scene, after the contest, fades in with
   the camera's record cleared); not the stories' pictures and scenes between rounds, nor the bonus rounds' tallies. By
@@ -320,9 +320,11 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
 Online, a match is for four people when the host's Players is at one of the two choices of four (board.cpp gives
 Game::matchPlayers, which only the tag teams gave before, and Game::matchOwner: two at a machine are players 1 and 2, or
 3 and 4), and for two with any other. Checked with `tools/check_online.sh` (3,600 frames, 50 ms late and one packet in
-twenty lost, HOST_FEATURES=board_player_mode=5,widescreen_rounds): PEOPLE 2,2, then 2,1,1, then 1,2,1, then 1,1,1,1, and
+twenty lost, HOST_FEATURES=board_player_mode=5,widescreen): PEOPLE 2,2, then 2,1,1, then 1,2,1, then 1,1,1,1, and
 2,2 from the eating contest, every machine and the record's replay the same; and 2,2 from round 4 for 5,400 frames,
-its pictures looked at.
+its pictures looked at. Widescreen in a match of four is the host's for all (Game::hostsWidescreen), where the other
+games' matches of more than two are 4:3; in a match of two it is as everywhere, only when both have it on (WIDESCREEN=1:0,
+0:1 and 1:1, and 1:0 and 0:1 with four: the machines and the replay the same).
 
 Checked: `tools/check.sh` (translated code against the interpreter, and two runs alike) with four in both choices and
 with three: 8,000 frames from round 1; 5,000 through the eating contest; 9,600 to round 4's tally; 4,000 of the
@@ -370,8 +372,8 @@ way.
   each looked at, and none with a run of 40 black pixels down any of its added columns; round 1 to its right end; the
   stage's layout taken as the painter takes it the same as the map in the board's own columns (266 tiles); work RAM
   the same with it on and off after 20,000 frames; `--video check` over 6,000 frames of round 6 with it on;
-  `tools/check.sh` (20,000 frames from round 6), `check_rollback.sh` (FEATURES=widescreen_rounds, 12,000 frames) and
-  `check_online.sh` (HOST_FEATURES and JOIN_FEATURES widescreen_rounds, 5,998 frames, its replay too), all the same.
+  `tools/check.sh` (20,000 frames from round 6), `check_rollback.sh` (FEATURES=widescreen, 12,000 frames) and
+  `check_online.sh` (HOST_FEATURES and JOIN_FEATURES widescreen, 5,998 frames, its replay too), all the same.
 - Widescreen with the sides open (2026-12-13): four made-up players from each of the 12 parts that are rounds, 24,000
   frames each: no freeze, the picture never moved over at once but at a cut and round 2's far screen (eased
   since: above), pictures of each looked at. With Invisible walls, and with widescreen off, the game's state as
@@ -407,4 +409,3 @@ way.
 ## Next
 
 - Play it through from round 1 to the ending in one go, with three players and with four.
-- Widescreen: whether it takes the collection's own switch (`widescreen`), as the other games' do.
