@@ -137,10 +137,11 @@ A5 is FF8000.
     crashed the game.
 - **Widescreen** (widescreen.cpp, `widescreen_rounds`): 64 columns more on each side while a round is shown: played (step
   8), in a stage's scene (14), and as it begins (4) and ends (0C: the last blows, the tally) while the maps have the
-  stage; not the stories' pictures and scenes between rounds, nor the bonus rounds' tallies. By steps 8 and 14 alone,
-  the stage's first frames and its tally were 4:3. Once a round is over the maps also count as the stage's while the
-  near screen has three in four of the tiles it had in play: round 3's street burns on the far screen, a frame of the
-  fire at a time, and with the boss killed while it did the rest was 4:3.
+  stage, or while what was painted in them is one stretch of it (round 3's first scene, after the contest, fades in with
+  the camera's record cleared); not the stories' pictures and scenes between rounds, nor the bonus rounds' tallies. By
+  steps 8 and 14 alone, the stage's first frames and its tally were 4:3. Once a round is over the maps also count as
+  the stage's while the near screen has three in four of the tiles it had in play: round 3's street burns on the far
+  screen, a frame of the fire at a time, and with the boss killed while it did the rest was 4:3.
   - *Play*: the sides are open, but with Invisible walls (`widescreen_walls`), which leaves the game's state as the
     board's. A player is kept 20 to 160 from the camera (001E62; 016414 in a scene): those bounds 64 further out, or,
     the picture moved over at a stage's end, as far as it goes. The enemies' bounds are worked out each frame (0184EA:
@@ -182,17 +183,27 @@ A5 is FF8000.
   - *The scroll screens*: a screen's record's painter (018CB2 the 16-pixel one's, 0194D6 the 32-pixel one's, its record
     at A5-478) paints a column 200 ahead of the camera going right and only 20 behind going left, so a round played
     from right to left (round 6) has columns in its left side that the map kept from long before; and after a camera
-    held at a fight is let go, some on the right. An added column is the map's when three in four of its tiles are the
-    layout's, and the layout's when not, taken as the painters take it: the record's +80, a table of blocks 256 pixels
+    held at a fight is let go, some on the right. Each cell the painters paint (018E40, 019626: D3 the stage's x of the
+    column, or of a row's first cell) is written down with the stage's column it holds, in the save state; an added tile
+    is the map's when its cell holds the column wanted, and the layout's when not. (Told by comparing the two at first,
+    three tiles in four alike, it was wrong where the game had put much in the map, round 6's crowd and round 7's white
+    boards, or where two places have the same floor: round 3's street had the doors 1024 further on at its left.) The
+    layout's is taken as the painters take it: the record's +80, a table of blocks 256 pixels
     square (a word for each, by x bits 8-12 and ~y bits 8-9); +A4, the blocks, 8 by 8 cells of 32 pixels (the 32-pixel
     screen's, 4 by 4 of 64; a word for each); +84, the tiles' set, four tiles a cell (added as a signed word), or (the
     16-pixel screen's, with +6C) the set by the block's number (018DAC); and A5-1C6D bit 5, the game's own change of
-    every tile (018E4A). The game animates water and fire by changing the map's tiles: what it has changed in the
+    every tile (018E4A). Round 6 changes its tiles' set on the way, the camera near 2340, for the stage left of 2304. The
+    game animates water and fire by changing the map's tiles: what it has changed in the
     board's columns is changed in the layout's too. Checked: the board's own columns' tiles, so taken, are the map's in
     all 12 parts but for those.
   - *The part's area* (the camera's least and most across, the record's +1A and +18, changed as the part goes on): the
     picture stays in it, moved over at its ends, so that the enemies come in from outside it as on the board, and not
-    out of scenery the board never shows or another place's.
+    out of scenery the board never shows or another place's. Three places are kept in more: round 4's raft, which has
+    only water at its left; the roof after it, by an embankment whose art is cut off; and round 9's bridge, which turns
+    to water 32 past the board's picture as it falls and no further.
+  - *Arrivals*: in some rounds' first scene the game keeps the players 55 past the board's edge (0163D6) while the camera
+    comes to them: the picture ends where the board's does on that side till the round is played (round 7's stood on the
+    water).
   - *Moving over* goes 4 columns a frame, at once only at a cut (the camera jumped, or the picture was not wide): in
     round 2, where the game puts another far screen in as the camera passes 2303, the picture jumped 49 columns. The
     shift is kept in the save state, as the play's bounds go by it.
@@ -346,6 +357,11 @@ way.
   14 parts again (15,000 frames each), three players' runs and Invisible walls' as before it, `tools/check.sh` (7,000
   frames from the eating contest and rounds 4 and 6), `check_rollback.sh` (8,000 from rounds 1, 3 and 4 and the eating
   contest, four players) and `check_online.sh` (3,000, both machines in widescreen, its replay too): all the same.
+- From a play-through with four (2026-12-13): the fourth walked off by itself as the players' fight began: the three's
+  controls are cleared there (012BD0) and the fourth's were not, which went on as they last were (put there by hand in a
+  saved moment: it walks off on the build before, and stands now). The contest was wide for its last half second, the
+  scene after it 4:3 for its first. Every round's scenery drawn whole from its layouts, with the camera's ends, and
+  pictures along each round (four players, 24,000 to 34,000 frames) looked at: nothing of another place at the sides.
 - The shadows that blink after a boss, and half of them gone in the tally, are the board's: each is drawn on every other
   frame by the frames' count (A5-1CCC) and its place in the list, the count going at half speed there, then stopped
   (the same with three; with four the list never had less than 88 places left).

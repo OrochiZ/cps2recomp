@@ -13,8 +13,9 @@
 //   are kept on the side, with the place in the list they would have had, and put in the list the picture is made
 //   from (Video's objectsTaken) when the board takes it.
 // - Scenery: the camera's routine (0186AC) paints the scroll screens' maps 200 columns ahead of the camera on the right
-//   and 20 behind it on the left, and the maps keep what was painted as the camera went by. Where it has been, the added
-//   columns are the map's, with what the game changes in it as it plays (its water and fire). Where it has not (round 6
+//   and 20 behind it on the left, and the maps keep what was painted as the camera went by. What of the stage each of
+//   their cells holds is kept as it is painted (018E40, 019626), and where it is what the picture wants the added columns
+//   are the map's, with all the game has put in it since (water and fire, a crowd on the march). Where not (round 6
 //   is played from right to left), they are the stage's layout's, as the painters take it (018CB2, 0194D6), changed as
 //   the board's columns are.
 // - The part's area: the picture stays where the board's camera may go, moved over at its ends, and moves over a few
@@ -87,7 +88,6 @@ namespace {
             uint16_t code, attributes, nowCode, nowAttributes;
         };
         std::vector<Change> changes;
-        uint64_t painted = 0; // the map's columns that hold the stage's here (a bit each)
     } g_layout[3];            // (by the screen: 1, 2)
 
     // A word of the program's (its tables: their addresses may have something in the top byte, which the 68000 has no
@@ -104,6 +104,26 @@ namespace {
     // A scenery screen's tile at a column across the stage (x) and a row of its map, from the layout: the 16-pixel
     // screen's as 018D48, 018D64 and 018E40 paint it, blocks of 8 by 8 cells of 32 pixels; the 32-pixel screen's as
     // 019570, 01958A and 019626 do, blocks of 4 by 4 cells of 64. A cell is four tiles, two down, then the next two.
+    // What of the stage each cell of the maps holds (by the screen: 1, 2; a cell 2 by 2 tiles, 32 by 32 of them), as the
+    // painters have painted it: its column across the stage, in cells; kNotPainted before any
+    constexpr int kCells = 32;
+    constexpr int16_t kNotPainted = INT16_MIN;
+    std::vector<int16_t> g_holds[3] = {{}, std::vector<int16_t>(kCells * kCells, kNotPainted), std::vector<int16_t>(kCells * kCells, kNotPainted)};
+    // A cell painted (A2 its place in the map): D3 is the stage's x of the column, or of a row's first cell, the others
+    // of the row on its right
+    template <int kWhich> bool CellPainted(M68K &cpu) { // 018E40, 019626
+        constexpr int kDown = kWhich == 1 ? 4 : 3; // (tiles down in one of the map's groups, as a power of two)
+        constexpr uint32_t kMap = kWhich == 1 ? 0x90C000 : 0x910000;
+        const uint32_t tile = ((cpu.a[2] & 0xFFFFFF) - kMap) / 4;
+        if (tile < 64 * 64) {
+            const int column = static_cast<int>((tile >> kDown) & 63) / 2;
+            const int row = static_cast<int>((tile & ((1u << kDown) - 1)) | (tile >> (kDown + 6)) << kDown) / 2;
+            const int first = static_cast<int16_t>(cpu.d[3]) >> (4 + kWhich);
+            g_holds[kWhich][static_cast<size_t>(row * kCells + column)] = static_cast<int16_t>(first + ((column - first) & (kCells - 1)));
+        }
+        return false;
+    }
+
     bool LayoutAt(int which, int x, int row, uint16_t &code, uint16_t &attributes) {
         const Layout &layout = g_layout[which];
         if (!layout.table || x < 0 || x >= 0x2000) {
@@ -112,7 +132,11 @@ namespace {
         const int up = row << (3 + which); // (~y: the map's rows go down as the stage's y goes up)
         const uint16_t block = Word(layout.table + ((x & 0x1F00) >> 5) + ((up & 0x300) >> 7));
         uint32_t set = layout.set;
-        if (layout.setByBlock) {
+        if (Ram8(kStage) == 8) {
+            // (round 6 changes its tiles' set on the way, the camera near 2340, for the stage left of 2304: what is past
+            // the picture on either side is the other's)
+            set = which == 1 ? (x < 0x900 ? 0x0D39AA : 0x0C31CA) : (x < 0x900 ? 0x0DD4BA : 0x0DC27A);
+        } else if (layout.setByBlock) {
             set = block < 0x40 ? 0x0BCEEA : block < 0x80 ? 0x0C31CA : block < 0xC0 ? 0x0CAB1A : 0x0CE5DA;
         }
         const uint32_t cellAt = which == 1 ? block * 0x80 + ((x & 0xE0) >> 1) + ((up & 0xE0) >> 4)
@@ -160,12 +184,11 @@ namespace {
         return (static_cast<uint16_t>(Video::kFirstLine + y + m.cpsA[7 + 2 * which]) >> (3 + which)) & 63;
     }
 
-    // Which of the map's columns are the stage's. The painters keep the map from 20 left of the camera to 200 right of
-    // it as it goes, so the sides are the stage's where the camera has been, and not where it is going for the first
-    // time (round 6, played from right to left) or has just been put (a fight's end, a new place). So the added columns
-    // are looked at: one that has not at least three in four of its tiles as the layout has them is not the stage's.
-    // First the tiles the game changes as it plays, from the board's columns: the layout's that are other ones in the
-    // map, and never themselves.
+    // The painters keep the map from 20 left of the camera to 200 right of it as it goes, so the sides are the stage's
+    // where the camera has been, and not where it is going for the first time (round 6, played from right to left) or has
+    // just been put (a fight's end, a new place): g_holds has which. The rest is the layout's, with the tiles the game
+    // changes as it plays, taken here from the board's columns: the layout's that are other ones in the map, and never
+    // themselves.
     void LookAtMap(const Machine &m, int which) {
         Layout &layout = g_layout[which];
         const int size = 8 << which;
@@ -191,22 +214,6 @@ namespace {
                 return s.code == c.code && s.attributes == c.attributes;
             });
         });
-        layout.painted = ~uint64_t{0};
-        // (up to 2 kSide on a side, the picture moved over)
-        for (int n = 0; n < 4 * kSide; n += size) {
-            const int x = n < 2 * kSide ? Video::kFirstColumn - 2 * kSide + n : Video::kFirstColumn + Video::kWidth - 2 * kSide + n;
-            const int across = layout.scroll + x, column = (across >> (3 + which)) & 63;
-            int rows = 0, right = 0;
-            for (int y = 0; y < Video::kHeight; y += size, rows++) {
-                const int row = RowAt(m, which, y);
-                // (the tile alone: some stages change its colours in place)
-                right += LayoutNow(which, across, row, code, attributes) &&
-                         MapAt(m, which, column, row, mapCode, mapAttributes) && code == mapCode;
-            }
-            if (across < 0 || 4 * right < 3 * rows) {
-                layout.painted &= ~(uint64_t{1} << column);
-            }
-        }
     }
 
     // Whether a scenery screen's map has the stage in the board's columns: three in four of the tiles the layout has
@@ -258,30 +265,54 @@ namespace {
         }
         return 4 * drawn >= now.size() && 4 * same >= 3 * drawn;
     }
+    // Whether the near screen's map holds one stretch of the stage in the board's columns, by what was painted in it: a
+    // scene fading in before the game has the camera's record again (its tables cleared: round 3's, after the contest)
+    bool MapHeld(const Machine &m) {
+        const int scroll = static_cast<int16_t>(m.cpsA[8]);
+        for (int x = Video::kFirstColumn; x < Video::kFirstColumn + Video::kWidth; x += 32) {
+            for (int y = 16; y < Video::kHeight; y += 32) {
+                const int cell = (scroll + x) >> 5;
+                if (g_holds[1][static_cast<size_t>(RowAt(m, 1, y) / 2 * kCells + (cell & (kCells - 1)))] != cell) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+    // A picture put in the near screen's map over the stage (013DEE): it holds none of it now
+    bool PicturePut(M68K &) {
+        std::fill(g_holds[1].begin(), g_holds[1].end(), kNotPainted);
+        return false;
+    }
     bool RoundShown(const Machine &m) {
         const uint16_t step = Ram16(kStep);
+        const uint8_t part = Ram8(kStage);
+        if (part == 2 || part == 9) {
+            return false; // (the bonus rounds, one screen each: as they end too, step 0C)
+        }
         if ((Ram16(kVars - 0x1C68) & 0xFF00) == 0x1800) {
             return false;
         }
         return step == kStepPlay || step == 0x14 || ((step == 4 || step == 0x0C) && (HasStage(m, 1) || HasStage(m, 2))) ||
-               (step == 0x0C && AsPlayed(m));
+               (step == 0x0C && (AsPlayed(m) || (!g_layout[1].table && MapHeld(m))));
     }
 
     // The picture's tile of a scenery screen in the added columns: the map's where it is the stage's, else the layout's
     bool LayoutTile(int which, int column, int row, int at, uint16_t &code, uint16_t &attributes) {
-        if (which < 1 || !g_layout[which].table || ((g_layout[which].painted >> column) & 1)) {
+        if (which < 1 || !g_layout[which].table) {
             return false;
         }
         // (the column across the stage: the map's column on the lap nearest where the picture puts it)
         const int size = 8 << which, lap = 64 * size;
         const int x = column * size;
-        const int nearest = (g_layout[which].scroll + g_shift + at - x + lap / 2) >> (9 + which);
-        return LayoutNow(which, x + lap * nearest, row, code, attributes);
+        const int across = x + lap * ((g_layout[which].scroll + g_shift + at - x + lap / 2) >> (9 + which));
+        // (as the map has it where that is what it holds, with all the game has put in it since: round 6's crowd on the
+        // march, a street on fire)
+        if (g_holds[which][static_cast<size_t>((row & 63) / 2 * kCells + column / 2)] == across >> (4 + which)) {
+            return false;
+        }
+        return LayoutNow(which, across, row, code, attributes);
     }
-
-    // The scenery's tile under a column of the raster and a line of the picture: the layout's where there is one, as the
-    // stage was made (the map has not all of it yet where the camera is going, and an animated tile's frame may be the
-    // blank one), else the map's
     uint16_t SceneryAt(const Machine &m, int which, int x, int y) {
         const int across = static_cast<int16_t>(m.cpsA[6 + 2 * which]) + x, row = RowAt(m, which, y);
         uint16_t code = which == 1 ? kBlank16 : kBlank32, attributes = 0;
@@ -355,6 +386,33 @@ namespace {
     int PartRight() {
         return static_cast<int16_t>(Ram16(kNearPainter + 0x18));
     }
+    // The area the picture stays in: the part's ends, but for round 4's start (part 5), on a raft that drifts with the
+    // camera: nothing at its left but the water past its end, where nobody could stand on the board; and on the roof
+    // after it, the embankment it went by, whose art is cut off.
+    // And while a round's first scene brings the camera to the players: the game keeps them just past the board's left or
+    // right edge till then (0163D6: D1 their place from the camera), and the picture ends where the board's does on
+    // that side, until the round is played.
+    int g_arriving = 0; // (kSide: from the left; -kSide: from the right)
+    bool Parked(M68K &cpu) { // 0163D6
+        const int from = static_cast<int16_t>(cpu.d[1]);
+        g_arriving = from < 0 ? kSide : from >= Video::kWidth ? -kSide : 0;
+        if (g_shown && g_arriving) {
+            g_shift = g_arriving; // (at once: they are there from the next frame)
+        }
+        return false;
+    }
+    bool OnRaft() {
+        return Ram8(kStage) == 5 && PartRight() == 528;
+    }
+    int AreaLeft() {
+        return Ram8(kStage) == 5 && PartLeft() == 528 ? 560 : PartLeft();
+    }
+    // How far past the board's picture its right side may go (round 9's bridge, part 12: as it falls the game puts the
+    // water under it as the camera goes, to 32 past the board's picture, and the rest of the bridge is there still)
+    int MostRight() {
+        return Ram8(kStage) == 12 && PartLeft() == 2976 ? 32 : kSide;
+    }
+
     // Columns to move the picture's contents left, showing more of the stage's right (right if less than 0): the scroll
     // screens' wide.scroll and the objects' wide.object say it so
     int Shift(const Machine &m) {
@@ -362,7 +420,14 @@ namespace {
         // across: PartLeft, PartRight): past it is scenery the board never shows, which the enemies come out of (round 1's
         // tree and rock), or another place's. One less wide than the picture is in its middle.
         const int camera = static_cast<int16_t>(Ram16(kCameraX));
-        const int before = PartLeft() <= camera ? camera - PartLeft() : camera, after = PartRight() >= camera ? PartRight() - camera : kSide;
+        if (OnRaft()) {
+            return kSide;
+        }
+        if (g_arriving) {
+            return g_arriving;
+        }
+        const int before = PartLeft() <= camera ? std::max(camera - AreaLeft(), 0) : camera;
+        const int after = std::min(PartRight() >= camera && g_layout[1].table ? PartRight() - camera : kSide, MostRight());
         const int left = std::max(HoleSide(m, false), std::clamp(kSide - before, 0, kSide));
         const int right = std::max(HoleSide(m, true), std::clamp(kSide - after, 0, kSide));
         return left - right;
@@ -796,7 +861,7 @@ void WideState(Archive &ar) {
         ar.Vec(pieces);
     }
     // (the shift as it is, going to the one wanted, and the dialogue's pieces)
-    std::vector<int32_t> kept = {g_shift, g_lastCamera, g_lastShown, g_pinned[0].from, g_pinned[0].to, g_pinned[1].from, g_pinned[1].to};
+    std::vector<int32_t> kept = {g_shift, g_lastCamera, g_lastShown, g_pinned[0].from, g_pinned[0].to, g_pinned[1].from, g_pinned[1].to, g_arriving};
     if (ar.Saving() || !ar.AtEnd()) {
         ar.Vec(kept);
     }
@@ -805,10 +870,19 @@ void WideState(Archive &ar) {
     } else {
         g_playedNear.clear();
     }
-    if (!ar.Saving() && kept.size() == 7) {
+    for (int which = 1; which < 3; which++) {
+        if (ar.Saving() || !ar.AtEnd()) {
+            ar.Vec(g_holds[which]);
+        }
+        if (!ar.Saving()) {
+            g_holds[which].resize(kCells * kCells, kNotPainted);
+        }
+    }
+    if (!ar.Saving() && kept.size() == 8) {
         g_shift = kept[0];
         g_lastCamera = kept[1];
         g_lastShown = kept[2] != 0;
+        g_arriving = kept[7];
         for (int list = 0; list < 2; list++) {
             g_pinned[list] = {static_cast<uint16_t>(kept[static_cast<size_t>(3 + 2 * list)]), static_cast<uint16_t>(kept[static_cast<size_t>(4 + 2 * list)])};
         }
@@ -841,6 +915,9 @@ void WideFrame(Machine &machine) {
         layout.scroll = static_cast<int16_t>(machine.cpsA[6 + 2 * which]);
     }
     g_shown = on && RoundShown(machine);
+    if (Ram16(kStep) == kStepPlay) {
+        g_arriving = 0;
+    }
     if (!g_shown) {
         g_playedNear.clear();
     } else if (Ram16(kStep) == kStepPlay) {
@@ -896,6 +973,10 @@ void RegisterWide() {
         AddHook(at, "WidePastEdge", PastEdge);
     }
     AddHook(HookAt(0x018868), "WideHeldBack", HeldBack);
+    AddHook(HookAt(0x0163D6), "WideParked", Parked);
+    AddHook(HookAt(0x013DEE), "WidePicturePut", PicturePut);
+    AddHook(HookAt(0x018E40), "WideCellPainted", CellPainted<1>);
+    AddHook(HookAt(0x019626), "WideCellPainted", CellPainted<2>);
     AddHook(HookAt(0x00F660), "WideEntryEarly", EntryEarly<false>);
     AddHook(HookAt(0x00F66A), "WideEntryEarly", EntryEarly<true>);
     for (const uint32_t at : {HookAt(0x00F68E), HookAt(0x00F7A8), HookAt(0x00F87A), HookAt(0x0576C2)}) {

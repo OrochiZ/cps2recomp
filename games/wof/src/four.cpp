@@ -238,6 +238,8 @@ namespace {
         SetRam8(kCtl4, now);
         return false;
     }
+    // (012BDC, 016942: the training dummies' round and a round's tally begin; without it the fourth went on as the scene
+    // before had it walk, off to the left after round 6's)
     bool PlayControlsClearFour(M68K &) { // 00B264, 00B45A, 00B5E8 (after the three's cleared; 00B7A0's: four_rounds.cpp)
         if (g_four) {
             SetRam16(kCtl4, 0);
@@ -416,6 +418,8 @@ void RegisterFour() {
     AddHook(HookAt(0x010428), "PlayControlsFour", PlayControlsFour);
     AddHook(HookAt(0x00B264), "PlayControlsClearFour", PlayControlsClearFour);
     AddHook(HookAt(0x00B45A), "PlayControlsClearFour", PlayControlsClearFour);
+    AddHook(HookAt(0x012BDC), "PlayControlsClearFour", PlayControlsClearFour);
+    AddHook(HookAt(0x016942), "PlayControlsClearFour", PlayControlsClearFour);
     AddHook(HookAt(0x00B5E8), "PlayControlsClearFour", PlayControlsClearFour);
     AddHook(HookAt(0x019BA6), "RunFour", RunFour<false>);
     AddHook(HookAt(0x019B7C), "RunFour", RunFour<true>);
