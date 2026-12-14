@@ -202,6 +202,10 @@ public:
     // native video's): the game's writes and the sprite engine's timing keep the board's bank. Not asked on another
     // game's board run beside the game's (runtime/guest.h).
     static int (*objectBankShown)(Machine &machine);
+    // A CPS-1's, asked after it: the list itself (kCps1List bytes), kept by a game's sources, to take in place of what is at
+    // that base now, or null: for a list the game is writing over at the vertical blank
+    static const uint8_t *(*objectListShown)(Machine &machine);
+    static constexpr size_t kCps1List = 0x800;
     Eeprom eeprom;
 
     // Memory, as bytes in the 68000's order

@@ -5883,7 +5883,8 @@ void Port::RunFrame() {
         // (an online match's record, begun at the title: the board's reset taken there first, as the match was)
         OnlineSkipIntro();
     }
-    if (!opt.moviePlay.empty()) {
+    // (with a movie and made-up play both, the movie plays up to the made-up play's first frame: a check's way into a fight)
+    if (!opt.moviePlay.empty() && !(opt.autoPlay && frame >= opt.autoFrom)) {
         // (the change at this frame or the last before it: the same as each change in turn, and right after the
         // frame count goes back, rewind's or the practice point's)
         auto it = playMovie.changes.upper_bound(frame);
@@ -6500,7 +6501,7 @@ void Usage() {
             "                         j/J HEX then hold player 1's / 2's controls to work its viewer; PmX/Y,\n"
             "                         PdX/Y, PuX/Y and PwN the mouse: moved, pressed, let go, the wheel\n"
             "  --record FILE          record an input movie\n"
-            "  --auto SEED[:FROM[:N]] made-up input (from frame FROM; for N players, 2 unless said)\n"
+            "  --auto SEED[:FROM[:N]] made-up input (from frame FROM, a --movie up to it; for N players, 2 unless said)\n"
             "  --rollback-test SEED   each frame run as online play's rollback would: the other players' controls late\n"
             "                         and guessed, and the frames guessed wrong run again (--hash-log must not change)\n"
             "  --early-test           what is pressed together first run with a part of it, then again with all, as Early\n"
