@@ -10,6 +10,9 @@
   each, which is taken apart as it is read.
 - **Alpha 3 MAX: the panel hides whole** in the endless battle and the other modes that hide it: player 1's bar and the new
   fighters' faces stayed.
+- **Captain Commando: Choose any character** (Game tab, off as the board is): a player select before the first stage, for
+  all four players. The board gives each player the character of their place when it is set for four; its select is only
+  for cabinets of two or three. Coming in later or continuing, you choose in your panel at the top.
 - **Night Warriors EX**, strygo's new version of Night Warriors from
   [arcadepatches.com](https://arcadepatches.com/nwarr-ex/) (`nwarrex`, and `nwarrexj` in Japanese, rc1): a console mode (Arcade,
   Versus, Training and Options) and the first Darkstalkers' music, colours and scenery, as a version of *Vampire Hunter*, with
