@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Street Fighter Alpha 3 Upper and Street Fighter Zero 3 Double Upper**, strygo's backports to the arcade board from
+  [arcadepatches.com](https://arcadepatches.com/sfa3-upper-cps2/): Upper for the USA and Japan (`sfa3up` and `sfz3up`, rc5),
+  with Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu and Shin Akuma, and Double Upper, Alpha 3 MAX as Japan has it (`sfz3dup`,
+  rc2). They are versions of *Street Fighter Alpha 3*, with this port's online play, training, widescreen and fighting modes.
+- **The HBMAME zips of those three play too**, as well as the kits' FBNeo ones: their graphics and samples come as one file
+  each, which is taken apart as it is read.
+- **Alpha 3 MAX: the panel hides whole** in the endless battle and the other modes that hide it: player 1's bar and the new
+  fighters' faces stayed.
 - **Captain Commando: Choose any character** (Game tab, off as the board is): a player select before the first stage, for
   all four players. The board gives each player the character of their place when it is set for four; its select is only
   for cabinets of two or three. Coming in later or continuing, you choose in your panel at the top.
