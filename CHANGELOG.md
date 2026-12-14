@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Launcher: messages from the developer**: news about the port (online play being down, say) in a strip like the new
+  version's, with Dismiss until the launcher is next opened, or for good with "Do not show again". Read from GitHub when
+  the launcher opens, with the update check, and switched off with it.
 - **Ultra Street Fighter II**, strygo's backport of the Switch game to the arcade board from
   [arcadepatches.com](https://arcadepatches.com/usf2-backport/), USA and Japan (`usf2u` and `usf2j`, rc9): a version of
   *Super Street Fighter II Turbo* with Evil Ryu, Violent Ken and Akuma to choose, a colour select and a stage select, the
