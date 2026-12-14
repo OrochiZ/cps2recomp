@@ -50,7 +50,9 @@ namespace {
         return true;
     }
 
-    // 017EE2 makes the three cursors (shown, +0 0x101, for those started); the fourth's after them
+    // 017EE2 makes the three cursors (shown, +0 0x101, for those started); the fourth's after them. And its character's
+    // portrait in its colours, as 017EBA has done for the three (grey until then; 018440: D6 the character, D4 the
+    // palette)
     bool SelCursorFour(M68K &c) { // 017F24 (rts)
         if (!g_four) {
             return false;
@@ -66,6 +68,9 @@ namespace {
             c.a[0] = InRegister(kCursor4);
             c.a[4] = kCursorLook;
         });
+        if (Ram8(kMaskStarted) & 8) {
+            CallKeeping(c, 0x018440, [&] { c.d[6] = c.d[4] = kFirstChar4; });
+        }
         return false;
     }
 
