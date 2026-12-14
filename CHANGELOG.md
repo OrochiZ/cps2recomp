@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Armored Warriors' cover downloads**: the launcher asked for its flyer under a name the server doesn't have.
 - **strygo's 2026-12-11 releases: Street Fighter Alpha EX rc5, Street Fighter Alpha 2 EX rc6 and Street Fighter Alpha 2
   Gold rc10** (`sfaexu`, `sfa2ex` and `sfa2g`) are the versions supported, in place of rc4, rc5 and rc9: make the sets
   again with the new kits. Their news: a stage select after the character select in Alpha EX's and Alpha 2 EX's Versus and
