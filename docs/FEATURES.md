@@ -107,8 +107,9 @@ They are drawn under the picture, under a shader too.
 player's ROM set by the launcher's Tools > Make side art, never while a game plays: `port/side_art.h`,
 `docs/SIDE_ART.md` (how a game gets some: `side_art_N` lines in its `game.cfg`). Its **Blurred game** needs no pictures
 and is in every game: the game's own picture as it plays, enlarged, blurred and dimmed on each side, drawn by the
-graphics card with nothing read back (`port/backdrop.h`, the same blur as Spelunkomp's and SF3comp's). A game with no
-pictures has Off and Blurred game alone. Its pictures are painted over the bezel, where there is one; Blurred game takes
+graphics card with nothing read back (`port/backdrop.h`, the same blur as Spelunkomp's and SF3comp's). **Cover**
+and **Two covers** show the covers the launcher downloaded or the player's own (the launcher says which in
+`RECOMP_COVERS`: `recomp-common/game_covers.h`); a game with no pictures of its own shows its cover. Its pictures are painted over the bezel, where there is one; Blurred game takes
 the bezel's place. Side art is not on Android; bezels are.
 
 | Feature | Choices |
@@ -117,7 +118,7 @@ the bezel's place. Side art is not on Android; bezels are.
 | Side art | Off, On (one picture each side), Split (one picture's left half on the left, its right half on the right), Blurred game |
 | Side art blur | Medium, Light (half as blurred), Heavy (twice): for Blurred game |
 | Side art size | Fit (whole, over a blurred, darkened copy that fills the side), Fill (as large as fills the side) |
-| Side art picture | Title and opening, Follow the fighters (a game that says its fighters), or one picture for both sides |
+| Side art picture | Title and opening, Follow the fighters (a game that says its fighters), one picture for both sides, Cover (the launcher's cover of the game on both sides) or Two covers (its next cover on the right) |
 
 ## Players and buttons
 

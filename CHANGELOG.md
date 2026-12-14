@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Covers as side art**: two more choices on the Side art picture row (Display > Bezels and side art)
+  (recomp-common #189). **Cover** shows the cover the launcher shows for the game on both sides of the picture, and **Two
+  covers** its next cover on the right. The covers are the ones the launcher downloads (Tools > Covers), or your own; a
+  game downloads nothing itself. Games with no pictures of their own (Armored Warriors, Mars Matrix and the
+  Slam Masters series) now have Side art's On and Split too.
 - **Launcher: messages from the developer**: news about the port (online play being down, say) in a strip like the new
   version's, with Dismiss until the launcher is next opened, or for good with "Do not show again". Read from GitHub when
   the launcher opens, with the update check, and switched off with it.
@@ -11,6 +16,7 @@
   Switch game's sounds and endings, and a console mode, with this port's online play, training, widescreen and fighting
   modes. Its kit makes the sets from your own `ssf2xj` set and Switch game. Custom colours and Hidden characters are not in
   its menu: it has its own colours and places for them.
+- **Armored Warriors' cover downloads**: the launcher asked for its flyer under a name the server doesn't have.
 - **strygo's 2026-12-11 releases: Street Fighter Alpha EX rc5, Street Fighter Alpha 2 EX rc6 and Street Fighter Alpha 2
   Gold rc10** (`sfaexu`, `sfa2ex` and `sfa2g`) are the versions supported, in place of rc4, rc5 and rc9: make the sets
   again with the new kits. Their news: a stage select after the character select in Alpha EX's and Alpha 2 EX's Versus and

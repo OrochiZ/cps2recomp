@@ -214,7 +214,8 @@ struct Port {
     std::unique_ptr<ArtScan> artScan; // (--art-scan: looked at every few frames, in the frame hook)
     // ... and while it is on: its pictures, made only by the launcher, and the folder
     SideArt sideArt;
-    bool sideArtTried = false;
+    bool sideArtTried = false, sideArtNoCover = false; // (looked for; said that the game has no cover)
+    static const char *SideArtLines(); // (game.cfg's side_art lines; "": the game has no pictures, only its cover)
     std::string SideArtFolder() const; // (side-art/ beside the saves)
     std::string BezelFolder() const;   // (Your own bezel's, bezel.h: bezels/ beside settings.ini; "": no settings)
     void SideArtFrame();               // (a picture's time, with Side art on: loaded, chosen; frontend_sdl.cpp)
@@ -715,7 +716,7 @@ Shape DisplayShape();
 inline constexpr const char *kBesidePage = "Bezels and side art";
 Bezel DisplayBezel(); // (its Bezels: bezel.h)
 // Its Side art's choice (main.cpp): nothing beside the picture, the game's pictures (one each side, or one across
-// both: side_art.h), or the game itself blurred (backdrop.h), which a game with no pictures has too
+// both: side_art.h), or the game itself blurred (backdrop.h)
 enum class SideArtMode { Off, On, Split, Blurred };
 SideArtMode SideArtNow();
 // Something is to be shown beside the picture, so the window opens 16:9 at least

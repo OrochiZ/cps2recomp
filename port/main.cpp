@@ -913,10 +913,8 @@ void RegisterPortFeatures() {
     // (the page of what fills the window beside the picture: kBesidePage)
 #ifdef __ANDROID__
     TheGame().pages.push_back({kBesidePage, "Display", "What fills the screen beside the picture: bezels."});
-#elif defined(GAME_SIDE_ART_LINES)
-    TheGame().pages.push_back({kBesidePage, "Display", "What fills the window beside the picture: bezels, the game's own pictures, or a blur of the game."});
 #else
-    TheGame().pages.push_back({kBesidePage, "Display", "What fills the window beside the picture: bezels, or a blur of the game."});
+    TheGame().pages.push_back({kBesidePage, "Display", "What fills the window beside the picture: bezels, the game's own pictures or its cover, or a blur of the game."});
 #endif
     // (display_bezel: bezel.h, issue #519; the window opens 16:9 with one)
     TheGame().features.push_back({"display_bezel", kBesidePage, "Bezels",
@@ -929,58 +927,66 @@ void RegisterPortFeatures() {
                                   std::vector<const char *>(std::begin(kBezelIds), std::end(kBezelIds))});
     // (side_art*: side_art.h, the game's own pictures beside the picture, made from the player's ROM set by this program
     // run again, by the launcher; not on Android, where it cannot be. Blurred game, backdrop.h, needs no pictures and is in
-    // every game: one with none has only that. Kept by name (Feature::ids), so that a game's choice stays what it was when
+    // every game, as its cover is. Kept by name (Feature::ids), so that a game's choice stays what it was when
     // pictures are added to it; SideArtNow reads it)
 #ifndef __ANDROID__
-#ifdef GAME_SIDE_ART_LINES
     {
-        static const std::vector<std::string> names = SideArtNames(ReadSideArtPlan(GAME_SIDE_ART_LINES));
+        static const SideArtPlan plan = ReadSideArtPlan(Port::SideArtLines());
+        static const std::vector<std::string> names = SideArtNames(plan), nameIds = SideArtIds(plan);
         // (the first: the first two pictures game.cfg makes that are not a fighter's portrait, in every game its title
-        // and a picture of its opening or attract mode)
-        static std::vector<const char *> pictures = {"Title and opening"};
-        static const bool fighters = TheGame().fighterName && std::string(GAME_SIDE_ART_LINES).find(kSideArtFighter) != std::string::npos;
-        if (pictures.size() == 1) {
+        // and a picture of its opening or attract mode; the last: its covers, recomp-common/game_covers.h)
+        static const bool art = !plan.moments.empty();
+        static const bool fighters = TheGame().fighterName && std::string(Port::SideArtLines()).find(kSideArtFighter) != std::string::npos;
+        static std::vector<const char *> pictures, ids;
+        if (pictures.empty()) {
+            if (art) {
+                pictures.push_back("Title and opening");
+                ids.push_back("game");
+            }
             if (fighters) {
                 pictures.push_back("Follow the fighters");
+                ids.push_back("follow");
             }
-            for (const std::string &name : names) {
-                pictures.push_back(name.c_str());
+            for (size_t i = 0; i < names.size(); i++) {
+                pictures.push_back(names[i].c_str());
+                ids.push_back(nameIds[i].c_str());
             }
+            pictures.insert(pictures.end(), {"Cover", "Two covers"});
+            ids.insert(ids.end(), {"cover", "covers"});
         }
         TheGame().features.push_back({"side_art", kBesidePage, "Side art",
-                                      "What fills the room a 4:3 picture leaves in a wide window (with widescreen on, only what is "
-                                      "left beside its wider picture): the game's own pictures (its title, the art of its opening and "
-                                      "its fighters' portraits), or a blur of the game itself. On: one each side. Split: one picture across both sides, its "
-                                      "left half on the left and its right half on the right. Made from your ROM set on the launcher "
-                                      "(Tools > Make side art), never while a game plays, and kept in the game's saves folder (side-art/); "
-                                      "your own left.png, right.png or split.png there is shown instead. Over the bezel, where there is "
-                                      "one. Blurred game: no pictures needed: each side shows the game's own picture as it plays, "
-                                      "enlarged to cover the side, blurred and dimmed, in place of the bezels. With it on the window opens 16:9.",
+                                      art ? "What fills the room a 4:3 picture leaves in a wide window (with widescreen on, only what is "
+                                            "left beside its wider picture): the game's own pictures (its title, the art of its opening and "
+                                            "its fighters' portraits), its cover, or a blur of the game itself. On: one each side. Split: one "
+                                            "picture across both sides, its left half on the left and its right half on the right. The game's "
+                                            "pictures are made from your ROM set on the launcher (Tools > Make side art), never while a game "
+                                            "plays, and kept in the game's saves folder (side-art/); your own left.png, right.png or split.png "
+                                            "there is shown instead. Covers are the launcher's (Tools > Covers). Over the bezel, where there is "
+                                            "one. Blurred game: no pictures needed: each side shows the game's own picture as it plays, "
+                                            "enlarged to cover the side, blurred and dimmed, in place of the bezels. With it on the window opens 16:9."
+                                          : "What fills the room a 4:3 picture leaves in a wide window (with widescreen on, only what is left "
+                                            "beside its wider picture): the game's cover, or a blur of the game itself. On: one each side. "
+                                            "Split: one cover across both sides, its left half on the left and its right half on the right. "
+                                            "Covers are the launcher's (Tools > Covers); your own left.png, right.png or split.png in side-art/ "
+                                            "in the game's saves folder is shown instead. Over the bezel, where there is one. Blurred game: each "
+                                            "side shows the game's own picture as it plays, enlarged to cover the side, blurred and dimmed, in "
+                                            "place of the bezels. With it on the window opens 16:9.",
                                       0, {"Off", "On", "Split", "Blurred game"}, {"off", "on", "split", "blur"}, {"off", "on", "split"}});
         SideArtBlurFeature();
         TheGame().features.push_back({"side_art_size", kBesidePage, "Side art size",
                                       "Fit: each picture whole, as large as fits, over a blurred copy of itself. Fill: made as large as "
                                       "fills the side, cut where it is larger.",
                                       0, {"Fit", "Fill"}});
-        if (pictures.size() > 2) {
-            TheGame().features.push_back({"side_art_picture", kBesidePage, "Side art picture",
-                                          fighters ? "Which pictures: Title and opening (the game's title on the left and a picture from "
-                                                     "its opening on the right; Split: the title); Follow the fighters: in a match, each player's fighter's portrait "
-                                                     "on their side (from character select), the game's own between matches; or one of them "
-                                                     "for both sides."
-                                                   : "Which pictures: Title and opening (the game's title on the left and a picture from "
-                                                     "its opening on the right; Split: the title), or one of them for both sides.",
-                                          0, pictures});
-        }
+        static const std::string about =
+            std::string(art ? "Which pictures: Title and opening (the game's title on the left and a picture from its opening on the "
+                              "right; Split: the title); " : "Which pictures: ") +
+            (fighters ? "Follow the fighters: in a match, each player's fighter's portrait on their side (from character select), the "
+                        "game's own between matches; " : "") +
+            (art ? "one of them for both sides; " : "") +
+            "Cover: the cover the launcher shows for the game, on both sides; or Two covers: its next cover on the right, where it has "
+            "more than one.";
+        TheGame().features.push_back({"side_art_picture", kBesidePage, "Side art picture", about.c_str(), 0, pictures, ids});
     }
-#else
-    TheGame().features.push_back({"side_art", kBesidePage, "Side art",
-                                  "What fills the room a 4:3 picture leaves in a wide window (with widescreen on, only what is left "
-                                  "beside its wider picture). Blurred game: each side shows the game's own picture as it plays, "
-                                  "enlarged to cover the side, blurred and dimmed, in place of the bezels. With it on the window opens 16:9.",
-                                  0, {"Off", "Blurred game"}, {"off", "blur"}});
-    SideArtBlurFeature();
-#endif
 #endif
     // (display_shader: Port::ShaderPreset, shading.h; the presets are in shaders/ beside the program, kShaderPresets.
     // librashader is in each release, tools/librashader.sh; on Android the presets are unpacked by GameActivity.java)
@@ -1220,11 +1226,7 @@ Bezel DisplayBezel() {
 }
 SideArtMode SideArtNow() {
     const int choice = FeatureValue("side_art");
-#ifdef GAME_SIDE_ART_LINES
     return static_cast<SideArtMode>(std::clamp(choice, 0, 3));
-#else
-    return choice ? SideArtMode::Blurred : SideArtMode::Off; // (a game with no pictures: Off and Blurred game alone)
-#endif
 }
 Shape DisplayShape() {
     return static_cast<Shape>(std::clamp(FeatureValue("display_shape"), 0, 2));
@@ -3286,6 +3288,13 @@ std::string Port::PlayerFolder() const {
 
 // Side art's pictures (side_art.h): side-art/ in the folder the saves are in (beside the program's own folder when
 // there is none: a run of the program by itself)
+const char *Port::SideArtLines() {
+#ifdef GAME_SIDE_ART_LINES
+    return GAME_SIDE_ART_LINES;
+#else
+    return "";
+#endif
+}
 std::string Port::SideArtFolder() const {
     return PlayerFolder() + "side-art";
 }
