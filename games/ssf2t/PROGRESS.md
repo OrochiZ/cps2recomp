@@ -174,8 +174,6 @@ this set (peon2/fbneo-training-mode, `games/ssf2t`) named some of them first; ea
   Training (12,000 each) and the three battle movies; `--video check` over the ladder and a made-up fight of each pair, with
   widescreen and without; the rewrites over those fights; online's rollback. Every stage was looked at to both ends in widescreen
   on the USA set. Nobody has played it by hand.
-- Those fights' movies were made outside the port: `--auto` does nothing with `--movie`, so `check_rewrites.sh`'s rounds that give
-  both have two fighters standing still.
 
 ## The English Restoration (`patched/`)
 
