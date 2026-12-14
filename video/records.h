@@ -114,7 +114,8 @@ namespace native_video {
                         const uint8_t *masks = nullptr);
     // A CPS-1's object list: 256 entries in video RAM where CPS-A's first register says (Video::LatchObjectsCps1); the
     // rest of the record's words 0
-    ObjectList DecodeObjectsCps1(const uint8_t *videoRam, const uint16_t *cpsA, int base = -1); // (base: as Video::LatchObjectsCps1's)
+    // (base and kept: as Video::LatchObjectsCps1's)
+    ObjectList DecodeObjectsCps1(const uint8_t *videoRam, const uint16_t *cpsA, int base = -1, const uint8_t *kept = nullptr);
 
     // The game's side: a buffer of colours in video RAM as the game left it
     // (`pages` and the buffer's place as the game's code works them out)

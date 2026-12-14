@@ -260,6 +260,8 @@ inline constexpr uint32_t kEarlyFrameService = 0x001736;
 inline constexpr uint32_t kEarlyFlipScreen = 0xFF808D;
 inline constexpr uint32_t kEarlySplitShift = 0;
 inline constexpr uint32_t kEarlyListBase = 0xFF802A;
+// ... and where a sprite pass has finished its list: none needed (it never writes over the list it has named)
+inline constexpr uint32_t kEarlyListEnd = 0;
 // ... and how many bytes above Super Turbo's the cameras (FF8032) and the kept scroll values (FF805C) sit in this program
 inline constexpr uint32_t kEarlyShift = 4;
 
