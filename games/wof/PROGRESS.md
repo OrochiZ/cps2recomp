@@ -146,13 +146,13 @@ A5 is FF8000.
     the picture moved over at a stage's end, as far as it goes. The enemies' bounds are worked out each frame (0184EA:
     the camera's record's +1E and +1C, 30 past the picture): as much further, inside the 80 left and 200 right of the
     camera that 0026DA puts everything back to. Nobody goes past the part's own ends (the record's +1A and +18, the
-    camera's least and most): what is seen past them is scenery (in round 1 they stood on its rock, behind its tree). What the game tests for being on the screen is always a place from the
-    camera with a margin, compared unsigned (001178, the actor drawn at all; 34 places in all: a blow's and a charge's
-    reach, horses, things thrown), or an edge at a time: each takes the wide screen's. Left as they are: the sound's
-    place from left to right (0059C0 on), and the thirds of the screen the enemies choose by (60 and 120). What the
-    ground is (002824) is read from the 16-pixel screen's map, which is painted from 20 left of the camera: further
-    left, from the layout.
-    The camera going right waits for the player farthest back at 32 from it (+AE, 018860 on; +AC going left): at the wide
+    camera's least and most): what is seen past them is scenery (in round 1 they stood on its rock, behind its tree).
+    What the game tests for being on the screen is always a place from the camera with a margin, compared unsigned
+    (001178, the actor drawn at all; 34 places in all: a blow's and a charge's reach, horses, things thrown), or an
+    edge at a time: each takes the wide screen's. Left as they are: the sound's place from left to right (0059C0 on),
+    and the thirds of the screen the enemies choose by (60 and 120). What the ground is (002824) is read from the
+    16-pixel screen's map, which is painted from 20 left of the camera: further left, from the layout. The camera
+    going right waits for the player farthest back at 32 from it (+AE, 018860 on; +AC going left): at the wide
     picture's edge instead, or anyone in the added columns held it.
   - *What comes in*: the game makes it just past the board's picture, in the wide one: the part's list (00F65E: an
     entry when the camera is at its place) and its waves (052D56, 052D7E: places from the camera). An entry is made as
@@ -170,14 +170,15 @@ A5 is FF8000.
     write them, as at first, changed its video memory and its time: a match's record, replayed with widescreen where
     the match had none, came apart from frame 841 (`check_online.sh`), and the game's state differed with widescreen
     on and off. Now its state is the same either way (hashes without the picture, 6,000 frames, with three and with
-    four; since the sides are open, with Invisible walls), and the pieces kept are in the save state (frames put back show the lists as they were).
+    four; since the sides are open, with Invisible walls), and the pieces kept are in the save state (frames put back
+    show the lists as they were).
     The characters' writer (05D950 on) draws blocks of pieces and has its own tests, a block from 1C0 on (05D976,
     05D9FE) or one whose right end is left of 30 (05D998, 05DA06): hooked the same way, each piece kept as the writer
-    would have made it (its y below d4, the character's colour, flipped when facing left). A piece is in the picture by its
-    column less the shift (the picture moves the objects left by it: Video::DrawObjectsCps1); taken the other way, the
-    tests let nothing through where the picture was shifted (round 2's left end: an enemy's arm cut off).
-    The characters' tables are the program's: read as work RAM at first, every character past the edge was drawn in
-    pieces of other ones (horses above all).
+    would have made it (its y below d4, the character's colour, flipped when facing left). A piece is in the picture
+    by its column less the shift (the picture moves the objects left by it: Video::DrawObjectsCps1); taken the other
+    way, the tests let nothing through where the picture was shifted (round 2's left end: an enemy's arm cut off). The
+    characters' tables are the program's: read as work RAM at first, every character past the edge was drawn in pieces
+    of other ones (horses above all).
   - *The scroll screens*: a screen's record's painter (018CB2 the 16-pixel one's, 0194D6 the 32-pixel one's, its record
     at A5-478) paints a column 200 ahead of the camera going right and only 20 behind going left, so a round played
     from right to left (round 6) has columns in its left side that the map kept from long before; and after a camera
@@ -197,10 +198,10 @@ A5 is FF8000.
     shift is kept in the save state, as the play's bounds go by it.
   - *Ends*: left of a part's start (its camera begins at 0, 00B308) there is no layout; past a round's end both
     screens are blank (4800 and 1C00: looked for in the layout, the map having blanks where it is not painted yet, which
-    moved round 6's picture over and back, and an animation's blank frame); and outside where the game is played the layout has a filler, two tiles one above
-    the other all the way down (left of round 7's ship's first room, 1152-1279; past rounds 1's and 6's ends). There the
-    picture is moved over by the columns missing, as Captain Commando's is. (The camera's +9A and +9C, its most and
-    least, are the fights' locks, not the stage's ends.)
+    moved round 6's picture over and back, and an animation's blank frame); and outside where the game is played the
+    layout has a filler, two tiles one above the other all the way down (left of round 7's ship's first room,
+    1152-1279; past rounds 1's and 6's ends). There the picture is moved over by the columns missing, as Captain
+    Commando's is. (The camera's +9A and +9C, its most and least, are the fights' locks, not the stage's ends.)
 - **Side art** (game.cfg): the title, the story's map and illustration (its text, on scroll 1, left out), the character
   ranking's five (its objects only, without the CAPCOM logo on scroll 1) and Portor on his horse, made by
   `--make-side-art` and looked at.
@@ -221,7 +222,8 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
 - In a round: started (001D68), placed (four places with four), run each frame with its controls (019BA6), its health
   carried to the next round; the count of players in play kept to three (the stage's script and the enemies' tables).
 - Its own entries of the tables of three by the place (four_tables.cpp): its panel's ring, score, lives, next life.
-- The panels (four_panel.cpp): four of 12 columns along the top where the board has three of 16, each bar 10 tiles,
+- The panels (four_panel.cpp): four of 12 columns along the top where the board has three of 16, each bar 10 tiles
+  (a boss's along the bottom as the game has it, in two parts when its health is more than one's),
   the words of a panel (ready, continue, game over, the join screen's name and count) fitted to its 12 columns.
 - The enemies (four_enemies.cpp): their targets (turn counters, the nearest, at random, by table, who hit them), what
   is in front and ahead, their attack loops; the rounds' ends, the scenes' walks and the checks of the three by name
@@ -277,8 +279,8 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
   characters nobody plays (014F54: with four taken the one left is both), the eating contest's empty seats cleared by
   12 columns (000AFA's E-10, the fourth's too).
 
-Online play stays a match of two (port/netplay.cpp's MatchPlayers: only the tag-team fighters ask for more), so four play is
-for one machine.
+Online play stays a match of two (port/netplay.cpp's MatchPlayers: only the tag-team fighters ask for more), so four
+play is for one machine.
 
 Checked: `tools/check.sh` (translated code against the interpreter, and two runs alike) with four in both choices and
 with three: 8,000 frames from round 1; 5,000 through the eating contest; 9,600 to round 4's tally; 4,000 of the
@@ -287,7 +289,8 @@ training dummies; 12,000 through the last fight and the ending; and three player
 ways; 8,000 frames again after the widescreen change below). `tools/check_online.sh` (two machines, 3,000 frames;
 4,800 with both machines in widescreen): the machines and the record's replay the same. Four with widescreen:
 `check.sh` 8,000 frames from round 1 and 9,600 to round 4's tally, `check_online.sh` (board_player_mode=4, both
-machines in widescreen, 4,000 frames), the game's state the same with widescreen on and off (6,000 frames); the panels
+machines in widescreen, 4,000 frames), the game's state the same with widescreen on and off (6,000 frames; since the
+sides are open, with Invisible walls); the panels
 stay in the middle 384 columns, and the bonus rounds and scenes stay 4:3 as with three. Pictures of each along the
 way.
 
@@ -328,13 +331,17 @@ way.
   `tools/check.sh` (20,000 frames from round 6), `check_rollback.sh` (FEATURES=widescreen_rounds, 12,000 frames) and
   `check_online.sh` (HOST_FEATURES and JOIN_FEATURES widescreen_rounds, 5,998 frames, its replay too), all the same.
 - Widescreen with the sides open (2026-12-13): four made-up players from each of the 12 parts that are rounds, 24,000
-  frames each: no freeze, the picture never moved over at once but at a cut, pictures
-  of each looked at. With Invisible walls, and with widescreen off, the game's state as without it (9,000 frames from
-  rounds 2 and 6). `tools/check.sh` (9,000 frames from rounds 4 and 6, four players), `check_rollback.sh` (8,000 from
-  round 6, four players) and `check_online.sh` (4,000, both machines in widescreen, its replay too): all the same.
+  frames each: no freeze, the picture never moved over at once but at a cut and round 2's far screen (eased
+  since: above), pictures of each looked at. With Invisible walls, and with widescreen off, the game's state as
+  without it (9,000 frames from rounds 2 and 6). `tools/check.sh` (9,000 frames from rounds 4 and 6, four players),
+  `check_rollback.sh` (8,000 from round 6, four players) and `check_online.sh` (4,000, both machines in widescreen,
+  its replay too): all the same.
 - Four made-up players pushing on from each of the 12 parts that are rounds, in widescreen (2026-12-13, 24,000 frames
-  each): none held in a scene, nobody off the play area. Round 3's boss killed in 8 fights, the street
-  burning in two, the tally wide in all; and one from a moment saved on the build before: 4:3 there, wide now.
+  each): none held in a scene, nobody off the play area. Round 3's boss killed in 8 fights, the street burning in two,
+  the tally wide in all; and one from a moment saved on the build before: 4:3 there, wide now. With all of it in: the
+  14 parts again (15,000 frames each), three players' runs and Invisible walls' as before it, `tools/check.sh` (7,000
+  frames from the eating contest and rounds 4 and 6), `check_rollback.sh` (8,000 from rounds 1, 3 and 4 and the eating
+  contest, four players) and `check_online.sh` (3,000, both machines in widescreen, its replay too): all the same.
 - The shadows that blink after a boss, and half of them gone in the tally, are the board's: each is drawn on every other
   frame by the frames' count (A5-1CCC) and its place in the list, the count going at half speed there, then stopped
   (the same with three; with four the list never had less than 88 places left).

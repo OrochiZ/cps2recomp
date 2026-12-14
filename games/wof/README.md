@@ -20,7 +20,7 @@ Fate* is a trademark of its owners.
 
 ![The title](../../docs/screenshots/wof/title.png)
 
-![Three players: Portor, Kassar and Subotai in round 1](../../docs/screenshots/wof/three-players.png)
+![Three players: Portor, Kassar and Subutai in round 1](../../docs/screenshots/wof/three-players.png)
 
 ![Round 2's forest, in widescreen](../../docs/screenshots/wof/widescreen.png)
 
@@ -96,6 +96,7 @@ have.
 - The fourth in the ending's line-up, and its character counted in the character ranking.
 - With **Widescreen** too: the rounds are 16:9 as with three, the four panels staying in the middle, over the board's
   own columns.
+- Four play on one machine: an online match is for two.
 - For four players: a gamepad each, or keys chosen for the other players on the Controllers page.
 
 ![Four players: Abaka, Kassar, Subutai and Kadan in round 1](../../docs/screenshots/wof/four-players.png)
