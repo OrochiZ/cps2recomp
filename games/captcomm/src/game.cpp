@@ -23,6 +23,7 @@ void RegisterModes();
 void TitleFrame(Machine &machine);
 void RegisterTitle();
 void RegisterMusic(Game &g);
+void RegisterSelect();
 void RegisterWide();
 void ViewerGameBegins(M68K &c);
 void WideFrame(Machine &machine);
@@ -99,6 +100,7 @@ void RegisterGame() {
     RegisterTitle();
     g.features.push_back({"start_stage", "Game", "Start at stage", "A new game starts at the beginning of the stage chosen.", 0,
                           {"Stage 1", "Stage 2", "Stage 3", "Stage 4", "Stage 5", "Stage 6", "Stage 7", "Stage 8", "Stage 9"}});
+    RegisterSelect();
     g.features.push_back({"infinite_health", "Cheats", "Infinite health", "No player's health goes down."});
     g.features.push_back({"infinite_lives", "Cheats", "Infinite lives", "A player who goes down always has another life."});
     g.features.push_back({"infinite_time", "Cheats", "Infinite time", "The stage's clock stands still."});
