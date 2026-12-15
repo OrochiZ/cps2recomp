@@ -63,7 +63,8 @@ namespace {
     static_assert(kBoundActions[0].bit == kUp && kBoundActions[1].bit == kDown && kBoundActions[2].bit == kLeft &&
                   kBoundActions[3].bit == kRight && kBoundActions[4].bit == kPunch1 && kBoundActions[9].bit == kKick3 &&
                   kBoundActions[10].bit == kStart && kBoundActions[11].bit == kCoin &&
-                  kBoundActions[12].bit == (kPunch1 | kPunch2 | kPunch3) && kBoundActions[13].bit == (kKick1 | kKick2 | kKick3));
+                  kBoundActions[12].bit == (kPunch1 | kPunch2 | kPunch3) && kBoundActions[13].bit == (kKick1 | kKick2 | kKick3) &&
+                  kBoundActions[kQuitBound].bit == 0 && kQuitBound == kBoundActionCount - 1);
 
     SocdCleaner socdCleaners[Machine::kMaxPlayers]; // (each player's own: port/socd.h)
 
@@ -711,6 +712,7 @@ int RunWindowed(Port &port) {
     bool again = false, settles = false; // (the last frame to be run again with what came just after its press: early_frame.h; and for the last time)
     uint64_t earlyFrames = 0; // (how many frames a press started early: the log, as the game ends)
     bool running = true;
+    recomp::QuitPress quitPress; // (Quit to launcher's key or button: the Controllers page's, nothing until chosen)
     // The CRT picture (the menu's command: recomp-common's crt_picture.h): a test grid in place of the game, which
     // doesn't run meanwhile; the player's presses its own
     recomp::sdl::CrtPictureAdjust crtPicture;
@@ -1218,6 +1220,12 @@ int RunWindowed(Port &port) {
             // Start and Select held together open and close the menu, whatever they are bound to (the second
             // of them to go down is not also a press in the menu; neither reaches the game until let go)
             // (the players' gamepads: those beyond them play nothing)
+            // Quit to launcher, a key or button of the Controllers page's: quits as the menu's Quit game does
+            if (quitPress.Step(!captured && !buttonSetup.IsOpen() &&
+                               recomp::QuitHeld(g_bindings, Table().table, keys, keyCount, playerPads))) {
+                port.KeepPicture(); // (the launcher's tile of the game: its last picture)
+                port.quit = true;
+            }
             if (buttonSetup.IsOpen()) {
                 pressed = 0;
                 heldAtClose = previousPad; // (what it was set up with is not the game's until let go)
