@@ -173,7 +173,7 @@ namespace {
         if (category == std::string(kBallBattle) || category == std::string(kTagTeamBattle)) {
             return name == "court_camera" ? Share::Own : Share::Host;
         }
-        if (session::Described() && (category == "Training mode" || category == "Dummy")) {
+        if (session::Described() && (category == "Training mode" || category == "Dummy" || category == "Hit boxes")) {
             // (the training session played online, Port::OnlineEvent: the host drives it, every option of its page the
             // host's for both, what is drawn over the picture too (hit boxes, frame data, readouts), and changed by the
             // host's "set" events while it runs; the dummy is not there, player 2 being a person; the session itself
