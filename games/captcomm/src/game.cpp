@@ -96,6 +96,13 @@ namespace {
 
 void RegisterGame() {
     Game &g = TheGame();
+    // Players in the match, on the host's Online page: as many as this game's sources say (Game::coopMost), up to what the
+    // Board page's Cabinet seats; two unless chosen. Two at one machine (People at this machine) sit side by side.
+    g.coopMost = 4;
+    g.coopPlayers = [] {
+        const int cabinet = FeatureValue("board_cabinet");
+        return cabinet == 1 ? 2 : cabinet == 2 ? 3 : 4; // (as set: game.cfg's dip, four)
+    };
     g.features.push_back({"free_play", "Game", "Free play", "Start works without a coin (the board's own free play).", kFeatureEnhanced});
     RegisterTitle();
     g.features.push_back({"start_stage", "Game", "Start at stage", "A new game starts at the beginning of the stage chosen.", 0,

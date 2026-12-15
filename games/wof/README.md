@@ -93,6 +93,8 @@ have.
 - The fourth in the ending's line-up, and its character counted in the character ranking.
 - With **Widescreen** too: the rounds are 16:9 as with three, the four panels staying in the middle, over the board's
   own columns.
+- Online too: with Players in the match at 3 or 4 on the host's Online page, a match is for three or four people, one or
+  two at each machine (**People at this machine**): two and two, say ([how](../../docs/ONLINE.md)).
 - For four players: a gamepad each, or keys chosen for the other players on the Controllers page.
 
 ![Four players: Abaka, Kassar, Subutai and Kadan in round 1](../../docs/screenshots/wof/four-players.png)

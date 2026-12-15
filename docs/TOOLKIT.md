@@ -284,8 +284,8 @@ from either layout; `games/sfa3/patched/sfa3up.cfg` has both.
 
 ## A CPS-1 game
 
-The CPS-2 grew out of the CPS-1, and the toolkit runs CPS-1 games with QSound (the "CPS-1.5": Cadillacs and Dinosaurs
-and its kind) too. A game says so in its `game.cfg`:
+The CPS-2 grew out of the CPS-1, and the toolkit runs CPS-1 games with QSound (the "CPS-1.5": Cadillacs and Dinosaurs,
+Warriors of Fate and their kind) too. A game says so in its `game.cfg`:
 
 ```
 board = cps1

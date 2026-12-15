@@ -10,6 +10,9 @@ the players can go to the wide picture's edges.
 
 ![Widescreen in Street Fighter Alpha 2: Ryu and Ken at Sagat's stage, more of it on each side](screenshots/sfa2/widescreen.png)
 
+Warriors of Fate's rounds too, its three or four players fighting in the wide picture; Captain Commando's stages are
+shown wider, and played as on the board.
+
 **Invisible walls**, on the Display page, keeps the 16:9 picture and plays the game exactly as the board does: the
 players are stopped where the board's picture ends, by walls that aren't seen.
 

@@ -119,6 +119,13 @@ void RegisterBoard() {
                              0,
                              {kAsSet, "Three, a chute each", "Three, one chute", "Two, one chute", "Four, one chute",
                               "Four, a chute each"}});
+    // Players in the match, on the host's Online page: as many as this game's sources say (Game::coopMost), up to what the
+    // Board page's Players seats; two unless chosen. Two at one machine (People at this machine) sit side by side.
+    game.coopMost = 4;
+    game.coopPlayers = [] {
+        const int mode = FeatureValue("board_player_mode");
+        return mode >= kFourOneChute ? 4 : mode == 3 ? 2 : 3; // (as set: a new board's three)
+    };
     game.features.push_back({"board_difficulty", kPage, "Difficulty", "How hard the game is. A new board: 3, normal.", 0,
                              {kAsSet, "0, extra easy", "1, very easy", "2, easy", "3, normal", "4, hard", "5, very hard",
                               "6, extra hard", "7, hardest"}});

@@ -63,7 +63,7 @@ sooner). The shoot-'em-ups have their own Slowdown row, the same choice with Non
   mean (loops that read data lose about a clock less a line than loops that only fetch: 0.1% of a frame). That they are half a microsecond on a 10 MHz
   board too (5 clocks) is an assumption: nobody has published a 10 MHz board's numbers.
 
-- **The QSound board** of a CPS-1 (Cadillacs and Dinosaurs, The Punisher; `M68K::SoundBusWait`). Two things answer the
+- **The QSound board** of a CPS-1 (Cadillacs and Dinosaurs, Warriors of Fate, The Punisher; `M68K::SoundBusWait`). Two things answer the
   68000 there, at F00000-FEFFFF:
   - **The memory its Z80 shares** (F18000, F1E000, and the sound ROM at F00000). The 68000 asks the Z80 for its bus, gets
     it when the Z80's machine cycle ends, and gives it back after the access. So the wait depends on where the Z80 is in
@@ -150,7 +150,7 @@ Puzzle Fighter II Turbo jumped into what the translator had taken for data): the
   chip's own program (not part of a ROM set), so for the comparison its QSound said it was always ready; the port's
   kept its own timing (the game sees the sound side only in how soon the Z80 takes its requests).
 - Street Fighter Alpha 2 was compared with jtcps2 and Hyper Fighting with jtcps1 and a board; the other games have the same
-  boards and chips, and the same rules. The CPS-1 with QSound (Cadillacs and Dinosaurs, The Punisher) was
+  boards and chips, and the same rules. The CPS-1 with QSound (Cadillacs and Dinosaurs, Warriors of Fate, The Punisher) was
   compared with a board's numbers, and not with jtcps15.
 - **One chip, one set of rules.** A CPS-2 has the same CPS-A, and since 2026-12-07 its DMA follows the chip's rules
   above, as a CPS-2 board's numbers show; the comparison with jtcps2 described here was of the rules before.

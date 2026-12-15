@@ -112,6 +112,13 @@ chute each" or "Four, one chute" in the Board page's **Players** setting: the fo
 own cursor and box at the character select, the team attack with any of the others, and enemies as for three.
 [More on the game's page](games/dino/README.md#four-players).
 
+## Four players in Warriors of Fate
+
+Warriors of Fate is a three-player game; the port adds a fourth player of its own. Choose "Four, a chute each" or
+"Four, one chute" in the Board page's **Players** setting: four panels along the top, the fourth's own "4P" cursor at
+the select, its column in the round's tally, a seat at the eating contest, and enemies as for three.
+[More on the game's page](games/wof/README.md#four-players).
+
 ## Training mode
 
 Every fighting game has a full training mode, from the in-game menu (not yet the two classic Street Fighter II games):
@@ -154,7 +161,9 @@ Linux, the Steam Deck and Windows can play each other.
 - Each player presses Start to come in, as at the arcade. The match uses the host's board settings (difficulty,
   timer, rounds); cheats are off.
 - **Four players**: in the tag-team games, with Tag team at 2 vs 2 on the host, a match is four people, each on their
-  own machine or two at a machine (**People at this machine** on the Online page), all joining with the one code.
+  own machine or two at a machine (**People at this machine** on the Online page), all joining with the one code. The
+  beat-'em-ups with three or four players play online with all of them too (**Players in the match**, on the host's
+  Online page) ([more](docs/ONLINE.md)).
 - **Ball battle and tag team online**: in two-person matches, the host starts either from its page in the in-game menu
   (Esc), at once for both, with the host's options. The other player changes their own fighter from their menu (the
   game pauses for both meanwhile), and the mode starts again with it.
@@ -184,7 +193,8 @@ Linux, the Steam Deck and Windows can play each other.
 - **A PC that only plays**: the launcher can open with the computer, full screen, straight into a game, and restart or
   shut the computer down from the game's menu, so a stick is all it needs (the launcher's Start up card).
   Each game also starts by itself from a command or a frontend ([more](docs/CABINET.md)).
-- **Widescreen** in the fighting games: 16:9, with more of the stage on each side ([more](docs/PICTURE.md#widescreen)).
+- **Widescreen** in the fighting games, Warriors of Fate and Captain Commando: 16:9, with more of the stage on each
+  side ([more](docs/PICTURE.md#widescreen)).
 - **Other games' stages**: Vampire Savior Definitive, the other Vampire Savior games, the Alpha games and the Street
   Fighter II games can fight on every other fighting game's stages in the collection, as those games show them, their
   music too, the classic CPS-1 Street Fighter IIs' among them. Each needs that game's ROM set.
