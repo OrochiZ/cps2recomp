@@ -14,6 +14,7 @@
 #include "../recomp-common/menu.h"
 #include "../recomp-common/menu_sdl.h"
 #include "../recomp-common/hotkey.h"
+#include "../recomp-common/shader_params.h"
 
 #include <cstdint>
 #include <functional>
@@ -122,6 +123,20 @@ public:
     // During an online match: whether the match decides this feature (TheGame().features' place) for both players. The
     // menu then shows it as the match has it and doesn't change it (a change on one side alone would leave the games apart).
     std::function<bool(size_t feature)> matchDecides;
+    // The preset drawing now's settings, the Display page's Shader settings page (recomp-common/shader_params.h): its
+    // parameters and the player's value for each (the Port's frontend sets them with each preset it loads), the key they
+    // are kept under in settings.ini, and what sets one in the shader. With none, the page has no rows
+    std::vector<recomp::shaders::Parameter> shaderParameters;
+    std::vector<float> shaderValues;
+    std::string shaderKey;
+    std::function<void(const std::string &name, float value)> shaderSet;
+    // The shader's settings are another preset's: the menu's rows for them made again (never from a menu callback:
+    // recomp::Menu::Configure replaces the one it is running)
+    void ShaderChanged() {
+        if (m_configured) {
+            Configure(m_withStates);
+        }
+    }
     // A row of the board's settings (the Board page) changed: they are taken when the board starts, so the player is told
     std::function<void()> boardChanged;
     int Slot() const {
@@ -195,6 +210,7 @@ private:
     size_t m_command = 0, m_replay = 0, m_scene = 0;
     recomp::Hotkeys m_hotkeys;
     std::vector<std::string> m_ids; // (each menu feature's id, for the hotkeys)
+    std::vector<recomp::shaders::Row> m_shaderRows; // (the Shader settings page's, as Configure made them)
     bool m_configured = false;      // (Configure has given m_menu the game's features)
     bool m_hotkeysLoaded = false;
     bool m_withStates = true;

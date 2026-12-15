@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Shader settings while playing**: Display > Shader settings lists the shader's own settings (scanline strength, mask,
+  curve, brightness and the rest, as its maker named them) and changes the picture as you step them. Each shader keeps
+  its own, and Default puts a row back to the shader's value
 - **Online co-op of three and four in the beat-'em-ups**: Warriors of Fate, Cadillacs and Dinosaurs, Alien vs. Predator, Armored Warriors, Captain Commando and Final Fight Anniversary Edition play online with all
   their players. **Players in the match** on the host's Online page (2 unless chosen) makes a match of 3 or 4, as many as
   the Board page seats; each person on their own machine or two at one (People at this machine), side by side, in the

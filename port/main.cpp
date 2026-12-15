@@ -1781,6 +1781,21 @@ std::string Port::ShaderPreset() const {
     return PathText(program / "shaders" / kShaderPresets[value - 1]);
 }
 
+std::string Port::ShaderKey() const {
+    const std::string preset = ShaderPreset();
+    if (preset.empty()) {
+        return "";
+    }
+    const std::filesystem::path file = TextPath(preset);
+    if (!opt.shader.empty()) {
+        return "file:" + PathText(file.filename());
+    }
+    if (FeatureValue("display_shader") == kYourOwnShader) {
+        return "own:" + PathText(file.filename());
+    }
+    return PathText(file.stem());
+}
+
 std::string Port::BezelFolder() const {
     return opt.settingsPath.empty() ? "" : PathText(TextPath(opt.settingsPath).parent_path() / "bezels");
 }
