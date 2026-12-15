@@ -68,6 +68,12 @@
   SUPER SELECT (choose the Turbo or the Super version from a menu after the fighter), and Versus shows each player's
   wins, losses and draws.
 
+### Fixed
+
+- **A black window with a shader on, once the picture or the menu grew past a size**, on PCs whose graphics driver
+  forces antialiasing (an override in the NVIDIA control panel): the picture is now drawn to the window, never copied,
+  which such a window refuses at any size but its own.
+
 ## 2.6.0
 
 **Armored Warriors, Final Fight Anniversary Edition and Super Puzzle Fighter II X', four players in Alien vs. Predator
