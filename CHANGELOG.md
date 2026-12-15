@@ -4,6 +4,13 @@
 
 - **Cadillacs and Dinosaurs online with four players chosen**: a match no longer comes apart at its start (frame 60). The
   fourth player was switched on only after each frame, so the joining machine's first frame ran without it.
+- **Training mode: the dummy is one choice, and hit boxes have a page of their own.** The Dummy page's "Dummy does" picks
+  what player 2 does (Own controls, Stands, Crouches, Jumps, Record, Replay, Replay any slot, and Played by the game where
+  a game has it), where there were six switches that turned one another off; your old choice carries over. The new Hit
+  boxes page, under Training mode, has Show hit boxes and, for each kind of box (hurt, attack, projectile, push, throw), its
+  colour or Hidden.
+- **Quit to launcher, one key or button**: the launcher's Controllers page has a new row for it, empty until you give it
+  one. Pressed, the game quits at once and the launcher is back, as the menu's Quit game does.
 - **The mouse pointer hides while it is still**: two seconds after it last moved, in the game; it comes back as soon as
   the mouse moves, and stays while the menu, the button setup or the CRT picture adjustment is open.
 - **Street Fighter Alpha 3 Upper and Street Fighter Zero 3 Double Upper**, strygo's backports to the arcade board from
