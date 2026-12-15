@@ -317,14 +317,8 @@ The Board page's Players has "Four, one chute" and "Four, a chute each" (four*.c
   characters nobody plays (014F54: with four taken the one left is both), the eating contest's empty seats cleared by
   12 columns (000AFA's E-10, the fourth's too).
 
-Online, a match is for four people when the host's Players is at one of the two choices of four (board.cpp gives
-Game::matchPlayers, which only the tag teams gave before, and Game::matchOwner: two at a machine are players 1 and 2, or
-3 and 4), and for two with any other. Checked with `tools/check_online.sh` (3,600 frames, 50 ms late and one packet in
-twenty lost, HOST_FEATURES=board_player_mode=5,widescreen): PEOPLE 2,2, then 2,1,1, then 1,2,1, then 1,1,1,1, and
-2,2 from the eating contest, every machine and the record's replay the same; and 2,2 from round 4 for 5,400 frames,
-its pictures looked at. Widescreen in a match of four is the host's for all (Game::hostsWidescreen), where the other
-games' matches of more than two are 4:3; in a match of two it is as everywhere, only when both have it on (WIDESCREEN=1:0,
-0:1 and 1:1, and 1:0 and 0:1 with four: the machines and the replay the same).
+Online, a match is for two, as in the other beat-'em-ups, whatever Players says: matches of four online are for a
+change of their own.
 
 Checked: `tools/check.sh` (translated code against the interpreter, and two runs alike) with four in both choices and
 with three: 8,000 frames from round 1; 5,000 through the eating contest; 9,600 to round 4's tally; 4,000 of the
@@ -389,7 +383,7 @@ way.
 - Played by hand from round 1 to the ending with four in widescreen (2026-12-14), what was seen in them made to happen again and put
   right. After each change: made-up play from all 14 parts (6,000 frames), three players' state as before it, Invisible
   walls' as 4:3's (rounds 1, 4 and 6), `tools/check.sh` (three parts), `check_rollback.sh` with four (five
-  parts, 8,000 frames), and `check_online.sh` (both machines in widescreen; PEOPLE 2,2 too): all the same.
+  parts, 8,000 frames), and `check_online.sh` (both machines in widescreen): all the same.
 - Seen in play and left, as the board does it: the shadows that blink after a boss, half of them gone in the tally (each
   is drawn on every other frame by the frames' count, A5-1CCC, and its place in the list, the count at half speed
   there, then stopped; the same with three); one thrown by a player beside a railing landing beyond it (round 8's, 24
@@ -405,3 +399,7 @@ way.
   board started again from that saves folder had the same table at frame 300 and at 9,000.
 - The Board page: lives "3, continue 3" gave three lives each, "Two, one chute" two players, difficulty 7 the
   variable 7.
+
+## Next
+
+- Online matches of four (two at a machine, say), with the other beat-'em-ups: a change of its own.

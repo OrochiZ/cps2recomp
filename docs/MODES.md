@@ -113,8 +113,8 @@ The game's own show on a loop: everything, the introduction only, or one demonst
 
 ### The beat-'em-ups
 
-Alien vs. Predator, Cadillacs and Dinosaurs and Warriors of Fate have their own modes: three players at once, a stage to
-start at, a score attack, and the stage and model viewers.
+Alien vs. Predator and Cadillacs and Dinosaurs have their own modes: three players at once, a stage to start at, a
+score attack, and the stage and model viewers.
 
 ![Cadillacs and Dinosaurs: three players](screenshots/dino/three-players.png)
 

@@ -1644,11 +1644,9 @@ int Netplay::Waiting(Port &port, std::string &error) {
                             Settle(true, {});
                         }
                         // (widescreen only when every machine has it on: it changes where the fighters can go in some
-                        // games, and both must see the same. A match of more than two is welcomed before all have come: 4:3,
-                        // or in some games the host's for all, Game::hostsWidescreen)
+                        // games, and both must see the same. A match of more than two is welcomed before all have come: 4:3)
                         // (the setting as it was before, put back for a match after one that turned it off: Port::Again)
-                        widescreenOff = settings.widescreen &&
-                                        (needed > 2 ? !TheGame().hostsWidescreen : !(theirFlags & 2));
+                        widescreenOff = settings.widescreen && (!(theirFlags & 2) || needed > 2);
                         if (settings.widescreen) {
                             SetFeatureForNow("widescreen", widescreenOff ? 0 : settings.widescreen);
                         }
