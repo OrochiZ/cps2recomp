@@ -33,6 +33,7 @@
 #include "../recomp-common/menu.h"
 #include "../recomp-common/proxy.h"
 #include "../recomp-common/settings.h"
+#include "../recomp-common/state_slots.h"
 #include "../recomp-common/text.h"
 
 #include <SDL3/SDL_main.h> // (on Windows the game is a windowed program: its main is called from WinMain)
@@ -1507,6 +1508,7 @@ bool Port::Init(std::string &error) {
     };
     // (a board setting changed in the menu: said on the screen once it closes, as it is taken only when the board starts)
     menu.boardChanged = [this] { boardNote = true; };
+    menu.slotInfo = [this](int slot) { return recomp::slots::Read(StatePath(slot)); }; // (the fighters, when, a picture)
     // The 68000 and the Z80 are run the same way; each falls back to its interpreter if the build has no
     // translated code for it
     if (opt.cpu.empty()) {
@@ -3928,6 +3930,26 @@ bool Port::SaveState(const std::string &path, std::string &error) {
         error = "cannot write " + path;
         return false;
     }
+    // (beside it, what the menu says of the slot: the fighters, and the picture as the player sees it)
+    std::string where;
+    if (TheGame().fighterName) {
+        const char *one = TheGame().fighterName(0), *two = TheGame().fighterName(1);
+        where = one ? one : "";
+        if (two && *two) {
+            where += (where.empty() ? "" : " vs ") + std::string(two);
+        }
+    }
+    std::vector<uint32_t> shown;
+    {
+        const int ticks = shotTicks;
+        shotTicks = 0; // (the notices are not in the slot's picture)
+        shooting = true;
+        Shown(shown);
+        shooting = false;
+        shotTicks = ticks;
+    }
+    const int across = ShownWidth();
+    recomp::slots::Write(path, where, shown.data(), across, Video::kHeight, across, recomp::slots::Pixels::Abgr);
     return true;
 }
 

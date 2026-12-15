@@ -383,6 +383,7 @@ void Menu::Configure(bool withStates) {
         config.hotkey = [this](size_t feature) { return feature < m_ids.size() ? m_hotkeys.Of(m_ids[feature]).Name() : std::string(); };
         config.hotkeyName = recomp::sdl::kHotkeyName;
     }
+    config.slotInfo = slotInfo; // (the stage, when, a picture: recomp-common's state_slots.h)
     m_menu.Configure(std::move(config));
     m_configured = true;
 }

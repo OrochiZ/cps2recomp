@@ -127,6 +127,19 @@ public:
     int Slot() const {
         return m_menu.Slot();
     }
+    // What a save-state slot holds, for its rows and SlotLine (set by the Port: recomp::slots::Read of its state file)
+    std::function<recomp::MenuSlotInfo(int slot)> slotInfo;
+    // After a save: the slots' words asked for again
+    void ForgetSlots() {
+        m_menu.ForgetSlots();
+    }
+    // "Slot 3: Stage 2, Dec 15 20:41" or "Slot 3: empty", of the menu's own (configured here if it is not yet)
+    std::string SlotLine(int slot) {
+        if (!m_configured) {
+            Configure(m_withStates);
+        }
+        return m_menu.SlotLine(slot);
+    }
     void SetSlot(int slot) {
         m_menu.SetSlot(slot);
     }
