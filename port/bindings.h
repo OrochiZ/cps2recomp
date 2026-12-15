@@ -54,6 +54,7 @@ inline constexpr BoundAction kBoundActions[] = {
 inline constexpr int kBoundActionCount = static_cast<int>(sizeof(kBoundActions) / sizeof(kBoundActions[0]));
 inline constexpr int kFirstButton = 4, kButtons = 6; // (the six buttons' place among them)
 inline constexpr int kFirstTogether = 12;            // (and the punches and kicks together, after them)
+inline constexpr int kFirstState = 14;               // (and the save states' four, no bits: every table has them)
 inline constexpr int kQuitBound = 18;                // (and last, Quit to launcher: every table has it)
 inline constexpr int kBoundPlayersMost = recomp::kBindMaxPlayers;
 
@@ -129,7 +130,7 @@ inline const BoundTable &MakeBoundTable(int players, const std::string &buttons,
         const int button = action - kFirstButton;
         const bool isButton = button >= 0 && button < kButtons;
         const bool named = isButton && button < static_cast<int>(names.size()) && !names[button].empty();
-        if (!shared && !names.empty() && ((isButton && !named) || (action >= kFirstTogether && action != kQuitBound))) {
+        if (!shared && !names.empty() && ((isButton && !named) || (action >= kFirstTogether && action < kFirstState))) {
             continue; // (a button the game has not got, or its punches and kicks together)
         }
         const char *title = kBoundActions[action].title;
