@@ -64,7 +64,7 @@ namespace {
                   kBoundActions[3].bit == kRight && kBoundActions[4].bit == kPunch1 && kBoundActions[9].bit == kKick3 &&
                   kBoundActions[10].bit == kStart && kBoundActions[11].bit == kCoin &&
                   kBoundActions[12].bit == (kPunch1 | kPunch2 | kPunch3) && kBoundActions[13].bit == (kKick1 | kKick2 | kKick3) &&
-                  kBoundActions[kQuitBound].bit == 0 && kQuitBound == kBoundActionCount - 1);
+                  kBoundActions[kFirstState].bit == 0 && kBoundActions[kQuitBound].bit == 0 && kQuitBound == kBoundActionCount - 1);
 
     SocdCleaner socdCleaners[Machine::kMaxPlayers]; // (each player's own: port/socd.h)
 
@@ -664,14 +664,39 @@ int RunWindowed(Port &port) {
             keysAfterChat = true;
         }
     };
-    auto quickState = [&](bool save) {
+    // (one of Save state, Load state, the slot before and after, as F5, F9, F6 and F7 or the player's own keys and buttons
+    // ask: kStateSave and the rest. A word of it on the screen, and of the slot changed to what it holds)
+    auto stateKey = [&](unsigned press) {
         if (port.net) {
             return; // (online: no save states)
         }
+        auto say = [&](const std::string &words) {
+            port.shotSaid = words;
+            port.shotTicks = Port::kSpeedTicks;
+        };
         std::string error;
-        const std::string path = port.StatePath(port.menu.Slot());
-        if (!(save ? port.SaveState(path, error) : port.LoadState(path, error))) {
-            fprintf(stderr, "state %d: %s\n", port.menu.Slot(), error.c_str());
+        const int slot = port.menu.Slot();
+        const std::string path = port.StatePath(slot);
+        if (press & recomp::kStateSave) {
+            const bool saved = port.SaveState(path, error);
+            port.menu.ForgetSlots();
+            if (!saved) {
+                fprintf(stderr, "state %d: %s\n", slot, error.c_str());
+            }
+            say(saved ? "STATE SAVED  SLOT " + std::to_string(slot) : "STATE NOT SAVED");
+        } else if (press & recomp::kStateLoad) {
+            const bool loaded = port.LoadState(path, error);
+            if (!loaded) {
+                fprintf(stderr, "state %d: %s\n", slot, error.c_str());
+            }
+            say(loaded ? "STATE LOADED  SLOT " + std::to_string(slot) : "NO STATE IN SLOT " + std::to_string(slot));
+        } else if (press & (recomp::kStateSlotPrev | recomp::kStateSlotNext)) {
+            port.menu.SetSlot(slot + (press & recomp::kStateSlotNext ? 1 : -1));
+            std::string line = port.menu.SlotLine(port.menu.Slot());
+            for (char &c : line) {
+                c = static_cast<char>(toupper(static_cast<unsigned char>(c))); // (the notices' writing has capitals alone)
+            }
+            say(line);
         }
     };
     // A Multi game run (the launcher's Multi game page): N or a gamepad's left shoulder for the next game, F or
@@ -713,6 +738,7 @@ int RunWindowed(Port &port) {
     uint64_t earlyFrames = 0; // (how many frames a press started early: the log, as the game ends)
     bool running = true;
     recomp::QuitPress quitPress; // (Quit to launcher's key or button: the Controllers page's, nothing until chosen)
+    recomp::StatePresses statePresses; // (Save state, Load state, the slot before and after: likewise)
     // The CRT picture (the menu's command: recomp-common's crt_picture.h): a test grid in place of the game, which
     // doesn't run meanwhile; the player's presses its own
     recomp::sdl::CrtPictureAdjust crtPicture;
@@ -967,10 +993,12 @@ int RunWindowed(Port &port) {
                 } else if (ev.key.scancode == SDL_SCANCODE_F5 || ev.key.scancode == SDL_SCANCODE_F9) {
                     // F5 keeps the game in the slot, F9 goes back to it; F6 / F7: the slot before, the next
                     if (!port.menu.IsOpen()) {
-                        quickState(ev.key.scancode == SDL_SCANCODE_F5);
+                        stateKey(ev.key.scancode == SDL_SCANCODE_F5 ? recomp::kStateSave : recomp::kStateLoad);
                     }
                 } else if (ev.key.scancode == SDL_SCANCODE_F6 || ev.key.scancode == SDL_SCANCODE_F7) {
-                    port.menu.SetSlot(port.menu.Slot() + (ev.key.scancode == SDL_SCANCODE_F7 ? 1 : -1));
+                    if (!port.menu.IsOpen()) { // (open, the menu's own rows change the slot)
+                        stateKey(ev.key.scancode == SDL_SCANCODE_F7 ? recomp::kStateSlotNext : recomp::kStateSlotPrev);
+                    }
                 } else if (!port.menu.IsOpen() && ev.key.scancode == SDL_SCANCODE_P && !ev.key.repeat) {
                     port.Key('p'); // stops the game, and starts it again
                 } else if (!port.menu.IsOpen() && ev.key.scancode == SDL_SCANCODE_O) {
@@ -1225,6 +1253,11 @@ int RunWindowed(Port &port) {
                                recomp::QuitHeld(g_bindings, Table().table, keys, keyCount, playerPads))) {
                 port.KeepPicture(); // (the launcher's tile of the game: its last picture)
                 port.quit = true;
+            }
+            // (Save state, Load state, the slot before and after: alone, not online nor with the menu or its button setup open)
+            if (const unsigned statePress = statePresses.Step(g_bindings, Table().table, keys, keyCount, playerPads);
+                statePress && !captured && !buttonSetup.IsOpen() && !port.menu.IsOpen()) {
+                stateKey(statePress);
             }
             if (buttonSetup.IsOpen()) {
                 pressed = 0;

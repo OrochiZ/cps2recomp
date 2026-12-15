@@ -218,7 +218,7 @@ Linux, the Steam Deck and Windows can play each other.
   own 224 lines and exact 59.637 Hz, synced to it with a frame delay. On Windows the mode is made as the game starts
   with Switchres, as GroovyMAME does: CRT Emudriver is all it needs, no modes to install.
 - **Controls**: keyboard, gamepad or arcade stick, every button changeable per player and per game, also from the in-game menu: press each direction and button as the panel shown asks (handy for a stick with no labels).
-- **An in-game menu**: save states, reset and quit always in its top row, every option under the same tabs in every
+- **An in-game menu**: save states (on a gamepad button too, each slot saying what it holds), reset and quit always in its top row, every option under the same tabs in every
   game (Game, Display, Sound, Online, Training, Modes, Stage, Cheats, Capture), rewind and a practice point, speed and
   pause, frame advance; for a keyboard, a gamepad (LB/RB change tab, X puts an option back) or the mouse. On an arcade
   monitor it is drawn at the board's own resolution, sharp on a 15 kHz CRT.
