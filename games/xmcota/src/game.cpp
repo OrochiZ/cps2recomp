@@ -32,6 +32,7 @@ void RegisterChoosing(); // choosing.cpp
 void ChoosingBeforeFrame(Machine &machine);
 void RegisterColours(); // colours.cpp
 void RegisterBattle();  // battle.cpp
+void RegisterAcolytes(); // acolytes.cpp
 
 // 001332, the game's random number: a long divs (00133E), then the number kept (001344). The board takes an interrupt
 // between any two instructions, and the frame's interrupt, which asks for a random number of its own, can come during
@@ -64,6 +65,7 @@ void RegisterGame() {
     RegisterBoard();
     RegisterMusic();
     RegisterEarlyPicture();
+    RegisterAcolytes();
     TheGame().beforeFrame = [](Machine &machine) {
         BoardBeforeFrame(machine);
         ChoosingBeforeFrame(machine);
