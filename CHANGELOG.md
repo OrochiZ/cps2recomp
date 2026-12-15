@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Cadillacs and Dinosaurs online with four players chosen**: a match no longer comes apart at its start (frame 60). The
+  fourth player was switched on only after each frame, so the joining machine's first frame ran without it.
 - **The mouse pointer hides while it is still**: two seconds after it last moved, in the game; it comes back as soon as
   the mouse moves, and stays while the menu, the button setup or the CRT picture adjustment is open.
 - **Street Fighter Alpha 3 Upper and Street Fighter Zero 3 Double Upper**, strygo's backports to the arcade board from
