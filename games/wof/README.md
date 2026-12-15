@@ -9,11 +9,6 @@ Linux (Steam Deck included) and Windows, made by static recompilation: a beat-'e
 with the port's own fourth, with free play, widescreen, a round to start at, a score attack, viewers for its stages and
 its characters, the board's own settings and cheats.
 
-> **Beta.** The game has been played by hand from its first round to its ending, with four players in widescreen, and
-> its code is checked instruction by instruction. But it has been played on few machines and controllers: expect rough
-> edges, and please
-> [report what you find](#feedback-and-contributing).
-
 **No game files are included.** You need your own copy of the game: the arcade ROM set `wof` (World, 921031), from a
 board you own. This project cannot help you get one.
 

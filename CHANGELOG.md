@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Warriors of Fate** (beta: `games/wof`, set `wof`, World 921031): Capcom's 1992 beat-'em-up on the CPS-1 with QSound,
+- **Warriors of Fate** (`games/wof`, set `wof`, World 921031): Capcom's 1992 beat-'em-up on the CPS-1 with QSound,
   Cadillacs and Dinosaurs' board. Three players, or four: the Board page's Players has "Four, a chute each" and "Four,
   one chute", with four panels along the top, a purple "4P" at the character select and over the fourth as it comes in,
   its own coin chute and credits under the title, its place in the ranking, and the enemies three would meet; online
