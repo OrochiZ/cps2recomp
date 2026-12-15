@@ -61,7 +61,7 @@ is checked against an interpreter of the same program ([how it was made](PROGRES
 - **Pure** plays exactly as the board does. **Enhanced** (the default) adds free play (the game's own, one of the
   board's coin settings) and your own [character colours](#custom-colours). Every other feature is a switch of its
   own.
-- **Straight to the title** (Game page): at a start or a reset, everything before the title (the board's start,
+- **Straight to the title** (launcher, Game section): at a start or a reset, everything before the title (the board's start,
   the warning, the notices and the introduction) runs unseen; with a coin in, the picture comes back with the title
   that asks for Start.
 - The board's operator settings (difficulty, damage level, timer speed, game speed and the rest) on the Board page
@@ -71,7 +71,7 @@ is checked against an interpreter of the same program ([how it was made](PROGRES
 - **Hidden character** (Game page): Akuma with no code. Hold Start as you choose Ryu. (Start held as you choose
   Chun-Li gives her *Street Fighter Alpha* look, as on the board.)
 - **The board's speed**: the processor runs as on the arcade board, so the game plays at the board's speed and
-  slows down where and as much as the board does; **Slowdown → None** (Game page) gives it every clock instead.
+  slows down where and as much as the board does; **Slowdown → None** (launcher, Game section) gives it every clock instead.
   [More →](../../docs/TIMING.md)
 - **Run-ahead** (Game page): what you press seen a frame or two sooner than on the board, with the game running
   exactly as without it.

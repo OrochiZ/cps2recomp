@@ -44,7 +44,7 @@ the board is code written for this project, not an emulator.
 - **A custom soundtrack**: your own music in place of the board's, with the board's sound effects and voices; the
   `songs.txt` the game writes names its pieces (each stage's, the select, map and versus screens, the ending).
   [How →](../../docs/SOUNDTRACK.md)
-- **Hidden characters** (Game page): Huitzil and Pyron, the bosses, to play: hold Start as you choose Victor for
+- **Hidden characters** (launcher, Game section): Huitzil and Pyron, the bosses, to play: hold Start as you choose Victor for
   Huitzil, or Demitri for Pyron.
 - Your ROM set is only ever read. Settings, save states and the board's settings memory go in your own user folder, or
   beside the launcher in [portable mode](../../docs/LAUNCHER.md#portable-mode).
