@@ -66,7 +66,7 @@ the same program ([how it was made](PROGRESS.md)).
   [character colours](#custom-colours). Every other feature is a switch of its own.
 - **Free play** is the game's own: a coin mode its test menu never offers, which the feature sets as the board's
   start would. The title says FREE PLAY, and Start goes straight to the choice of speed, version and character.
-- **Straight to the title** (Game page): at a start or a reset, everything before the title (the board's start,
+- **Straight to the title** (launcher, Game section): at a start or a reset, everything before the title (the board's start,
   the warning, the anniversary's mark and the introduction) runs unseen; the picture comes back with the title.
 - The board's operator settings (difficulty, game speed, rounds, continue, demo sound) on the Board page (launcher's Features,
   in-game menu), each as the board is set unless you choose; or the game's own test menu from the in-game menu.
@@ -78,7 +78,7 @@ the same program ([how it was made](PROGRESS.md)).
 - **Hidden character** (Game page): Akuma with no code. Press the three punches at once as you choose a Super Turbo
   character. (His face and name on the panel are blank, as when the game's own code gives him.)
 - **The board's speed**: the processor runs as on the arcade board, so the game plays at the board's speed and
-  slows down where and as much as the board does; **Slowdown → None** (Game page) gives it every clock instead.
+  slows down where and as much as the board does; **Slowdown → None** (launcher, Game section) gives it every clock instead.
   [More →](../../docs/TIMING.md)
 - **Run-ahead** (Game page): what you press seen a frame or two sooner than on the board, with the game running
   exactly as without it.

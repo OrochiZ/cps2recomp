@@ -61,17 +61,17 @@ program ([how it was made](PROGRESS.md)).
 - **Pure** plays exactly as the board does. **Enhanced** (the default) adds free play (the game's own, one of the
   board's coin settings, so the screen says FREE PLAY) and your own [character colours](#custom-colours). Every other
   feature is a switch of its own.
-- **Straight to the title** (Game page): at a start or a reset, everything before the title (the board's start,
+- **Straight to the title** (launcher, Game section): at a start or a reset, everything before the title (the board's start,
   the warning, the notices and the introduction) runs unseen; with a coin in, the picture comes back with the title
   that asks for Start.
 - The board's operator settings (difficulty, damage level, timer speed, game speed, rounds and the rest) on the
   Board page (launcher's Features, in-game menu), each as the board is set unless you choose; or the game's own
   test menu from the in-game menu.
 - Cheats: no damage (each player), one-hit knockouts, infinite time.
-- **Hidden characters** (Game page): Akuma and Dan with no code. Hold Start as you choose Ryu for Akuma, or Ken for
+- **Hidden characters** (launcher, Game section): Akuma and Dan with no code. Hold Start as you choose Ryu for Akuma, or Ken for
   Dan; the button still chooses the colours.
 - **The board's speed**: the processor runs as on the arcade board, so the game plays at the board's speed and
-  slows down where and as much as the board does; **Slowdown → None** (Game page) gives it every clock instead.
+  slows down where and as much as the board does; **Slowdown → None** (launcher, Game section) gives it every clock instead.
   [More →](../../docs/TIMING.md)
 - **Run-ahead** (Game page): what you press seen a frame or two sooner than on the board, with the game running
   exactly as without it.
