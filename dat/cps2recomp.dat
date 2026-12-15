@@ -4302,6 +4302,24 @@
 		<rom name="vm3.12m" merge="vm3.12m" size="4194304" crc="9cd71557" sha1="7059db25698a0b286314c5961c618f6d2e6f24a1"/>
 		<rom name="vsavu.key" size="20" crc="ff21b9d7" sha1="214ea9a3bbb8e1c133f77844dbe7a4dea94e35e1"/>
 	</game>
+	<game name="wof">
+		<description>Warriors of Fate (World 921031)</description>
+		<rom name="tk2e_23c.8f" size="524288" crc="0d708505" sha1="10b8cb53a4600e3e76f471a3eee8a600e93096fc"/>
+		<rom name="tk2e_22c.7f" size="524288" crc="608c17e3" sha1="52c2d05279623d93b27856e6b76830796a089eae"/>
+		<rom name="tk2-1m.3a" size="524288" crc="0d9cb9bf" sha1="cc7140e9a01a14b252cb1090bcea32b0de461928"/>
+		<rom name="tk2-3m.5a" size="524288" crc="45227027" sha1="b21afc593f0d4d8909dfa621d659cbb40507d1b2"/>
+		<rom name="tk2-2m.4a" size="524288" crc="c5ca2460" sha1="cbe14867f7b94b638ca80db7c8e0c60881183469"/>
+		<rom name="tk2-4m.6a" size="524288" crc="e349551c" sha1="1d977bdf256accf750ad9930ec4a0a19bbf86964"/>
+		<rom name="tk2-5m.7a" size="524288" crc="291f0f0b" sha1="094baf0f960f25fc2525b3b1cc378a49d9a0955d"/>
+		<rom name="tk2-7m.9a" size="524288" crc="3edeb949" sha1="c155698dd9ee9eb24bbc97a21118ef2e897ea82f"/>
+		<rom name="tk2-6m.8a" size="524288" crc="1abd14d6" sha1="dffff3126f102b4ec028a81405fc5b9bd7bb65b3"/>
+		<rom name="tk2-8m.10a" size="524288" crc="b27948e3" sha1="870d5d23f56798831c641e877ea94217058b2ddc"/>
+		<rom name="tk2_qa.5k" size="131072" crc="c9183a0d" sha1="d8b1d41c572f08581f8ab9eb878de77d6ea8615d"/>
+		<rom name="tk2-q1.1k" size="524288" crc="611268cf" sha1="83ab059f2110fb25fdcff928d56b790fc1f5c975"/>
+		<rom name="tk2-q2.2k" size="524288" crc="20f55ca9" sha1="90134e9a9c4749bb65c728b66ea4dac1fd4d88a4"/>
+		<rom name="tk2-q3.3k" size="524288" crc="bfcf6f52" sha1="2a85ff3fc89b4cbabd20779ec12da2e116333c7c"/>
+		<rom name="tk2-q4.4k" size="524288" crc="36642e88" sha1="8ab25b19e2b67215a5cb1f3aa81b9d26009cfeb8"/>
+	</game>
 	<game name="xmcota">
 		<description>X-Men: Children of the Atom (Europe 950331)</description>
 		<year>1994</year>

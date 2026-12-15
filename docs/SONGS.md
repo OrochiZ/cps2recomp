@@ -43,6 +43,7 @@ no name for yet by number.
 - [Vampire Savior](#vampire-savior) (78)
 - [Vampire Savior 2](#vampire-savior-2) (48)
 - [Vampire Savior Definitive](#vampire-savior-definitive) (78)
+- [Warriors of Fate](#warriors-of-fate) (21)
 - [X-Men vs. Street Fighter](#x-men-vs-street-fighter) (27)
 - [X-Men: Children of the Atom](#x-men-children-of-the-atom) (18)
 
@@ -1079,6 +1080,32 @@ The same songs as [Street Fighter Alpha 2](#street-fighter-alpha-2).
 ## Vampire Savior Definitive
 
 The same songs as [Vampire Savior](#vampire-savior).
+
+## Warriors of Fate
+
+| File name | Number | What it is |
+|---|---|---|
+| `story` | `7B` | Attract mode: the story |
+| `opening` | `60` | A game's opening: Kuan-Ti's council |
+| `select` | `70` | Choosing the warriors |
+| `round_1` | `61` | Round 1 |
+| `round_2` | `63` | Round 2 |
+| `feast` | `74` | The feast after round 2 |
+| `eating_contest` | `73` | Bonus: the eating contest |
+| `round_3` | `64` | Round 3 |
+| `ambush` | `77` | Round 3's second half: the ambush's words |
+| `round_3_second_half` | `6D` | Round 3's second half |
+| `victory` | `78` | The scene before round 4 |
+| `round_4` | `65` | Round 4 |
+| `round_5` | `66` | Round 5 |
+| `massacre` | `79` | Round 5's second half: the villagers' words |
+| `round_5_second_half` | `67` | Round 5's second half |
+| `round_6` | `68` | Round 6 |
+| `training` | `85` | Bonus: the training dummies |
+| `round_7` | `69` | Round 7 |
+| `round_8` | `6A` | Round 8 |
+| `round_9` | `6C` | Round 9 |
+| `last_fight` | `6F` | The last fight: Akkila-Orkhan |
 
 ## X-Men vs. Street Fighter
 
