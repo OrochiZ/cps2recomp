@@ -29,6 +29,12 @@ namespace {
 bool ChoicesLeftOut(); // modes.cpp
 void SetFourPlayers(bool four); // four.cpp
 
+// The fourth player on or off as the Board page's Players has it, before each frame too: a match online starts from
+// the host's state with the host's features, and its first frame must have the fourth as the host's had
+void BoardFour() {
+    SetFourPlayers(family::kFour && !ChoicesLeftOut() && FeatureValue("board_player_mode") >= 4);
+}
+
 void BoardFrame(Machine &machine) {
     if (machine.testSwitch) {
         return;
