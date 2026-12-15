@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Quit to launcher, one key or button**: the launcher's Controllers page has a new row for it, empty until you give it
+  one. Pressed, the game quits at once and the launcher is back, as the menu's Quit game does.
 - **Street Fighter Alpha 3 Upper and Street Fighter Zero 3 Double Upper**, strygo's backports to the arcade board from
   [arcadepatches.com](https://arcadepatches.com/sfa3-upper-cps2/): Upper for the USA and Japan (`sfa3up` and `sfz3up`, rc5),
   with Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu and Shin Akuma, and Double Upper, Alpha 3 MAX as Japan has it (`sfz3dup`,
