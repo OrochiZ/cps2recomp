@@ -14,6 +14,8 @@
   a round to start at, the Board page (players and chutes, difficulty, lives, extend, continue, demo sound), cheats, the
   kept ranking, attract mode show selection, score attack, the stage viewer, the model viewer, widescreen (the rounds
   shown and played in 16:9, or with Invisible walls only shown), side art and a named custom soundtrack.
+- **The mouse pointer hides while it is still**: two seconds after it last moved, in the game; it comes back as soon as
+  the mouse moves, and stays while the menu, the button setup or the CRT picture adjustment is open.
 - **Street Fighter Alpha 3 Upper and Street Fighter Zero 3 Double Upper**, strygo's backports to the arcade board from
   [arcadepatches.com](https://arcadepatches.com/sfa3-upper-cps2/): Upper for the USA and Japan (`sfa3up` and `sfz3up`, rc5),
   with Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu and Shin Akuma, and Double Upper, Alpha 3 MAX as Japan has it (`sfz3dup`,
