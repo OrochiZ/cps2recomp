@@ -157,7 +157,7 @@ namespace {
         if (feature.flags & kFeatureMatch) {
             return Share::Host;
         }
-        if (name == "online_first_to" || name.rfind("widescreen", 0) == 0 || category == "Game" || category == kInputLatencyPage || category == "Board") {
+        if (name == "online_first_to" || name == "online_match_players" || name.rfind("widescreen", 0) == 0 || category == "Game" || category == kInputLatencyPage || category == "Board") {
             return Share::Host;
         }
         if (name == "other_stages" || name == "dstlk_stages" || name == "opponent_stages") {

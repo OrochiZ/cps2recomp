@@ -178,6 +178,11 @@ struct Game {
     // How many players an online match is for, as the host's features have it now (fight/tag.h sets it to three or four
     // for split-team versus). Not given: two.
     int (*matchPlayers)() = nullptr;
+    // A co-operative game online with more than two (a beat-'em-up's three or four): the most it seats, and how many the
+    // board seats as it is set now (its Board page's Players). The host's Online page then has Players in the match, two
+    // unless chosen, up to that; the port gives it matchPlayers, matchOwner and hostsWidescreen.
+    int coopMost = 0;
+    int (*coopPlayers)() = nullptr;
     // A match of more than two is played in the host's widescreen, whoever comes (a co-operative game's); not given, in
     // 4:3, as it is welcomed before every machine has said whether it has widescreen on.
     bool hostsWidescreen = false;

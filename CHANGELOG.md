@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Online co-op of three and four in the beat-'em-ups**: Warriors of Fate, Cadillacs and Dinosaurs, Alien vs. Predator, Armored Warriors, Captain Commando and Final Fight Anniversary Edition play online with all
+  their players. **Players in the match** on the host's Online page (2 unless chosen) makes a match of 3 or 4, as many as
+  the Board page seats; each person on their own machine or two at one (People at this machine), side by side, in the
+  host's widescreen. Cadillacs and Dinosaurs with four players chosen no longer comes apart online at the match's start.
 - **Warriors of Fate** (`games/wof`, set `wof`, World 921031): Capcom's 1992 beat-'em-up on the CPS-1 with QSound,
   Cadillacs and Dinosaurs' board. Three players, or four: the Board page's Players has "Four, a chute each" and "Four,
   one chute", with four panels along the top, a purple "4P" at the character select and over the fourth as it comes in,

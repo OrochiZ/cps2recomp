@@ -390,12 +390,18 @@ fi
 # through the host, through the lost packets)
 case "$layout" in
     1,1,1) players="player 1 Host P1, player 2 Joiner 1, player 3 Joiner 2" ;;
-    1,2|2,1)
+    2,1|1,2)
+        # (a co-operative game's three, side by side: the pair's players next to each other, the host's first)
+        if [ -n "$side_by_side" ]; then
+            [ "$layout" = 2,1 ] && players="player 1 Host P1, player 2 Host P1, player 3 Joiner" \
+                                || players="player 1 Host P1, player 2 Joiner, player 3 Joiner"
+        else
         case "$layout/$tag_mode" in
             2,1/3|1,2/4) players="player 1 Host P1, player 2 Joiner" ;;
             *) players="player 1 Joiner, player 2 Host P1" ;;
         esac
-        [ "$layout" = 2,1 ] && players="$players, player 3 Host P1" || players="$players, player 3 Joiner" ;;
+        [ "$layout" = 2,1 ] && players="$players, player 3 Host P1" || players="$players, player 3 Joiner"
+        fi ;;
     1,1) players="player 1 Host P1, player 2 Joiner" ;;
     *)
         # Controller numbers for each machine, in join order. Check names and local assignments from the same fixture.
