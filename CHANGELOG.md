@@ -9,6 +9,8 @@
   a round to start at, the Board page (players and chutes, difficulty, lives, extend, continue, demo sound), cheats, the
   kept ranking, attract mode show selection, score attack, the stage viewer, the model viewer, widescreen (the rounds
   shown and played in 16:9, or with Invisible walls only shown), side art and a named custom soundtrack.
+- **Cadillacs and Dinosaurs online with four players chosen**: a match no longer comes apart at its start (frame 60). The
+  fourth player was switched on only after each frame, so the joining machine's first frame ran without it.
 - **Training mode: the dummy is one choice, and hit boxes have a page of their own.** The Dummy page's "Dummy does" picks
   what player 2 does (Own controls, Stands, Crouches, Jumps, Record, Replay, Replay any slot, and Played by the game where
   a game has it), where there were six switches that turned one another off; your old choice carries over. The new Hit
