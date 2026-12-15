@@ -65,18 +65,18 @@ checked against an interpreter of the same program ([how it was made](PROGRESS.m
   [character colours](#custom-colours). Every other feature is a switch of its own.
 - **Free play** is the game's own: the coin mode of its test menu, which the feature sets as the board's start would.
   The title says FREE PLAY, and Start goes straight to the character choice.
-- **Straight to the title** (Game page): at a start or a reset, everything before the title (the board's start, the
+- **Straight to the title** (launcher, Game section): at a start or a reset, everything before the title (the board's start, the
   warning, the notices and the introduction) runs unseen; the picture comes back with the title.
 - The board's operator settings (difficulty, damage level, timer speed, game speed, the rounds of a match, event,
   join-in, continue, demo sound) on the Board page (launcher's Features, in-game menu), each as the board is set unless
   you choose; or the game's own test menu from the in-game menu.
 - Cheats: no damage, full gauge and no stun (each player), one-hit knockouts, infinite time.
-- **Hidden characters** (Game page): Balrog, Juni and Juli, whom the board gives only by its time release, with no
+- **Hidden characters** (launcher, Game section): Balrog, Juni and Juli, whom the board gives only by its time release, with no
   code: hold Start as you choose M. Bison for Balrog, Cammy for Juni, or Rose for Juli.
 - A search box on the launcher's Features page (Ctrl+F or Cmd+F) finds any feature by a word in its name, description
   or choices.
 - **The board's speed**: the processor runs as on the arcade board, so the game plays at the board's speed and
-  slows down where and as much as the board does; **Slowdown → None** (Game page) gives it every clock instead.
+  slows down where and as much as the board does; **Slowdown → None** (launcher, Game section) gives it every clock instead.
   [More →](../../docs/TIMING.md)
 - **Run-ahead** (Game page): what you press seen a frame or two sooner than on the board, with the game running
   exactly as without it.
