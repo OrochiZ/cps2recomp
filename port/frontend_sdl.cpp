@@ -8,6 +8,7 @@
 #include "../recomp-common/icon.h"
 #include "../recomp-common/arcade_screen.h"
 #include "../recomp-common/borderless.h"
+#include "../recomp-common/idle_cursor.h"
 #include "../recomp-common/button_panel.h"
 #include "../recomp-common/crt_picture.h"
 #include "../recomp-common/settings.h"
@@ -677,6 +678,8 @@ int RunWindowed(Port &port) {
     const bool multi = !MultiGame().empty();
     // (a touch screen's controls: touch.h)
     TouchControls touch;
+    // The mouse pointer hidden while it is still (recomp-common's idle_cursor.h), and kept while something takes the mouse
+    recomp::sdl::IdleMouse idleMouse;
     std::vector<uint32_t> touchPicture;
     // (online in the window look: the menu over the game, which goes on, drawn at the screen's size on the overlay)
     std::vector<uint32_t> onlineMenuPicture, onlineMenuWhite;
@@ -809,11 +812,13 @@ int RunWindowed(Port &port) {
     while (running && !port.quit && (port.opt.frames == 0 || port.frame < port.opt.frames)) {
         SDL_Event ev;
         const bool menuWasOpen = port.menu.IsOpen() || port.leaving;
+        idleMouse.Frame(menuWasOpen || crtPicture.IsOpen() || buttonSetup.IsOpen());
         syncGamepads();
         if (port.typing && (!port.net || port.connecting)) {
             chatOpen(false); // (the match over, or waited for again)
         }
         while (SDL_PollEvent(&ev)) {
+            idleMouse.Event(ev);
             if ((ev.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN || ev.type == SDL_EVENT_GAMEPAD_BUTTON_UP) &&
                 !controllers.Has(ev.gbutton.which)) {
                 continue;
