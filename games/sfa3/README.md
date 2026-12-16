@@ -14,7 +14,7 @@ as each attack needs, Alpha counters, techs throws, recovers in the air, rises q
 **alternative modes** (attract mode, the stage and model viewers, survival, endless battle, ring out, and the tag team
 battle with its Marvel-style tag style), **widescreen**, **custom colours** with a colour editor, the **hidden
 characters** with no code (Balrog, Juni and Juli), and the features every game shares: free play, straight to the
-title, the board's operator settings, cheats, save states, run-ahead, the board's speed, a custom soundtrack.
+title, the board's operator settings, cheats, save states, run-ahead, One frame less (16 ms less lag), the board's speed, a custom soundtrack.
 
 **[Get started: download it and play →](#playing)**
 
@@ -65,21 +65,23 @@ checked against an interpreter of the same program ([how it was made](PROGRESS.m
   [character colours](#custom-colours). Every other feature is a switch of its own.
 - **Free play** is the game's own: the coin mode of its test menu, which the feature sets as the board's start would.
   The title says FREE PLAY, and Start goes straight to the character choice.
-- **Straight to the title** (Game page): at a start or a reset, everything before the title (the board's start, the
+- **Straight to the title** (launcher, Game section): at a start or a reset, everything before the title (the board's start, the
   warning, the notices and the introduction) runs unseen; the picture comes back with the title.
 - The board's operator settings (difficulty, damage level, timer speed, game speed, the rounds of a match, event,
   join-in, continue, demo sound) on the Board page (launcher's Features, in-game menu), each as the board is set unless
   you choose; or the game's own test menu from the in-game menu.
 - Cheats: no damage, full gauge and no stun (each player), one-hit knockouts, infinite time.
-- **Hidden characters** (Game page): Balrog, Juni and Juli, whom the board gives only by its time release, with no
+- **Hidden characters** (launcher, Game section): Balrog, Juni and Juli, whom the board gives only by its time release, with no
   code: hold Start as you choose M. Bison for Balrog, Cammy for Juni, or Rose for Juli.
 - A search box on the launcher's Features page (Ctrl+F or Cmd+F) finds any feature by a word in its name, description
   or choices.
 - **The board's speed**: the processor runs as on the arcade board, so the game plays at the board's speed and
-  slows down where and as much as the board does; **Slowdown → None** (Game page) gives it every clock instead.
+  slows down where and as much as the board does; **Slowdown → None** (launcher, Game section) gives it every clock instead.
   [More →](../../docs/TIMING.md)
 - **Run-ahead** (Game page): what you press seen a frame or two sooner than on the board, with the game running
   exactly as without it.
+- **One frame less** (experimental, Game page, Input latency): the picture the game holds back a frame shown at once,
+  16 ms less lag with the game exactly the same ([how it is measured](../../docs/LATENCY.md)).
 - **A custom soundtrack**: your own music in place of the board's, with the board's sound effects and voices: a folder
   of music plays as a playlist (in order or shuffled), or files named for the game's songs replace those songs. The
   `songs.txt` the game writes in the soundtrack folder names its music: each character's theme, the ladder's last
@@ -250,6 +252,28 @@ release with all its win quotes, rival dialogue and endings in English. Its kit 
 in the Version list. Version rc7 is the one supported.
 
 ![Rival dialogue in the English Restoration](../../docs/screenshots/sfa3/restoration.png)
+
+## Street Fighter Alpha 3 MAX
+
+[Street Fighter Alpha 3 MAX](https://arcadepatches.com/sfa3-double-upper-cps2/) by Steve Gordon (strygo) is the PSP's Alpha
+3 MAX as an arcade set: Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu, Shin Akuma, Eagle, Maki, Yun and Ingrid join the
+fighters, with Balrog, Juli and Juni on the character screen, and their stages, story scenes and endings. It plays on its
+own board, strygo's CPS+, which the port has. Its kit makes `sfa3max.zip` from your own Alpha 3 sets and discs, as its
+page says. Show the launcher that zip; it is then in the Version list. Version rc2 is the one supported. The training
+mode, the Alternative modes and the menus' character lists have the new fighters; the colour editor has Alpha 3's own.
+
+![Alpha 3 MAX's character screen](../../docs/screenshots/sfa3/max-select.png)
+
+## Street Fighter Alpha 3 Upper and Zero 3 Double Upper
+
+[Street Fighter Alpha 3 Upper](https://arcadepatches.com/sfa3-upper-cps2/) by Steve Gordon (strygo) is the NAOMI's Upper as an
+arcade set: Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu and Shin Akuma join the fighters, with stages and endings of their
+own. Its kit makes `sfa3up.zip` (USA, in English) and `sfz3up.zip` (Japan); version rc5 is the one supported. *Street Fighter
+Zero 3 Double Upper* (`sfz3dup.zip`, rc2) is Alpha 3 MAX as Japan has it, from [MAX's kit](https://arcadepatches.com/sfa3-double-upper-cps2/).
+Show the launcher the zip, HBMAME's or FBNeo's; it is then in the Version list. The new fighters are in the training mode,
+the Alternative modes and the menus' character lists, as MAX's are.
+
+![Alpha 3 Upper's character screen](../../docs/screenshots/sfa3/upper-select.png)
 
 ## What you need
 

@@ -216,6 +216,8 @@ constexpr int kWall = 0x15; // how near the picture's edge a player can go (011B
 // has chosen both characters
 constexpr uint32_t kChoosing = 0xFF4980, kChoosingSize = 0x20;
 constexpr uint8_t kChoosingDone = 7;
+// ... and on: 8 the speed box (Normal or Turbo, 00A9F2: skipped in some modes), 9 a wait, 10 the player all done
+constexpr uint8_t kChoosingFinished = 10;
 // The players' picks: words, player 1's first and second character, then player 2's (a round's records are made from
 // them, 0113D6 on: the record's byte +260 says which of the two it is); then a byte each, the colour each was chosen in
 constexpr uint32_t kPicks = 0xFF48B0;

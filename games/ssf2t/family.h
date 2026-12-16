@@ -84,6 +84,8 @@ inline constexpr uint32_t kChosen = 0x284, kSide = 0x381, kPerson = 0x38E, kTagg
                           kColourChoice = 0x3B1;
 // (whether a player's record has a choice of colours, kColourChoice: it has)
 inline constexpr bool kOtherColours = true;
+// A stage chosen at the character select by the game itself, apart from the stage word (modes.cpp, PutStage): none here
+inline constexpr uint32_t kStagePick = 0;
 // ... and what only some have: the second thing thrown (+2AE), being seen from where the other player is (+1F5), not
 // kept inside the picture (+19D), and the part of the record a round's start clears (to +380)
 inline constexpr uint32_t kThrownToo = 0x2AE, kSeenAsOther = 0x1F5, kNotKeptIn = 0x19D, kClearedTo = 0x380;
@@ -128,6 +130,19 @@ inline constexpr uint32_t kCameraCopies[] = {0xFF8ED4, 0xFF8FEA, 0xFF8FEC, 0xFF8
 
 // (none: this game's row scroll buffer is not moved in two steps; src/row_scroll.cpp)
 inline constexpr uint32_t kRowScrollStep = 0, kBlankInterrupt = 0;
+
+// One frame less (src/early_picture.cpp): the vertical blank's frame service, a watch (game.cfg's watches), not a
+// hook: the game's blocks are the same with it
+inline constexpr uint32_t kEarlyFrameService = 0x001A6C;
+// ... the screen's flip byte the frame service turns the stars with (bit 7); the kept split's place (Dee Jay's stage's
+// raster split, 0: none); and on a CPS-1, the object base the vertical blank hands to the video (0: a CPS-2's bank)
+inline constexpr uint32_t kEarlyFlipScreen = 0xFF8095;
+inline constexpr uint32_t kEarlySplitShift = 0xFF8FF4;
+inline constexpr uint32_t kEarlyListBase = 0;
+// ... and where a CPS-1's sprite pass has finished its list (none: the board keeps a CPS-2's waiting bank from being written)
+inline constexpr uint32_t kEarlyListEnd = 0;
+// ... and how many bytes above Super Turbo's the cameras (FF8032) and the kept scroll values (FF805C) sit in this program
+inline constexpr uint32_t kEarlyShift = 0;
 
 // Dhalsim's stage's elephants (src/elephants.cpp): where an elephant asks for its trumpet, after the random draw and the
 // registers put by (jsr 007D24's), and past the request, where they are taken back (jsr 007D3A's)

@@ -66,19 +66,21 @@ the same program ([how it was made](PROGRESS.md)).
   [character colours](#custom-colours). Every other feature is a switch of its own.
 - **Free play** is the game's own: a coin mode its test menu never offers, which the feature sets as the board's
   start would. The title says FREE PLAY, and Start goes straight to the character choice.
-- **Straight to the title** (Game page): at a start or a reset, everything before the title (the board's start,
+- **Straight to the title** (launcher, Game section): at a start or a reset, everything before the title (the board's start,
   the warning and the introduction) runs unseen; the picture comes back with the title.
 - The board's operator settings (difficulty, game speed, continue, demo sound) on the Board page (launcher's Features,
   in-game menu), each as the board is set unless you choose; or the game's own test menu from the in-game menu.
 - Cheats: no damage (each player), one-hit knockouts, infinite time.
-- **Hidden characters** (Game page): Akuma and each character's old version (as in Super Street Fighter II) with no
+- **Hidden characters** (launcher, Game section): Akuma and each character's old version (as in Super Street Fighter II) with no
   code. Press the three punches at once as you choose a character for Akuma, or any two buttons at once for its old
   version.
 - **The board's speed**: the processor runs as on the arcade board, so the game plays at the board's speed and
-  slows down where and as much as the board does; **Slowdown → None** (Game page) gives it every clock instead.
+  slows down where and as much as the board does; **Slowdown → None** (launcher, Game section) gives it every clock instead.
   [More →](../../docs/TIMING.md)
-- **Run-ahead** (Game page): what you press seen a frame or two sooner than on the board, with the game running
-  exactly as without it.
+- **Run-ahead** (Game page, Input latency): what you press seen a frame or two sooner than on the board, with the game
+  running exactly as without it.
+- **One frame less** (experimental, Game page, Input latency): the picture the game holds back a frame shown at once,
+  16 ms less lag with the game exactly the same ([how it is measured](../../docs/LATENCY.md)).
 - **A custom soundtrack**: your own music in place of the board's, with the board's sound effects and voices: a
   folder of music plays as a playlist (in order or shuffled), or files named for the game's songs replace those
   songs. [The list of its songs](../../docs/SONGS.md#super-street-fighter-ii-turbo) names the music: each stage's
@@ -189,12 +191,34 @@ fighter and a console mode with a title menu (Versus, Training and Options). The
 The patch is not included: its kit makes the sets from your own `ssf2xj.zip`, as its readme says. Show the launcher the
 `ssf2tuc.zip` (USA) or `ssf2xuc.zip` (Japan) it makes in its `hbmame` folder. Each is then in the Version list on this game, with
 everything this port adds. To have the console mode, open the game's own test menu from the in-game menu, set GAME MODE to CONSOLE
-under EX CONFIGURATION, and press Start on EXIT. Version rc15 is the one supported.
+under EX CONFIGURATION, and press Start on EXIT. Version rc16 is the one supported.
+
+![SUPER SELECT, in EX CONFIGURATION: the version chosen after the fighter](../../docs/screenshots/ssf2t/ex-type.png)
 
 - **Hidden characters** is not in EX's menu: Akuma has his own place there, and two buttons at once choose a colour EX adds. The
   kit's readme has the codes for Shin and Ten Akuma and the old versions.
 - **Custom colours**: the colours EX adds are the old version's two sets in the colour editor.
 - **Tournament Battle**, which links several boards, is not supported.
+
+## Ultra Street Fighter II
+
+[Ultra Street Fighter II](https://arcadepatches.com/usf2-backport/) by Steve Gordon (strygo) brings the Nintendo Switch game to the
+arcade board: Evil Ryu, Violent Ken and Akuma on the character screen, a colour select and a stage select, the Switch game's
+sounds and endings, and a console mode with a title menu (Arcade, Versus, Training and Options).
+
+![Ultra's character screen, with Evil Ryu and Violent Ken chosen](../../docs/screenshots/ssf2t/ultra-select.png)
+
+![Evil Ryu against Violent Ken, in widescreen](../../docs/screenshots/ssf2t/ultra-fight.png)
+
+The patch is not included: its kit makes the sets from your own `ssf2xj.zip` and Switch game, as its readme says. Show the launcher
+the `usf2u.zip` (USA) or `usf2j.zip` (Japan) it makes. Each is then in the Version list on this game, with what this port adds. To
+have the console mode, open the game's own test menu from the in-game menu, set GAME MODE to CONSOLE under ULTRA CONFIGURATION, and
+press Start on EXIT. Version rc9 is the one supported.
+
+- **Hidden characters** and **Custom colours** are not in Ultra's menu: the fighters have their own places, and the colours are
+  Ultra's own, chosen on its colour select.
+- The fighting modes' own lists (Team Battle and the rest) have the sixteen fighters, not Evil Ryu, Violent Ken or Akuma.
+- The arranged music the patch streams on a MiSTer is not played; its music is the board's.
 
 ## Grand Master Challenge, in English
 

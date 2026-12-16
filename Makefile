@@ -42,8 +42,8 @@ check-widescreen: port
 
 else
 
-.PHONY: check audit example smoke check-common check-socd clean games collection collection-app android
-check: audit check-common check-cps1-bus check-cps2-bus check-first-to check-rom-sets check-fighter-sets check-movie check-socd check-auto-ahead check-early-frame smoke
+.PHONY: check audit example smoke check-common check-socd check-run-timer clean games collection collection-app android
+check: audit check-common check-cps1-bus check-cps2-bus check-first-to check-rom-sets check-fighter-sets check-movie check-socd check-run-timer check-auto-ahead check-early-frame check-m68k smoke
 
 .PHONY: check-first-to
 check-first-to:
@@ -53,6 +53,11 @@ check-first-to:
 .PHONY: check-rom-sets
 check-rom-sets:
 	@sh tools/check_rom_sets.sh
+
+# The 68000 interpreter on spelunkomp issue #198's cases (divide by zero, ILLEGAL, privilege): no game data
+.PHONY: check-m68k
+check-m68k:
+	@tools/check_m68k.sh
 
 # A CPS-1's bus timing against a real board's, as Coin-Op Collection measured it (docs/ARCADE_ACCURACY.md): no game data
 .PHONY: check-cps1-bus
@@ -114,6 +119,12 @@ check-socd:
 	@mkdir -p build/checks
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Wall -Wextra -Werror -Wno-unused-parameter tools/check_socd.cpp -o build/checks/socd
 	@build/checks/socd
+
+# The speedrun timer's two clocks and how its time is written: no game data
+check-run-timer:
+	@mkdir -p build/checks
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Wall -Wextra -Werror tools/check_run_timer.cpp -o build/checks/run-timer
+	@build/checks/run-timer
 
 # Run-ahead's Auto, its cap at the game's own lag, and its setting kept by name: no game data
 check-auto-ahead:

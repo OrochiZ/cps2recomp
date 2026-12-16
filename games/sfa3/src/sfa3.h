@@ -14,6 +14,7 @@
 #include "machine.h"
 
 #include <cstdint>
+#include <vector>
 
 namespace sfa3 {
 
@@ -73,6 +74,86 @@ constexpr int kFighters = 28;
 inline constexpr uint8_t kFighterNumbers[kFighters] = {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09,
                                                        0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x15, 0x16,
                                                        0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F};
+
+// Street Fighter Alpha 3 MAX's fighters (patched/sfa3max.cfg), with that set only: numbers of their own, past the game's
+// and in its gaps. Each seen with the cursor on its cell of the character choice's grid (8 by 8 at 01E724, as the game's;
+// in that set the cells of 40 and over choose at random, E7420) and its name plate there; Shin Akuma, who has no cell,
+// and 25 (Balrog again) with player 2's byte held at the number in a fight.
+constexpr int kAllCharacters = 0x2A;
+struct MaxFighter {
+    uint8_t number;
+    const char *name;
+};
+inline constexpr MaxFighter kMaxFighters[] = {{0x17, "Evil Ryu"}, {0x20, "Guile"},      {0x21, "Fei Long"}, {0x22, "Dee Jay"},
+                                              {0x23, "T. Hawk"},  {0x24, "Shin Akuma"}, {0x26, "Eagle"},    {0x27, "Maki"},
+                                              {0x28, "Yun"},      {0x29, "Ingrid"}};
+inline bool MaxSet() { // (and Japan's Zero 3 Double Upper, the same program but for its text and some tables)
+    const std::string &set = cps2recomp::PatchedSet();
+    return set == "sfa3max" || set == "sfz3dup";
+}
+// Alpha 3 Upper's two sets (patched/sfa3up.cfg, sfz3up.cfg), which MAX is built on: the first six of its fighters, by the
+// same numbers (kUpperLast the last of them)
+constexpr uint8_t kUpperLast = 0x24;
+inline bool UpperSet() {
+    const std::string &set = cps2recomp::PatchedSet();
+    return set == "sfa3up" || set == "sfz3up";
+}
+inline bool PlusSet() { // (any of the four: a CPS+, with more fighters and its tables in its second ROM)
+    return MaxSet() || UpperSet();
+}
+// Whether the set played has that fighter of kMaxFighters
+inline bool SetHas(const MaxFighter &one) {
+    return MaxSet() || (UpperSet() && one.number <= kUpperLast);
+}
+// Is `address` in the program (an animation's frame, a box table)? The game's own 4 MB, and on those its CPS+ windows
+// too (machine/romset.h, PlusWindowAt: the second ROM at A00000, window E at E00000-FEFFFF, F at 500000-5FFFFF), where
+// its new fighters' frames and boxes are: tested against 0x400000 alone, their moves had no attack (the frame meter
+// all startup, no hit boxes)
+inline bool InProgram(uint32_t address) {
+    if (address < 0x400000) {
+        return true;
+    }
+    return PlusSet() && ((address >= 0xA00000 && address < 0xFF0000) || (address >= 0x500000 && address < 0x600000));
+}
+// A character's name by its number (nullptr: none of the set played), and how many numbers there are
+inline const char *CharacterName(int number) {
+    if (number >= 0 && number < kCharacters && kCharacterNames[number]) {
+        return kCharacterNames[number];
+    }
+    for (const MaxFighter &one : kMaxFighters) {
+        if (one.number == number && SetHas(one)) {
+            return one.name;
+        }
+    }
+    return nullptr;
+}
+// Alpha 3 MAX has the hit's routines (023C00-024A00 here: the stun, the counter-hit test, the damage, its random part and
+// modifiers, the push apart) copied into its second ROM, this far on (B29410 is 0240D2's `sub.w d4,0x50(a1)`, B28F8A
+// 023C4C's, B29484 024146's, B297E6 0244A8's, B29D1E 0249E0's), and its hits go through the copies: a hook on one of
+// those places is on its copy too with that set (MaxHook). Found by the health's writer in a fight (B29410) and the
+// same bytes there for each place hooked.
+constexpr uint32_t kMaxHitCopy = 0xB0533E;
+inline void MaxHook(uint32_t address, const char *name, cps2recomp::HookFn fn) {
+    if (MaxSet()) {
+        cps2recomp::AddHook(address + kMaxHitCopy, name, fn); // (interpreted code: the translator needs no block there)
+    }
+}
+inline int CharacterSpan() {
+    return MaxSet() ? kAllCharacters : UpperSet() ? kUpperLast + 1 : kCharacters;
+}
+// The fighters in the order the menus offer them: the game's, then the set's own
+inline const std::vector<uint8_t> &FighterNumbers() {
+    static const std::vector<uint8_t> all = [] {
+        std::vector<uint8_t> list(std::begin(kFighterNumbers), std::end(kFighterNumbers));
+        for (const MaxFighter &one : kMaxFighters) {
+            if (SetHas(one)) {
+                list.push_back(one.number);
+            }
+        }
+        return list;
+    }();
+    return all;
+}
 
 // The stage a match is fought on: a word, the stage's number doubled (A5+100, from A5+174 as a round is set up:
 // 0090B8). The match is made at 00B778, which takes the stage from a character (00B7FA: the table at 00BBA8, a

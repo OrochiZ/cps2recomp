@@ -26,7 +26,7 @@ Layout for chooses a game, and Its own layout gives that game its own), and has 
 other keyboard mappers. Everything else (training, the modes, cheats, stages, shaders, the online readouts, capture)
 is in each game's in-game menu, where it can be tried on the picture.
 
-A release that ships its sets beside the launcher — a `roms` folder of zips or 7zs — has them found when it opens: each
+A release that ships its sets beside the launcher — a `roms` folder of zips, 7zs or rars — has them found when it opens: each
 game whose set is there has it chosen for it, after the game's own check of it, and nothing is moved. A zip that is
 named for no game is found by the files in it.
 
@@ -87,7 +87,8 @@ sfa2 --soundtrack ~/music/sfa2-arranged          # a custom soundtrack's folder 
 sfa2 --help                                     # what a game's program takes
 ```
 
-The games' ids are the names of their folders in [`games/`](../games). `--features` may be given more than once, and
+For frontends, arcade cabinets and the list of ids: [CABINET.md](CABINET.md). The games' ids are the names of their
+folders in [`games/`](../games). `--features` may be given more than once, and
 a later one wins.
 
 ## Coming from a game's own download

@@ -99,6 +99,7 @@ public:
     bool muted = false;
     bool hosting = false; // (a match hosted from the Online page, waited for: its row is Stop hosting)
     bool recordingVideo = false; // (a video being recorded: the Video page's Record video row is Stop recording)
+    bool timerRunning = false;   // (the speedrun timer counting: the Display page's Start timer row is Stop timer)
     bool recordingClip = false; // (a scene clip being recorded: the Scene export page's Record clip row is Stop recording)
     // The Replays tab (the port's match replays, match_replay.h), for a game that keeps them: its rows after the game's
     // commands, a title and what each says, set before the menu is opened (onOpen); Action::Replay with Replay(): which
@@ -137,6 +138,19 @@ public:
     std::function<void()> boardChanged;
     int Slot() const {
         return m_menu.Slot();
+    }
+    // What a save-state slot holds, for its rows and SlotLine (set by the Port: recomp::slots::Read of its state file)
+    std::function<recomp::MenuSlotInfo(int slot)> slotInfo;
+    // After a save: the slots' words asked for again
+    void ForgetSlots() {
+        m_menu.ForgetSlots();
+    }
+    // "Slot 3: Stage 2, Dec 15 20:41" or "Slot 3: empty", of the menu's own (configured here if it is not yet)
+    std::string SlotLine(int slot) {
+        if (!m_configured) {
+            Configure(m_withStates);
+        }
+        return m_menu.SlotLine(slot);
     }
     void SetSlot(int slot) {
         m_menu.SetSlot(slot);

@@ -16,6 +16,7 @@ namespace cps2recomp {
 void DescribeEngine(); // engine.cpp
 void RegisterCoins(); // coins.cpp
 void CoinsFrame(Machine &machine);
+void CheatsFrame(Machine &machine); // cheats.cpp
 void RegisterCheats(); // cheats.cpp
 void RegisterTitle(); // title.cpp
 void TitleFrame(Machine &machine);
@@ -31,6 +32,7 @@ void RegisterColours(); // colours.cpp
 void RegisterBattle(); // battle.cpp
 void ChoosingBeforeFrame(Machine &machine);
 void RegisterTag(); // tag.cpp
+void RegisterEarlyPicture(); // early_picture.cpp
 void TagState(Archive &ar);
 
 // 00192C, the game's random number: a long divs (001938), then the number kept (00193E), as in X-Men vs. Street
@@ -66,6 +68,7 @@ void RegisterGame() {
     RegisterTitle();
     RegisterBoard();
     RegisterMusic();
+    RegisterEarlyPicture();
     TheGame().beforeFrame = [](Machine &machine) {
         tag::BeforeFrame(machine);
         BoardBeforeFrame(machine);
@@ -86,6 +89,7 @@ void RegisterGame() {
         TitleFrame(machine);
         CoinsFrame(machine);
         tag::Frame(machine);
+        CheatsFrame(machine);
     };
     // (what the sources keep between frames, with save states and run-ahead's frames taken back)
     TheGame().state = [](Archive &ar) {

@@ -120,6 +120,9 @@ inline constexpr uint32_t kThrowTurnedInModes = 0;
 inline constexpr const char *kDamageLevels[4] = {"Low", "Medium", "Normal", "High"};
 inline constexpr bool kDamageLevelsOwn = false; // (Alpha 2's own names, which the collection's other games share)
 
+// One frame less (src/early_picture.cpp, game.cfg's watches): this game's program has the scheme at the places it names
+inline constexpr bool kOneFrameLess = true;
+
 // The ROM file whose colours PalMod changes, and which set it is (src/colours.cpp)
 inline constexpr const char *kColoursFile = "sz2u.07", *kColoursFileWhose = "the USA set's, 960430";
 

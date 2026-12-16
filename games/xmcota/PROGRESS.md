@@ -97,6 +97,15 @@ animation table, the frame routine); each was confirmed here, and many were not 
 - **Sound**: the queue at FF4C00 (next place FF4BFA, 07A530); the song table at 0x9006 of the sound ROM, 0x315 of them.
   A round plays its stage's character's theme (07 + the stage).
 - **Random number**: 001332, a hook after its `divs` (001342) as in Marvel Super Heroes.
+- **The Acolytes after Magneto** (acolytes.cpp, issue #696): 061300 (called at 06612C) brings on the scene's people
+  from a list (kind +26, x +0C, y +10; each made by 002A78, linked after the scene's object), five in 950331. The first
+  version (941208, `xmcotajr`) has six: its list (05B320) starts with kind 0 at x 0x110, y 0, Anne-Marie Cortez. Her
+  routine is still kind 0 in 950331's list of kinds (0612F0: 06134A, animation 09BD10; 941208's 05B344, 092162), and so
+  are her frames (22A76C-22A7CC; the last, her pose: pieces at 2CB1BA, tiles 1E6C9-1E6D3, colour set 1C). Found with MAME on
+  both sets run to the ending (Lua: P2's health kept at 0): the scene's object RAM compared, the record whose frame
+  drew her tiles, the animation it ran, then the code that started it. Magneto's animation there is the same in both.
+  950331 reordered the scene's pictures (+48, lower is nearer; Magneto 0x60 to 0x20) and left her 0x30, behind him;
+  0x18 (set at 061398) puts her in front of him as in 941208. Switch off: hash log the same as without the hooks.
 
 ## The checks
 

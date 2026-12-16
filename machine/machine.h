@@ -195,6 +195,17 @@ public:
     // another machine to draw it from them, NativeVideo::LastFrame and DrawFrame: a guest board's stage, drawn by the
     // game showing it; still drawn while the records are checked against it)
     bool ownPicture = true;
+    // The object bank the vertical blank takes the list for the next picture from, as a game's sources choose it (-1, or
+    // no function: the one the board shows, 8040E0's; on a CPS-1, the object base register's value it is taken from in
+    // place of the one in CPS-A's first register): for an option that shows the list the game has just finished a
+    // frame before the game hands it over (games/ssf2t/src/early_picture.cpp). Only the picture (the board's and the
+    // native video's): the game's writes and the sprite engine's timing keep the board's bank. Not asked on another
+    // game's board run beside the game's (runtime/guest.h).
+    static int (*objectBankShown)(Machine &machine);
+    // A CPS-1's, asked after it: the list itself (kCps1List bytes), kept by a game's sources, to take in place of what is at
+    // that base now, or null: for a list the game is writing over at the vertical blank
+    static const uint8_t *(*objectListShown)(Machine &machine);
+    static constexpr size_t kCps1List = 0x800;
     Eeprom eeprom;
 
     // Memory, as bytes in the 68000's order
@@ -255,12 +266,17 @@ private:
     const RomSet &m_roms;
     const RomSet *m_extra = nullptr;
     uint32_t m_extraBase = 0;
-    // A CPS+'s second program ROM (Board::plus), and whether its sound program is the large one
-    bool InWindow(uint32_t address) const {
-        return address >= kWindow && address - kWindow < m_roms.window.size();
+    // A CPS+'s plain program (Board::plus), and whether its sound program is the large one
+    // (the byte of the window at address, or -1: PlusWindowAt)
+    int64_t WindowAt(uint32_t address) const {
+        return m_roms.window.empty() ? -1 : PlusWindowAt(address, m_roms.window.size());
     }
     bool BigSound() const {
-        return m_roms.board.plus && m_roms.soundProgram.size() == 0x80000;
+        return m_roms.board.plus && m_roms.soundProgram.size() >= 0x80000;
+    }
+    // (... the 1 MB one: 62 banks, Darkstalkers Chronicle EX)
+    bool HugeSound() const {
+        return m_roms.board.plus && m_roms.soundProgram.size() >= 0x100000;
     }
     bool InExtra(uint32_t address) const {
         return m_extra && address >= m_extraBase && address - m_extraBase < m_extra->program.size();

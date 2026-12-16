@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of cps2recomp.
 
 #include "game.h"
+#include "../machine/romset.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -25,6 +26,22 @@ void SetPatchedSet(const std::string &set) {
 Game &TheGame() {
     static Game game;
     return game;
+}
+
+namespace {
+    GraphicsFn &GraphicsAdjust() {
+        static GraphicsFn fn = nullptr;
+        return fn;
+    }
+} // namespace
+bool SetGraphicsAdjust(GraphicsFn fn) {
+    GraphicsAdjust() = fn;
+    return true;
+}
+void AdjustGraphics(std::vector<uint8_t> &graphics) {
+    if (GraphicsAdjust()) {
+        GraphicsAdjust()(graphics);
+    }
 }
 
 namespace {
@@ -57,10 +74,25 @@ namespace {
     uint8_t *g_extra = nullptr, *g_extraOpcodes = nullptr;
     uint32_t g_extraSize = 0, g_extraBase = 0;
 } // namespace
+namespace {
+    bool g_plus = false;
+    uint8_t *g_window = nullptr;
+    uint32_t g_windowSize = 0, g_windowBase = 0;
+    // (the byte of the window at address, or -1: machine/romset.h's; the second ROM is at g_windowBase, A00000)
+    int64_t WindowAt(uint32_t address) {
+        return g_window ? cps2recomp::PlusWindowAt(address, g_windowSize) : -1;
+    }
+    bool InPlusWindow(uint32_t address) {
+        return WindowAt(address) >= 0;
+    }
+} // namespace
 void SetProgramOpcodes(uint8_t *opcodes) {
     g_opcodes = opcodes;
 }
 uint8_t *ProgramOpcodes(uint32_t address) {
+    if (const int64_t at = WindowAt(address); at >= 0) {
+        return g_window + at; // (a CPS+'s plain program reads alike as data and as program)
+    }
     if (g_extraOpcodes && address >= g_extraBase && address - g_extraBase < g_extraSize) {
         return g_extraOpcodes + (address - g_extraBase);
     }
@@ -110,14 +142,6 @@ PointerLoadFn PointerLoads(uint32_t &low, uint32_t &high) {
 uint32_t ProgramSize() {
     return g_programSize;
 }
-namespace {
-    bool g_plus = false;
-    uint8_t *g_window = nullptr;
-    uint32_t g_windowSize = 0, g_windowBase = 0;
-    bool InPlusWindow(uint32_t address) {
-        return address >= g_windowBase && address - g_windowBase < g_windowSize;
-    }
-} // namespace
 void SetPlusBoard(uint8_t *window, uint32_t size, uint32_t base) {
     g_plus = true;
     g_window = window;
@@ -128,8 +152,8 @@ bool PlusBoard() {
     return g_plus;
 }
 uint8_t *Program(uint32_t address) {
-    if (InPlusWindow(address)) {
-        return g_window + (address - g_windowBase);
+    if (const int64_t at = WindowAt(address); at >= 0) {
+        return g_window + at;
     }
     if (g_extra && address >= g_extraBase && address - g_extraBase < g_extraSize) {
         return g_extra + (address - g_extraBase);
@@ -152,6 +176,39 @@ namespace {
     std::string Trim(const std::string &s) {
         const size_t a = s.find_first_not_of(" \t\r"), b = s.find_last_not_of(" \t\r");
         return a == std::string::npos ? "" : s.substr(a, b - a + 1);
+    }
+} // namespace
+
+namespace {
+    // The dummy's old switches (fight/training.cpp: one of them on at a time), now "Dummy does"'s ids: the way's number
+    // in this game's "Dummy does", or -1 (not an old switch, or a way this game has not)
+    int OldDummyWay(const std::string &key) {
+        static const char *const kOld[][2] = {{"dummy_stand", "stand"},   {"dummy_crouch", "crouch"}, {"dummy_jump", "jump"},
+                                              {"dummy_record", "record"}, {"dummy_replay", "replay"}, {"dummy_replay_any", "replay_any"},
+                                              {"dummy_computer", "computer"}};
+        for (const auto &old : kOld) {
+            if (key != old[0]) {
+                continue;
+            }
+            for (const Feature &feature : TheGame().features) {
+                if (!strcmp(feature.name, "dummy_does")) {
+                    for (size_t n = 0; n < feature.ids.size(); n++) {
+                        if (!strcmp(feature.ids[n], old[1])) {
+                            return static_cast<int>(n);
+                        }
+                    }
+                }
+            }
+        }
+        return -1;
+    }
+    bool IsOldDummySwitch(const std::string &key) {
+        for (const char *old : {"dummy_stand", "dummy_crouch", "dummy_jump", "dummy_record", "dummy_replay", "dummy_replay_any", "dummy_computer"}) {
+            if (key == old) {
+                return true;
+            }
+        }
+        return false;
     }
 } // namespace
 
@@ -190,6 +247,33 @@ void LoadFeatures(const std::string &settingsPath, const std::string &list) {
         settings.set("features", "online_hud_opacity", "");
         settings.save();
     }
+    // (the dummy's six switches, and a game's "Played by the game", were made one choice, "Dummy does": the one that was
+    // on is the choice, carried over once, and the old keys emptied)
+    const bool hasDummy = std::any_of(TheGame().features.begin(), TheGame().features.end(),
+                                      [](const Feature &feature) { return !strcmp(feature.name, "dummy_does"); });
+    if (!settingsPath.empty() && hasDummy) {
+        bool had = false;
+        int chosen = -1;
+        for (const char *old : {"dummy_stand", "dummy_crouch", "dummy_jump", "dummy_record", "dummy_replay", "dummy_replay_any", "dummy_computer"}) {
+            if (const std::string value = settings.get("features", old); !value.empty()) {
+                had = true;
+                if (chosen < 0 && !recomp::SettingOff(value)) {
+                    chosen = OldDummyWay(old);
+                }
+                settings.set("features", old, "");
+            }
+        }
+        if (had) {
+            const std::vector<recomp::FeatureInfo> list = FeatureList();
+            for (size_t i = 0; i < list.size(); i++) {
+                if (list[i].name == "dummy_does" && chosen > 0 && settings.get("features", "dummy_does").empty() &&
+                    settings.get("features", "dummy_does_id").empty()) {
+                    recomp::SetFeature(settings, list, i, chosen);
+                }
+            }
+            settings.save();
+        }
+    }
     const std::vector<int> values = recomp::FeatureValues(settings, FeatureList());
     for (size_t i = 0; i < values.size(); i++) {
         g_on[TheGame().features[i].name] = values[i];
@@ -204,6 +288,15 @@ void LoadFeatures(const std::string &settingsPath, const std::string &list) {
             const size_t eq = name.find('=');
             std::string key = eq == std::string::npos ? name.substr(off ? 1 : 0) : name.substr(0, eq);
             int value = eq == std::string::npos ? !off : FeatureChoiceNamed(key, name.substr(eq + 1));
+            if (IsOldDummySwitch(key)) {
+                // (an old dummy switch, NAME: "Dummy does" that way; -NAME: its own controls)
+                const int way = OldDummyWay(key);
+                if (way < 0) {
+                    continue;
+                }
+                key = "dummy_does";
+                value = value ? way : 0;
+            }
             if (TheGame().migrateOption) TheGame().migrateOption(key, value);
             g_on[key] = value;
         }
@@ -252,6 +345,16 @@ void SetWatching(bool on) {
 }
 bool Watching() {
     return g_watching;
+}
+
+namespace {
+    bool g_boardKeepsFreePlay = false;
+}
+void SetBoardKeepsFreePlay(bool on) {
+    g_boardKeepsFreePlay = on;
+}
+bool BoardKeepsFreePlay() {
+    return g_boardKeepsFreePlay;
 }
 
 void TrainingAids(std::initializer_list<const char *> names) {

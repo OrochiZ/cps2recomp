@@ -102,7 +102,7 @@ joining side's menu pausing both, and a start over, each on the same frame on bo
 ## Input
 
 - `--auto SEED[:FROM]`: made-up play (coins, start, sticks and buttons at random); the same seed
-  gives the same run.
+  gives the same run. With `--movie` too, the movie plays up to FROM and the made-up play goes on from there.
 - `--record FILE` / `--movie FILE`: what the players held, by frame.
 - `tools/explore.sh FIRST RUNS FRAMES`: made-up play in several runs side by side, adding what
   they find to the entries file.

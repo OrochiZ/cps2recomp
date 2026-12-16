@@ -37,7 +37,7 @@ namespace {
             return false; // (a game's Advanced options: set once, on its page in the launcher)
         }
         if (category == "Online") {
-            return name == "online_first_to"; // (beside Host a match; the rest: the launcher and the match's menu)
+            return name == "online_first_to" || name == "online_side"; // (beside Host a match; the rest: the launcher and the match's menu)
         }
         for (const char *one : {"socd", "slowdown", "hidden_characters", "skip_intro", "keyboard_only", "export_svg", "window_size",
                                 "display_vsync", "display_borderless", "display_drawn", "video_size", "video_replay", "scene_clip_length",
@@ -56,8 +56,8 @@ namespace {
     // The order a tab's rows come in: those most often changed first (the rest after them, as the game lists them)
     int MenuRank(const char *name) {
         static const char *const kOrder[] = {
-            "free_play", "run_ahead", "early_frame", "rewind", "practice_point", "rapid_fire",                                   // Game
-            "display_shader", "display_shape", "display_scaling", "overlay_opacity", "custom_colours", "other_stages", "widescreen_walls", "input_lag", "fps_counter", // Display
+            "free_play", "run_ahead", "early_frame", "one_frame_less", "rewind", "practice_point", "rapid_fire",                                   // Game
+            "display_shader", "display_shape", "display_scaling", "overlay_opacity", "custom_colours", "widescreen_walls", "input_lag", "fps_counter", "speedrun_timer", // Display
             "custom_soundtrack", "sound_filter",                                                                  // Sound
             "hit_boxes", "frame_data", "frame_meter", "input_display", "damage_readout", "health_refill", "gauge_refill",
             "restart_at", "frame_log",                                                                            // Training
@@ -315,6 +315,10 @@ void Menu::Configure(bool withStates) {
             config.commands.push_back({command.category, "Stop recording video", "Ends the video being recorded and saves it."});
             continue;
         }
+        if (timerRunning && !strcmp(command.name, "timer_start")) {
+            config.commands.push_back({command.category, "Stop timer", "Stops the speedrun timer with its time kept on the picture."});
+            continue;
+        }
         if (recordingClip && !strcmp(command.name, "scene_clip")) {
             config.commands.push_back({command.category, "Stop recording", "Ends the clip being recorded here; its frames so far are kept."});
             continue;
@@ -413,6 +417,7 @@ void Menu::Configure(bool withStates) {
         config.hotkey = [this](size_t feature) { return feature < m_ids.size() ? m_hotkeys.Of(m_ids[feature]).Name() : std::string(); };
         config.hotkeyName = recomp::sdl::kHotkeyName;
     }
+    config.slotInfo = slotInfo; // (the stage, when, a picture: recomp-common's state_slots.h)
     m_menu.Configure(std::move(config));
     m_configured = true;
 }

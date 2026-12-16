@@ -15,7 +15,7 @@ guards high or low as each attack needs, softens throws, mashes out of stun or i
 player), the **alternative modes** (attract mode, the stage and model viewers, survival, endless battle, ring out, a
 tag team battle), **widescreen**, **custom colours** with a colour editor, the **hidden character** with no code
 (Akuma), and the features every game shares: free play, straight to the title, the board's operator settings,
-cheats, save states, run-ahead, the board's speed, a custom soundtrack.
+cheats, save states, run-ahead, One frame less (16 ms less lag), the board's speed, a custom soundtrack.
 
 > **Beta.** The game plays from start to ending and its code is checked instruction by instruction, but it has
 > been played on few machines and controllers yet. Expect rough edges, and please
@@ -66,7 +66,7 @@ the same program ([how it was made](PROGRESS.md)).
   [character colours](#custom-colours). Every other feature is a switch of its own.
 - **Free play** is the game's own: a coin mode its test menu never offers, which the feature sets as the board's
   start would. The title says FREE PLAY, and Start goes straight to the choice of speed, version and character.
-- **Straight to the title** (Game page): at a start or a reset, everything before the title (the board's start,
+- **Straight to the title** (launcher, Game section): at a start or a reset, everything before the title (the board's start,
   the warning, the anniversary's mark and the introduction) runs unseen; the picture comes back with the title.
 - The board's operator settings (difficulty, game speed, rounds, continue, demo sound) on the Board page (launcher's Features,
   in-game menu), each as the board is set unless you choose; or the game's own test menu from the in-game menu.
@@ -78,10 +78,12 @@ the same program ([how it was made](PROGRESS.md)).
 - **Hidden character** (Game page): Akuma with no code. Press the three punches at once as you choose a Super Turbo
   character. (His face and name on the panel are blank, as when the game's own code gives him.)
 - **The board's speed**: the processor runs as on the arcade board, so the game plays at the board's speed and
-  slows down where and as much as the board does; **Slowdown → None** (Game page) gives it every clock instead.
+  slows down where and as much as the board does; **Slowdown → None** (launcher, Game section) gives it every clock instead.
   [More →](../../docs/TIMING.md)
 - **Run-ahead** (Game page): what you press seen a frame or two sooner than on the board, with the game running
   exactly as without it.
+- **One frame less** (experimental, Game page, Input latency): the picture the game holds back a frame shown at once,
+  16 ms less lag with the game exactly the same ([how it is measured](../../docs/LATENCY.md)).
 - **A custom soundtrack**: your own music in place of the board's, with the board's sound effects and voices: a
   folder of music plays as a playlist (in order or shuffled), or files named for the game's songs replace those
   songs. [The list of its songs](../../docs/SONGS.md#hyper-street-fighter-ii) names the music: each stage's

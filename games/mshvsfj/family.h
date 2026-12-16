@@ -72,6 +72,10 @@ inline constexpr Place kPlaceList[] = {
 };
 inline constexpr auto kPlaces = std::to_array(kPlaceList);
 
+// One frame less (mshvsf's src/early_picture.cpp, game.cfg's watches): where its kEarlyBases and kEarlyPalette are here
+inline constexpr uint32_t kEarlyBases = 0x00064A, kEarlyPalette = 0x000694;
+inline constexpr bool kEarlyModeFlag = true;
+
 // Whether Norimaro is on the select screen (Japan's releases only)
 inline constexpr bool kNorimaroPlays = true;
 // Community patches of the set that add characters and colours (games/<id>/patched): Marvel Super Heroes vs. Street

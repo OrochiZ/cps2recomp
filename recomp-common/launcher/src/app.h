@@ -14,6 +14,7 @@
 #include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <functional>
 #include <future>
 #include <memory>
 #include <condition_variable>
@@ -35,6 +36,11 @@
 #ifdef LAUNCHER_UPDATE_REPO
 #include "update.h"
 #endif
+#ifdef LAUNCHER_MESSAGES_URL
+#include "messages.h"
+#endif
+
+struct ImVec2;
 
 // The launcher's own pages. A port's: Game, Features, Controllers. A collection's: Games (Library), Features and
 // Controllers (for all the games), Multi game (if it has modes that play several games: launcher.h, MultiMode), then
@@ -121,6 +127,10 @@ private:
         std::vector<int> values_before;  // its features' values when it was started (a collection's: what its menu changed)
         GameProcess game;                // its program, while it runs (a collection's games can run at once)
         bool was_running = false;
+        // Started to host a match (Online), or to play one it joined: one online match at a time on a machine (a
+        // second host would share the first one's UDP port, and nobody could connect to it)
+        enum class Online { None, Hosting, Joined } online_run = Online::None;
+        bool online_refused = false;  // (play_error says why a match could not be hosted or joined: the Online page shows it)
         std::string play_error;          // why it did not start, or ""
         std::filesystem::path stopped_log;  // its last run stopped with an error: that run's log, kept, or ""
         std::string stopped_reason;      // and what the log says stopped it ("recomp stop: <this>"), or ""
@@ -274,6 +284,9 @@ private:
     void look_beside();
     // (full_screen: the game full screen whatever its Display switch says: the Start up card's game)
     void play(size_t which, const std::vector<std::string>& extra = {}, bool full_screen = false);
+    // Another game of the collection hosting a match, or playing one it joined, while it runs; or nullptr
+    const Slot* online_elsewhere(size_t which) const;
+    std::string online_busy(const Slot& other) const;  // why a match can't be hosted or joined while `other` runs
     // A collection's: every game's file looked for in a folder (on a thread), or a file or folder given to
     // whichever game takes it
     void find_in(const std::string& path);
@@ -319,6 +332,7 @@ private:
     void bind(int player, bool gamepad, int action, SDL_Scancode key, recomp::PadInput input);
     void save_bindings();
     void write_bindings(Slot& slot, const recomp::BindTable& table, const recomp::Bindings& bindings);
+    void bindings_after_game(size_t which);  // (its menu's Set up buttons: what it left is the layout now)
     bool capture(const SDL_Event& event);
 
     // The game file chosen with a gamepad: a list of folders and files in the launcher's own window.
@@ -349,7 +363,8 @@ private:
     void feature_row(float width, const FeatureRow& feature, Set set, Offered offered, SetOffered set_offered);
     template <typename Set, typename Offered, typename SetOffered>
     void feature_list(float width, const std::vector<FeatureRow>& rows, const char* none, Set set, Offered offered, SetOffered set_offered,
-                      bool whole = true);
+                      bool whole = true, bool search_here = true);
+    void feature_search_box(float width);
     void file_card(size_t which, float width);
     // The versions of a game's file to choose from (FileCheck::versions): the one chosen, and choosing one ("": none)
     static std::string file_version_key(const Slot& one) { return std::string(one.about->file_key) + "_version"; }
@@ -528,6 +543,13 @@ private:
     // The Tabs layout: a new version said in a strip under the tabs, on every page, with its Update button (and the
     // download's progress, and why it failed). Returns the height it takes, 0 with nothing to say.
     float update_banner(float width);
+    float notice_strip(const char* name, float width, const std::string& title, const std::string& detail, bool roomy, float controls,
+                       float control_height, const std::function<void(ImVec2)>& draw);
+#ifdef LAUNCHER_MESSAGES_URL
+    // The maintainer's messages, in a strip of the same kind: the height it takes, 0 with none (`below_another`: a line
+    // between it and the strip above)
+    float message_banner(float width, bool below_another);
+#endif
     bool update_tried_ = false;  // (an install was begun: if it fails, the banner stays to say so)
     void show_update();          // (to the first page, where the update card is)
 #endif
@@ -576,6 +598,7 @@ private:
         Uint64 looked = 0;
     };
     std::map<std::string, Picture> pictures_;
+    std::string pictures_choice() const;  // ([games] pictures, else the collection's default_pictures)
     bool title_pictures() const;
     bool cover_pictures() const;  // (Filter & Sort > Pictures > Cover: tall tiles, covers.h)
     int cover_choice(const std::string& id) const;  // (the game's cover chosen in its pane, from 0)
@@ -621,7 +644,7 @@ private:
     std::string find_message_;
 
     // The folder the download was unpacked to, looked in for the games that have no file (Description::find_beside)
-    std::atomic<bool> beside_wanted_{false};  // (a game's description has find_beside)
+    std::atomic<bool> beside_wanted_{false};  // (a game's description has find_beside, or candidates and a roms folder is beside)
     std::atomic<bool> beside_started_{false};
     std::atomic<bool> beside_running_{false};  // (until frame() has taken what it found)
     std::atomic<bool> stopping_{false};        // (the launcher is closing: the look stops after the game it is on)
@@ -674,8 +697,37 @@ private:
     std::vector<std::string> room_answered_;
     std::set<std::string> games_shown_; // (the players whose whole games list is open on the Online page)
     std::vector<std::string> room_chimed_;  // (the invitations that have been chimed for)
+    // Challenges (a service whose players say `asks`): Invite asks, and no game starts until the player asked accepts.
+    // This player's challenge waiting for an answer (`to` empty: none), with what starts the game once it is accepted
+    struct Ask {
+        std::string to, name, game;
+        size_t which = 0;
+        Uint64 since = 0;
+    } ask_;
+    // A challenge this player accepted, or theirs crossed with this player's: joined as soon as the asker's game
+    // invites (`from` empty: none)
+    struct Accepted {
+        std::string from, name, game;
+        Uint64 at = 0;
+    } accepted_;
+    std::future<bool> accept_fetch_;
+    std::string room_note_;  // (what became of a challenge, said for a while on the Online page)
+    Uint64 room_note_at_ = 0;
+    Uint64 input_at_ = 0;    // (the last key, button or mouse press: no input for kAwayAfter, and the player is away)
+    void challenge(size_t which, const launcher::RoomPlayer& player);
+    void accept_challenge(size_t which, const launcher::Invitation& invitation);
+    void follow_challenges();
+    bool room_away() const;
+    std::string challenge_said(const launcher::RoomPlayer& player) const;
+    void challenge_card(float width);
 #ifdef LAUNCHER_UPDATE_REPO
     std::unique_ptr<launcher::Updater> updater_;
+#ifdef LAUNCHER_MESSAGES_URL
+    std::unique_ptr<launcher::Messages> messages_;
+    std::set<std::string> messages_closed_;  // (dismissed, until the launcher is next opened)
+    std::string message_shown_;              // (the id of the one on the screen)
+    bool message_never_ = false;             // (its "Do not show again", kept when it is dismissed)
+#endif
     bool relaunched_ = false;  // (the new version has been started: this one quits)
 #endif
     bool start_game_pending_ = false;  // (the Start up card's game, to start when the launcher opens)

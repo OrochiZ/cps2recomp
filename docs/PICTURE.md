@@ -10,6 +10,9 @@ the players can go to the wide picture's edges.
 
 ![Widescreen in Street Fighter Alpha 2: Ryu and Ken at Sagat's stage, more of it on each side](screenshots/sfa2/widescreen.png)
 
+Warriors of Fate's rounds too, its three or four players fighting in the wide picture; Captain Commando's stages are
+shown wider, and played as on the board.
+
 **Invisible walls**, on the Display page, keeps the 16:9 picture and plays the game exactly as the board does: the
 players are stopped where the board's picture ends, by walls that aren't seen.
 
@@ -84,3 +87,5 @@ The menu's **Zoom** row (Display page) has these and one more, **By distance**, 
 closer than the whole picture as a round starts, a quarter closer than that as the fighters come together, and out to
 the whole picture as they part (from four fifths of the way to the ends), with both fighters always in it. The health
 bars, the clock and the rest of the game's panel stay where they are and at their size; only the fight is zoomed.
+**Zoom shortcuts** (Display page, off in Pure) turns the gamepad and keyboard zoom shortcuts off so an accidental left
+stick click never zooms or eats a shoulder press, while leaving the menu's **Zoom** row working.

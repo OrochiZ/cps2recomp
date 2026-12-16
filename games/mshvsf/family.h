@@ -15,6 +15,12 @@ struct Place {
 };
 inline constexpr std::array<Place, 0> kPlaces = {};
 
+// One frame less (src/early_picture.cpp, game.cfg's watches): the interrupt's frame work before it writes the layers'
+// bases (the bsr to 000AA8), and the instruction before the layers' palette base is written (080410A at 0006B4); and
+// whether the frame work tests the byte at A5-3700 (bit 7) before taking the mode's way. 0: not found
+inline constexpr uint32_t kEarlyBases = 0x00064A, kEarlyPalette = 0x000694;
+inline constexpr bool kEarlyModeFlag = true;
+
 // Whether Norimaro is on the select screen (Japan's releases only)
 inline constexpr bool kNorimaroPlays = false;
 // Community patches of the set that add characters and colours (games/<id>/patched): Marvel Super Heroes vs. Street

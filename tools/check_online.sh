@@ -24,6 +24,8 @@
 # 4 the other's). MACHINES=4: four machines, one at each (players 1 to 4 in the order they came, each joining machine
 # started once the host has the one before; their lines of the chat go through the host). MACHINES=3: three, the host's
 # two (players 1 and 3) and one at each of the others (2, then 4).
+# A game of four with no tag team (games/wof) has its own setting for four, which HOST_FEATURES turns on
+# (board_player_mode=5), and two at a machine are side by side: players 1 and 2, or 3 and 4.
 # PEOPLE lists the people at each machine in arrival order, host first (1,2,1 or 1,1,2 also test a joining pair).
 # With three people use PEOPLE=1,1,1, 2,1 or 1,2 and TAG_TEAM=3 (2 vs 1) or 4 (1 vs 2).
 # NET_PROFILES lists one outgoing MS:JITTER:LOSS profile per machine, host first. NET_DELAY chooses the host's delay;
@@ -52,8 +54,8 @@
 # The court (in the host's widescreen) must be the same on every machine and no wider than the board places its objects
 # in (a CPS-1's 512 columns). STAGE=N plays on the menu's stage N (2 unless said); SHOTS=N and PRESENTS=N write each
 # machine's picture (--shot-every) and window's frame (--present-every) every N frames into work/<id>/check, to look at.
-# WIDESCREEN=H:J (each 0 or 1; 1:0 unless said) gives the host and the joining side their own Widescreen: the match takes the
-# host's (netplay.cpp, Shared), so 0:1 is a 4:3 host with a joining side that likes widescreen, and 1:0 the reverse. A 4:3
+# WIDESCREEN=H:J (each 0 or 1; 1:1 unless said, 1:0 with BALL) gives the host and the joining side their own Widescreen:
+# the match is widescreen only when both have it (netplay.cpp), so 0:1 and 1:0 are 4:3 matches. A 4:3
 # Ball battle is looked at through a frame of the wider court (Port::Framed), made from the picture without the game's panel,
 # and a fighter the panel's test takes for the panel is missing from it (the Street Fighter II games' fighters, whose colour
 # sets vary): the court's log then says how many pixels that picture has different from the game's, and a fighter is
@@ -93,6 +95,7 @@ if [ -z "$layout" ]; then
     esac
 fi
 tag_mode=
+side_by_side=
 case "$layout" in
     1,1,1|1,2|2,1)
         case "${TAG_TEAM:-3}" in 3|4) tag_mode=${TAG_TEAM:-3} ;; *) echo "Three humans require TAG_TEAM=3 or 4"; exit 1 ;; esac
@@ -154,8 +157,9 @@ done
 # (the features that change play, as tools/check_rollback.sh has them, but for the custom colours: each player's own)
 play=$("build/$GAME/$GAME" --list-features 2>&1 | awk -F'\t' '($2=="Game"||$2=="Cheats"||$2=="Display") && NF==5 &&
     $1 !~ /^(display_|window_size|run_ahead|custom_soundtrack|widescreen_walls|custom_colours)/ {print $1}' | paste -sd, -)
-# (WIDESCREEN=H:J, each 0 or 1: the host's and the joining side's own widescreen; the match takes the host's)
-wide=${WIDESCREEN:-1:0}
+# (WIDESCREEN=H:J, each 0 or 1: the host's and the joining side's own widescreen; the match has it when
+# both do, and the host's alone in a match of more than two of a game that says so: Game::hostsWidescreen)
+wide=${WIDESCREEN:-$([ -n "${BALL:-}" ] && echo 1:0 || echo 1:1)}
 case "$wide" in [01]:[01]) ;; *) echo "WIDESCREEN: HOST:JOIN, each 0 or 1"; exit 1 ;; esac
 [ "${wide%%:*}" = 1 ] && play="${play:+$play,}widescreen"
 [ "${wide#*:}" = 1 ] && guest_set="${guest_set:+$guest_set,}widescreen"
@@ -221,7 +225,11 @@ fi
 if [ -n "$tag_mode" ]; then
     # (the on-or-off features marked for matches: kFeatureMatch, 512 in --list-features's flags)
     modes=$("build/$GAME/$GAME" --list-features 2>&1 | awk -F'\t' 'NF==5 && int($3 / 512) % 2 == 1 {print $1}' | paste -sd, -)
-    play="$play,tag_team=$tag_mode${modes:+,$modes}"
+    if "build/$GAME/$GAME" --list-features 2>&1 | grep -q '^tag_team'; then
+        play="$play,tag_team=$tag_mode${modes:+,$modes}"
+    else
+        side_by_side=1
+    fi
 fi
 if [ "${MVC_CUSTOM:-0}" = 1 ]; then
     if [ "$GAME" != mvsc ] || [ -z "$tag_mode" ]; then
@@ -248,9 +256,15 @@ if [ -n "$team_order" ]; then
     play="$play,tag_team_order=$team_order"
     guest_set="${guest_set:+$guest_set,}tag_team_order=$((1 - team_order))"
 fi
-# (the match has them but for the cheats, which are off on all sides: the replay is given the same)
-cheats=$("build/$GAME/$GAME" --list-features 2>&1 | awk -F'\t' '$2=="Cheats" {print $1}')
+# (the match has them but for the cheats and those never online (kFeatureNotOnline, 2048 in the flags), which are off
+# on all sides: the replay is given the same)
+cheats=$("build/$GAME/$GAME" --list-features 2>&1 | awk -F'\t' '$2=="Cheats" || int($3 / 2048) % 2 == 1 {print $1}')
 match=$(printf '%s\n' "$play" | tr ',' '\n' | grep -vxF "$cheats" | paste -sd, -)
+# (a match is widescreen only when it is of two players and both have it on, and one of four with no tag team when the
+# host has it: port/netplay.cpp, Game::hostsWidescreen)
+if [ "$wide" != 1:1 ] || [ $(( $(printf '%s+' "${counts[@]}") 0 )) -gt 2 ] && ! [ "$side_by_side${wide%%:*}" = 11 ]; then
+    match=$(printf '%s\n' "$match" | tr ',' '\n' | grep -vx 'widescreen' | paste -sd, -)
+fi
 port=$((7900 + RANDOM % 1000))
 side() { # host | join..., then the program's arguments
     name=$1; shift
@@ -376,16 +390,22 @@ fi
 # through the host, through the lost packets)
 case "$layout" in
     1,1,1) players="player 1 Host P1, player 2 Joiner 1, player 3 Joiner 2" ;;
-    1,2|2,1)
+    2,1|1,2)
+        # (a co-operative game's three, side by side: the pair's players next to each other, the host's first)
+        if [ -n "$side_by_side" ]; then
+            [ "$layout" = 2,1 ] && players="player 1 Host P1, player 2 Host P1, player 3 Joiner" \
+                                || players="player 1 Host P1, player 2 Joiner, player 3 Joiner"
+        else
         case "$layout/$tag_mode" in
             2,1/3|1,2/4) players="player 1 Host P1, player 2 Joiner" ;;
             *) players="player 1 Joiner, player 2 Host P1" ;;
         esac
-        [ "$layout" = 2,1 ] && players="$players, player 3 Host P1" || players="$players, player 3 Joiner" ;;
+        [ "$layout" = 2,1 ] && players="$players, player 3 Host P1" || players="$players, player 3 Joiner"
+        fi ;;
     1,1) players="player 1 Host P1, player 2 Joiner" ;;
     *)
         # Controller numbers for each machine, in join order. Check names and local assignments from the same fixture.
-        case "$layout/${team_order:-0}" in
+        case "$layout/${team_order:-${side_by_side:-0}}" in
             2,2/0) seats=(13 24) ;;       2,2/1) seats=(12 34) ;;
             2,1,1/0) seats=(13 2 4) ;;    2,1,1/1) seats=(12 3 4) ;;
             1,2,1/0) seats=(1 24 3) ;;    1,2,1/1) seats=(1 34 2) ;;

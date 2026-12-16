@@ -57,6 +57,11 @@ inline constexpr Place kPlaceList[] = {
 };
 inline constexpr auto kPlaces = std::to_array(kPlaceList);
 
+// One frame less (xmvsf's src/early_picture.cpp, game.cfg's watches): where its kEarlyBases and kEarlyPalette are here
+inline constexpr uint32_t kEarlyBases = 0x00061E, kEarlyPalette = 0x000662;
+// ... and whether its frame work tests the byte at A5-2F00 (bit 7) before taking the mode's way (the early Japanese release, xmvsfjr3, does not)
+inline constexpr bool kEarlyModeFlag = true;
+
 // Community patches of the set that add characters and colours (games/<id>/patched): X-Men vs. Street Fighter EX, by
 // strygo; and where each has its table of the colours it adds (xmvsf.h, ExColourTable)
 struct ExSet {

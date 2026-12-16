@@ -75,6 +75,9 @@ void AddRewrite(uint32_t address, const char *name, RewriteFn fn, uint32_t free 
 // such a wait has to stand aside too).
 using RewriteWhenFn = bool (*)(M68K &c);
 void RewriteWhen(uint32_t address, RewriteWhenFn when);
+// Rewrites (by name, comma-separated) the game's own code runs in place of, for the whole run: for a patched set whose
+// code differs inside them (docs/TOOLKIT.md, "Patched sets"), where a RewriteWhen would replace a rewrite's own condition
+void LeaveOutRewrites(const char *names);
 // Time. A rewrite takes no time of the 68000's unless it says so, and a game that is short of time in a
 // frame (and so slows down, as the board does) would then not be. `cycles` is charged for every call; a
 // rewrite whose original takes longer for some calls than for others adds the rest itself (Spend). The check

@@ -2278,6 +2278,10 @@ int battle::RoundsToWin() {
     return d.roundsToWinNow ? d.roundsToWinNow() : d.roundsToWin;
 }
 
+int battle::RoundsWonNow(int side) {
+    return g_described && d.roundsWonNow ? d.roundsWonNow(side) : -1;
+}
+
 bool battle::OnlineSets() {
     return g_described && d.onlineSets;
 }
@@ -2339,10 +2343,8 @@ void battle::Register(const Description &description) {
     if (d.onlineSets) {
         // (online_first_to: it was online_set, Casual, FT5 and FT10, until FT3 came first)
         game.features.push_back({"online_first_to", "Online", "Set format",
-                                 "The host chooses Casual, or a set of first to 3, 5 or 10 games, before connecting. Both "
-                                 "players see the score at the top of the picture (in Casual, the games each has won). After "
-                                 "both confirm the winner of a set, the result is shown briefly, then both return to the "
-                                 "launcher. Offline play is unchanged.",
+                                 "The host picks Casual or a first-to-3, 5 or 10 set before connecting. The score shows "
+                                 "at the top; after a set, both return to the launcher.",
                                  0, {"Casual", "FT3", "FT5", "FT10"}});
     }
     // (the zoom that keeps the panel where it is: port/zoom.h)

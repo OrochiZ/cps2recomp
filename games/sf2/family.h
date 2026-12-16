@@ -206,6 +206,8 @@ inline constexpr uint32_t kChosen = 0x28F, kSide = 0x281, kPerson = 0x28E, kTagg
                           kColourChoice = 0x2B4;
 // (whether a player's record has a choice of colours, kColourChoice: one set a character here)
 inline constexpr bool kOtherColours = false;
+// A stage chosen at the character select by the game itself, apart from the stage word (modes.cpp, PutStage): none here
+inline constexpr uint32_t kStagePick = 0;
 // None of these here: one thing thrown at a time, no being seen from the other player, keeping in always (003224 has
 // no tests first); a round's start clears the records to +280 (0028C2, 0xA0 longs each)
 inline constexpr uint32_t kThrownToo = 0, kSeenAsOther = 0, kNotKeptIn = 0, kClearedTo = 0x280;
@@ -250,6 +252,18 @@ inline constexpr uint32_t kCameraCopies[] = {0xFF8BD8, 0xFF8CF4}; // (Champion E
 
 // (none: this game's row scroll buffer is not moved in two steps; src/row_scroll.cpp)
 inline constexpr uint32_t kRowScrollStep = 0, kBlankInterrupt = 0;
+// One frame less (src/early_picture.cpp): the frame service the vertical blank's interrupt calls, whose first writes to the
+// video's registers are from values kept the vertical blank before; a watch (game.cfg's watches), not a hook
+inline constexpr uint32_t kEarlyFrameService = 0x001736;
+// ... the screen's flip byte the frame service turns the stars with (bit 7); the kept split's place (Dee Jay's stage's
+// raster split, 0: none); and on a CPS-1, the object base the vertical blank hands to the video (0: a CPS-2's bank)
+inline constexpr uint32_t kEarlyFlipScreen = 0xFF808D;
+inline constexpr uint32_t kEarlySplitShift = 0;
+inline constexpr uint32_t kEarlyListBase = 0xFF802A;
+// ... and where a sprite pass has finished its list: none needed (it never writes over the list it has named)
+inline constexpr uint32_t kEarlyListEnd = 0;
+// ... and how many bytes above Super Turbo's the cameras (FF8032) and the kept scroll values (FF805C) sit in this program
+inline constexpr uint32_t kEarlyShift = 4;
 
 // Dhalsim's stage's elephants (src/elephants.cpp): the two blocks that ask for their sound, 39 (move.w #$39,d0 and a jmp
 // to the sound routine), as an elephant's trumpeting starts, and the first elephant's again at its next step (cmpi.b #1,0x21(a6))

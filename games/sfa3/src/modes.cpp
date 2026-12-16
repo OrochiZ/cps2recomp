@@ -65,7 +65,7 @@ namespace {
     bool MatchMade(M68K &) {
         const MatchWanted &wanted = modes::Wanted();
         for (int n = 0; n < 2; n++) {
-            if (wanted.characters[n] >= 0 && wanted.characters[n] < kCharacters) {
+            if (wanted.characters[n] >= 0 && wanted.characters[n] < CharacterSpan()) {
                 SetRam8(Player(n) + kCharacter, static_cast<uint8_t>(wanted.characters[n]));
             }
             if (wanted.colours[n] >= 0) {
@@ -101,7 +101,14 @@ namespace {
 bool ThePanel(uint32_t tile, uint16_t attributes) {
     const unsigned set = attributes & 0x1F;
     // (and the faces beside the bars, in the players' own colour sets: tiles 16C00-177FF, which no fighter's picture uses)
-    return (set >= 0x15 && set <= 0x18) || (set >= 0x1A && set <= 0x1F) || (tile >= 0x16C00 && tile < 0x17800);
+    if ((set >= 0x15 && set <= 0x18) || (set >= 0x1A && set <= 0x1F) || (tile >= 0x16C00 && tile < 0x17800)) {
+        return true;
+    }
+    // (Alpha 3 MAX, Double Upper and Upper: player 1's bar is in set 0E at 55040 on, and their own fighters' faces at 55000
+    // and 1FE00 on, where a fight with each of them has nothing but the panel)
+    return ((tile >= 0x55000 && tile < 0x55040) || (set == 0x0E && tile >= 0x55040 && tile < 0x56000) ||
+            (tile >= 0x1FE00 && tile < 0x20000)) &&
+           PlusSet();
 }
 // (a stage's own objects: colour sets 10-13, and 0F, which the stages use too (Ryu's castle has two pieces in it, entries
 // in the middle of the castle's, and 22 of the 26 stages draw something in it); the fighters have 00-09, each player five,
@@ -162,6 +169,16 @@ void RegisterModes() {
     AddHook(HookAt(At(0x00B7EE)), "MatchMade", MatchMade);
     AddHook(HookAt(At(0x0090B8)), "StageTaken", StageTaken);
     AddHook(HookAt(At(0x003AB2)), "FightTune", FightTune);
+    // (Alpha 3 MAX and Upper take the tune from a table of their own, F9180, and come back at F918E, the same place one on: new
+    // code, the interpreter's. MAX since rc2 goes first to B9A650, which takes the tune of fight 0x29 from another table
+    // and comes back at B9A66C, the same place again, and sends the rest to F9180. The places are not written where
+    // tools/recomp.py looks for hooks, which would translate the game's own program there, blank ROM)
+    if (PlusSet()) {
+        AddHook(0x0F9180 + 0x0E, "FightTune", FightTune);
+    }
+    if (MaxSet()) {
+        AddHook(0xB9A650 + 0x1C, "FightTune", FightTune);
+    }
 }
 
 } // namespace cps2recomp

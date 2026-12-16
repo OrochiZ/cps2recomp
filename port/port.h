@@ -14,6 +14,7 @@
 #include "netplay.h"
 #include "present.h"
 #include "rewind.h"
+#include "run_timer.h"
 #include "scene.h"
 #include "art_scan.h"
 #include "side_art.h"
@@ -22,6 +23,7 @@
 #include "video_record.h"
 #include "zoom.h"
 #include "../recomp-common/scene_page.h"
+#include "../runtime/score_table.h"
 
 #include <array>
 #include <cstdint>
@@ -91,6 +93,7 @@ struct Options {
     std::string stateSave, stateLoad; // FRAME:path
     uint64_t frames = 0;       // stop after this many (0: run on)
     uint64_t shotEvery = 0;
+    uint64_t shotsFrom = 0; // --shots-from F: --shot-every's pictures from frame F only
     uint64_t autoSeed = 0;     // --auto: made-up input from this seed
     uint64_t soundTest = 0;    // --sound-test SEED[:EVERY]: every song and command sent to the sound side
     unsigned musicTest = 0;    // --music-test FRAMES: each piece of music on the board in turn
@@ -184,6 +187,9 @@ struct Port {
     int owed = 0;         // the game's frames due, in ticks of the rate (whole frames run at once)
     bool paused = false;
     int steps = 0;        // frames to go on by while stopped
+    bool buttonSetupAsked = false; // (the menu's Set up buttons: frontend_sdl.cpp opens it over the menu, recomp-common's button_panel.h)
+    // (online: that panel drawn over the game in place of the match's menu, if it is open: frontend_sdl.cpp's)
+    std::function<bool(uint32_t *pixels, int w, int h)> onlinePanel = [](uint32_t *, int, int) { return false; };
     bool crtPictureAsked = false; // (the menu's CRT picture: frontend_sdl.cpp opens it, recomp-common's crt_picture.h)
     // In a Multi game run (runtime/game.h, MultiGame): held, the game runs kHurry frames a tick, unheard
     static constexpr int kHurry = 4;
@@ -208,7 +214,8 @@ struct Port {
     std::unique_ptr<ArtScan> artScan; // (--art-scan: looked at every few frames, in the frame hook)
     // ... and while it is on: its pictures, made only by the launcher, and the folder
     SideArt sideArt;
-    bool sideArtTried = false;
+    bool sideArtTried = false, sideArtNoCover = false; // (looked for; said that the game has no cover)
+    static const char *SideArtLines(); // (game.cfg's side_art lines; "": the game has no pictures, only its cover)
     std::string SideArtFolder() const; // (side-art/ beside the saves)
     std::string BezelFolder() const;   // (Your own bezel's, bezel.h: bezels/ beside settings.ini; "": no settings)
     void SideArtFrame();               // (a picture's time, with Side art on: loaded, chosen; frontend_sdl.cpp)
@@ -283,6 +290,16 @@ struct Port {
         int ticks = 0;       // (how long it has been held, for the notice)
     } rewind;
     bool rewindHeld = false; // (set by the window each tick; tests: 'w' switches it)
+    // The ranking kept (runtime/score_table.h, game.cfg's score_table): scores.bin beside the EEPROM's file. Only in
+    // the player's own play: never online, in a match replay, a movie or a test of rollback (ScoresOn); a score made
+    // with a cheat on or in one of the port's modes is not kept (ScoresFair)
+    cps2recomp::ScoreTable scores;
+    std::string scoresPath;
+    bool scoresWereOn = true;
+    bool ScoresOn() const;
+    bool ScoresFair() const;
+    void SaveScores(bool atEnd);
+    void ScoresPutOver(); // (after a state put back that the player chose: a save state, rewind, the practice point)
     bool RewindOn() const;
     void RewindKeep(const uint16_t *pressed); // (each frame, before it runs)
     bool RewindTick();                        // (a tick while held: false if there was nothing to go back to)
@@ -391,6 +408,7 @@ struct Port {
     void MatchBegin(const std::vector<uint8_t> *from = nullptr); // (from: the state it begins with, online; else the game now)
     void MatchFrame(const uint16_t *pressed, bool fighting);     // (a frame of it: its controls, and the round's marks)
     bool MatchRanOut() const;
+    void MatchSetRestarted();
     void MatchEnd(bool keep = true);
     void MatchConfirmed(const ConfirmedFrame &f);
     void MatchBefore(uint16_t *pressed);
@@ -507,6 +525,15 @@ struct Port {
     uint64_t hostNoteUntil = 0;
     std::set<uint64_t> boardNoted;          // (online: the frames whose board events were said in the chat, once each)
     bool boardNote = false;                 // (a board setting changed in the menu: said in hostNote once it closes)
+    // Free play as the board keeps it in its settings memory (game.cfg's board_free_play): the menu's Free play as it was
+    // last put there, and whether the test switch has been used since the player last switched it (a change of the board's own is the test menu's
+    // then; else the game putting its defaults in, which the menu's choice goes over)
+    struct BoardFreePlay {
+        bool put = false, test = false;
+        int off = -1; // (the board's coin mode when free play was last off: -1, none seen)
+        uint64_t usedAt = 0; // (the machine's frame when the game was last seen to use its settings memory)
+    } boardFreePlay;
+    void SyncBoardFreePlay(bool start);
     // Esc's question answered yes: the match left, and the game with it unless it was hosted from the menu
     void LeaveOnline();
     // Online, the modes played in a match (Netplay::Command): an event of `player`'s, run on both sides before the
@@ -592,6 +619,16 @@ struct Port {
     int AheadChosen() const;
     int Hideable() const; // (the frames run-ahead can hide: -1 while the game's own lag is not found)
     bool RunsAheadMay() const; // (nothing stops run-ahead: not paused, slowed, fast-forwarded, a spectator...)
+    // Online, the game's sources running it unseen (FastForward: Straight to the title, a mode's start): as fast as the
+    // others' controls allow, which online is a few times the board's pace, not offline's blink; so not shown, nor heard:
+    // the window black, saying so (Windowed, Overlays), till the game is back
+    bool OnlineUnseen() const;
+    // Online, Straight to the title from the board's reset (a match's start, Reset game, Restart the board): the frames to the
+    // title run here at once, as offline, unseen and unheard, with nobody's controls, so each machine makes the same title
+    // alone; not over the network, at the pace its controls allow. machine->frame must be 0 (the board just reset)
+    // Returns whether it ran (the match's start: its record says so, Movie::fromTitle)
+    bool OnlineSkipIntro();
+    bool startedAtTitle = false; // (the match began at the title: OnlineSkipIntro from Netplay::Welcome)
     void AutoAheadFrame(uint64_t workNs);
     AutoAhead autoAhead{1000.0 / cps2recomp::Machine::kFramesPerSecond};
     bool autoWas = false;
@@ -619,6 +656,7 @@ struct Port {
         uint64_t plainAt = 0; // (the frame its state is from)
         uint64_t nextAt = 0;
         bool wasOn = false;
+        std::string timing; // (the game's own Input latency choices it was found with: a change finds it again)
         uint64_t pressedAt = 0; // ns; 0: no press waiting to be shown
         double portMs = 0;
         int presses = 0;
@@ -634,6 +672,14 @@ struct Port {
         unsigned frames = 0;
     } fps;
     void FrameShown(uint64_t ns);
+    // The speedrun timer (run_timer.h; the Display page's speedrun_timer: off, or the clock it shows). F4 or the page's
+    // Start timer starts and stops it (and puts it on, in real time, if it was off); Shift+F4 or Reset timer sets it
+    // back to nothing. Drawn at the top right under the FPS counter (Overlays), in screenshots and videos too. This
+    // machine's own, online as well: it only watches.
+    RunTimer timer;
+    bool TimerOn() const;
+    void TimerStartStop();
+    void TimerReset();
     std::string LagLine() const;
     void SoundTest();
     void MusicTest();
@@ -670,7 +716,7 @@ Shape DisplayShape();
 inline constexpr const char *kBesidePage = "Bezels and side art";
 Bezel DisplayBezel(); // (its Bezels: bezel.h)
 // Its Side art's choice (main.cpp): nothing beside the picture, the game's pictures (one each side, or one across
-// both: side_art.h), or the game itself blurred (backdrop.h), which a game with no pictures has too
+// both: side_art.h), or the game itself blurred (backdrop.h)
 enum class SideArtMode { Off, On, Split, Blurred };
 SideArtMode SideArtNow();
 // Something is to be shown beside the picture, so the window opens 16:9 at least

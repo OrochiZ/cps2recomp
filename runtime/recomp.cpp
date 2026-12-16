@@ -377,6 +377,17 @@ void AddRewrite(uint32_t address, const char *name, RewriteFn fn, uint32_t free,
     Hooks().back().cycles = cycles;
 }
 
+namespace {
+    std::string &LeftOut() {
+        static std::string names = ",";
+        return names;
+    }
+} // namespace
+
+void LeaveOutRewrites(const char *names) {
+    LeftOut() += std::string(names) + ",";
+}
+
 void RewriteWhen(uint32_t address, RewriteWhenFn when) {
     if (address == kNoPlace) {
         return;
@@ -436,6 +447,9 @@ bool RunHook(M68K &c, uint32_t address) {
         // would have used directly get called, and checked, on their own
         static const std::string skip = std::string(",") + (getenv("CPS2RECOMP_SKIP_REWRITES") ? getenv("CPS2RECOMP_SKIP_REWRITES") : "") + ",";
         if (skip.size() > 2 && skip.find(std::string(",") + hook.name + ",") != std::string::npos) {
+            return false;
+        }
+        if (LeftOut().size() > 1 && LeftOut().find(std::string(",") + hook.name + ",") != std::string::npos) {
             return false;
         }
     }

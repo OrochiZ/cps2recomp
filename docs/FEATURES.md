@@ -107,8 +107,9 @@ They are drawn under the picture, under a shader too.
 player's ROM set by the launcher's Tools > Make side art, never while a game plays: `port/side_art.h`,
 `docs/SIDE_ART.md` (how a game gets some: `side_art_N` lines in its `game.cfg`). Its **Blurred game** needs no pictures
 and is in every game: the game's own picture as it plays, enlarged, blurred and dimmed on each side, drawn by the
-graphics card with nothing read back (`port/backdrop.h`, the same blur as Spelunkomp's and SF3comp's). A game with no
-pictures has Off and Blurred game alone. Its pictures are painted over the bezel, where there is one; Blurred game takes
+graphics card with nothing read back (`port/backdrop.h`, the same blur as Spelunkomp's and SF3comp's). **Cover**
+and **Two covers** show the covers the launcher downloaded or the player's own (the launcher says which in
+`RECOMP_COVERS`: `recomp-common/game_covers.h`); a game with no pictures of its own shows its cover. Its pictures are painted over the bezel, where there is one; Blurred game takes
 the bezel's place. Side art is not on Android; bezels are.
 
 | Feature | Choices |
@@ -117,7 +118,7 @@ the bezel's place. Side art is not on Android; bezels are.
 | Side art | Off, On (one picture each side), Split (one picture's left half on the left, its right half on the right), Blurred game |
 | Side art blur | Medium, Light (half as blurred), Heavy (twice): for Blurred game |
 | Side art size | Fit (whole, over a blurred, darkened copy that fills the side), Fill (as large as fills the side) |
-| Side art picture | Title and opening, Follow the fighters (a game that says its fighters), or one picture for both sides |
+| Side art picture | Title and opening, Follow the fighters (a game that says its fighters), one picture for both sides, Cover (the launcher's cover of the game on both sides) or Two covers (its next cover on the right) |
 
 ## Players and buttons
 
@@ -203,6 +204,29 @@ percentage, and stops at the replay's last frame. The video is written as `FILE.
 the whole replay is in it, in the saves folder's `videos/`, named as the replay is; the button is then **Show video**.
 Nothing of the player's is written by it (not the board's settings memory). A replay of another version, which cannot
 play, has no button.
+
+## Speedrun timer
+
+A stopwatch at the top right of the picture, under the FPS counter, in every game (the Display page's
+`speedrun_timer`, `port/run_timer.h`): Off, **Real time** or **Game time**. F4, or the page's **Start timer**, starts
+it and stops it with its time kept (the row is then **Stop timer**; started again it goes on from there); Shift+F4, or
+**Reset timer**, stops it and sets it back to 0:00.00. F4 with the timer off puts it on in real time. A key given to the
+game on the Controllers page does only that, as with the other keys. It is white while it counts, yellow stopped with
+a time to read and grey before it has any, and written `M:SS.hh` (`H:MM:SS.hh` from an hour), cut short and not rounded.
+
+- **Real time** is the clock on the wall, as someone watching would time the run: it goes on while the game is stopped
+  (P), slowed, fast forwarded or in the menu.
+- **Game time** is the frames the game has run, each a frame of the board's screen (`Machine::kFramesPerSecond`, about
+  59.6 a second): the same play gives the same time on any machine, and it is what a video the port records of the run
+  lasts. Stopped or in the menu it waits; a state loaded, a rewind or the practice point leave it counting, a frame
+  run twice being two frames of the run.
+
+Both clocks are kept at once, so changing the choice mid-run shows the other clock of the same run. The timer is in
+screenshots and recorded videos (unlike the port's lines at the bottom and the FPS counter), so a video of a run has
+its time on it. It only watches: nothing of it is in the machine or a save state, a movie gives the same hashes with
+it on, and online it is each player's own. Switching it Off forgets its time. Checks: `make check-run-timer` (the
+clocks and the text, no game data); `--keys TICK:ctimer_start,TICK:ctimer_reset` starts, stops and resets it in a
+headless run.
 
 ## Scene export
 
@@ -329,6 +353,41 @@ or an eighth of its speed (the menu's Speed row, `-` and `=`). The game's state 
 whatever was done (`--keys TICK:KEY,...` presses these keys in a headless run for tests, sets
 features with `fNAME=N` and runs commands with `cNAME`).
 
+## The ranking kept
+
+**Keep the ranking** (the Game page; on in Enhanced, off in Pure) keeps each game's high score table from one play to
+the next. The board does not: a CPS-2's settings memory holds the operator's settings alone and a CPS-1 has no memory that
+lasts, so every game makes its ranking anew at power on. Nothing of the play changes, so it is in Enhanced as a picture-only
+fix is. `runtime/score_table.h` (made from spelunkomp's) keeps the table in the game's saves folder, `scores.bin`
+beside `eeprom.bin`, and puts it in RAM before a frame whenever what is there is exactly the table the game makes
+(game.cfg's CRC), so never over a score made, and again after a reset. It is put in before every frame the board runs,
+run-ahead's too, from what does not change as the board runs, so a frame run twice is the same twice. It is looked at
+after each frame the player sees and written every five seconds where it is new (the same twice in a row, so never half
+written) and at quitting.
+
+Not kept: an online match's or a spectator's (both sides have the game's own table; the player's comes back after),
+a match replay's, a movie's, `--rollback-test`'s or a replay made into a video. A table that changes while a cheat is on
+(the hit boxes, only drawn, aside), in a training session or in a mode of the menu's (a shooting game's Score attack is the
+board's own game, and kept) is not the board's own game's: nothing is kept until the game makes its table again. A save
+state, rewind or the practice point put back leaves the player's table as it is (what was kept is written first).
+Delete `scores.bin` for the board's own table again; a file that is not this game's is put aside as `scores.bin.bad`.
+
+game.cfg says where the table is, in the 68000's addresses (work RAM, or video memory for a game that keeps its
+variables there: 1944, Dimahoo), each range up to its end, and the CRC-32 of them all as the game makes them:
+
+```
+score_table = FF3E32-FF3EB4 ddf3bef6
+score_high = FF3DCE FF3E32
+```
+
+`score_high`, where the high score the game plays to is apart from the table, is put there from the table's first
+when it is higher. MAME's hiscore.dat gave the places to look; each game's ranges were checked in this port's RAM: the
+bytes hiscore.dat expects at each range's ends there from the power on, and the whole of it the same all through the
+attract show (`--dump-ram`); in long runs of made-up play (`--auto`) the ranges looked at changed only as a ranking does
+(entries moving down for a new one, the high score). Progear's own table is narrower than hiscore.dat's, which takes in
+some of the game's work. Where a game keeps the high score it plays to apart from the table, that is one of its ranges
+too: kept as it last was, even from a game quit before its name entry. Ring of Destruction has none yet.
+
 ## Rewind and the practice point
 
 Two switches on the Game page, off unless chosen, in every game and never online (`Port::RewindTick`,
@@ -353,7 +412,9 @@ The window can show part of the picture larger, about one player's fighter (`por
 stick's click held and a shoulder pressed, left for player 1 and right for player 2, at 1.25x to 2x (keyboard:
 Left Shift held, Q and E). The fighter stays in the middle; the d-pad (arrows) with the click (Shift) held moves
 the camera off it. The right stick's click (W) keeps both fighters in the picture instead, as close as shows both
-whole; how much room a fighter takes is `Game::focusTall` (from its feet up) and `focusLift`. It is the
+whole; how much room a fighter takes is `Game::focusTall` (from its feet up) and `focusLift`. Display → **Zoom
+shortcuts** (`zoom_shortcuts`, saved in `settings.ini`, off in Pure) turns those gamepad and keyboard shortcuts off
+while leaving the menu's **Zoom** row working. It is the
 window's alone (the game, save states and screenshots never see it). A game has it once its sources say where to
 look: `TheGame().focus = [](int player, int &x, int &y) { ...; return true; }`, the place in the picture's pixels
 (widescreen's columns counted) to keep in the middle, false when there is no fighter to look at. A fighting game gives

@@ -142,23 +142,27 @@ Its own page on the in-game menu's first page. Online, the match is on the host'
 | Start over at | `restart_at` | Where "Start over" puts the players: the middle or a corner, player 1 on the left or (swapped) on the right. Choices: Middle, Left corner, Right corner, Middle, swapped, Left corner, swapped, Right corner, swapped. |
 | Combo readout | `damage_readout` | Under the bar of the player hit: what the hit took off; for a combo (hits landing before the player is free again) the hits and the damage; how much of it is lost for good and how much comes back; the round's best. |
 | Input display | `input_display` | Shows what each player presses and for how many frames: the stick as a keypad number (5 is the middle, 6 right, 2 down), then the buttons. |
-| Hit boxes | `hit_boxes` | Draws the boxes the game tests: where a player can be hit (blue), attacks (red; orange for things thrown), and the boxes that keep the players apart (green). |
 | Frame data | `frame_data` | After a move: the step it can first hit on (startup), how many it can hit for (active) and how many follow before the player can act (recovery). After a hit or a guarded one: who can act first, by how many steps (+: the attacker). |
 | Frame meter | `frame_meter` | A row of cells for each player, one for every step of the game: green before a move can hit, red while it can, blue after; yellow reeling from a hit, light blue from a guarded one; grey in the air. |
 | Health refills | `health_refill` | A player's health comes back when they have not been hit for a moment. |
 | Clock runs | `training_clock` | The round's clock counts down in a training session, and starts again from full at its last second (nobody loses on time). Off: the clock stands still. |
 | Gauge refills | `gauge_refill` | Both players always have special gauges to spend (ES moves, EX moves, Dark Force). |
 
+## Hit boxes
+
+| Feature | Name in `settings.ini` | What it does |
+| --- | --- | --- |
+| Show hit boxes | `hit_boxes` | Draws the boxes the game tests over the picture: where a player can be hit (blue), attacks (red; orange for things thrown), and the boxes that keep the players apart (green). Each kind below can be given a colour of its own, or hidden. |
+| Hurt boxes | `hit_box_hurt` | Where each player can be hit. Choices: Blue, Red, Orange, Green, Yellow, Pink, Cyan, Purple, White, Hidden. |
+| Attack boxes | `hit_box_attack` | Each player's attacks, on the frames they can hit. Choices: Red, Blue, Orange, Green, Yellow, Pink, Cyan, Purple, White, Hidden. |
+| Projectile attacks | `hit_box_shot` | The attacks of what the players throw: fireballs and the like. Choices: Orange, Blue, Red, Green, Yellow, Pink, Cyan, Purple, White, Hidden. |
+| Push boxes | `hit_box_push` | The bodies that keep the players apart. Choices: Green, Blue, Red, Orange, Yellow, Pink, Cyan, Purple, White, Hidden. |
+
 ## Dummy
 
 | Feature | Name in `settings.ini` | What it does |
 | --- | --- | --- |
-| Stands | `dummy_stand` | Player 2 stands still, whatever its controls do. |
-| Crouches | `dummy_crouch` | Player 2 crouches. |
-| Jumps | `dummy_jump` | Player 2 jumps on the spot, again and again. |
-| Record | `dummy_record` | Player 1's controls work player 2, and what they do is recorded in the slot chosen (20 seconds at most). Switch to Replay when done. |
-| Replay | `dummy_replay` | Player 2 does what was recorded in the slot chosen, over and over. |
-| Replay any slot | `dummy_replay_any` | Player 2 does what was recorded, over and over, each time from a slot picked at random. |
+| Dummy does | `dummy_does` | What player 2 does in a training session. Own controls: whatever its controls do. Stands, Crouches, Jumps (again and again): that, whatever its controls do. Record: player 1's controls work player 2, and what they do is kept in the slot chosen (20 seconds at most); switch to Replay when done. Replay: player 2 does the recording over and over (any slot: each time from one picked at random). Choices: Own controls, Stands, Crouches, Jumps, Record, Replay, Replay any slot. |
 | Recording slot | `dummy_slot` | Which of three recordings Record makes and Replay plays. Choices: 1, 2, 3. |
 | Recording starts | `dummy_record_start` | When Record begins to keep what player 1 does: at once, or after counting down one or three seconds, in which player 1's controls already work player 2 (to put it where the recording should start from). Choices: At once, After 1 second, After 3 seconds. |
 | Replays start | `dummy_replay_start` | Where Replay and the answer with the recording start: at the first thing pressed, without the standing about before it (for an answer on the first frame it can act); or as recorded, with that wait kept (for an answer that waits, or a timing). The standing about after the last press is never kept. Choices: At the first press, As recorded. |

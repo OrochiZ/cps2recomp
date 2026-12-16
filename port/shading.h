@@ -24,6 +24,9 @@ public:
     ~Shading();
     // True if librashader is there to be used (it is opened the first time this is asked); false with the reason
     static bool Available(std::string &error);
+    // True if librashader's file is beside the program (or in a macOS app's Frameworks), without opening it: for
+    // the Display page, which says when a build from source has none (on Android, always true)
+    static bool Beside();
     // Takes the window's OpenGL (an OpenGL window, SDL_WINDOW_OPENGL); false with the reason
     bool Open(SDL_Window *window, std::string &error);
     void Close();
@@ -86,6 +89,9 @@ private:
     void Backdrop(const SDL_FRect &where, int windowWidth, int windowHeight);
     void BackdropPass(uint32_t from, int frameIndex, int w, int h, float stepX, float stepY, float bright, const float *map);
     uint32_t m_overlayProgram = 0, m_overlayArray = 0;
+    // (Copy's program: a blit to the window, drawn)
+    uint32_t m_copyProgram = 0, m_copyArray = 0;
+    void Copy(uint32_t texture, int w, int h, float sx0, float sy0, float sx1, float sy1, float dx0, float dy0, float dx1, float dy1, bool linear);
     void DrawLayer(Layer layer, int windowWidth, int windowHeight);
     // A texture whose colours are premultiplied by its alpha blended over the window's rectangle at (x, y), w x h of
     // its pixels, counted from its foot (the overlay over all of it; zoomed, the game's panel over the picture)

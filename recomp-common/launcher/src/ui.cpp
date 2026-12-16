@@ -228,7 +228,13 @@ float animate(ImGuiID id, float target, float rate) {
 }
 
 void set_value(ImGuiID id, float value) {
-    g_values[id] = value;
+    // (only a change is drawn: the update banner sets its hidden slide to 0 every frame, and drawing for that kept the
+    // launcher at the screen's rate all the time, behind a game too)
+    auto [it, inserted] = g_values.try_emplace(id, value);
+    if (!inserted && it->second == value) {
+        return;
+    }
+    it->second = value;
     g_animating = true;
 }
 
@@ -275,27 +281,62 @@ void text(const char* value, Font font, float value_size, ImU32 text_color, floa
     pop_font();
 }
 
-void pieces(const std::vector<Piece>& list, const char* between, float value_size, ImU32 color, ImU32 strong_color, float wrap) {
+int pieces(const std::vector<Piece>& list, const char* between, float value_size, ImU32 color, ImU32 strong_color, float wrap) {
+    const Palette& p = palette();
     const ImVec2 origin = ImGui::GetCursorScreenPos();
     ImDrawList* draw = ImGui::GetWindowDrawList();
     const float line = std::round(value_size * scale() * 1.3f);
     float x = 0.0f, y = 0.0f, widest = 0.0f;
+    int clicked = -1;
+    ImGui::PushID("##pieces");
     for (size_t n = 0; n < list.size(); n++) {
         const Piece& piece = list[n];
-        const std::string shown = piece.text + (n + 1 < list.size() ? between : "");
+        const bool has_sep = n + 1 < list.size() && between && *between;
         const Font font = piece.strong ? Font::Semibold : Font::Regular;
         push_font(font, value_size);
-        const float width = ImGui::CalcTextSize(shown.c_str()).x;
+        const ImVec2 text_sz = ImGui::CalcTextSize(piece.text.c_str());
+        const float sep_w = has_sep ? ImGui::CalcTextSize(between).x : 0.0f;
+        const float width = text_sz.x + sep_w;
         if (x > 0.0f && wrap > 0.0f && x + width > wrap) {
             x = 0.0f;
             y += line;
         }
-        draw->AddText(origin + ImVec2(x, y), piece.strong ? strong_color : color, shown.c_str());
+        const ImVec2 pos = origin + ImVec2(x, y);
+        const ImU32 base_color = piece.strong ? strong_color : color;
+        ImU32 draw_color = base_color;
+        if (piece.clickable) {
+            ImGui::SetCursorScreenPos(pos);
+            ImGui::PushID(static_cast<int>(n));
+            if (ImGui::InvisibleButton("##piece", ImVec2(std::max(1.0f, text_sz.x), line), ImGuiButtonFlags_EnableNav)) {
+                clicked = static_cast<int>(n);
+            }
+            ImGui::PopID();
+            const bool hovered = ImGui::IsItemHovered();
+            const bool focused = ImGui::IsItemFocused() && focus_shown();
+            if (focused) {
+                draw->AddRect(pos - ImVec2(px(2), px(1)), pos + ImVec2(text_sz.x, line) + ImVec2(px(2), px(1)), p.accent, px(4), px(2));
+            }
+            if (hovered) {
+                ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+                draw_color = p.text;
+            }
+            if (hovered || focused) {
+                const float uy = std::round(pos.y + text_sz.y - px(1));
+                draw->AddLine(ImVec2(pos.x, uy), ImVec2(pos.x + text_sz.x, uy), draw_color, std::max(1.0f, px(1)));
+            }
+        }
+        draw->AddText(pos, draw_color, piece.text.c_str());
+        if (has_sep) {
+            draw->AddText(pos + ImVec2(text_sz.x, 0.0f), base_color, between);
+        }
         pop_font();
         x += width;
         widest = std::max(widest, x);
     }
+    ImGui::PopID();
+    ImGui::SetCursorScreenPos(origin);
     ImGui::Dummy(ImVec2(wrap > 0.0f ? std::min(widest, wrap) : widest, list.empty() ? 0.0f : y + line));
+    return clicked;
 }
 
 namespace {
@@ -443,6 +484,33 @@ bool toggle(const char* id_text, bool value) {
     window->DrawList->AddCircleFilled(center + ImVec2(0, px(1)), radius, IM_COL32(0, 0, 0, 30), 32);
     window->DrawList->AddCircleFilled(center, radius, mix(knob_off, p.background, on), 32);
     focus_ring(rect, id, box.y * 0.5f);
+    return pressed;
+}
+
+float check_box_width(const char* label) {
+    return px(18) + px(8) + text_size(label, Font::Regular, size::kBody).x;
+}
+
+bool check_box(const char* id_text, const char* label, bool value, ImU32 ink) {
+    ImGuiWindow* window = ImGui::GetCurrentWindow();
+    const ImGuiID id = window->GetID(id_text);
+    const ImRect rect(window->DC.CursorPos, window->DC.CursorPos + ImVec2(check_box_width(label), px(36)));
+    bool hovered = false;
+    bool held = false;
+    const bool pressed = behavior(rect, id, true, hovered, held);
+    const float hover = animate(id + 1, hovered ? 1.0f : 0.0f, 22.0f);
+    const ImVec2 at(rect.Min.x, std::round(rect.GetCenter().y - px(9)));
+    const ImVec2 end = at + ImVec2(px(18), px(18));
+    window->DrawList->AddRectFilled(at, end, fade(ink, 0.16f * hover), px(4));
+    window->DrawList->AddRect(at, end, ink, px(4), px(1.5f));
+    if (value) {
+        check_mark((at + end) * 0.5f, px(10), ink);
+    }
+    const ImVec2 words = text_size(label, Font::Regular, size::kBody);
+    push_font(Font::Regular, size::kBody);
+    window->DrawList->AddText(ImVec2(end.x + px(8), std::round(rect.GetCenter().y - words.y * 0.5f)), ink, Tr(label));
+    pop_font();
+    focus_ring(rect, id, px(6), false, IM_COL32(255, 255, 255, 255));
     return pressed;
 }
 
@@ -643,7 +711,7 @@ bool search_box(const char* id_text, char* buffer, size_t size, const char* hint
     ImGui::PushStyleColor(ImGuiCol_Text, p.text);
     ImGui::PushStyleColor(ImGuiCol_NavCursor, IM_COL32(0, 0, 0, 0));  // (the ring is ours, round the whole box)
     // (a gamepad's B leaves the box with what was typed kept; Esc, from a keyboard, empties it first)
-    if (active && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)) {
+    if (active && ImGui::IsKeyPressed(ImGui::GetIO().ConfigNavSwapGamepadButtons ? ImGuiKey_GamepadFaceDown : ImGuiKey_GamepadFaceRight, false)) {
         ImGui::ClearActiveID();
     }
     ImGui::SetNextItemWidth(box.x - px(34 + 36));
@@ -694,7 +762,7 @@ bool text_field(const char* id_text, char* buffer, size_t size, const char* hint
     ImGui::PushStyleColor(ImGuiCol_TextDisabled, p.tertiary);
     ImGui::PushStyleColor(ImGuiCol_Text, p.text);
     ImGui::PushStyleColor(ImGuiCol_NavCursor, IM_COL32(0, 0, 0, 0));  // (the ring is ours, round the whole box)
-    if (active && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)) {
+    if (active && ImGui::IsKeyPressed(ImGui::GetIO().ConfigNavSwapGamepadButtons ? ImGuiKey_GamepadFaceDown : ImGuiKey_GamepadFaceRight, false)) {
         ImGui::ClearActiveID();
     }
     ImGui::SetNextItemWidth(box.x - px(24));

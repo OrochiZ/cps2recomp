@@ -39,7 +39,8 @@ namespace {
     constexpr uint32_t kHelpText = 0xFF0C94;        // word: the line of help shown (kNoHelp: none)
     constexpr uint16_t kNoHelp = 0xFFFF;
     constexpr uint32_t kLadderMark = 0xFF0C96;      // long: where a beaten opponent's mark goes
-    // What each player has on the screen: the character, the cursor's place (0-7), the handicap level (0-4)
+    // What each player has on the screen: the character, the cursor's place (0-7; 0x08-0x1A with X'), the handicap
+    // level (0-4)
     constexpr uint32_t kChosen[2] = {0xFF0C82, 0xFF0C86};
     constexpr uint32_t kCursor = 1, kHandicapChosen = 2;
     constexpr uint32_t kOrder = 0xFF0CA6;           // the ladder's order: a character a stage (match.cpp)
@@ -380,7 +381,7 @@ namespace {
             }
             SetRam32(task + 0x32, kChosen[n]);
         }
-        SetRam8(kChosen[n] + kCursor, Mem8(c, kPlaceOf + Ram8(kChosen[n])));
+        SetRam8(kChosen[n] + kCursor, Mem8(c, (XPrime() ? kXPrimePlaceOf : kPlaceOf) + Ram8(kChosen[n])));
         SetAct(c, character, Ram8(kPlaying) & (1 << n) ? kActChosen : kActWaiting);
         SetColours(c, character);
     }
@@ -519,6 +520,15 @@ namespace {
             }
             const uint16_t pressed = Pressed(character);
             kick = HiddenFor(n) ? pressed & kKicks : 0;
+            if (!(pressed & kButtons) && !kick && XPrime()) {
+                // X' moves the cursor its own way and has a row for the hidden characters. The game's routine, as X'
+                // changes it, moves the cursor.
+                c.d[2] = pressed;
+                c.a[4] = chosen;
+                c.a[6] = character;
+                Call(c, kXPrimeMoveCursor);
+                return;
+            }
             if (!(pressed & kButtons) && !kick) {
                 // The cursor moves, but not off the end of a row of four on to the other row
                 const int8_t move = static_cast<int8_t>(Code8(c, kCursorMoves + (pressed & kStick)));
@@ -1392,10 +1402,8 @@ namespace {
 
 void RegisterSelect() {
     TheGame().features.push_back({"hidden_characters", "Game", "Hidden characters",
-                                  "At the choice of characters a kick chooses one of the three hidden characters outright, with no "
-                                  "code: light kick Devilot, medium kick Akuma, hard kick Dan. (The board's codes still work.) "
-                                  "A person playing one of them sends three quarters of the usual attack, as on the board. "
-                                  "For player 1, player 2 or both.",
+                                  "No codes needed: at character select, light, medium or hard kick chooses Devilot, "
+                                  "Akuma or Dan. As on the board, they send three quarters of the usual attack.",
                                   0, {"Off", "Player 1", "Player 2", "Both"}});
     // (the last number is the time a call is charged)
     constexpr uint32_t kScratch = kFreeD0 | kFreeD1 | kFreeD2 | kFreeD3 | kFreeD4 | kFreeD5 | kFreeD6 | kFreeD7 | kFreeA0 | kFreeA1 |

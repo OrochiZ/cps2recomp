@@ -34,6 +34,8 @@ the board is code written for this project, not an emulator.
 - An in-game menu (Esc or `F1`; on a gamepad, the left stick's click or Start and Select together) with the training
   mode and the other modes, save states, speed (1/8 to 8x), the cheats, every feature, and a Reset all options row.
 - **Zoom** on either fighter or both, as in the other fighting games ([the main page](../../README.md) has the buttons).
+- **One frame less** (experimental, Game page, Input latency): the picture the game holds back a frame shown at once,
+  16 ms less lag with the game exactly the same ([how it is measured](../../docs/LATENCY.md)).
 - **Pure** plays exactly as the board does. **Enhanced** (the default) adds free play (the board has none of its own,
   so the port keeps it in credits) and your own character colours. Every other feature is a switch of its own.
 - The board's operator settings (difficulty, damage level, time count speed, turbo, max round, mode select, join-in,
@@ -42,7 +44,7 @@ the board is code written for this project, not an emulator.
 - **A custom soundtrack**: your own music in place of the board's, with the board's sound effects and voices; the
   `songs.txt` the game writes names its pieces (each stage's, the select and versus screens, the ending).
   [How →](../../docs/SOUNDTRACK.md)
-- **Hidden characters** (Game page): Huitzil and Pyron, the bosses, to play: hold Start as you choose Victor for
+- **Hidden characters** (launcher, Game section): Huitzil and Pyron, the bosses, to play: hold Start as you choose Victor for
   Huitzil, or Demitri for Pyron.
 - Your ROM set is only ever read. Settings, save states and the board's settings memory go in your own user folder, or
   beside the launcher in [portable mode](../../docs/LAUNCHER.md#portable-mode).

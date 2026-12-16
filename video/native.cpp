@@ -107,11 +107,11 @@ namespace native_video {
         return layers;
     }
 
-    ObjectList DecodeObjectsCps1(const uint8_t *videoRam, const uint16_t *cpsA) {
+    ObjectList DecodeObjectsCps1(const uint8_t *videoRam, const uint16_t *cpsA, int register_, const uint8_t *kept) {
         ObjectList list;
-        const uint32_t base = (static_cast<uint32_t>(cpsA[0]) * 256) & ~0x7FFu & 0x3FFFF;
+        const uint32_t base = (static_cast<uint32_t>(register_ >= 0 ? register_ : cpsA[0]) * 256) & ~0x7FFu & 0x3FFFF;
         for (int n = 0; n < 0x400 && base + n * 2 + 1 < 0x30000; n++) {
-            list.words[n] = Word(&videoRam[base + n * 2]);
+            list.words[n] = Word(kept ? &kept[n * 2] : &videoRam[base + n * 2]);
         }
         return list;
     }
@@ -233,6 +233,21 @@ void NativeVideo::GameWrites(M68K &c, uint32_t address, uint16_t value, bool byt
     }
 }
 
+void NativeVideo::TakeList(const uint8_t *bank, const uint8_t *second, const uint8_t *extra) {
+    if (m_bank < 0) {
+        return; // (before the game's first list)
+    }
+    for (int n = 0; n < native_video::kObjectWords; n++) {
+        m_list[n] = static_cast<uint16_t>((bank[n * 2] << 8) | bank[n * 2 + 1]);
+    }
+    for (int n = 0; second && n < native_video::kObjectWords; n += 4) {
+        m_list[n + 1] = native_video::WithSecondHalf(m_list[n + 1], second[n / 4]);
+    }
+    if (extra && objectsFromExtra) {
+        memcpy(m_listExtra, extra, sizeof(m_listExtra));
+    }
+}
+
 void NativeVideo::BoardObjects(const native_video::ObjectList &list, const native_video::PictureOptions &options) {
     if (!Active()) {
         return;
@@ -267,12 +282,13 @@ void NativeVideo::BoardObjects(const native_video::ObjectList &list, const nativ
     }
 }
 
-void NativeVideo::BoardObjectsCps1(const native_video::ObjectList &list, const native_video::PictureOptions &options) {
+void NativeVideo::BoardObjectsCps1(const native_video::ObjectList &list, const native_video::PictureOptions &options, int base,
+                                   const uint8_t *kept) {
     if (!Active()) {
         return;
     }
-    // (the game's list: in video RAM where the game said, as the board takes it)
-    const native_video::ObjectList mine = native_video::DecodeObjectsCps1(videoRam, m_cpsA);
+    // (the game's list: in video RAM where the game said, as the board takes it; or where Machine::objectBankShown says)
+    const native_video::ObjectList mine = native_video::DecodeObjectsCps1(videoRam, m_cpsA, base, kept);
     m_raster.Objects(mine, options);
     m_bank = 0; // (a list given: a CPS-1 has no bank to name)
     if (!checking) {
@@ -547,7 +563,13 @@ void NativeVideo::BoardLine(int line, const uint32_t *pixels, const native_video
     }
 }
 
-void NativeVideo::Palette(const native_video::PaletteUpload &upload) {
+void NativeVideo::Palette(const native_video::PaletteUpload &taken) {
+    native_video::PaletteUpload changed;
+    if (paletteTaken) {
+        changed = taken;
+        paletteTaken(changed);
+    }
+    const native_video::PaletteUpload &upload = paletteTaken ? changed : taken;
     m_raster.Upload(upload); // (the game's side's palette: its uploads'; kept always, as the list is)
     if (!Active()) {
         return;

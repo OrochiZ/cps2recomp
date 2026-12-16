@@ -11,6 +11,7 @@
 #include "places.h"
 
 #include <cstdint>
+#include <string>
 
 namespace cybots {
 
@@ -50,6 +51,12 @@ constexpr uint32_t kRoundClock = 0xFFEBA0, kClockFraction = 0xFFEBA1;
 constexpr uint32_t kClockStep = At(0x00EFCE);
 constexpr uint32_t kNoFighting = 0xFFEB9A;
 
+// Cyberbots EX, USA or Japan, is played (games/cybotsj/patched): the hidden machines are on its own SPECIAL plate
+inline bool IsEx() {
+    const std::string &set = cps2recomp::PatchedSet();
+    return set == "cybotsex" || set == "cybotsexj";
+}
+
 // --- the players ---
 
 // Each player's record, 0x400 long, the first at FF81A0. The health word is at +44 (0x98 full, 001FEC sets it as a
@@ -60,6 +67,9 @@ inline uint32_t Player(int n) {
 }
 constexpr uint32_t kHealth = 0x44, kHealthShown = 0x46;
 constexpr uint16_t kHealthFull = 0x98;
+// The power gauge (a byte, 0x3F full): the MAME cheat collection's "Infinite Power" for cybots, FF8534 = 3F, player 2 FF8934
+constexpr uint32_t kPower = 0x394;
+constexpr uint8_t kPowerFull = 0x3F;
 
 // Every place the game takes health off a player (lst.py -r 'sub.*0x44\(a'), each with the register the victim is in
 // and the one holding the damage. Health below nothing after it is a knockout (the game sets it to FFFF), so one-hit

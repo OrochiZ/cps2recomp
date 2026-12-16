@@ -19,6 +19,7 @@ struct Place {
 inline constexpr Place kPlaceList[] = {
     // places: begin (tools/places.py; a line ending "by hand" is kept)
     {0x001096, 0x001096}, // sfz2al's 001096 by hand
+    {0x001162, 0x001162}, // One frame less: the interrupt's bases (src/early_picture.cpp) by hand
     {0x0013CE, 0x0013CE}, // sfz2al's 0013CE by hand
     {0x0014CC, 0x0014CC}, // sfz2al's 0014CC by hand
     {0x004B6C, 0x004EEA}, // sfz2al's 004EF4 by hand
@@ -346,9 +347,13 @@ inline constexpr Place kPlaceList[] = {
     {0xFF8008, 0xFF8008}, // a variable the code names so (119/119)
     {0xFF800C, 0xFF800C}, // a variable the code names so (85/85)
     {0xFF8010, 0xFF8010}, // a variable the code names so (60/60)
+    {0xFF8018, 0xFF8018}, // One frame less: the bases the game sets, by hand
+    {0xFF8022, 0xFF8022}, // One frame less: the cameras, by hand
     {0xFF8026, 0xFF8026}, // a variable the code names so (38/38)
     {0xFF8030, 0xFF8030}, // a variable the code names so (2/2)
     {0xFF8032, 0xFF8032}, // a variable the code names so (37/37)
+    {0xFF8040, 0xFF8040}, // One frame less: the bases kept, by hand
+    {0xFF804A, 0xFF804A}, // One frame less: the scroll values kept, by hand
     {0xFF8058, 0xFF8058}, // a variable the code names so (13/13)
     {0xFF805A, 0xFF805A}, // a variable the code names so (4/4)
     {0xFF805C, 0xFF805C}, // a variable the code names so (6/6)
@@ -358,7 +363,9 @@ inline constexpr Place kPlaceList[] = {
     {0xFF8068, 0xFF8068}, // a variable the code names so (3/3)
     {0xFF806A, 0xFF806A}, // a variable the code names so (3/3)
     {0xFF8071, 0xFF8071}, // a variable the code names so (3/3)
+    {0xFF8072, 0xFF8072}, // the coin words the board's start sets (src/sfa2.h) by hand
     {0xFF8076, 0xFF8076}, // a variable the code names so (6/6)
+    {0xFF807A, 0xFF807A}, // the coin words the board's start sets (src/sfa2.h) by hand
     {0xFF8080, 0xFF8080}, // a variable the code names so (10/10)
     {0xFF8085, 0xFF8085}, // a variable the code names so (4/4)
     {0xFF8087, 0xFF8087}, // a variable the code names so (6/6)
@@ -366,9 +373,13 @@ inline constexpr Place kPlaceList[] = {
     {0xFF808A, 0xFF808A}, // a variable the code names so (17/17)
     {0xFF808F, 0xFF808F}, // a variable the code names so (19/19)
     {0xFF8090, 0xFF8090}, // a variable the code names so (102/102)
+    {0xFF8094, 0xFF8094}, // One frame less: the object bank, by hand
+    {0xFF8095, 0xFF8095}, // One frame less: the flip noted, by hand
     {0xFF8096, 0xFF8096}, // a variable the code names so (9/9)
+    {0xFF8097, 0xFF8097}, // the coin mode and free play the board's start sets (src/sfa2.h) by hand
     {0xFF8098, 0xFF8098}, // a variable the code names so (17/17)
     {0xFF8099, 0xFF8099}, // a variable the code names so (9/9)
+    {0xFF809C, 0xFF809C}, // the coin mode and free play the board's start sets (src/sfa2.h) by hand
     {0xFF80A0, 0xFF80A0}, // a variable the code names so (10/10)
     {0xFF80A1, 0xFF80A1}, // a variable the code names so (14/14)
     {0xFF80A2, 0xFF80A2}, // a variable the code names so (10/10)
@@ -376,6 +387,7 @@ inline constexpr Place kPlaceList[] = {
     {0xFF80A4, 0xFF80A4}, // a variable the code names so (10/10)
     {0xFF80A5, 0xFF80A5}, // a variable the code names so (13/13)
     {0xFF80A8, 0xFF80A8}, // a variable the code names so (17/17)
+    {0xFF80A9, 0xFF80A9}, // One frame less: the bases started again, by hand
     {0xFF80AC, 0xFF80AC}, // a variable the code names so (38/38)
     {0xFF80AE, 0xFF80AE}, // a variable the code names so (5/5)
     {0xFF80B4, 0xFF80B4}, // a variable the code names so (17/17)
@@ -569,6 +581,8 @@ inline constexpr uint32_t kThrowTurnedInModes = 0x131;
 // otherwise, so the feature is this game's own in the collection
 inline constexpr const char *kDamageLevels[4] = {"Low", "Normal", "High", "Maximum"};
 inline constexpr bool kDamageLevelsOwn = true;
+// One frame less (games/sfa2/src/early_picture.cpp, game.cfg\'s watches)
+inline constexpr bool kOneFrameLess = true;
 
 // The ROM file whose colours PalMod changes, and which set it is (src/colours.cpp)
 inline constexpr const char *kColoursFile = "szaj.07a", *kColoursFileWhose = "the Japanese set's, 960805";

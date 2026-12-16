@@ -258,13 +258,17 @@ it is a game of its own (`games/sf2hf_csl`). To check one:
 - `--video check` over the movies: the hashes are of the board's memory, and do not show a picture drawn wrongly from it.
   A patch's own code may write the video's registers, so with a patched set the machine itself tells the native video
   (`Machine::TellVideo`). Look at a screenshot too.
+- Where a patch's code differs inside rewrites throughout (its own tables in a CPS+'s second ROM, say), the game's sources
+  can leave those rewrites to the game's own code for the whole run with that set: `LeaveOutRewrites` (runtime/lift.h;
+  Darkstalkers Chronicle EX's in Vampire Savior's `game.cpp`). Look for them in each of the patch's modes, not only the
+  ones made-up play reaches.
 - A sound program it changes is run by the interpreter, an instruction at a time; the translated one and the sound driver are
   the game's own.
 - A character the patch adds goes in the lists of the modes only with that set (`PatchedSet()`, `kPatchedCharacters` in
   Zero 2 Alpha's `family.h`), and in the characters the rewrites are checked with.
 
 A patch made for the CPS+, strygo's extension of the CPS-2 (a second program ROM at A00000, 64 MB of graphics, a larger
-sound program: `machine/romset.h`), says `board = cpsplus` in its file, and lists the second ROM last in `program`. Vampire
+sound program, of 512 KB or 1 MB: `machine/romset.h`), says `board = cpsplus` in its file, and lists the second ROM last in `program`. Vampire
 Savior Arrange is the first; Vampire Savior 2's and Vampire Hunter 2's are the same way (`kArrangeSets` in each `family.h`).
 The second ROM's code is the interpreter's; `Program()` and `InProgram()` reach its data. An object's tile has one more bit
 there: work it out with `native_video::FirstTile`.
@@ -274,10 +278,14 @@ The launcher lists it under the game as a mod with its own settings and saves, a
 tile as that version. Online and in match replays it is known by its set's name, and plays
 only with itself.
 
+A file that HBMAME's zip has packed into another one is listed with where it is there: `NAME:CRC/gfx.N=FILE=CRC` (the `N`th of
+the eight files woven into a `.gfx`, from 0) or `NAME:CRC/snd=FILE=CRC` (a `.snd`, its bytes swapped in pairs). The set then plays
+from either layout; `games/sfa3/patched/sfa3up.cfg` has both.
+
 ## A CPS-1 game
 
-The CPS-2 grew out of the CPS-1, and the toolkit runs CPS-1 games with QSound (the "CPS-1.5": Cadillacs and Dinosaurs
-and its kind) too. A game says so in its `game.cfg`:
+The CPS-2 grew out of the CPS-1, and the toolkit runs CPS-1 games with QSound (the "CPS-1.5": Cadillacs and Dinosaurs,
+Warriors of Fate and their kind) too. A game says so in its `game.cfg`:
 
 ```
 board = cps1
@@ -316,6 +324,21 @@ A board declaration has `name | title | A:0-2 | description | Easy=7 | Hard=0`: 
 bit range is inclusive and values are hexadecimal, shifted into that range. A single bit or one choice is allowed.
 Choice zero, "As the board is set", preserves the `dip` defaults. The board decides when it reads its switches;
 some games need Reset. Keep the board's factory values and switch meanings in its game.cfg.
+
+`board_free_play` makes the menu's Free play the board's own free play (issue #712), so the menu and the game's
+test menu show the same. On a CPS-2, or a CPS-1 with QSound, it is the operator's coin mode in the settings memory:
+`eeprom 0x00 0x30 | 0x12 | 0x00 [| mask]` gives the record's byte at each place the board keeps it (or `BYTE=ON/OFF`, a
+place with values of its own: Cadillacs' free play flag beside its coin mode) (a CPS-2 keeps
+its record twice, most 0x30 bytes apart, Super Street Fighter II's 0x40; byte n is word n/2's high byte when n
+is even; on the 8-bit memory, simply byte n), free
+play's value, and the set's own default, put back when free play goes off and the board had nothing else before.
+The port writes the menu's choice there when the game starts and when it changes (offline, with the player's own
+settings memory only: not online, in a replay or a movie), and free play chosen in the game's test menu switches the
+menu's Free play to match. On an older CPS-1 it is a DIP switch, `dip C:2 | 1 | 0`, set before every frame while Free
+play is on, as a board option is. `BoardKeepsFreePlay()` (runtime/game.h) tells a game's sources so: with it, Free
+play off takes the game's own free play out at once (the operator's coin mode no longer puts it in behind the menu's
+back); the sources give the game's own free play at once when it is on, as the board's start would for that mode. A
+set whose board has no free play (some Japanese sets) has no line and keeps its sources' own way.
 
 A cheat is `name | title | description | On: FF0000.b=01`; this address is an example, not a game's cheat.
 Writes use `.b`, `.w` or `.l`, hexadecimal addresses/values, in aligned work RAM FF0000-FFFFFF only.

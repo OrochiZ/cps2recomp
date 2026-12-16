@@ -57,13 +57,17 @@ inline constexpr Character kHidden[] = {{0x12, "Dark Gallon", "Dark Talbain"}, {
 inline constexpr uint8_t kDarkGallon = 0x12, kOboroBishamon = 0x18;
 inline constexpr uint32_t kHiddenAtColours = 0, kHiddenShadow = 0;
 inline constexpr const char *kHiddenWords =
-    "Choosing Gallon gives Dark Gallon and choosing Bishamon gives Oboro Bishamon (the last boss, not chosen by any code "
-    "on the board); a punch chooses their first colours, a kick their second. The \"?\" box gives Shadow, who becomes "
-    "each opponent beaten. For player 1, player 2 or both; the alternative modes' fighters too.";
+    "Gallon gives Dark Gallon and Bishamon gives Oboro Bishamon (punch or kick picks their colours); the \"?\" box gives "
+    "Shadow. For either player, the modes' fighters too.";
 
 // (no Arrange: src/vsav.h)
 inline constexpr const char *kArrangeSets = "";
 inline constexpr std::initializer_list<Character> kArrangeRoster = {};
+// One frame less (src/early_picture.cpp, game.cfg's watches): its program is Vampire Savior's at those places
+inline constexpr bool kOneFrameLess = true;
+// Where the interrupt writes the layers' bases to the registers (move.w 0x40(a5),$804102) and the frame service begins: the
+// same in each game made from this program (its work RAM variables are too: src/early_picture.cpp)
+inline constexpr uint32_t kEarlyWriteBases = 0x001282, kEarlyFrameService = 0x00161A;
 inline constexpr bool kArrangeHasRules = false, kOwnStageAnimations = false;
 inline constexpr uint8_t kArrangeDarkGallon = 0;
 inline constexpr uint32_t kArrangeFirstLineOnly = 0, kArrangeFaces[2] = {0, 0};

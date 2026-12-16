@@ -15,6 +15,10 @@ struct Place {
 };
 inline constexpr std::array<Place, 0> kPlaces = {};
 
+// One frame less (src/early_picture.cpp, game.cfg's watches): the interrupt's call of its frame work (the bsr to
+// 000800), where the layers' bases and the scroll registers are written from kept values. 0: not found
+inline constexpr uint32_t kEarlyFrameWork = 0x00061C;
+
 // The ROM file with the characters' colours, which PalMod changes
 inline constexpr const char *kColourFile = "msh.05";
 

@@ -58,8 +58,9 @@ namespace {
             SetRam8(kFreePlay, 1);
             return;
         }
-        // (off: the game's own, from the coin mode, as its settings routine has it)
-        const uint8_t own = Ram8(kCoinMode) == kCoinModeFreePlay ? 1 : 0;
+        // (off: the game's own, from the coin mode, as its settings routine has it; none when the menu's Free play is the
+        // board's own, game.cfg's board_free_play: switched off here)
+        const uint8_t own = !BoardKeepsFreePlay() && Ram8(kCoinMode) == kCoinModeFreePlay ? 1 : 0;
         if ((Ram8(kFreePlay) != 0) != (own != 0)) {
             SetRam8(kFreePlay, own);
         }
@@ -196,8 +197,7 @@ void RegisterGame() {
     RegisterBoard();
     game.features.push_back({"free_play", "Game", "Free play", "Start works without a coin (the board's own free play).", kFeatureEnhanced});
     game.features.push_back({"skip_intro", "Game", "Straight to the title",
-                             "When the game starts, and when it is reset, goes straight to the title: the board's start, its warning and "
-                             "the logos are run unseen.",
+                             "Goes straight to the title when the game starts or resets.",
                              0});
     // (on the Game page, not Sound: online, both machines' sound boards have to be asked for the same, so it is the host's)
     if constexpr (family::kVoicesLeftOut) {

@@ -991,12 +991,9 @@ void Register(const Description &description) {
 
     // The slowdown, and the hit boxes (each game's sources register this after their own cheats, to come after them)
     game.features.push_back({"slowdown", "Game", "Slowdown",
-                             "Arcade perfect: the processor runs as on the board, waiting for its memory and giving the bus to the "
-                             "video chip, so the game slows down where and as much as the board does (checked frame by frame against "
-                             "a cycle-exact model of the board). None: the processor overclocked, with every clock and four times as "
-                             "many, so the game never runs short of time. Score attack, caravan and boss rush keep their best scores "
-                             "apart for each.",
-                             0, {"Arcade perfect", "None (overclocked)"}});
+                             "Arcade perfect: the board's speed, slowing down exactly where the board does. None: the processor "
+                             "runs faster than the board's, so the game seldom slows.",
+                             0, {"Arcade perfect", "None"}});
     game.boardTiming = BoardTiming;
     if (d.shipBoxes) {
         game.features.push_back({"player_hitboxes", "Cheats", "Player hit boxes",

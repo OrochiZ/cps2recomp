@@ -139,7 +139,7 @@ this set (peon2/fbneo-training-mode, `games/ssf2t`) named some of them first; ea
 
 ## Super Street Fighter II EX (`patched/`)
 
-- `ssf2tuc` (USA) and `ssf2xuc` (Japan), rc15, both of `ssf2xj`. The interpreter runs what they change.
+- `ssf2tuc` (USA) and `ssf2xuc` (Japan), rc16, both of `ssf2xj`. The interpreter runs what they change.
 - EX's code goes past 07804A, where the computer's step sets up a player it takes over in a round: it does the instruction at
   1F24F4 and comes back to 07804C. `computer.cpp` hooks that place too. Without it a tag team battle ended in "instruction 4334 at
   080934".
@@ -151,6 +151,30 @@ this set (peon2/fbneo-training-mode, `games/ssf2t`) named some of them first; ea
 - Checked 2026-12-04, both sets: `--cpu native` and `--cpu blocks` the same over versus (12,000 frames) and the ladder (30,000, with
   the three bonus stages); `--video check` over both; `check-rewrites`; online's rollback; every stage painted to both ends in
   widescreen, and invisible walls the board's. The alternative modes and training were run on the USA set.
+- rc16, checked 2026-12-13, both sets: thirteen more of the game's instructions patched than in rc15 on the USA set, none in a
+  rewrite or at an address the sources name, and 1F24F4 is the same code. `--cpu native` and `--cpu blocks` the same over versus
+  (12,000 frames), the ladder (40,000), the three battle movies, and made-up play in the console mode's Arcade, Versus and
+  Training with SUPER SELECT on (12,000 each); `--video check` over versus and the ladder; `check_rewrites.sh`; online's rollback.
+  Widescreen's stages were not painted again. Nobody has played it by hand.
+
+## Ultra Street Fighter II (`patched/`)
+
+- `usf2u` (USA) and `usf2j` (Japan), rc9, both of `ssf2xj` with its key: an eighth program ROM (`usf2.10`, at 380000), four more
+  graphics ROMs and two more of samples, on the ordinary board. The interpreter runs what they change.
+- Its new fighters are Ryu, Ken and Akuma to the game, with a byte a player of the patch's own for the form (FFFA85 and FFFA95):
+  1 Evil Ryu, 2 Violent Ken, 3 Shin Akuma (seen by writing it there; how a player reaches him was not looked for). `FighterName`
+  in `ssf2t.h` names them for the move log (the pictures beside the game and the opponent's stages go by Ryu, Ken and Akuma,
+  as those are named), and `NotHidden` clears the byte when a mode chooses the fighters, so that the one a player chose
+  before does not stay on.
+- Custom colours is left out: the game's own sets at 0BFAF2 are there but unused. Ultra colours a fighter from eleven sets of one
+  palette each at 3FCE52, as its colour select says (0BFA6C jumps to 3E85F4). Files for the game's sets changed nothing.
+- The select screen is its own, so Both players pick again and Hidden characters are left out, as with EX.
+- 07804A, where EX's code goes past the computer's step, is the game's own here.
+- Checked 2026-12-13, both sets: `--cpu native` and `--cpu blocks` the same over the ladder (40,000 frames), made-up fights of
+  Evil Ryu and Violent Ken, Akuma and Vega, and Ryu and Ken (three seeds each, 14,000), the console mode's Arcade, Versus and
+  Training (12,000 each) and the three battle movies; `--video check` over the ladder and a made-up fight of each pair, with
+  widescreen and without; the rewrites over those fights; online's rollback. Every stage was looked at to both ends in widescreen
+  on the USA set. Nobody has played it by hand.
 
 ## The English Restoration (`patched/`)
 

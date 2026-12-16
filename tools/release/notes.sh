@@ -33,7 +33,7 @@ is included: you need your own ROM sets** ([which ones](https://github.com/tmcle
 
 | Your system | Download |
 | --- | --- |
-| macOS 13 or later, Apple silicon or Intel | **CPS2Recomp-macOS.zip** |
+| macOS 10.15 Catalina or later, Apple silicon or Intel | **CPS2Recomp-macOS.zip** |
 | Windows 10 or 11, 64-bit | **CPS2Recomp-windows-x64.zip** |
 | Linux x86_64, Steam Deck, Steam Machine | **CPS2Recomp-linux-x86_64.tar.gz** |
 | Linux ARM64 (aarch64: ARM handhelds, single-board computers) | **CPS2Recomp-linux-arm64.tar.gz** |

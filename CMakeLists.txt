@@ -85,7 +85,7 @@ endif ()
 # Switchres (GPL-2.0-or-later, Antonio Giner and others), the modes made for an arcade monitor at the board's exact rate
 # (recomp-common/arcade_screen.h): downloaded and linked in statically on Windows by recomp-common's switchres.cmake
 include(recomp-common/switchres.cmake)
-# (the ROM sets' .zip and .7z reader, recomp-common/archive.h)
+# (the ROM sets' .zip, .7z and .rar reader, recomp-common/archive.h)
 include(recomp-common/archive.cmake)
 
 # (macOS: handing the front to the launcher, port/front_macos.mm)

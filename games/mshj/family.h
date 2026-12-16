@@ -62,6 +62,9 @@ inline constexpr Place kPlaceList[] = {
 };
 inline constexpr auto kPlaces = std::to_array(kPlaceList);
 
+// One frame less (msh's src/early_picture.cpp, game.cfg's watches): where its kEarlyFrameWork is here
+inline constexpr uint32_t kEarlyFrameWork = 0x000624;
+
 // The ROM file with the characters' colours, which PalMod changes
 inline constexpr const char *kColourFile = "msh.05a";
 

@@ -15,6 +15,9 @@ struct Place {
 };
 inline constexpr std::array<Place, 0> kPlaces = {};
 
+// One frame less (src/early_picture.cpp, game.cfg's watches): this game's program has the scheme at the places it names
+inline constexpr bool kOneFrameLess = true;
+
 // The ROM file whose colours PalMod changes, and which set it is (src/colours.cpp)
 inline constexpr const char *kColoursFile = "sz3.09c", *kColoursFileWhose = "Street Fighter Alpha 3's, 980904";
 

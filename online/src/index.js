@@ -29,18 +29,22 @@
 //                                                                     (ping: a guess in ms from where Cloudflare places the
 //                                                                     asker and the host, when it places both: pingGuess)
 //   POST /v1/room                {secret, name, country, games, protocol, version, invitable, blocked, lobby}
-//                                                                  -> {id, players: [{id, name, games, country, version}], others: [as players, on another version], invitations: [{code, from,
-//                                                                     name, game, title, version}], matches}   (the waiting room:
+//                                                                  -> {id, players: [{id, name, games, country, version, ping?}], others: [as players, on another version], invitations: [{code, from,
+//                                                                     name, game, title, version, set}], matches}   (the waiting room:
 //                                                                     below; with `lobby: true`, also every game's open matches,
 //                                                                     as GET /v1/lobby says them: one request for the Online page)
 //   POST /v1/room/leave          {secret}                          -> {}
-//   POST /v1/room/decline        {secret, code}                    -> {}
+//   POST /v1/room/decline        {secret, code}                    -> {}   (code "ask:ID": a challenge declined)
+//   POST /v1/room/accept         {secret, from}                    -> {accepted, state?}   (a challenge from that player)
 //   GET  /v1/stats?key=K                                           -> a page of numbers, for the service's keeper (STATS_KEY)
 //   GET  /v1/relay                                                 -> {server, username, credential, ttl} | 404 (the relay: below)
+//   POST /v1/report              {game, version, role, os, strict, forward, relay, links: [{way, peer, told, directHeard, ms}]}
+//                                                                  -> {} (how a match connected, 10 seconds in: the stats page)
 //
 // A host that asks for it (`listed`, with a `name` and its `protocol`) is in the lobby, a Durable Object (Lobby) that
 // keeps every game's: there while it has room and the host is asking (seen in the last 25 seconds), or while the
-// host reports it active with spectators allowed. A match refreshes its listing at most every 3 seconds, and at once
+// host reports it active with spectators allowed. A match not listed (an invitation's, or one given by its code) is in
+// the lobby only then: running, with spectators allowed, to watch. A match refreshes its listing at most every 3 seconds, and at once
 // when it starts or stops running.
 //
 // The waiting room (Room, a Durable Object) is the players whose launcher has its Online page open, each checking in
@@ -49,8 +53,18 @@
 // their launcher has (so nobody can check in as them), and not kept anywhere but the Room's memory. A host may name
 // a player in the room to invite (`invite`, with its own `from` id and `name`): the invitation waits in the room for
 // that player's next check-in while the host asks about its match, until someone joins it, or the player declines
-// (the host's next question is answered `invite: "declined"`), or it can't be given (`invite: "away"`). A player
+// (the host's next question is answered `invite: "declined"`), or it can't be given (`invite: "away"`). The host may say
+// its match's set (`set`: "Casual", "FT3"...), which the invitation shows. Two players who invite each other to the
+// same game at about the same moment: the second invitation is not given, and its host is told to join the first's
+// match instead (`invite: "crossed", join: CODE`), so that neither waits for the other. A player
 // who blocks another (`blocked`, ids their launcher keeps) sees nothing of them, nor they of the player.
+//
+// A launcher that says `asks: true` invites by challenge, as Fightcade does: no game starts until the player asked
+// accepts. The asker's check-ins say the challenge (`ask: {to, game, title, set}`, one at a time) and are answered
+// what became of it (`ask: {to, game, state}`: Room.asks); the player asked sees it among their invitations (code
+// "ask:" and the asker's id, `ask: true`) and accepts with /accept. Then the asker's game starts and invites them as
+// above, and their launcher joins it; every other challenge to or from either player ends ("busy"). Such a launcher
+// also says when its player is `away` (no input for a while): shown so, and not to be challenged.
 //
 // Stats (a Durable Object) counts, by day and game, the matches hosted and joined, and which hosts are waiting now:
 // counts only, nothing about who. The page also says how many players have their Online page open (the Room).
@@ -91,6 +105,33 @@ function cleanAddresses(list) {
   return list
     .filter((a) => typeof a === "string" && a.length <= 64 && /^(\d{1,3}(\.\d{1,3}){3}|\[[0-9a-fA-F:.]+\]):\d{1,5}$/.test(a))
     .slice(0, 8);
+}
+
+// A connection report as the game sends it (Netplay::Report), only its known words: nothing about who
+const kWays = ["direct", "relay-here", "relay-there"], kPeers = ["lan", "internet", "ipv6", "shared"];
+export function cleanReport(body) {
+  if (!body || typeof body !== "object" || !Array.isArray(body.links) || !body.links.length) return null;
+  const one = (value, allowed, otherwise) => (allowed.includes(value) ? value : otherwise);
+  return {
+    game: cleanText(body.game).slice(0, 32) || "?",
+    version: cleanText(body.version).slice(0, 24),
+    role: one(body.role, ["host", "join"], "?"),
+    os: one(body.os, ["mac", "windows", "linux", "android"], "?"),
+    strict: one(Number(body.strict), [-1, 0, 1], -1),
+    stun: body.stun === true,
+    six: body.six === true,
+    forward: one(body.forward, ["off", "none", "failed", "UPnP", "NAT-PMP"], "?"),
+    forwardWhy: cleanText(body.forwardWhy).replace(/[0-9]/g, "").slice(0, 60),
+    relay: one(body.relay, ["off", "none", "ready", "only", "failed"], "?"),
+    links: body.links.slice(0, 3).map((l) => ({
+      way: one(l && l.way, kWays, "?"),
+      peer: one(l && l.peer, kPeers, "?"),
+      told: !!(l && l.told === true),
+      directHeard: !!(l && l.directHeard === true),
+      ms: Math.max(0, Math.min(120000, Math.round(Number(l && l.ms) || 0))),
+      offRelayMs: Math.max(0, Math.min(3600000, Math.round(Number(l && l.offRelayMs) || 0))),
+    })),
+  };
 }
 
 function cleanText(text) {
@@ -139,6 +180,10 @@ const kHere = 15 * 1000; // (an invitation, or a match's viewer, not seen for th
 // A player in the waiting room not seen for this long is gone. A launcher behind another window checks in every 10 seconds
 // and waits up to 8 for an answer: one lost check-in is 28 seconds without one, and mustn't hide the player.
 const kStays = 30 * 1000;
+// A challenge not answered for this long is told "unanswered" (the player asked may have walked away), and one accepted
+// keeps both players busy for this long, while the asker's game starts and invites the other
+const kAskWait = 30 * 1000;
+const kAskBusy = 60 * 1000;
 
 // A waiting room id, "3f9a0c1e2b4d": a player's secret's SHA-256, its first 12 hex digits
 async function playerId(secret) {
@@ -180,6 +225,18 @@ export default {
     };
     if (request.method === "GET" && parts[0] === "v1" && parts[1] === "relay" && parts.length === 2) {
       return relay(request, env);
+    }
+    if (request.method === "POST" && parts[0] === "v1" && parts[1] === "report" && parts.length === 2) {
+      let body;
+      try { body = JSON.parse(await request.text()); }
+      catch { return json({ error: "not JSON" }, 400); }
+      const report = cleanReport(body);
+      if (!report) return json({ error: "not a report" }, 400);
+      // (the network's country and its owner, as Cloudflare knows them: which providers make matches go through the relay)
+      report.country = cleanText(request.cf?.country || "").slice(0, 2);
+      report.network = cleanText(request.cf?.asOrganization || "").slice(0, 48);
+      count("connected", report);
+      return json({});
     }
     if (request.method === "GET" && parts[1] === "stats" && parts.length === 2) {
       return statsPage(env, url.searchParams.get("key") || "");
@@ -238,7 +295,14 @@ export default {
           // (the room says what was wrong with it)
         }
       }
-      const answer = await room.fetch(`https://room/${parts[2] || "here"}`, { method: "POST", body: text });
+      // (where the player is, for each other player's ping guess: the service's, never what the launcher says)
+      let sent = text;
+      try {
+        sent = JSON.stringify({ ...JSON.parse(text), where: whereFrom(request) });
+      } catch {
+        // (the room says what was wrong with it)
+      }
+      const answer = await room.fetch(`https://room/${parts[2] || "here"}`, { method: "POST", body: sent });
       if (!lobby || !answer.ok) {
         return answer;
       }
@@ -291,7 +355,9 @@ export class Match {
 
   // (the game's lobby told: added, still there, or gone)
   async lobby(match, what, code) {
-    if (!match || !match.listed) {
+    // (a match not listed, an invitation's or one given by its code, is shown only while it runs and takes spectators:
+    // to watch, never to join. Most matches start from an invitation, and players looked for them in vain)
+    if (!match || (!match.listed && !(match.spectators && (match.active || what === "gone")))) {
       return;
     }
     const lobby = this.env.LOBBIES.get(this.env.LOBBIES.idFromName("all"));
@@ -311,7 +377,7 @@ export class Match {
     const answer = await room.fetch(`https://room/${what}`, {
       method: "POST",
       body: JSON.stringify({ to: match.invite, from: match.from, code: match.code, game: match.game, title: match.title, version: match.version, protocol: match.protocol,
-                             name: match.name }),
+                             name: match.name, set: match.set || "" }),
     });
     return answer.ok ? answer.json() : null;
   }
@@ -350,7 +416,8 @@ export class Match {
                 listed: body.listed === true, name: cleanName(body.name), title: cleanText(body.title), version: cleanText(body.version),
                 protocol, spectators: body.spectators === true, active: false, viewers: [], where: cleanWhere(body.where),
                 code: url.searchParams.get("code") || "",
-                invite: cleanIds([body.invite])[0] || null, from: cleanIds([body.from])[0] || "", invited: "" };
+                invite: cleanIds([body.invite])[0] || null, from: cleanIds([body.from])[0] || "", invited: "",
+                set: cleanText(body.set).slice(0, 16) };
       // Commit before the Room RPC yields: a join during it must see this roster and must not have its ticket
       // counter overwritten when the invitation finishes. The generation also distinguishes same-ms rehosts.
       await this.state.storage.put("match", match);
@@ -412,7 +479,9 @@ export class Match {
         }
       }
       const joiners = joinersOf(match);
-      const invited = match.invited && room(match) > 0 && !match.active ? { invite: match.invited } : {};
+      // (crossed: the code of the match the invited player had invited this host to, to join instead)
+      const invited = match.invited && room(match) > 0 && !match.active
+        ? { invite: match.invited, ...(match.invited === "crossed" && match.crossed ? { join: match.crossed } : {}) } : {};
       return json(joiners.length || match.active ? {
         joined: true,
         addresses: joiners.length ? joiners[0].addresses : [],
@@ -519,7 +588,13 @@ export class Match {
       return null;
     }
     if (said && said.given === false && !current.invited) {
-      current.invited = "away";
+      // (the invited player had invited this host to the same game first: their match is joined instead)
+      if (typeof said.crossed === "string" && /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(said.crossed)) {
+        current.invited = "crossed";
+        current.crossed = said.crossed;
+      } else {
+        current.invited = "away";
+      }
       await this.state.storage.put("match", current);
     }
     return current;
@@ -585,15 +660,29 @@ export class Room {
   constructor(state, env) {
     this.state = state;
     this.env = env;
-    this.players = new Map(); // id -> {name, country, games, protocol, version, invitable, blocked, seen}
+    this.players = new Map(); // id -> {name, country, games, protocol, version, invitable, blocked, where, seen}
     this.invitations = new Map(); // the invited player's id -> Map(code -> {from, name, game, title, version, seen})
+    // A challenge (an "ask"): an invitation made in the launcher, no game started, until the player asked accepts. By the
+    // asker's id (one at a time) -> {to, game, title, set, since, seen, state, accepted}. The asker's launcher says it in
+    // every check-in while it waits (`ask`), and is told what became of it: "waiting", "accepted" (start the game and
+    // host: the player asked joins as its invitation comes), "crossed" (they had asked this player to the same game:
+    // theirs is accepted instead, to join), "declined", "unanswered" (kAskWait), "busy" (they accepted another, or
+    // were accepted) or "away" (not in the room, away, or not taking invitations).
+    this.asks = new Map();
   }
 
-  // (the players not seen for kStays and the invitations not seen for kHere let go)
+  // (the players not seen for kStays, the invitations not seen for kHere and the asks no longer said let go)
   sweep(now) {
     for (const [id, player] of this.players) {
       if (now - player.seen > kStays) {
         this.players.delete(id);
+      }
+    }
+    for (const [id, ask] of this.asks) {
+      if (now - ask.seen > kStays) {
+        this.asks.delete(id);
+      } else if (ask.state === "waiting" && (now - ask.since > kAskWait || !this.players.has(ask.to))) {
+        ask.state = this.players.has(ask.to) ? "unanswered" : "away";
       }
     }
     for (const [id, waiting] of this.invitations) {
@@ -612,6 +701,59 @@ export class Room {
   apart(a, b) {
     const one = this.players.get(a), other = this.players.get(b);
     return (one && one.blocked.includes(b)) || (other && other.blocked.includes(a));
+  }
+
+  // (the player is in a challenge just accepted, theirs or another's: their match about to start)
+  busy(id, now) {
+    for (const [asker, ask] of this.asks) {
+      if (ask.state === "accepted" && (asker === id || ask.to === id) && now - ask.accepted < kAskBusy) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // (the asker's challenge accepted: every other challenge waiting to or from either of the two is over, "busy")
+  accept(asker, now) {
+    const ask = this.asks.get(asker);
+    ask.state = "accepted";
+    ask.accepted = now;
+    for (const [other, theirs] of this.asks) {
+      if (other !== asker && theirs.state === "waiting" && (other === ask.to || theirs.to === ask.to || theirs.to === asker)) {
+        theirs.state = "busy";
+      }
+    }
+  }
+
+  // (what a check-in says of the player's own challenge: a new one made, one taken back, or the same still waiting)
+  ask(id, me, said, now) {
+    const to = said && typeof said === "object" ? cleanIds([said.to])[0] : null;
+    const game = to ? cleanText(said.game) : "";
+    const mine = this.asks.get(id);
+    if (!to || !game) {
+      this.asks.delete(id);
+      return;
+    }
+    if (mine && mine.to === to && mine.game === game) {
+      mine.seen = now;
+      return;
+    }
+    const ask = { to, game, title: cleanText(said.title), set: cleanText(said.set).slice(0, 16), since: now, seen: now, state: "waiting" };
+    this.asks.set(id, ask);
+    const them = this.players.get(to);
+    if (!them || !them.asks || !them.invitable || them.away || them.protocol !== me.protocol || them.version !== me.version ||
+        !them.games.includes(game) || this.apart(id, to)) {
+      ask.state = "away";
+    } else if (this.busy(to, now)) {
+      ask.state = "busy";
+    } else {
+      // (they had asked this player to the same game, not answered: theirs is accepted, and this player joins it)
+      const theirs = this.asks.get(to);
+      if (theirs && theirs.to === id && theirs.game === game && theirs.state === "waiting") {
+        this.accept(to, now);
+        ask.state = "crossed";
+      }
+    }
   }
 
   async fetch(request) {
@@ -648,6 +790,13 @@ export class Room {
       }
       const player = this.players.get(to);
       const from = cleanIds([body.from])[0] || "";
+      // (crossed: the invited player has invited this host to the same game already, not answered. Not given: the
+      // host is told to join that match instead, so that the two don't both host and wait for each other)
+      for (const [theirs, invitation] of this.invitations.get(from) || []) {
+        if (invitation.from === to && invitation.game === cleanText(body.game) && theirs !== code) {
+          return json({ given: false, crossed: theirs });
+        }
+      }
       if (!player || !player.invitable || player.protocol !== Number(body.protocol) || player.version !== cleanText(body.version) || this.apart(to, from)) {
         // (not in the room now, not taking invitations, or blocked; once in the room, an invitation stays until it
         // is answered or let go, even when the player turns invitations off meanwhile)
@@ -658,7 +807,8 @@ export class Room {
       if (!this.invitations.has(to)) {
         this.invitations.set(to, new Map());
       }
-      this.invitations.get(to).set(code, { from, name: cleanName(body.name), game: cleanText(body.game), title: cleanText(body.title), version: cleanText(body.version), seen: now });
+      this.invitations.get(to).set(code, { from, name: cleanName(body.name), game: cleanText(body.game), title: cleanText(body.title), version: cleanText(body.version),
+                                           set: cleanText(body.set).slice(0, 16), seen: now });
       return json({ given: true });
     }
     const id = await playerId(body.secret);
@@ -667,6 +817,28 @@ export class Room {
     }
     if (url.pathname === "/leave") {
       this.players.delete(id);
+      return json({});
+    }
+    if (url.pathname === "/accept") {
+      // (a challenge accepted: its asker's launcher, told at its next check-in, starts the game and invites this player)
+      const asker = cleanIds([body.from])[0];
+      const ask = asker ? this.asks.get(asker) : null;
+      if (!ask || ask.to !== id || ask.state !== "waiting" || this.apart(id, asker)) {
+        return json({ accepted: false, ...(ask && ask.to === id ? { state: ask.state } : {}) });
+      }
+      this.accept(asker, now);
+      // (this player's own challenge, if any, is over: they're playing this one)
+      const mine = this.asks.get(id);
+      if (mine && mine.state === "waiting") {
+        mine.state = "busy";
+      }
+      return json({ accepted: true });
+    }
+    if (typeof body.code === "string" && body.code.startsWith("ask:") && url.pathname === "/decline") {
+      const ask = this.asks.get(cleanIds([body.code.slice(4)])[0]);
+      if (ask && ask.to === id && ask.state === "waiting") {
+        ask.state = "declined";
+      }
       return json({});
     }
     if (url.pathname === "/decline") {
@@ -692,17 +864,29 @@ export class Room {
       protocol: Number(body.protocol) || 0,
       version: cleanText(body.version),
       invitable: body.invitable !== false && name !== "",
+      // (a launcher that takes challenges, and whether its player is away: no input for a while)
+      asks: body.asks === true,
+      away: body.away === true,
       blocked: cleanIds(body.blocked),
+      // (where the service placed this check-in, for the others' ping guess; never in any answer)
+      where: cleanWhere(body.where),
       seen: now,
     };
     this.players.set(id, me);
+    if (me.asks) {
+      this.ask(id, me, body.ask, now);
+    }
     // (those on another version apart, in `others`: a launcher from before it would offer to invite them, which can't be)
     const players = [], others = [];
     for (const [other, player] of this.players) {
-      if (other !== id && player.invitable && !this.apart(id, other)) {
+      // (an away player is shown, as away, only to a launcher that knows it: an older one would offer to invite them)
+      if (other !== id && player.invitable && !this.apart(id, other) && (!player.away || me.asks)) {
         const same = player.protocol === me.protocol && player.version === me.version;
+        const ping = pingGuess(me.where, player.where);
         (same ? players : others).push({ id: other, name: player.name, games: same ? player.games : [], version: player.version,
-                                         ...(player.country ? { country: player.country } : {}) });
+                                         ...(player.country ? { country: player.country } : {}), ...(ping === null ? {} : { ping }),
+                                         ...(player.asks ? { asks: true } : {}), ...(player.away ? { away: true } : {}),
+                                         ...(this.busy(other, now) ? { busy: true } : {}) });
       }
     }
     players.sort((a, b) => a.name.localeCompare(b.name));
@@ -710,10 +894,24 @@ export class Room {
     const invitations = [];
     for (const [code, invitation] of this.invitations.get(id) || []) {
       if (!this.apart(id, invitation.from)) {
-        invitations.push({ code, from: invitation.from, name: invitation.name, game: invitation.game, title: invitation.title || invitation.game, version: invitation.version });
+        invitations.push({ code, from: invitation.from, name: invitation.name, game: invitation.game, title: invitation.title || invitation.game, version: invitation.version,
+                           ...(invitation.set ? { set: invitation.set } : {}) });
       }
     }
-    return json({ id, players: players.slice(0, 200), invitations, others: others.slice(0, 100) });
+    // (the challenges waiting for this player, as invitations whose code is "ask:" and the asker's id: Accept is
+    // /accept, Decline /decline with that code. Only to a launcher that takes them)
+    if (me.asks) {
+      for (const [asker, ask] of this.asks) {
+        const them = this.players.get(asker);
+        if (ask.to === id && ask.state === "waiting" && them && !this.apart(id, asker)) {
+          invitations.push({ code: `ask:${asker}`, from: asker, name: them.name, game: ask.game, title: ask.title || ask.game, version: them.version,
+                             ask: true, ...(ask.set ? { set: ask.set } : {}) });
+        }
+      }
+    }
+    const mine = me.asks ? this.asks.get(id) : null;
+    return json({ id, players: players.slice(0, 200), invitations, others: others.slice(0, 100),
+                  ...(mine ? { ask: { to: mine.to, game: mine.game, state: mine.state } } : {}) });
   }
 }
 
@@ -741,12 +939,28 @@ export class Stats {
         waiting[w.game] = (waiting[w.game] || 0) + 1;
         listed += w.listed ? 1 : 0;
       }
-      return json({ days, waiting, listed });
+      const connections = (await this.state.storage.get("connections")) || [];
+      return json({ days, waiting, listed, connections });
     }
     const body = JSON.parse(await request.text());
     const game = typeof body.game === "string" && body.game ? body.game.slice(0, 32) : "?";
     if (url.pathname === "/waiting") {
       this.waiting.set(String(body.code), { game, listed: body.listed === true, seen: now });
+      return json({});
+    }
+    if (url.pathname === "/connected") {
+      // (each machine's report: the day's count by the way it connected, and the last 200 reports as they came)
+      const day = new Date(now).toISOString().slice(0, 10);
+      const days = (await this.state.storage.get("days")) || {};
+      const today = (days[day] = days[day] || { hosted: {}, joined: {} });
+      today.ways = today.ways || {};
+      for (const link of body.links || []) {
+        today.ways[link.way] = (today.ways[link.way] || 0) + 1;
+      }
+      await this.state.storage.put("days", days);
+      const connections = (await this.state.storage.get("connections")) || [];
+      connections.push({ ...body, at: now });
+      await this.state.storage.put("connections", connections.slice(-200));
       return json({});
     }
     if (url.pathname === "/hosted" || url.pathname === "/joined") {
@@ -836,7 +1050,20 @@ th:first-child,td:first-child{text-align:left}.big{font-size:28px;font-weight:60
 <div class="n"><div class="big">${waitingNow}</div>hosts waiting<br><small>${stats.listed || 0} of them in the lobby</small></div>
 <h2>The last 14 days (UTC)</h2>
 <table><tr><th>Day</th><th>Hosted</th><th>Joined</th>${games.map((g) => `<th>${escape(g)}<br><small>hosted / joined</small></th>`).join("")}</tr>${rows || '<tr><td colspan="3">Nothing yet.</td></tr>'}</table>
-<p><small>Counts only: nothing about who. A match hosted is a code given; joined, a player let in with it. Refresh for now.</small></p>`;
+<h2>How matches connected (UTC)</h2>
+<table><tr><th>Day</th><th>Direct</th><th>Through this side's relay</th><th>Through the other's</th></tr>${days
+  .map((d) => { const w = stats.days[d].ways || {}; return `<tr><td>${d}</td><td>${w.direct || 0}</td><td>${w["relay-here"] || 0}</td><td>${w["relay-there"] || 0}</td></tr>`; })
+  .join("")}</table>
+<h2>The last 50 reports</h2>
+<p><small>One a machine, 10 seconds into its match. Strict: the router gave two STUN servers two ports (symmetric or carrier-grade NAT). Peer: the
+kind of address the other side's packets come from (lan, internet, ipv6, shared = 100.64/10). Told: one it gave the service (or else a port its
+router made up). Direct heard: anything came straight from the other side's IP. ms: from the addresses known to the link made (3000+ and
+relayed: the relay's turn came first).</small></p>
+<table><tr><th>When</th><th>Game</th><th>Version</th><th>Role</th><th>OS</th><th>Strict</th><th>Forward</th><th>Relay</th><th>Way</th><th>Peer</th><th>Told</th><th>Direct heard</th><th>ms</th><th>Network</th></tr>${(stats.connections || [])
+  .slice(-50).reverse().flatMap((c) => c.links.map((l) => `<tr><td>${new Date(c.at).toISOString().slice(5, 16).replace("T", " ")}</td><td>${escape(c.game)}</td><td>${escape(c.version)}</td><td>${c.role}</td><td>${c.os}</td><td>${c.strict === 1 ? "yes" : c.strict === 0 ? "no" : "?"}${c.stun ? "" : " (no STUN)"}</td><td>${escape(c.forward)}${c.forwardWhy ? `<br><small>${escape(c.forwardWhy)}</small>` : ""}</td><td>${c.relay}</td><td>${l.way}</td><td>${l.peer}</td><td>${l.told ? "yes" : "no"}</td><td>${l.directHeard ? "yes" : "no"}${l.offRelayMs ? `<br><small>off the relay at ${(l.offRelayMs / 1000).toFixed(1)} s</small>` : ""}</td><td>${l.ms}</td><td>${escape(c.country || "")} ${escape(c.network || "")}</td></tr>`))
+  .join("") || '<tr><td colspan="14">Nothing yet.</td></tr>'}</table>
+<p><small>Nothing about who: no addresses, no names. A match hosted is a code given; joined, a player let in with it. The reports' network is
+its country and provider, as Cloudflare names them. Refresh for now.</small></p>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 

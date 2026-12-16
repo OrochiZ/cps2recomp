@@ -65,6 +65,15 @@ constexpr uint32_t kSoundQueue = At(0xFF0E0E), kSoundQueueEnd = At(0xFF1E0E);
 constexpr uint32_t kAttractFight = At(0xFF1E2A);
 // Coins paid for and not yet used
 constexpr uint32_t kCredits = At(0xFF8076);
+// The game's own free play, one of the operator's coin modes (the test menu's settings page, its system page, the first
+// option; 12 free play). The board's start (0019D6 on) reads the settings record into kCoinMode; for free play it sets
+// kFreePlay and the two coin words (the coins a credit take, 0101 for one coin a credit), which the code that lets a
+// player in tests in place of the credits. Set alone, kFreePlay is the whole of free play: the title says FREE PLAY.
+// Found by RAM dumps with the mode written in the settings memory, and --watch-writes.
+constexpr uint32_t kCoinMode = At(0xFF8097), kFreePlay = At(0xFF809C);
+constexpr uint32_t kCoinsPerCredit1 = At(0xFF8072), kCoinsPerCredit2 = At(0xFF807A); // (words)
+constexpr uint8_t kCoinFreePlay = 0x12;
+constexpr uint16_t kFreePlayCoins = 0x0101;
 // The round's clock: seconds left (99 at most), and the part of a second
 constexpr uint32_t kClock = At(0xFF8109);
 constexpr uint8_t kClockFull = 99;
@@ -187,6 +196,15 @@ inline bool Arrange() {
         return !set.empty() && std::string_view(family::kArrangeSets).find(set) != std::string_view::npos;
     }();
     return arrange;
+}
+// Darkstalkers Chronicle EX (Vampire Savior 2's patched sets dstlkcex and dstlkcexj): its five games' modes, from code in
+// the CPS+'s second ROM, which writes the layers' bases and runs the frame service itself (at 001288 and 00161A)
+inline bool Chronicle() {
+    static const bool chronicle = [] {
+        const std::string &set = cps2recomp::PatchedSet();
+        return set == "dstlkcex" || set == "dstlkcexj";
+    }();
+    return chronicle;
 }
 // ... and that changes the fight's rules too: Night Warriors 2's (no health that comes back, counter hits, trades)
 inline bool ArrangeRules() {
@@ -397,6 +415,27 @@ inline uint16_t Size16(uint16_t difference) {
     return (difference & 0x8000) ? static_cast<uint16_t>(0u - difference) : difference;
 }
 
+// A character's name (by its number) as the other games' stages' lists name it (fight/guest_stages.h: the American names
+// of Darkstalkers and Night Warriors), for the opponent's stages; nullptr for one that has none there
+inline const char *DarkstalkersName(uint8_t character) {
+    switch (character) {
+    case 0x01: return "Demitri";
+    case 0x02: case 0x12: return "Jon Talbain"; // (Gallon, Dark Gallon)
+    case 0x03: return "Victor";
+    case 0x04: return "Lord Raptor"; // (Zabel)
+    case 0x05: return "Morrigan";
+    case 0x06: return "Anakaris";
+    case 0x07: return "Felicia";
+    case 0x08: case 0x18: return "Bishamon"; // (and Oboro Bishamon)
+    case 0x09: return "Rikuo"; // (Aulbath)
+    case 0x0A: return "Sasquatch";
+    case 0x0D: return "Hsien-Ko"; // (Lei-Lei)
+    case 0x10: return "Huitzil";
+    case 0x11: return "Pyron";
+    case 0x13: return "Donovan";
+    default: return nullptr;
+    }
+}
 inline uint32_t Player(int n) {
     return kPlayer1 + static_cast<uint32_t>(n) * kPlayerSize;
 }

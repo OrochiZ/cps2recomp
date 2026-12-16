@@ -26,6 +26,15 @@ namespace {
     };
 } // namespace
 
+bool ChoicesLeftOut(); // modes.cpp
+void SetFourPlayers(bool four); // four.cpp
+
+// The fourth player on or off as the Board page's Players has it, before each frame too: a match online starts from
+// the host's state with the host's features, and its first frame must have the fourth as the host's had
+void BoardFour() {
+    SetFourPlayers(family::kFour && !ChoicesLeftOut() && FeatureValue("board_player_mode") >= 4);
+}
+
 void BoardFrame(Machine &machine) {
     if (machine.testSwitch) {
         return;
@@ -48,6 +57,15 @@ void BoardFrame(Machine &machine) {
             chosen = true;
         }
     }
+    // How many play, and whether on one coin chute: switches A, bit 3 one chute, bit 4 two players (on one chute: their
+    // panels laid out for two). Four is the port's own (four.cpp): three's switches, and a fourth.
+    const int players = ChoicesLeftOut() ? 0 : FeatureValue("board_player_mode");
+    SetFourPlayers(family::kFour && players >= 4);
+    if (players > 0) {
+        static constexpr uint8_t kPlayersSwitches[] = {0, 0x18, 0x00, 0x08, 0x08, 0x00}; // (by choice)
+        switches[0] = static_cast<uint8_t>((switches[0] & ~0x18) | kPlayersSwitches[players]);
+        chosen = true;
+    }
     if (chosen) {
         for (int n = 0; n < 3; n++) {
             SetRam8(kSwitches + static_cast<uint32_t>(n), switches[n]);
@@ -60,6 +78,23 @@ void RegisterBoard() {
     game.pages.push_back({kPage, "", "The board's own settings, as its test menu has them (System Configuration): each as the board is set "
                                      "unless chosen here."});
     constexpr const char *kAsSet = "As the board is set";
+    std::vector<const char *> players = {kAsSet, "Two, one chute", "Three, a chute each", "Three, one chute"};
+    if (family::kFour) {
+        players.insert(players.end(), {"Four, one chute", "Four, a chute each"}); // (as AvsP's)
+    }
+    game.features.push_back({"board_player_mode", kPage, "Players",
+                             family::kFour ? "How many can play at once, and whether they share one coin chute or have one each. A new "
+                                             "board: three, a chute each. Four is the port's own: the game was made for three."
+                                           : "How many can play at once, and whether they share one coin chute or have one each. A new "
+                                             "board: three, a chute each.",
+                             0, players});
+    // Players in the match, on the host's Online page: as many as this game's sources say (Game::coopMost), up to what the
+    // Board page's Players seats; two unless chosen. Two at one machine (People at this machine) sit side by side.
+    game.coopMost = family::kFour ? 4 : 3;
+    game.coopPlayers = [] {
+        const int mode = ChoicesLeftOut() ? 0 : FeatureValue("board_player_mode");
+        return mode >= 4 ? 4 : mode == 1 ? 2 : 3; // (as set: a new board's three)
+    };
     game.features.push_back({"board_difficulty", kPage, "Difficulty", "How hard the game is. A new board: level 3, normal.", 0,
                              {kAsSet, "Level 0, extra easy", "Level 1, very easy", "Level 2, easy", "Level 3, normal", "Level 4, hard",
                               "Level 5, very hard", "Level 6, extra hard", "Level 7, hardest"}});

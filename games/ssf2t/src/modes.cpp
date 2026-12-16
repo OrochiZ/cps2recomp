@@ -60,6 +60,13 @@ namespace {
         } else if (stage > kStages) {
             SetRam16(kStage, 0); // (another game's: fought on Ryu's, its stage drawn behind: stages.cpp)
         }
+        // (and a stage the game's own select let a player choose let go of: the CSL patch's, which it writes into kStage
+        // after the match's first step and before the stage is built, so that the stage was built as that one and then
+        // run as ours at the round's set-up: another stage's scroll screens and pieces over it, the screen before's
+        // pictures where its sky should be)
+        if (stage >= 1 && family::kStagePick) {
+            SetRam8(family::kStagePick, 0);
+        }
     }
 
     // 00D714: the match's first step, the characters chosen. What a mode wants is put in place: the characters (not

@@ -33,10 +33,13 @@ struct GfxRange {
 
 // `board = cpsplus` is CPS+, strygo's extension of the CPS-2 for backports (their HBMAME driver cps2plus.cpp and jtcores
 // fork): everything is the CPS-2's, and
-// - the program goes on past its 4 MB in a second ROM of up to 4 MB, not enciphered, at A00000-DFFFFF;
+// - the program goes on past its 4 MB in a second ROM of up to 4 MB, not enciphered, at A00000-DFFFFF, and on a board
+//   with the 12 MB profile (Alpha 3 MAX) in two more windows of plain program, E at E00000-FEFFFF and F at 500000-5FFFFF
+//   (PlusWindowAt);
 // - the graphics may be 64 MB: an object entry last written through 704000 or 70C000 (in place of 700000 and 708000), or
 //   a scroll tile with bit 9 of its attributes, has its tile in the second 32 MB;
-// - the sound program may be 512 KB (then 30 banks, and the status port reads the bank back), the samples 32 MB.
+// - the sound program may be 512 KB (then 30 banks, and the status port reads the bank back) or 1 MB (62 banks), the
+//   samples 32 MB.
 struct Board {
     bool cps1 = false;
     bool plus = false; // (CPS+)
@@ -48,6 +51,10 @@ struct Board {
     // Pairs of files the program list starts with, each the even bytes then the odd ones of the same words (MAME's
     // ROM_LOAD16_BYTE: game.cfg's `board = cps1 pairs=N`); the rest of the list whole words as usual
     int programPairs = 0;
+    // (a CPS-2) the object registers (base, priority, offsets: 400000-40000B) at FFFFF0-FFFFFB too, as MAME's cps2
+    // maps them, for a program that writes them there (game.cfg's `board = cps2 output_mirror`: Final Fight AE).
+    // Capcom's own games write 400000, and work RAM there is theirs, so only a game that says so has it.
+    bool outputMirror = false;
     // The CPS-B-21's multiplier: the registers of its two factors, then of the product's low and high words (byte
     // offsets: `board = cps1-classic mult=06,04,02,00`; the defaults are the chip's as it comes)
     uint8_t multiply[4] = {0x00, 0x02, 0x04, 0x06};
@@ -87,6 +94,28 @@ bool MakeGfxTable(const Board &board, GfxTable &table);
 // game.cfg's `gfx_map`: the banks' sizes (hex, up to four), "|", then kind:start-end:bank for each range, the kind
 // one of objects, scroll1, scroll2, scroll3 (hex). "": none. False if it cannot be read.
 bool ParseGfxMap(const char *text, Board &board);
+
+// Where the 68000 sees a CPS+'s plain program (RomSet::window: the second ROM, then a 12 MB profile's windows): the byte
+// of the window at `address`, or -1 for none. The second ROM is at A00000-DFFFFF. With more than 4 MB (the profile), the
+// next 0x1F0000 bytes are window E at E00000-FEFFFF, and the 1 MB from 0x600000 is window F at 500000-5FFFFF; the bytes
+// between are padding (strygo's jtcores fork, modules/cpsplus/evolution-z80/PROGRAM_WINDOWS.md: the CPU region's
+// 800000-9EFFFF and A00000-AFFFFF, 400000 on from ours)
+inline int64_t PlusWindowAt(uint32_t address, size_t size) {
+    uint32_t at = 0;
+    if (address >= 0xA00000 && address < 0xE00000) {
+        at = address - 0xA00000;
+    }
+    else if (size > 0x400000 && address >= 0xE00000 && address < 0xFF0000) {
+        at = 0x400000 + (address - 0xE00000);
+    }
+    else if (size > 0x400000 && address >= 0x500000 && address < 0x600000) {
+        at = 0x600000 + (address - 0x500000);
+    }
+    else {
+        return -1;
+    }
+    return at < size ? static_cast<int64_t>(at) : -1;
+}
 
 struct RomSet {
     // The 68000's ROM, as bytes in the order the CPU sees them: as it is on the chips (what a data read
@@ -133,6 +162,13 @@ struct RomFile {
     // bytes and second the odd (anywhere in the list: Board::programPairs is only for those it starts with); in the graphics, eight files that each give one byte of the 64-bit words. Empty: one
     // file, this one.
     std::vector<RomFile> parts;
+    // The larger file this one's bytes may come in instead, written after the checksum: "name:crc/gfx.N=FILE=CRC", place N
+    // (0-7) of eight graphics files woven together two bytes at a time, four to each half of it; or "name:crc/snd=FILE=CRC",
+    // samples with each pair of bytes the other way round. HBMAME's layout of strygo's CPS+ sets, whose kits also write
+    // the files apart (FBNeo's). `crc` is checked once it is taken out. packedCrc 0: none.
+    std::string packed;
+    uint32_t packedCrc = 0;
+    int packedPlace = -1; // (-1: the samples' kind)
     // (graphics) "@ADDRESS" written before a file: its group of files starts at that address of the graphics, the
     // gap before it left empty (19XX: four small ROMs at 0, four larger ones at 0x800000). 0: follows the one before.
     size_t at = 0;
@@ -187,7 +223,7 @@ bool CheckRomSet(const std::string &path, const RomList &list, RomSet &set, std:
 // program files and key are there, and the graphics where the sets' differ. The files they share are not looked at.
 // Found as CheckRomSet finds them, by the checksums the zips list.
 std::vector<std::string> SetsThere(const std::string &path, const RomList &list);
-// The same for a set named without its ending ("sfa2u" beside the game: sfa2u.zip, else sfa2u.7z). `error` is the
+// The same for a set named without its ending ("sfa2u" beside the game: sfa2u.zip, else sfa2u.7z, else sfa2u.rar). `error` is the
 // first one's when none could be read.
 bool LoadFromArchive(const std::string &name, const RomList &list, RomSet &set, std::string &error);
 

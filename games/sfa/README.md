@@ -11,7 +11,7 @@ It has everything the other fighting games here have: a full **training mode** (
 meter, input display, combo and stun readouts, a dummy that records, replays and guards), the **alternative modes**
 (attract mode, the stage and model viewers, survival, endless battle, ring out), **widescreen**, **custom colours**
 with a colour editor, the **hidden characters** with no code, and the features every game shares: free play, straight
-to the title, the board's operator settings, cheats, save states, run-ahead, the board's speed, a custom soundtrack.
+to the title, the board's operator settings, cheats, save states, run-ahead, One frame less (16 ms less lag), the board's speed, a custom soundtrack.
 
 > **Beta.** The game plays from start to ending and its code is checked instruction by instruction, but it has
 > been played on few machines and controllers yet. Expect rough edges, and please
@@ -60,20 +60,22 @@ block is checked against an interpreter of the same program ([how it was made](P
   button or for all of them; the first press is seen at once.
 - **Pure** plays exactly as the board does. **Enhanced** (the default) adds free play and your own
   [character colours](#custom-colours). Every other feature is a switch of its own.
-- **Straight to the title** (Game page): at a start or a reset, everything before the title (the board's start,
+- **Straight to the title** (launcher, Game section): at a start or a reset, everything before the title (the board's start,
   the warning, the notices and the introduction) runs unseen; with a coin in or free play, the picture comes back
   with the title that asks for Start.
 - The board's operator settings (difficulty, damage level, timer speed, game speed, rounds and the rest) on the
   Board page (launcher's Features, in-game menu), each as the board is set unless you choose; or the game's own
   test menu from the in-game menu.
 - Cheats: no damage (each player), one-hit knockouts, infinite time.
-- **Hidden characters** (Game page): Akuma, M. Bison and Dan with no code. Hold Start as you choose Ryu for Akuma,
+- **Hidden characters** (launcher, Game section): Akuma, M. Bison and Dan with no code. Hold Start as you choose Ryu for Akuma,
   Sagat for M. Bison, or Ken for Dan; the button still chooses the colours.
 - **The board's speed**: the processor runs as on the arcade board, so the game plays at the board's speed and
-  slows down where and as much as the board does; **Slowdown → None** (Game page) gives it every clock instead.
+  slows down where and as much as the board does; **Slowdown → None** (launcher, Game section) gives it every clock instead.
   [More →](../../docs/TIMING.md)
 - **Run-ahead** (Game page): what you press seen a frame or two sooner than on the board, with the game running
   exactly as without it.
+- **One frame less** (experimental, Game page, Input latency): the picture the game holds back a frame shown at once,
+  16 ms less lag with the game exactly the same ([how it is measured](../../docs/LATENCY.md)).
 - **A custom soundtrack**: your own music in place of the board's, with the board's sound effects and voices: a
   folder of music plays as a playlist (in order or shuffled), or files named for the game's songs replace those
   songs. The `songs.txt` the game writes in the soundtrack folder names the music: each character's theme, the

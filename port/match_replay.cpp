@@ -96,7 +96,7 @@ namespace {
             category == "Arcade monitor" || category == kBesidePage || (category == "Display" && name.rfind("widescreen", 0) != 0)) {
             return false;
         }
-        static const char *const kOwn[] = {"run_ahead", "early_frame", "rewind", "practice_point", "rapid_fire", "socd", "keyboard_only",
+        static const char *const kOwn[] = {"run_ahead", "early_frame", "one_frame_less", "rewind", "practice_point", "rapid_fire", "socd", "keyboard_only",
                                            "custom_soundtrack", "match_replays"};
         return std::none_of(std::begin(kOwn), std::end(kOwn), [&name](const char *own) { return name == own; });
     }
@@ -140,6 +140,19 @@ bool MatchReplay::Write(const std::string &path, const Data &data) {
     for (const auto &[name, value] : data.features) {
         head.Text(name);
         head.U32(static_cast<uint32_t>(value));
+    }
+    head.U32(data.set.known ? 1 : 0);
+    if (data.set.known) {
+        head.U32(static_cast<uint32_t>(data.set.target));
+        head.Text(data.set.names[0]);
+        head.Text(data.set.names[1]);
+        head.U32(static_cast<uint32_t>(data.set.from[0]));
+        head.U32(static_cast<uint32_t>(data.set.from[1]));
+        head.U32(static_cast<uint32_t>(data.set.wins.size()));
+        for (const auto &[frame, side] : data.set.wins) {
+            head.U32(frame);
+            head.U32(static_cast<uint32_t>(side));
+        }
     }
     Out body;
     body.U32(static_cast<uint32_t>(data.state.size()));
@@ -299,6 +312,17 @@ void Port::MatchBegin(const std::vector<uint8_t> *from) {
     for (const Feature &feature : TheGame().features) {
         r.made.features.push_back({feature.name, FeatureSetting(feature.name)});
     }
+    // (an online set's score as it begins: the replay counts on from it, Port::MatchWon)
+    r.wonNow = -1;
+    if (online && net->Set().Counting() && net->Players() <= 2) {
+        ReplayHead::Set &set = r.made.set;
+        set.known = true;
+        set.target = net->Set().Target();
+        for (int side = 0; side < 2; side++) {
+            set.names[side] = net->Name(side);
+            set.from[side] = net->Set().Score(side);
+        }
+    }
     if (from) {
         r.made.state = *from;
     } else {
@@ -324,6 +348,9 @@ void Port::MatchEnd(bool keep) {
     const uint32_t frames = std::min(made.frames, r.lastFought + MatchReplay::kTail);
     made.frames = frames;
     made.changes.erase(made.changes.lower_bound(frames), made.changes.end());
+    for (auto &win : made.set.wins) {
+        win.first = std::min(win.first, frames);
+    }
     made.hashes.erase(made.hashes.upper_bound(frames), made.hashes.end());
     const std::string folder = matches.folder;
     // (a match somebody played: the attract mode's fights have next to no input)
@@ -346,7 +373,6 @@ void Port::MatchEnd(bool keep) {
     if (MatchReplay::Write(path, made)) {
         fprintf(stderr, "replay: kept %s (%s, %zu rounds, %zu changes of the controls)\n", path.c_str(), MatchReplay::Length(made.frames).c_str(),
                 made.rounds.size(), made.changes.size());
-        Said("MATCH REPLAY SAVED");
     } else {
         fprintf(stderr, "replay: cannot write %s\n", path.c_str());
     }
@@ -384,7 +410,18 @@ void Port::MatchFrame(const uint16_t *pressed, bool fighting) {
 
 bool Port::MatchRanOut() const {
     const MatchReplay &r = matches;
+    // (an online first-to set not yet won: kept whole, the pauses between its matches too)
+    if (r.made.set.known && r.made.set.target && net && net->Set().Winner() < 0) {
+        return r.made.frames >= MatchReplay::kLongestSet;
+    }
     return r.made.frames - r.lastFought > MatchReplay::kQuiet || r.made.frames >= MatchReplay::kLongest;
+}
+
+// Online: the set's seats changed and its score started again (Netplay::Frame): the set kept so far ends there
+void Port::MatchSetRestarted() {
+    if (matches.recording && matches.made.set.known) {
+        MatchEnd();
+    }
 }
 
 // Online, the same for each frame that has every player's real controls. The game as a frame had it is the state kept
@@ -393,6 +430,9 @@ bool Port::MatchRanOut() const {
 void Port::MatchConfirmed(const ConfirmedFrame &f) {
     MatchReplay &r = matches;
     const Game &game = TheGame();
+    const int won = r.wonNow; // (a match the set counted on this frame, Port::MatchWon: after it, in the replay)
+    r.wonNow = -1;
+    bool began = false; // (... unless the replay begins with it: the score it begins with has it already)
     if (f.changed) {
         MatchEnd();
         r.wasFighting = false; // (a round still fought: kept from here on)
@@ -410,6 +450,7 @@ void Port::MatchConfirmed(const ConfirmedFrame &f) {
             return;
         }
         MatchBegin(&f.before);
+        began = true;
     }
     r.wasFighting = f.fighting;
     if (!r.recording) {
@@ -417,6 +458,9 @@ void Port::MatchConfirmed(const ConfirmedFrame &f) {
     }
     MatchFrame(f.pads, f.fighting);
     r.made.frames++;
+    if (won >= 0 && !began && r.made.set.known) {
+        r.made.set.wins.push_back({r.made.frames, won});
+    }
     if (f.hashed) {
         r.made.hashes[r.made.frames] = f.hash; // (the match's own: the game without its picture or sound, as GameHash)
     }

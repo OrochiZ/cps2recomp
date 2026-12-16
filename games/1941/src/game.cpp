@@ -156,8 +156,7 @@ void RegisterGame() {
     RegisterMusic(game);
     game.features.push_back({"free_play", "Game", "Free play", "Start works without a coin (the board's own free play).", kFeatureEnhanced});
     game.features.push_back({"skip_intro", "Game", "Straight to the title",
-                             "When the game starts, and when it is reset, goes straight to the title: the board's start and its "
-                             "warning are run unseen.",
+                             "Goes straight to the title when the game starts or resets.",
                              0});
     game.features.push_back({"full_vitality", "Cheats", "Full vitality", "A ship's vitality bars are always full."});
     game.features.push_back({"free_mega_crush", "Cheats", "Free Mega Crush", "A Mega Crush costs no vitality."});

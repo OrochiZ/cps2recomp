@@ -74,8 +74,7 @@ void RegisterGame() {
     Game &g = TheGame();
     g.features.push_back({"free_play", "Game", "Free play", "Start works without a coin (the board's own free play).", kFeatureEnhanced});
     g.features.push_back({"skip_intro", "Game", "Straight to the title",
-                          "When the game starts, and when it is reset, goes straight to the title: the board's start, its warning and "
-                          "the opening are run unseen.",
+                          "Goes straight to the title when the game starts or resets.",
                           0});
     g.features.push_back({"no_damage", "Cheats", "No damage", "Player 1's health does not go down."});
     g.features.push_back({"no_damage_2", "Cheats", "No damage, player 2", "Player 2's health does not go down (the opponent's, in a one-player game)."});

@@ -48,6 +48,16 @@ namespace {
             char *end;
             file.crc = static_cast<uint32_t>(strtoul(item.c_str() + colon + 1, &end, 16));
             file.highFirst = strcmp(end, "/be") == 0;
+            const bool graphics = strncmp(end, "/gfx.", 5) == 0 && end[5] >= '0' && end[5] <= '7' && end[6] == '=';
+            if (graphics || strncmp(end, "/snd=", 5) == 0) {
+                const std::string from = end + (graphics ? 7 : 5);
+                const size_t equals = from.find('=');
+                if (equals != std::string::npos) {
+                    file.packed = from.substr(0, equals);
+                    file.packedCrc = static_cast<uint32_t>(strtoul(from.c_str() + equals + 1, nullptr, 16));
+                    file.packedPlace = graphics ? end[5] - '0' : -1;
+                }
+            }
         }
         return file;
     }
@@ -101,7 +111,7 @@ namespace {
         return got == data.size();
     }
 
-    // Where the set's files are looked for: archives (.zip or .7z) first (by checksum), then loose files in a folder (by name)
+    // Where the set's files are looked for: archives (.zip, .7z or .rar) first (by checksum), then loose files in a folder (by name)
     struct Places {
         std::vector<recomp::Archive> zips;
         std::string folder;
@@ -109,6 +119,9 @@ namespace {
         // unpacked, and `data` is left empty. The launcher's check, which would otherwise unpack every game's whole set,
         // every region's program too, each time it opens. A loose file in a folder is still read.)
         bool listOnly = false;
+        // (the packed file read last, RomFile::packed: eight files come out of one)
+        mutable std::vector<uint8_t> packed;
+        mutable uint32_t packedCrc = 0;
     };
 
     // A folder's file by its checksum, whatever it is called (another region's set names the files it shares its own
@@ -138,7 +151,7 @@ namespace {
     }
 
     // (`needed`: its bytes are used even when the places are listOnly: the key, which is deciphered)
-    bool ReadFile(const Places &places, const RomFile &file, std::vector<uint8_t> &data, std::string &error, bool needed = false) {
+    bool ReadAlone(const Places &places, const RomFile &file, std::vector<uint8_t> &data, std::string &error, bool needed = false) {
         for (const recomp::Archive &zip : places.zips) {
             for (const recomp::Archive::Entry &e : zip.entries) {
                 const size_t slash = e.name.find_last_of('/');
@@ -161,7 +174,7 @@ namespace {
             char crc[16];
             snprintf(crc, sizeof(crc), "%08x", file.crc);
             error = "the set has no " + file.name + (file.crc ? std::string(" (CRC32 ") + crc + ")" : std::string()) +
-                    " (it may be in the parent set's .zip or .7z, which should be beside this one)";
+                    " (it may be in the parent set's .zip, .7z or .rar, which should be beside this one)";
             return false;
         }
         const std::string path = places.folder + "/" + file.name;
@@ -181,6 +194,43 @@ namespace {
             return false;
         }
         return true;
+    }
+
+    // A file that may be in a larger one instead (RomFile::packed), taken out of it
+    bool ReadPacked(const Places &places, const RomFile &file, std::vector<uint8_t> &data) {
+        if (!places.packedCrc || places.packedCrc != file.packedCrc) {
+            RomFile whole;
+            whole.name = file.packed;
+            whole.crc = file.packedCrc;
+            std::string ignored;
+            if (!ReadAlone(places, whole, data, ignored)) {
+                return false;
+            }
+            if (data.empty()) {
+                return places.listOnly; // (there, and not unpacked)
+            }
+            places.packed.swap(data);
+            places.packedCrc = file.packedCrc;
+        }
+        const std::vector<uint8_t> &from = places.packed;
+        if (file.packedPlace < 0) {
+            data.resize(from.size() & ~static_cast<size_t>(1));
+            for (size_t i = 0; i < data.size(); i++) {
+                data[i] = from[i ^ 1];
+            }
+        } else {
+            const size_t half = from.size() / 2, size = from.size() / 8;
+            const size_t first = (file.packedPlace >= 4 ? half : 0) + static_cast<size_t>(file.packedPlace % 4) * 2;
+            data.resize(size & ~static_cast<size_t>(1));
+            for (size_t i = 0; i < data.size(); i++) {
+                data[i] = from[first + i / 2 * 8 + i % 2];
+            }
+        }
+        return static_cast<uint32_t>(crc32(0, data.data(), static_cast<uInt>(data.size()))) == file.crc;
+    }
+
+    bool ReadFile(const Places &places, const RomFile &file, std::vector<uint8_t> &data, std::string &error, bool needed = false) {
+        return ReadAlone(places, file, data, error, needed) || (file.packedCrc && ReadPacked(places, file, data));
     }
 
     // The graphics ROMs' address lines are wired in a shuffled order; this undoes it for one bank
@@ -214,6 +264,11 @@ namespace {
         set.key[0] = (static_cast<uint32_t>(decoded[0]) << 16) | decoded[1];
         set.key[1] = (static_cast<uint32_t>(decoded[2]) << 16) | decoded[3];
         set.encryptedEnd = (((~decoded[9] & 0x3FFu) << 14) | 0x3FFF) + 1;
+        // A "phoenix" (dead or suicided board's) key, every bit set: MAME takes the enciphered range as FF0000-FFFFFF,
+        // past the program ROM, so nothing in it is enciphered (the community's CPS-2 sets made from scratch use one)
+        if (decoded[9] == 0xFFFF) {
+            set.encryptedEnd = 0;
+        }
         return true;
     }
 } // namespace
@@ -302,6 +357,9 @@ RomList ParseRomList(const char *program, const char *graphics, const char *soun
         while (words >> word) {
             if (word.rfind("pairs=", 0) == 0) {
                 list.board.programPairs = atoi(word.c_str() + 6);
+            }
+            if (word == "output_mirror") {
+                list.board.outputMirror = true;
             }
             // (hex register offsets, commas between: Board::multiply and players34)
             auto offsets = [&word](const char *key, uint8_t *to, int count) {
@@ -433,7 +491,7 @@ namespace {
             if (zip.Open(zips[n])) {
                 folder.zips.push_back(std::move(zip));
             } else if (n == 0 && folder.folder.empty()) {
-                error = path + " is not a zip or 7z file";
+                error = path + " is not a zip, 7z or rar file";
                 return false;
             }
         }

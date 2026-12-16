@@ -45,7 +45,11 @@ namespace {
         if (machine.frame < kBootFrames || machine.testSwitch) {
             return;
         }
-        const uint8_t own = (Ram8(kSettingsC) >> 2) & 1;
+        // (the board's own: its settings' third byte says free play, as the test menu's coin choice FREE PLAY leaves it, and
+        // the board's start works kFreePlay out from that. Where the menu's Free play is that setting (game.cfg's
+        // board_free_play) it is the menu's alone: the byte in memory may still say free play from before the menu's choice,
+        // until the board is reset)
+        const uint8_t own = BoardKeepsFreePlay() ? 0 : (Ram8(kSettingsC) >> 2) & 1;
         const uint8_t want = FeatureOn("free_play") ? 1 : own;
         if (Ram8(kFreePlay) != want) {
             SetRam8(kFreePlay, want);
@@ -87,8 +91,7 @@ void RegisterGame() {
     Game &g = TheGame();
     g.features.push_back({"free_play", "Game", "Free play", "Start works without a coin (the board's own free play).", kFeatureEnhanced});
     g.features.push_back({"skip_intro", "Game", "Straight to the title",
-                          "When the game starts, and when it is reset, goes straight to the title: the board's start, its warning and "
-                          "the champion are run unseen.",
+                          "Goes straight to the title when the game starts or resets.",
                           0});
     g.features.push_back({"infinite_health", "Cheats", "Infinite health", "No player's health goes down."});
     g.features.push_back({"one_hit", "Cheats", "Worn out in one hit",

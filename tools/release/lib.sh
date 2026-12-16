@@ -155,6 +155,10 @@ add_notices() {
     faac="$(dirname "$2")/games/_deps/faac-src/COPYING"
     [ -f "$faac" ] || { echo "error: no FAAC licence in $(dirname "$2")/games/_deps/faac-src" >&2; exit 1; }
     cp "$faac" "$1/licenses/FAAC-LGPL-2.1.txt"
+    # (the .rar reader, libarchive, downloaded into the launcher's and the games' builds by recomp-common/archive.cmake)
+    libarchive="$2/_deps/libarchive-src/COPYING"
+    [ -f "$libarchive" ] || { echo "error: no libarchive licence in $2/_deps/libarchive-src" >&2; exit 1; }
+    cp "$libarchive" "$1/licenses/libarchive-BSD-2-Clause.txt"
     { for f in minih264e minimp4; do echo "$f (third_party/$f.h):"; awk 'NR > 3 && /^\*\//{exit} NR > 3' "$ROOT/third_party/$f.h" | tr -d '\r'; echo; done
     } > "$1/licenses/video-encoders.txt"
     # (the sound file decoders of the custom soundtrack: their licence statements, from the end of each file)

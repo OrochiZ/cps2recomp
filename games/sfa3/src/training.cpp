@@ -20,6 +20,9 @@
 
 namespace cps2recomp {
 
+// "Dummy does"'s "Played by the game" (fight::AddDummyWay)
+static int g_dummyComputer = -1;
+
 void CourtStep(uint32_t player); // court.cpp
 bool CourtNoThrow(M68K &c);       // court.cpp
 
@@ -77,7 +80,7 @@ namespace {
         view.attacking = Ram8(player + kAction) == kActionAttack;
         view.jumping = Ram8(player + kAction) == kActionJump;
         const uint32_t frame = Ram32(player + kFrame);
-        view.attackOut = frame < 0x400000 && Mem8(c, frame + kFrameAttack) != 0;
+        view.attackOut = InProgram(frame) && Mem8(c, frame + kFrameAttack) != 0;
         session::Step(n, view); // (and the frame data log: MoveStart)
         return false;
     }
@@ -95,7 +98,7 @@ namespace {
         const uint32_t player = Player(n);
         const uint8_t who = Ram8(player + kCharacter);
         fight::MoveLog::Start start;
-        start.character = who < kCharacters && kCharacterNames[who] ? kCharacterNames[who] : "?";
+        start.character = CharacterName(who) ? CharacterName(who) : "?";
         start.input = fight::Notation(PanelHeld(n), Ram8(player + kFacesRight) == 0);
         start.air = Ram8(player + kAction) == kActionJump || Ram16(player + kY) != kGround;
         start.id = Ram32(player + kFrame); // (the move's first animation frame)
@@ -130,7 +133,7 @@ namespace {
             }
         }
         const uint32_t frame = Ram32(object + kFrame);
-        if (frame < 0x400000) {
+        if (InProgram(frame)) {
             if (const uint8_t attack = Mem8(c, frame + kFrameAttack)) {
                 AddBox(c, boxes, fight::BoxKind::Attack, object, Ram32(object + kAttackBoxes) + attack * kAttackBoxSize, thrown);
             }
@@ -141,7 +144,7 @@ namespace {
     // character's own code gives its throw's, Ryu's 4D) and tests it against the other's push box as the hit test
     // tests boxes (024936; 4 wider against a player in the X-ism). The box a character's throw was last tested with is
     // kept, by character, and drawn in front of each player who could throw (on the floor and free to act).
-    uint8_t g_throwBox[kCharacters] = {};
+    uint8_t g_throwBox[kAllCharacters] = {};
     bool ThrowTested(M68K &c) {
         if (CourtNoThrow(c)) { // (nobody is thrown on the court: court.cpp)
             return true;
@@ -149,7 +152,7 @@ namespace {
         const uint32_t player = c.a[6] & 0xFFFFFF;
         if (PlayerOf(player) >= 0) {
             const uint8_t who = Ram8(player + kCharacter);
-            if (who < kCharacters) {
+            if (who < kAllCharacters) {
                 g_throwBox[who] = static_cast<uint8_t>(c.d[0]);
             }
         }
@@ -160,7 +163,7 @@ namespace {
         for (int n = 0; n < 2; n++) {
             const uint32_t player = Player(n);
             const uint8_t who = Ram8(player + kCharacter);
-            if (who >= kCharacters || !g_throwBox[who] || Ram8(player + kInAir) || !CanAct(player)) {
+            if (who >= kAllCharacters || !g_throwBox[who] || Ram8(player + kInAir) || !CanAct(player)) {
                 continue;
             }
             const uint32_t box = Ram32(player + kAttackBoxes) + g_throwBox[who] * kAttackBoxSize;
@@ -176,7 +179,7 @@ namespace {
         std::vector<fight::StageBox> boxes;
         for (int n = 0; n < 2; n++) {
             const uint32_t player = Player(n);
-            if (Ram8(player + kState) == 2 && Ram32(player + kFrame) < 0x400000) {
+            if (Ram8(player + kState) == 2 && InProgram(Ram32(player + kFrame))) {
                 ObjectBoxes(c, boxes, player, false);
             }
         }
@@ -184,7 +187,7 @@ namespace {
         for (const uint32_t pool : {kThrown, kThrownOther}) {
             for (int n = 0; n < kThrownRecords; n++) {
                 const uint32_t thrown = pool + static_cast<uint32_t>(n) * kThrownSize;
-                if (Ram8(thrown) == 1 && Ram8(thrown + kState) == 2 && Ram32(thrown + kFrame) < 0x400000 && Ram32(thrown + kAttackBoxes) < 0x400000) {
+                if (Ram8(thrown) == 1 && Ram8(thrown + kState) == 2 && InProgram(Ram32(thrown + kFrame)) && InProgram(Ram32(thrown + kAttackBoxes))) {
                     ObjectBoxes(c, boxes, thrown, true);
                 }
             }
@@ -220,7 +223,7 @@ namespace {
 
     // The largest guard gauge seen for each character and ism: the size a round starts with, before a crush or an Alpha
     // counter made it smaller (02BE1A sets it by the character; the ism changes it)
-    uint8_t g_guardSize[kCharacters][4] = {};
+    uint8_t g_guardSize[kAllCharacters][4] = {};
 
     // The game's own aids: the super combo gauge kept full (in a fight, and not while a V-ism custom combo goes on: its
     // time runs down with the gauge, and it is filled again once the combo is over); the guard gauge kept full, at the
@@ -233,7 +236,7 @@ namespace {
                 SetRam16(player + kSpecialGauge, kSpecialGaugeFull);
             }
             const uint8_t who = Ram8(player + kCharacter), ism = Ram8(player + kIsm) & 3;
-            if (Ram8(player + kState) != 2 || who >= kCharacters) {
+            if (Ram8(player + kState) != 2 || who >= kAllCharacters) {
                 continue;
             }
             uint8_t &size = g_guardSize[who][ism];
@@ -270,7 +273,7 @@ namespace {
     bool g_computerWas = false;
     void DummyView(Machine &, fight::DummyView &view) {
         view.knowsDown = true;
-        const bool computer = FeatureOn("dummy_computer") && view.fighting;
+        const bool computer = fight::DummyDoes(g_dummyComputer) && view.fighting;
         if (computer || g_computerWas) {
             SetRam8(Player(1) + kComputer, computer ? 1 : 0);
         }
@@ -290,7 +293,7 @@ namespace {
     // Stunned, the dummy mashes: a new direction and a new button every frame (the stun, reel kind 0C, counts its time
     // down at +3A by what 02B56A counts of the stick and buttons as well as by one a step: 0299FE)
     void AfterDummy(Machine &machine, const fight::DummyView &view) {
-        const bool computer = FeatureOn("dummy_computer") && view.fighting;
+        const bool computer = fight::DummyDoes(g_dummyComputer) && view.fighting;
         if (FeatureOn("dummy_stun_mash") && view.fighting && !computer && Ram8(Player(1) + kControl) == kControlReeling &&
             Ram8(Player(1) + kReelKind) == kReelStunned) {
             static bool other = false;
@@ -393,6 +396,8 @@ void RegisterTraining() {
     AddHook(HookAt(At(0x02E3FE)), "ThrowTested", ThrowTested);
     AddHook(HookAt(kCounterTest), "CounterTest", CounterTest);
     AddHook(HookAt(kDamageModifiers), "DamageModifiers", DamageModifiers);
+    MaxHook(kCounterTest, "CounterTest", CounterTest);
+    MaxHook(kDamageModifiers, "DamageModifiers", DamageModifiers);
     session::Description d;
     d.player1 = kPlayer1;
     d.playerSize = kPlayerSize;
@@ -420,6 +425,7 @@ void RegisterTraining() {
     d.facingLeft = [](int n) { return Ram8(Player(n) + kFacesRight) == 0; };
     d.moveStart = MoveStart;
     d.boxes = Boxes;
+    d.boxKinds |= fight::kShowThrow;
     d.guardView = [](Machine &machine, bool &inRange, bool &standing) {
         inRange = AttackInRange(machine.cpu, Player(1));
         standing = inRange && GuardStanding(machine.cpu, Player(1));
@@ -497,10 +503,9 @@ void RegisterTraining() {
                              "hit's damage, stun, spark and reeling. Always: every hit. At random: one hit in two, the "
                              "others as the game has them, to practise seeing the counter hit and confirming into its combo.",
                              0, {"Off", "Always", "At random"}});
-    game.features.push_back({"dummy_computer", "Dummy", "Played by the game",
-                             "Player 2 is the game's own computer player, as in a one-player game (at the board's difficulty "
-                             "setting).",
-                             kFeatureExclusive});
+    g_dummyComputer = fight::AddDummyWay("computer", "Played by the game",
+                                         "Player 2 is the game's own computer player, as in a one-player game (at the board's difficulty "
+                             "setting).");
 }
 
 } // namespace cps2recomp

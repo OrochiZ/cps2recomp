@@ -217,6 +217,8 @@ inline constexpr uint32_t kChosen = 0x2B5, kSide = 0x281, kPerson = 0x28E, kTagg
                           kColourChoice = 0x2B4;
 // (whether a player's record has a choice of colours, kColourChoice: it has)
 inline constexpr bool kOtherColours = true;
+// A stage chosen at the character select by the game itself, apart from the stage word (modes.cpp, PutStage): none here
+inline constexpr uint32_t kStagePick = 0;
 // None of these here: one thing thrown at a time, no being seen from the other player, keeping in always (003224 has
 // no tests first); a round's start clears the records to +280 (0028C2, 0xA0 longs each)
 inline constexpr uint32_t kThrownToo = 0, kSeenAsOther = 0, kNotKeptIn = 0, kClearedTo = 0x280;
@@ -262,6 +264,19 @@ inline constexpr uint32_t kCameraCopies[] = {0xFF8BC4, 0xFF8CE0};
 // The row scroll's buffer moved on (src/row_scroll.cpp): the game's andi.b #$30,$FF802F, after the addi.b #$10 that leaves
 // it 0x40 for one instruction; and the vertical blank's interrupt, which hands $FF802E to the board (800108)
 inline constexpr uint32_t kRowScrollStep = 0x09F59A, kBlankInterrupt = 0x0005C6;
+// One frame less (src/early_picture.cpp): the vertical blank's interrupt, just after its first instruction and before its
+// first write to the video's registers, a watch (game.cfg's watches), not a hook: the game's blocks are the same with it
+inline constexpr uint32_t kEarlyFrameService = 0x0005D4;
+// ... the screen's flip byte the frame service turns the stars with (bit 7); the kept split's place (Dee Jay's stage's
+// raster split, 0: none); and on a CPS-1, the object base the vertical blank hands to the video (0: a CPS-2's bank)
+inline constexpr uint32_t kEarlyFlipScreen = 0xFF8089;
+inline constexpr uint32_t kEarlySplitShift = 0;
+inline constexpr uint32_t kEarlyListBase = 0xFF8026;
+// ... and where a sprite pass has finished its list, before it names it (a watch too): run again before the vertical blank, it
+// writes over the list it has named
+inline constexpr uint32_t kEarlyListEnd = 0x098DB4;
+// ... and how many bytes above Super Turbo's the cameras (FF8032) and the kept scroll values (FF805C) sit in this program
+inline constexpr uint32_t kEarlyShift = 0;
 
 // Dhalsim's stage's elephants (src/elephants.cpp): the two blocks that ask for their sound, 39 (move.w #$39,d0 and a jmp
 // to the sound routine), as an elephant's trumpeting starts, and the first elephant's again at its next step (cmpi.b #1,0x21(a6))

@@ -69,7 +69,7 @@ namespace {
     }
 
     bool IsTable(uint32_t address) {
-        return address >= 0x1000 && address < 0x400000;
+        return address >= 0x1000 && InProgram(address);
     }
 
     // A box (words: its middle from where the object stands, half its width and height)
@@ -231,6 +231,7 @@ void RegisterCourt() {
     d.state = [](Archive &ar) { ar.Pod(g_spent); }; // (the gauges' last values: in a save state, for rollback)
     court::Register(d);
     AddHook(HookAt(At(0x0249E0)), "CourtPushApart", PushApart);
+    MaxHook(At(0x0249E0), "CourtPushApart", PushApart);
 }
 
 } // namespace cps2recomp

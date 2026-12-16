@@ -34,6 +34,23 @@ std::filesystem::path find_cover(const std::filesystem::path& covers, const std:
     return {};
 }
 
+std::vector<std::filesystem::path> game_covers(const std::filesystem::path& covers, const std::string& id, int choice, int count) {
+    std::vector<std::filesystem::path> files;
+    if (own_cover(covers, id)) {
+        files.push_back(covers / (id + ".png"));
+        return files;
+    }
+    std::error_code error;
+    const int first = choice > 0 && choice < count ? choice : 0;
+    for (int n = 0; n < count; n++) {
+        const std::filesystem::path one = downloaded_cover(covers, id, (first + n) % count);
+        if (std::filesystem::is_regular_file(one, error)) {
+            files.push_back(one);
+        }
+    }
+    return files;
+}
+
 std::vector<std::string> cover_names(const std::string& list) {
     std::vector<std::string> names;
     for (size_t at = 0; at <= list.size();) {
@@ -68,6 +85,18 @@ std::string url_encoded(const std::string& text) {
 }
 
 std::string cover_url(const std::string& place, const std::string& name) {
+    // (a cover named by its whole address, another thumbnail repository's than the collection's: that address's folder
+    // and its file's name, which is encoded as any other)
+    for (const char* scheme : {"https://", "http://", "file://"}) {
+        if (name.rfind(scheme, 0) == 0) {
+            const size_t slash = name.find_last_of('/');
+            std::string file = name.substr(slash + 1);
+            if (file.size() > 4 && file.compare(file.size() - 4, 4, ".png") == 0) {
+                file.resize(file.size() - 4);
+            }
+            return name.substr(0, slash + 1) + url_encoded(file) + ".png";
+        }
+    }
     return place + (place.empty() || place.back() == '/' ? "" : "/") + url_encoded(name) + ".png";
 }
 

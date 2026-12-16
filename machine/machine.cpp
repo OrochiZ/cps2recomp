@@ -55,6 +55,9 @@ Machine::Machine(const RomSet &roms)
     }
     else {
         cpu.soundBus = cpu.soundBusCps2 = true;
+        if (roms.board.plus && roms.window.size() > 0x400000) {
+            cpu.unwaitedLow = 0x600000; // (a CPS+'s window F, at 500000, waits as the program ROM does: PlusWindowAt)
+        }
     }
     Video::Sources sources;
     sources.graphics = roms.graphics.data();
@@ -198,6 +201,9 @@ void Machine::InterruptAck(unsigned) {
     UpdateInterruptLevel();
 }
 
+int (*Machine::objectBankShown)(Machine &) = nullptr;
+const uint8_t *(*Machine::objectListShown)(Machine &) = nullptr;
+
 void Machine::RunFrame() {
     // (the picture's width is the frame's: what is asked for while it runs is for the next)
     // (for tools: CPS2RECOMP_WIDE=n draws n more columns on each side whatever the game's sources ask, to see
@@ -243,6 +249,14 @@ void Machine::RunFrame() {
 }
 
 void Machine::RunLine() {
+    // (Board::outputMirror: the object registers as the program last wrote them at FFFFF0-FFFFFB, where work RAM
+    // keeps them; a write to 400000 is put there too, WriteRegister). This feeds only the board model's objectRegs, not
+    // NativeVideo's.
+    if (m_roms.board.outputMirror) {
+        for (int n = 0; n < 6; n++) {
+            objectRegs[n] = Word(&ram[0xFFF0 + n * 2]);
+        }
+    }
     // The video chip's two line counters count down each line (and start again at the top of the frame);
     // one reaching zero asks for a raster interrupt, which comes as far into the line as the third says
     bool raster = false;
@@ -299,10 +313,12 @@ void Machine::RunLine() {
         m_blankInterrupt = true;
         UpdateInterruptLevel();
         if (m_cps1) {
-            video.LatchObjectsCps1();
+            const int base = objectBankShown && !cpu.ownHooked ? objectBankShown(*this) : -1;
+            const uint8_t *const kept = objectListShown && !cpu.ownHooked ? objectListShown(*this) : nullptr;
+            video.LatchObjectsCps1(base, kept);
             if (nativeVideo.Active()) {
                 nativeVideo.frame = frame;
-                nativeVideo.BoardObjectsCps1(native_video::DecodeObjectsCps1(videoRam.data(), cpsA), video.Options());
+                nativeVideo.BoardObjectsCps1(native_video::DecodeObjectsCps1(videoRam.data(), cpsA, base, kept), video.Options(), base, kept);
             }
         } else {
             {   // (the sprite engine's walk of the list it shows, which holds up the 68000's object RAM accesses: M68K::ObjectWait)
@@ -318,13 +334,19 @@ void Machine::RunLine() {
                 cpu.objectWalkFrom = m_lineStart;
                 cpu.objectWalkTo = m_lineStart + std::min<uint64_t>(entries * M68K::kObjectEntry, static_cast<uint64_t>(kLines) * m_cyclesPerLine);
             }
-            video.LatchObjects(&objectRam[m_objectBank ? 0x2000 : 0], m_extra ? objectsFromExtra[m_objectBank ? 1 : 0] : nullptr,
-                               SecondHalf(m_objectBank));
+            int shown = m_objectBank;
+            if (objectBankShown && !cpu.ownHooked) {
+                const int chosen = objectBankShown(*this);
+                shown = chosen >= 0 ? (chosen & 1) : shown;
+            }
+            const uint8_t *const extra = m_extra ? objectsFromExtra[shown ? 1 : 0] : nullptr;
+            video.LatchObjects(&objectRam[shown ? 0x2000 : 0], extra, SecondHalf(shown));
             if (nativeVideo.Active()) {
                 nativeVideo.frame = frame;
-                nativeVideo.BoardObjects(native_video::DecodeObjects(&objectRam[m_objectBank ? 0x2000 : 0], objectRegs,
-                                                                  m_extra ? objectsFromExtra[m_objectBank ? 1 : 0] : nullptr,
-                                                                  SecondHalf(m_objectBank)),
+                if (shown != m_objectBank) { // (the game's side's list too: the one it has just finished, not the one it named)
+                    nativeVideo.TakeList(&objectRam[shown ? 0x2000 : 0], SecondHalf(shown), extra);
+                }
+                nativeVideo.BoardObjects(native_video::DecodeObjects(&objectRam[shown ? 0x2000 : 0], objectRegs, extra, SecondHalf(shown)),
                                          video.Options());
             }
         }
@@ -560,8 +582,8 @@ uint16_t Machine::Fetch16(uint32_t address) {
     if (InExtra(address)) {
         return Word(&m_extra->opcodes[address - m_extraBase]);
     }
-    if (InWindow(address)) {
-        return Word(&m_roms.window[address - kWindow]);
+    if (const int64_t at = WindowAt(address); at >= 0) {
+        return Word(&m_roms.window[static_cast<size_t>(at)]);
     }
     return Read16(address); // (code in RAM is not enciphered)
 }
@@ -637,8 +659,8 @@ uint16_t Machine::Read16(uint32_t address) {
         ReadExtra();
         return Word(&m_extra->program[address - m_extraBase]);
     }
-    if (InWindow(address)) {
-        return Word(&m_roms.window[address - kWindow]);
+    if (const int64_t at = WindowAt(address); at >= 0) {
+        return Word(&m_roms.window[static_cast<size_t>(at)]);
     }
     return ReadRegister(address);
 }
@@ -657,8 +679,8 @@ uint8_t Machine::Read8(uint32_t address) {
         ReadExtra();
         return m_extra->program[address - m_extraBase];
     }
-    if (InWindow(address)) {
-        return m_roms.window[address - kWindow];
+    if (const int64_t at = WindowAt(address); at >= 0) {
+        return m_roms.window[static_cast<size_t>(at)];
     }
     const uint16_t word = ReadRegister(address & ~1u);
     return static_cast<uint8_t>((address & 1) ? word : word >> 8);
@@ -791,7 +813,10 @@ void Machine::WriteRegister(uint32_t address, uint16_t value, uint16_t mask) {
         }
     };
     if (address >= 0x400000 && address < 0x40000C) {
-        combine(objectRegs[(address - 0x400000) / 2]);
+        const uint16_t now = combine(objectRegs[(address - 0x400000) / 2]);
+        if (m_roms.board.outputMirror) {
+            SetWord(&ram[0xFFF0 + (address - 0x400000)], now);
+        }
         return;
     }
     if (address >= 0x618000 && address < 0x61A000) {
@@ -1064,7 +1089,11 @@ uint8_t Machine::Read(uint16_t address) {
         return soundRam[address - 0xC000];
     }
     if (address == 0xD007) {
-        // (a CPS+ with a 512 KB sound program: the bank chosen reads back in the status)
+        // (a CPS+ with a 512 KB or 1 MB sound program: the bank chosen reads back in the status, the bits past the
+        // program's banks set)
+        if (HugeSound()) {
+            return static_cast<uint8_t>((qsound.Read() & 0x80) | 0x40 | m_soundBank);
+        }
         return BigSound() ? static_cast<uint8_t>((qsound.Read() & 0x80) | 0x60 | m_soundBank) : qsound.Read();
     }
     if (address >= 0xF000) {
@@ -1097,7 +1126,9 @@ void Machine::Write(uint16_t address, uint8_t value) {
         }
     } else if (address == 0xD003) {
         m_soundBank = value & 0x0F;
-        if (BigSound()) {
+        if (HugeSound()) {
+            m_soundBank = (value & 0x3F) < 62 ? value & 0x3F : 0; // (62 banks; the last two numbers have none, and read bank 0)
+        } else if (BigSound()) {
             m_soundBank = (value & 0x1F) < 30 ? value & 0x1F : 0; // (30 banks; the last two numbers have none, and read bank 0)
         }
     } else if (address >= 0xF000) {
@@ -1138,7 +1169,8 @@ bool Machine::LeaveSoundRequest(const uint8_t request[16]) {
 
 // The classic CPS-1's Z80 map (as MAME's CPS-1 driver records it): ROM, a bank of it, its RAM, the YM2151, the OKI
 // and the 68000's two latches
-// Only the multiplier operands and a QSound CPS-1's settings memory (which answers a bit at a time, as it is clocked: a
+// Only the multiplier operands (the CPS-B's on a CPS-1, at 800140 on; a CPS-2's at 804140, the same registers) and a
+// QSound CPS-1's settings memory (which answers a bit at a time, as it is clocked: a
 // block that writes its lines and reads the bit needs it to) need trial side effects. RAM writes stay in the checker's overlay;
 // sound requests, video writes and other I/O are applied once by the reference interpreter.
 void Machine::BeginCheck() {
@@ -1149,10 +1181,9 @@ void Machine::BeginCheck() {
     }
 }
 void Machine::CheckWrite(uint32_t address, unsigned size, uint32_t value) {
-    if (!m_cps1) return;
     const unsigned bytes = 1u << size;
     for (unsigned i = 0; i < bytes; ++i) {
-        if (((address + i) & 0xFFFFFF) == 0xF1C007) {
+        if (m_cps1 && ((address + i) & 0xFFFFFF) == 0xF1C007) {
             const uint8_t lines = static_cast<uint8_t>(value >> (8 * (bytes - 1 - i)));
             eeprom.SetLines(lines & 0x80, lines & 0x40, lines & 0x01);
         }

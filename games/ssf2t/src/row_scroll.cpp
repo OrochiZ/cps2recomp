@@ -73,9 +73,8 @@ void RegisterRowScroll() {
     AddHook(HookAt(family::kRowScrollStep), "RowScrollStep", Step);
     AddHook(HookAt(family::kBlankInterrupt), "BlankInterrupt", Interrupt);
     TheGame().features.push_back({"fix_row_scroll_glitch", "Advanced", "Fix the one-frame background glitch",
-                                  "The board now and then draws the stage's background in the wrong place for one frame, when the "
-                                  "game is still busy as the frame ends. On, that frame is drawn as the game meant. Off is as the "
-                                  "board does.",
+                                  "Fixes the board's occasional one-frame glitch where the stage's background is drawn "
+                                  "in the wrong place. Off: as the board does.",
                                   // (on in the Enhanced preset, off in Pure: the board's; online, the host's for both: the board's register differs for that frame; on each game's own page in
                                   // the collection's launcher, not set for all of them)
                                   kFeatureMatch | kFeatureOwn | kFeatureEnhanced});

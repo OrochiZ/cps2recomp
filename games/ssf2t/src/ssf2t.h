@@ -116,6 +116,15 @@ inline bool IsEx() {
     const std::string &set = cps2recomp::PatchedSet();
     return set == "ssf2tuc" || set == "ssf2xuc";
 }
+// Ultra Street Fighter II, USA or Japan, is played (games/ssf2t/patched)
+inline bool IsUltra() {
+    const std::string &set = cps2recomp::PatchedSet();
+    return set == "usf2u" || set == "usf2j";
+}
+// A patch whose character select is largely its own
+inline bool OwnSelect() {
+    return IsEx() || IsUltra();
+}
 
 // --- the players ---
 
@@ -158,6 +167,7 @@ constexpr uint32_t kGuarded = 0x49; // byte: set when the hit landing on the pla
 constexpr uint32_t kInAir = 0x181;  // byte: not zero while in the air
 constexpr uint32_t kAttacking = 0x18B; // byte: 1 while an attack is out (normal, special or in a jump)
 constexpr uint32_t kSuperGauge = 0x2B4; // byte: the super combo gauge, 0x30 full (FBNeo's script)
+constexpr uint8_t kSuperGaugeFull = 0x30; // (the MAME cheat collection's "Infinite Super": FF8702 = 30, player 2 FF8B02, for the ssf2t sets)
 constexpr uint32_t kChosen = family::kChosen;  // byte: 1 once the player has chosen a character (RAM dumps as each chose; 00E93A)
 constexpr uint32_t kSide = family::kSide;    // byte: 0 player 1, 1 player 2
 constexpr uint32_t kPerson = family::kPerson;  // byte: 1 for a person, 0 the computer (RAM dumps of a one- and a two-player game)
@@ -176,11 +186,35 @@ inline bool IsAkuma(uint32_t player) {
 inline bool IsOld(uint32_t player) {
     return family::kTurbo && cps2recomp::Ram8(player + kOld) != 0;
 }
-inline void NotHidden(uint32_t player) { // (Akuma and the old version no more)
+// Ultra's fighters are Ryu, Ken and Akuma to the game, with a byte a player of the patch's own saying which form: 1 Evil
+// Ryu, 2 Violent Ken, 3 Shin Akuma (RAM dumps as each was chosen; its code tests them at 3A7F64, 3A7F6E and 3E8506)
+constexpr uint32_t kUltraForm[2] = {0xFFFA85, 0xFFFA95};
+inline int UltraForm(uint32_t player) {
+    return IsUltra() ? cps2recomp::Ram8(kUltraForm[(player & 0xFFFFFF) == Player(0) ? 0 : 1]) : 0;
+}
+inline void NotHidden(uint32_t player) { // (Akuma, the old version and Ultra's forms no more)
     if (family::kTurbo) {
         cps2recomp::SetRam8(player + kAkuma, 0);
         cps2recomp::SetRam8(player + kOld, 0);
     }
+    if (IsUltra()) {
+        cps2recomp::SetRam8(kUltraForm[(player & 0xFFFFFF) == Player(0) ? 0 : 1], 0);
+    }
+}
+// Who the player is, by name (null: nobody known)
+inline const char *FighterName(uint32_t player) {
+    const uint8_t who = cps2recomp::Ram8(player + kCharacter);
+    const int form = UltraForm(player);
+    if (IsAkuma(player)) {
+        return form == 3 ? "Shin Akuma" : "Akuma";
+    }
+    if (form == 1 && who == 0) {
+        return "Evil Ryu";
+    }
+    if (form == 2 && who == 4) {
+        return "Violent Ken";
+    }
+    return who < kCharacters ? kCharacterNames[who] : nullptr;
 }
 
 // The records of what the players throw: eight of 0xC0 bytes from FF97A2, +00 1 for one in use (a player's layout:
