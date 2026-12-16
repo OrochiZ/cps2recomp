@@ -325,6 +325,11 @@ constexpr uint32_t kSlotCountry = 0xFF8B50;
 // flags made at 044EBA, one for each slot (their handler 045684, +3 the slot)
 constexpr uint32_t kTeamSelectSetUp = 0x044DD4, kTeamSelectLayout = 0x044E78;
 constexpr uint32_t kNineFlags = 0xFF8C1A, kTeamLayout = 0xFF0A06;
+// The 1P tournament's wins (FF8C9C: 3 the title, 4 the bonus match against STAR won too, 0396C8) and its goal
+// difference (FF8CC2, added up at 0396BE); 15 or more after the third win (or BA2 3) sets FF8CD2 to 1 (0396EE): the
+// bracket shown 120 frames (039370), then "HERE COMES NEW CHALLENGER!" (mode 0x1C; FF8CD2 2) and EXTRA STAGE, STAR
+constexpr uint32_t kTournamentWins = 0xFF8C9C, kGoalDifference = 0xFF8CC2, kBonusMatch = 0xFF8CD2;
+constexpr uint8_t kBonusWon = 4;
 // The cursor moved (04534E: A4 the player's struct, D7 its new presses: bit 0 right, 1 left), a flag placed (0456BE:
 // +34 from A0's table by D0, the slot x 2: 456F8, eight, or 45708, nine; +36 8), sliding up (04571A: 2 a frame to 0x30,
 // then its next step, 04572C), a cursor placed over it
@@ -436,7 +441,9 @@ constexpr uint32_t kExtendPlay = 0x004F82, kExtendContinue = 0x00510A;
 // FF06FA; one piece 3x1 blocks, palette 8 (attributes 0x208) at +34 - 0x18
 constexpr uint32_t kMarker = 0x03C952, kMarkerFrame = 0xFF06FA;
 constexpr uint32_t kMarkerOne = 0x03CE22, kMarkerTwo = 0x03CE2A, kMarkerComZero = 0x03CE32, kMarkerCom = 0x03CE3A;
-constexpr uint8_t kMarkerPalette = 8, kMarkerTwoPalette = 0x17;
+// (co-op's "2P": palette 0xA, which nothing in a match draws with. Not 0x17, at first: a goal's celebration draws its
+// fans with it, 0x14-0x17 from 00D314 at 03EEBC, and so do the screens before and after a match)
+constexpr uint8_t kMarkerPalette = 8, kMarkerTwoPalette = 0x0A;
 
 // --- The attract mode (its task at 02508C, after the warnings) ---
 //

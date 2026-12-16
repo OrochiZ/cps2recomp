@@ -147,9 +147,10 @@ void RegisterGame() {
     game.features.push_back({"soccer_only", "Game", "Soccer only",
                              "Kick Stars alone: the title is Kick Stars' (its logo, on the green background), the attract "
                              "mode shows soccer only, Start goes straight to the mode select, which adds 2P VS CPU (two "
-                             "players on one team), and 18 teams to choose (STAR, Portugal, the Netherlands, the UK, the USA, "
-                             "China, Korea, Taiwan, Singapore, Australia). Level at the end of the time, golden goal: injury "
-                             "time goes on till the next goal, which wins the match. Off: all three sports, as the board has "
+                             "players on one team), and 15 teams to choose (the UK, the USA, "
+                             "China, Korea, Taiwan, Singapore, Australia added), STAR's too once beaten in the tournament's "
+                             "bonus match. Level at the end of injury time, golden goal: "
+                             "the match goes on till the next goal, which wins it. Off: all three sports, as the board has "
                              "them.",
                              kFeatureEnhanced});
     AddHook(HookAt(kDrawObject), "DrawObject", DrawObject);

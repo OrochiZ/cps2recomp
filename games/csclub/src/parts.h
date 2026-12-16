@@ -15,7 +15,7 @@
 //   giants.cpp  cheats drawn: big heads, a giant ball
 //   countries.cpp  the new teams' countries made (colours, types), kit clashes
 //   flags.cpp   Portugal's and the Netherlands' flags and names
-//   teams.cpp   18 teams to choose: the team select's second row, the tournament's draw
+//   teams.cpp   16 teams to choose: the team select's second row, the tournament's draw
 //   markers.cpp the markers over the players' characters: co-op's yellow 2P, and at the screen's edge when off it
 #pragma once
 
@@ -103,7 +103,7 @@ void GiantsObject(M68K &c, uint32_t obj);
 // coop.cpp
 void RegisterCoop();
 Drawn CoopObject(M68K &c, uint32_t obj);
-void CoopBeforeFrame(const uint16_t *players);
+void CoopBeforeFrame(uint16_t *players);
 void CoopFrame();
 void CoopState(Archive &ar);
 // The mode select's third entry was chosen: the next games are 2P VS CPU

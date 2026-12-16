@@ -13,6 +13,8 @@
 // - A CPU teammate who gets the ball (a pass to him, or a loose ball) is taken by the other player, not the one who last
 //   had it (he keeps his own; the other's goes to the CPU); the keeper holding it, by the player nearer him, who goes
 //   back to his own as the keeper lets it go.
+// - Defending (the CPU's team holding the ball): a CPU teammate within 32 pixels of the ball for 1.5 seconds is taken
+//   by a player, the one whose character is farther from the ball (not one on the keeper, nor during a kickoff's wait).
 // - Kickoffs: the first of each match alternates, player 1 first; after a goal, the player who did not last have the
 //   ball kicks off (from field player 4), and the other receives its pass (on 3).
 // - A pass (ground or lob) to the other player is aimed as it is kicked: at its own speed, straight at where the
@@ -20,12 +22,13 @@
 //   him no more than a degree a frame and 15 in all (no more after that), for 3 seconds at most, and only the receiver
 //   among his team catches it; opponents intercept it as usual. Past 3 seconds, or the receiver tackled, it is a loose
 //   ball. Should the receiver switch away, the passer takes the one it goes to.
-// - Lost (TRY AGAIN, player 1's countdown): either player's Start continues, co-op again (player 2's taken as player
-//   1's; his own "press start" not a game of his own then).
+// - Player 2's controls: in a match's play only (its kickoffs, play and goals). Anywhere else while co-op is on (the
+//   team select, the screens before and after a match, RESULT, TRY AGAIN, EXTEND PLAY) only his coin goes in: his buttons and stick are left out before the frame. Lost
+//   (TRY AGAIN, player 1's countdown): player 1's Start continues, co-op again.
 // - The tournament won (EXTEND PLAY): CONTINUE plays it again, co-op. Player 2's controls pass in a match only (FF8BDB
 //   bit 1): CONTINUE takes the players in from them (00510A), which made it a 2P VS team select.
 // - Over (no TRY AGAIN): nothing more of co-op, whatever is played next (the attract mode's demonstrations).
-// - The markers: player 1's "1P" (red), player 2's "2P" (yellow, palette 0x17: markers.cpp), the CPU's "COM" (blue).
+// - The markers: player 1's "1P" (red), player 2's "2P" (yellow, palette 0xA: markers.cpp), the CPU's "COM" (blue).
 //
 // Angles are worked out with integers only (online, the two machines must come out alike).
 #include "parts.h"
@@ -61,8 +64,12 @@ namespace {
         int32_t homingSpeed = 0;  // the pass's speed as it was kicked (kept: the ground's friction does not slow it)
         int32_t lastX[kTeamSize] = {}, lastY[kTeamSize] = {}; // team 0's places the frame before (their runs)
         int8_t tryAgainUp = 0; // player 1's TRY AGAIN seen this frame or the last
+        int16_t nearBall[kTeamSize] = {}; // defending: frames each CPU teammate has been near the ball
     } g_mem;
 
+    // (defending: near the ball, in 1/256 pixels, and how long till a player takes him)
+    constexpr int64_t kNearBall = 32 * 256;
+    constexpr int16_t kNearFrames = 90;
     constexpr int32_t kMostTurn = 1000, kMostTurned = 15000; // thousandths of a degree
     constexpr int16_t kMostHoming = 180;                     // 3 seconds
     // cos and sin of 1 degree, as 16.16
@@ -246,6 +253,35 @@ namespace {
                 g_mem.human[other] = static_cast<int8_t>(holder);
                 g_mem.lastHolder = static_cast<int8_t>(other);
             }
+        }
+    }
+
+    // Defending: a CPU teammate near the ball long enough taken by the player whose character is farther from it
+    void TakeNearBall() {
+        const uint32_t owner = 0xFF0000u | (Ram16(kBall + kBallOwner) & 0xFFFF);
+        const bool defending = BallState() == kBallHeldState && Ram8(kBall + kBallHeld) != 0 && owner >= kTeam1 &&
+                               owner < kTeam1 + kTeamSize * kCharSize;
+        for (int i = 0; i < kTeamSize; i++) {
+            const bool cpu = i >= 1 && i != g_mem.human[0] && i != g_mem.human[1] && Ram8(Char(i) + kChrActive) != 0;
+            const bool near = defending && cpu && g_mem.kicker == kNone && Distance2(Char(i), kBall) <= kNearBall * kNearBall;
+            g_mem.nearBall[i] = near ? static_cast<int16_t>(g_mem.nearBall[i] + 1) : 0;
+            if (g_mem.nearBall[i] < kNearFrames) {
+                continue;
+            }
+            int p = kNone;
+            for (int q = 0; q < kPlayers; q++) {
+                if (g_mem.keeperBy == q) {
+                    continue;
+                }
+                if (p == kNone || g_mem.human[q] == kNone ||
+                    (g_mem.human[p] != kNone && Distance2(Char(g_mem.human[q]), kBall) > Distance2(Char(g_mem.human[p]), kBall))) {
+                    p = q;
+                }
+            }
+            if (p != kNone) {
+                g_mem.human[p] = static_cast<int8_t>(i);
+            }
+            g_mem.nearBall[i] = 0;
         }
     }
 
@@ -570,9 +606,10 @@ namespace {
     }
 
     // 03C45E, the players' prompts copied into the object list (A4): player 2's (at the top right) left out while co-op
-    // is played, from its team select on (he plays already): an entry of nothing in its place
+    // is played, from its team select on, and at player 1's TRY AGAIN (he plays already; his Start is left out there):
+    // an entry of nothing in its place
     bool PromptsCopied(M68K &c) {
-        if (!g_mem.chosen || !SoccerOnly() || Ram8(kPlayersIn) == 0) {
+        if (!g_mem.chosen || !SoccerOnly() || (Ram8(kPlayersIn) == 0 && g_mem.tryAgainUp == 0)) {
             return false;
         }
         for (int n = 0; n < kPromptEntries; n++) {
@@ -596,7 +633,7 @@ namespace {
         return true;
     }
 
-    // Palette 0x17: the markers' (8) with the ramp the "2P" marker is drawn in (1-6, "COM"'s blue: 1 the arrow's edge,
+    // Palette 0xA (kMarkerTwoPalette: unused in a match): the markers' (8) with the ramp the "2P" marker is drawn in (1-6, "COM"'s blue: 1 the arrow's edge,
     // 2 the box behind the letters, 3 their outline, 5 the letters and the arrow) yellow on a gold box, to be read on the
     // grass; each colour's brightness as palette 8 has it
     void YellowMarkerPalette() {
@@ -632,7 +669,15 @@ Drawn CoopObject(M68K &, uint32_t) {
     return Drawn::AsIs;
 }
 
-void CoopBeforeFrame(const uint16_t *players) {
+void CoopBeforeFrame(uint16_t *players) {
+    // Player 2 outside a match's play (kickoffs, play, goals) while co-op is on (player 1 in, or his TRY AGAIN up): his coin only. Not once the game
+    // is over (player 2's Start may begin a game of his own), nor while he has one
+    const uint8_t in = Ram8(kPlayersIn);
+    const uint16_t mode = Ram16(kMatchMode);
+    const bool playing = Active() && mode >= kModeKickoffSetUp && mode <= kModePlay; // (not before it, nor its RESULT)
+    if (g_mem.chosen && SoccerOnly() && !playing && (in & 2) == 0 && ((in & 1) != 0 || g_mem.tryAgainUp > 0)) {
+        players[1] &= kCoin;
+    }
     if (g_mem.tryAgainUp > 0) {
         g_mem.tryAgainUp--;
     }
@@ -657,6 +702,7 @@ void CoopFrame() {
     }
     Kickoff();
     Possession();
+    TakeNearBall();
     Magnet();
     const int holder = Team0Holder();
     for (int p = 0; p < kPlayers; p++) {

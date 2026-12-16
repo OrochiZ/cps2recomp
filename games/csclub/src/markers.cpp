@@ -3,7 +3,7 @@
 //
 // Capcom Sports Club, Soccer only: the markers over the players' characters (03C952: "1P", "2P", the CPU's "COM").
 //
-// - 2P VS CPU: player 2's on team 0 is the team 1 player's "2P" (team 0's would say "1P"), in yellow (palette 0x17,
+// - 2P VS CPU: player 2's on team 0 is the team 1 player's "2P" (team 0's would say "1P"), in yellow (palette 0xA,
 //   made each frame by coop.cpp).
 // - A player's arrow points the way his team scores (team 0 to the right, team 1 to the left): co-op's player 2 "2P>".
 // - A player's character off the screen (the pitch is wider and taller than it): his marker at the screen's edge

@@ -3,10 +3,10 @@
 //
 // Capcom Sports Club, Kick Stars: golden goal (Soccer only's rule, not a setting of its own). At 0'00" the game plays
 // injury time for the stoppages (20 seconds at most), then the match ends, level or not (a 1P tournament's draw is lost).
-// Soccer only, injury time never runs out while the scores are level, and is called GOLDEN GOAL: the next goal wins, the
-// match ending after its celebration (as its kickoff is taken: the game ends matches in play only). Level at 0'00", it
-// always goes on (even without stoppages); level only after a goal in the game's own injury time, it goes on from there.
-// Not level, injury time is the game's. (Soccer only off: the board's own rule, a draw.)
+// Soccer only, injury time is the game's (level or not); only if it runs out with the scores level does golden goal
+// begin: the match goes on, called GOLDEN GOAL, till the next goal, which wins it, the match ending after its
+// celebration (as its kickoff is taken: the game ends matches in play only). Without stoppages, injury time runs out at
+// once: level at 0'00", straight to golden goal. (Soccer only off: the board's own rule, a draw.)
 //
 // While golden goal goes on, injury time's frames (FF0AF0, 0x4B0 at most) are kept at kGolden: once the scores are not
 // level, that says the goal was golden, and kGoldenKickoff that its kickoff is set up (in the game's memory: rollback and
@@ -219,20 +219,25 @@ namespace {
 
     // --- In the match ---
 
-    // 07830A, injury time's frame (in play only: the clock's task waits otherwise): level, it goes on, counting nothing;
-    // the golden goal scored, on through its celebration and kickoff (GoldenBeforeFrame), then the match ends as play
-    // starts again, the game's own way (078318)
+    // 07830A, injury time's frame (in play only: the clock's task waits otherwise). The game's: FF0AF0 (20 seconds at
+    // most) and FF8CD4 (the stoppages) counted down, the match over (078318) when either runs out. Run out with the scores
+    // level: golden goal instead, going on, counting nothing; the golden goal scored, on through its celebration and
+    // kickoff (GoldenBeforeFrame), then the match ends as play starts again, the game's own way (078318)
     bool InjuryTime(M68K &c) {
         if (!On()) {
             return false;
         }
-        if (Level()) {
+        if (!Golden()) {
+            const bool runsOut = static_cast<int16_t>(Ram16(kInjuryFrames)) - 1 < 0 ||
+                                 static_cast<int16_t>(Ram16(kInjuryStoppages)) - 1 < 0;
+            if (!runsOut || !Level()) {
+                return false; // (the game's own injury time, or its end)
+            }
             SetRam16(kInjuryFrames, kGolden);
+        }
+        if (Level()) {
             c.pc = kInjuryGoesOn;
             return true;
-        }
-        if (!Golden()) {
-            return false; // (the game's own injury time)
         }
         if (Ram16(kInjuryFrames) == kGoldenKickoff && Ram16(kMatchMode) == kModePlay && Ram16(kMatchStep) == 0 &&
             Ram16(kMatchSubStep) == 0) {
@@ -243,9 +248,9 @@ namespace {
         return true;
     }
 
-    // 0783B8, injury time's label (A3 the object list) in the clock's place: golden goal's
+    // 0783B8, injury time's label (A3 the object list) in the clock's place: golden goal's, once it has begun
     bool InjuryLabel(M68K &c) {
-        if (!On() || (!Level() && !Golden())) {
+        if (!On() || !Golden()) {
             return false;
         }
         const uint32_t to = c.a[3] & 0xFFFFFF;
@@ -311,10 +316,10 @@ void MakeGoldenGoal(uint8_t *graphics, size_t size) {
     MakeLabel(graphics);
 }
 
-// The announcement's "INJURY TIME" (or "LOSS TIME") while the scores are level: "GOLDEN GOAL", drawn as the game's writer
+// The announcement's "INJURY TIME" (or "LOSS TIME") once golden goal has begun: "GOLDEN GOAL", drawn as the game's writer
 // (03C6DE) draws a type 4 frame, from bank 0: GOLDEN and GOAL in the frame's colours, its tiles charged to the budget
 Drawn GoldenObject(M68K &c, uint32_t obj) {
-    if (!On() || !Level()) {
+    if (!On() || !Golden()) {
         return Drawn::AsIs;
     }
     const uint32_t frame = Ram32(obj + kObjFrame) & 0xFFFFFF;
