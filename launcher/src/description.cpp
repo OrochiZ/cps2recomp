@@ -142,8 +142,14 @@ const char* keep(std::string text) {
 std::string sets_named(const GameInfo& game) {
     std::string text = std::string(game.rom_set) + " (" + game.rom_name + ")";
     const cps2recomp::RomList list = cps2recomp::ParseRomList("", "", "", "", "", "", "", "", "", game.other_set);
-    for (size_t n = 0; n < list.others.size(); n++) {
-        text += (n == 0 ? " or another region's: " : n + 1 == list.others.size() ? " or " : ", ") + list.others[n].set;
+    std::vector<std::string> ids; // (each once: a patched set's older releases have its id too)
+    for (const cps2recomp::RomList::Other& other : list.others) {
+        if (std::find(ids.begin(), ids.end(), other.set) == ids.end()) {
+            ids.push_back(other.set);
+        }
+    }
+    for (size_t n = 0; n < ids.size(); n++) {
+        text += (n == 0 ? " or another region's: " : n + 1 == ids.size() ? " or " : ", ") + ids[n];
     }
     return text;
 }
@@ -194,13 +200,12 @@ launcher::FileCheck check_rom_set(const GameInfo& game, const std::string& path)
         check.message = set.name.empty() ? game.rom_name : set.name;
         // (the regions there to choose from, by what their names have in brackets: "Japan 980123")
         if (!list.others.empty()) {
-            for (const std::string& id : cps2recomp::SetsThere(path, list)) {
-                std::string full = game.rom_name;
-                for (const cps2recomp::RomList::Other& other : list.others) {
-                    if (other.set == id) {
-                        full = other.name;
-                    }
-                }
+            std::vector<std::string> names;
+            const std::vector<std::string> ids = cps2recomp::SetsThere(path, list, &names);
+            for (size_t n = 0; n < ids.size(); n++) {
+                const std::string& id = ids[n];
+                // (the name of the release there: a patched set's older ones have its id too)
+                std::string full = names[n].empty() ? game.rom_name : names[n];
                 const size_t open = full.rfind('('), close = full.rfind(')');
                 const bool bracketed = open != std::string::npos && close != std::string::npos && close > open;
                 if (id == set.set) {

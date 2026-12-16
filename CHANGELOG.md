@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Older patch releases still play**: a set made with an earlier kit of a strygo patch (arcadepatches.com) keeps working
+  when a new release comes out, beside the new one: Street Fighter Alpha 2 EX rc5 and rc6, Alpha EX rc4 and rc5, Alpha 2
+  Gold rc9 and rc10, Super Street Fighter II EX rc15 and rc16, Alpha 3 MAX rc1 and rc2, and the release before the
+  latest of each Vampire Savior, Vampire Hunter 2 and Vampire Savior 2 Arrange and English set. The kits' pages offer
+  only the newest, so a set made before an update could otherwise no longer be played.
 - **Preferred side online**: the Online page's **Preferred side** (No preference, Player 1, Player 2) picks the side you
   play in a match of two, hosting or joining. A player with a preference gets it; both wanting the same side, it is
   picked at random and the chat says so; neither, the host is player 1 as before. The host can still Swap sides.
