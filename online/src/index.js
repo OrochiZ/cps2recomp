@@ -42,7 +42,8 @@
 //
 // A host that asks for it (`listed`, with a `name` and its `protocol`) is in the lobby, a Durable Object (Lobby) that
 // keeps every game's: there while it has room and the host is asking (seen in the last 25 seconds), or while the
-// host reports it active with spectators allowed. A match refreshes its listing at most every 3 seconds, and at once
+// host reports it active with spectators allowed. A match not listed (an invitation's, or one given by its code) is in
+// the lobby only then: running, with spectators allowed, to watch. A match refreshes its listing at most every 3 seconds, and at once
 // when it starts or stops running.
 //
 // The waiting room (Room, a Durable Object) is the players whose launcher has its Online page open, each checking in
@@ -342,7 +343,9 @@ export class Match {
 
   // (the game's lobby told: added, still there, or gone)
   async lobby(match, what, code) {
-    if (!match || !match.listed) {
+    // (a match not listed, an invitation's or one given by its code, is shown only while it runs and takes spectators:
+    // to watch, never to join. Most matches start from an invitation, and players looked for them in vain)
+    if (!match || (!match.listed && !(match.spectators && (match.active || what === "gone")))) {
       return;
     }
     const lobby = this.env.LOBBIES.get(this.env.LOBBIES.idFromName("all"));
