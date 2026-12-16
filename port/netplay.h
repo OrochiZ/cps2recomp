@@ -193,6 +193,9 @@ public:
         bool earlyFrame = false; // (... and its Early frame)
         bool oneFrameLess = false; // (... and its One frame less, in the games that have it)
         int widescreen = 0;      // (this machine's widescreen setting, 0 off: the match is widescreen only when all have it on)
+        // (this player's side wanted in a match of two, Preferred side: 0 none, 1 player 1, 2 player 2. One who wants a
+        // side gets it; both wanting the same one, the host picks at random: Assign)
+        int side = 0;
         std::string set;         // (hosting: the match's set, as the Set format's choice says it, "Casual", "FT3"...: for an invitation)
         std::string service = Service(); // (--net-service URL; "off": none, the host's address only)
         std::string renewCode, renewSecret; // (hosting again after a player left: the code they know, kept)
@@ -264,6 +267,15 @@ public:
     // (joining) the host's player has already pressed Start: the host was playing while it waited (--net-arcade)
     bool HostIn() const {
         return hostIn;
+    }
+    // The side this player wanted (Preferred side: 0 none, 1 player 1, 2 player 2), and whether the sides of this match
+    // were given by what each wanted: the host's welcome says so (an older host, or one playing while it waited, gives
+    // its own player 1)
+    int SideWanted() const {
+        return settings.side;
+    }
+    bool SidesByPreference() const {
+        return sidesByPreference;
     }
     // The time a packet takes there and back (ms; the frame's wait for it to be read taken off): to the other player,
     // or to the farthest in a match of more machines (a joining machine's to the host and on to the farthest of the
@@ -464,6 +476,7 @@ private:
     uint32_t build = 0;
     uint64_t began = 0, sent = 0;
     bool hostIn = false;
+    bool sidesByPreference = false; // (SidesByPreference: the host's, or as its welcome said)
     void Hello();             // (joining: the hello, with the people here and the service's number for this machine)
     void Welcome(Port &port, const std::vector<uint8_t> *snapshot = nullptr, uint32_t start = 0); // (hosting: the welcome, and the game as it is, for those who come)
     int joinPort = 0;
@@ -607,6 +620,7 @@ private:
         int runAhead = -1;         // (... and its run-ahead)
         int early = -1;            // (... and its Early frame)
         int oneLess = -1;          // (... and its One frame less)
+        int side = 0;              // (... and the side its player wants: Settings::side)
         uint64_t lastHeard = 0, greeted = 0;
         uint32_t chunksHad = 0;  // (hosting: the pieces of the state it has)
         int setTarget = 0;

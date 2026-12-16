@@ -1153,6 +1153,12 @@ void RegisterPortFeatures() {
                                   "on a slow connection more of your moves get corrected.",
                                   0, {"Use launcher setting", "0 frames", "1 frame", "2 frames", "3 frames", "4 frames",
                                       "5 frames", "6 frames", "7 frames", "8 frames"}});
+    // (each player's own, said in the hello; the host gives the sides from both: Netplay::Assign)
+    TheGame().features.push_back({"online_side", "Online", "Preferred side",
+                                  "The side you play in a match of two, hosting or joining. If only one player picks a "
+                                  "side, they get it; if both pick the same one, it's chosen at random. With No preference "
+                                  "on both, the host is player 1. The host can still Swap sides during the match.",
+                                  0, {"No preference", "Player 1", "Player 2"}});
     TheGame().features.push_back({"online_unlisted", "Online", "Unlisted match",
                                   "Keeps matches you host out of the public lobby. Anyone you give the code to can "
                                   "still join.", 0});
@@ -4900,6 +4906,7 @@ namespace {
         settings.earlyFrame = FeatureOn("early_frame"); // (... and Early frame)
         settings.oneFrameLess = FeatureOn("one_frame_less"); // (... and One frame less, in the games that have it)
         settings.widescreen = FeatureSetting("widescreen"); // (the match is widescreen only when every machine has it on)
+        settings.side = std::clamp(FeatureSetting("online_side"), 0, 2); // (the side wanted: the host gives them, Netplay::Assign)
         // (the match's set, for an invitation to say: the Set format's choice, "Casual", "FT3"...)
         settings.set.clear();
         if (battle::OnlineSets()) {
@@ -5802,6 +5809,13 @@ void Port::Matched() {
     if (net->WidescreenOff()) {
         AddChat(recomp::Tr("Widescreen is off for this match: it is on only when every player has it on."), tick + kChatTicks, false);
     }
+    // (this player wanted a side and hasn't it: the other wanted it too, and the host picked at random, Netplay::Assign)
+    if (const int wanted = net->SideWanted(); wanted && !net->Watching() && net->SidesByPreference() && net->Players() == 2 &&
+                                              net->People(net->Local()) == 1 && net->Player(net->Local(), 0) != wanted - 1) {
+        AddChat(recomp::Tr(wanted == 1 ? "Both players wanted player 1, so the sides were picked at random: you're player 2."
+                                       : "Both players wanted player 2, so the sides were picked at random: you're player 1."),
+                tick + kChatTicks, false);
+    }
     // (the host's player, playing while it waited, is in already; the joining side is told so in the welcome)
     cameIn = net->Watching() || (net->Arcade() && cameIn);
     otherIn = net->Watching() || (!net->Hosting() && net->HostIn());
@@ -6469,7 +6483,7 @@ std::string LauncherFeatureList() {
     static const char *const kInLauncher[] = {
         "window_size", "display_drawn", "display_vsync", "display_borderless", "overlay_opacity",                //  the window and how it is drawn
         "crt_output", "crt_display",                                                 // the arcade monitor's mode
-        "online_first_to", "online_unlisted", "online_host_delay", "online_people",   // set before hosting
+        "online_first_to", "online_unlisted", "online_host_delay", "online_people", "online_side", // set before hosting or joining
         "online_chat_private", "online_mute_spectators",              // the spectators' chat (and the match's menu)
         "online_hide_names", "online_hide_streak", "online_chat_letters", // how a match shows (port/menu.cpp: launcher only)
         "online_ping", "online_stats", "online_link_rtt", "online_delay", "online_wait_input",  // the match's readouts (and its own menu)
