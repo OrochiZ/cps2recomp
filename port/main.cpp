@@ -1061,8 +1061,9 @@ void RegisterPortFeatures() {
                                   "The host sees its highest estimated ping to a guest. A guest sees the estimate to the farthest player through the host.",
                                   kFeatureEnhanced});
     TheGame().features.push_back({"online_stats", "Online", "Network stats",
-                                  "Online, small text at the top right: ping and jitter, each player's input delay, "
-                                  "run-ahead and Early frame (and One frame less, in the games that have it), and the last second's rollbacks.",
+                                  "Online, small text at the top right: PING and JIT (its jitter) in ms, RB the last second's rollbacks "
+                                  "(the most frames one went back, and how many), then each player's D input delay and A run-ahead, "
+                                  "and EF Early frame and 1F One frame less when on. Spectators see the match's.",
                                   kFeatureEnhanced});
     TheGame().features.push_back({"online_link_rtt", "Online", "Show direct link RTT",
                                   "Show the measured round-trip time to each directly connected machine, labelled by player number. Guests see their link to the host.",
@@ -2733,6 +2734,7 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         const bool teams = tag::Chosen() != tag::kOff;
         const bool hidden = FeatureOn("online_hide_names");
         int room[2] = {W / 2, W - W / 2};
+        bool topRightFree = true; // (nothing along the top edge's right side: names or a streak; the readout may go there)
         // (the score: a set's, or in Casual the games each side has won, in a fighting game: FirstTo::Counting)
         const bool strip = net->Set().Counting();
         if (strip) {
@@ -2787,6 +2789,7 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
             if (lines.empty()) {
                 continue;
             }
+            topRightFree = topRightFree && side == 0;
             float x = side == 0 ? 10.0f : W - 10.0f - width;
             canvas.Fill(x - 3, 0, width + 6, kNamesHeight, {20, 22, 30, onlineOpacity.panel});
             if (panels) {
@@ -2802,55 +2805,61 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                 x += recomp::text::SmallTextWidth(lines[n].first.c_str(), 1) + gap;
             }
         }
+        // (the small readouts at the top right: letters with a shadow, no box behind them, so the health bars under them
+        // still show, as Fightcade's do)
+        const auto shadowed = [&](float x, float y, recomp::text::Color colour, const std::string &text) {
+            canvas.SmallText(x + 1, y + 1, 1, {0, 0, 0, onlineOpacity.ink}, text.c_str());
+            canvas.SmallText(x, y, 1, colour, text.c_str());
+        };
         // (the spectators watching, when there are any: at the top right, under the names)
-        bool spectatorsShown = false;
-        if (notices && !net->Watching() && !waiting && net->SpectatorCount() > 0) {
-            const int count = net->SpectatorCount();
-            const std::string text = std::to_string(count) + (count == 1 ? " SPECTATOR" : " SPECTATORS");
-            const float width = recomp::text::SmallTextWidth(text.c_str(), 1) - 1;
-            const float x = W - 3 - width, y = strip || !hidden ? fpsY : 1.0f;
-            canvas.Fill(x - 2, y, width + 4, 7, {20, 22, 30, onlineOpacity.panel});
-            canvas.SmallText(x, y + 1, 1, {255, 210, 80, onlineOpacity.ink}, text.c_str());
-            if (panels) {
-                panels->push_back({static_cast<int>(x) - 2, static_cast<int>(y), static_cast<int>(width) + 5, 7});
-            }
-            fpsY = std::max(fpsY, y + 8);
-            spectatorsShown = true;
-        }
-        // The network readout (online_stats), at the top right under the score's strip, in the small letters: the ping and
-        // its jitter, each machine's players with its input delay, run-ahead and Early frame (and the game's One frame
-        // less), and the last second's rollbacks
-        if (notices && FeatureOn("online_stats") && !net->Watching() && !waiting) {
-            const bool oneFrameLess = FindFeature("one_frame_less") != nullptr;
-            std::vector<std::string> lines;
-            lines.push_back("PING " + std::to_string(net->Ping()) + " MS  JITTER " + std::to_string(net->Jitter()) + " MS" +
-                            (net->Relayed() ? "  RELAY" : ""));
+        // The network readout (online_stats), in the small letters, two short lines so as to cover little of the health
+        // bars: the ping, its jitter and the last second's rollbacks (the most frames one went back, and how many); then
+        // each machine's players with their input delay (D), run-ahead (A), and Early frame (EF) and One frame less (1F)
+        // when on, and the spectators. A spectator sees the match's, as the host sends it (Netplay::MatchSaid). The first
+        // line goes along the top edge, right of the score's strip, when that is free; the rest under the strip.
+        const int spectators = !net->Watching() && !waiting ? net->SpectatorCount() : 0;
+        const std::string watchers = spectators <= 0 ? "" : std::to_string(spectators) + (spectators == 1 ? " SPECTATOR" : " SPECTATORS");
+        std::vector<std::pair<std::string, recomp::text::Color>> readout;
+        if (notices && FeatureOn("online_stats") && net->MatchSaid() && !waiting) {
+            int count = 0, most = 0;
+            net->MatchRollbacks(count, most);
+            readout.push_back({"PING " + std::to_string(net->MatchPing()) + "  JIT " + std::to_string(net->MatchJitter()) + "  RB " +
+                                   std::to_string(most) + "F " + std::to_string(count) + "/S" + (net->MatchRelayed() ? "  RELAY" : ""),
+                               {255, 255, 255, onlineOpacity.ink}});
+            std::string each;
             for (int m = 0; m < net->Machines(); ++m) {
                 std::string who;
                 for (int person = 0; person < net->People(m); ++person) {
                     who += (person ? "+P" : "P") + std::to_string(net->Player(m, person) + 1);
                 }
                 const int ahead = net->AheadOf(m), early = net->EarlyOf(m), less = net->OneLessOf(m);
-                // (Early frame and One frame less, each player's own; One frame less only in the games that have it)
-                lines.push_back(who + (m == net->Local() ? " YOU" : "") + "  DELAY " + std::to_string(net->DelayOf(m)) + "  AHEAD " +
-                                (ahead < 0 ? std::string("?") : std::to_string(ahead)) + "  EARLY " +
-                                (early < 0 ? "?" : early ? "ON" : "OFF") + (oneFrameLess ? std::string("  1F LESS ") + (less < 0 ? "?" : less ? "ON" : "OFF") : std::string()));
+                each += (each.empty() ? "" : "   ") + who + (m == net->Local() && !net->Watching() ? " YOU" : "") + " D" +
+                        std::to_string(net->DelayOf(m)) + " A" + (ahead < 0 ? std::string("?") : std::to_string(ahead)) +
+                        (early > 0 ? " EF" : "") + (less > 0 ? " 1F" : "");
             }
-            int count = 0, most = 0;
-            net->Rollbacks(count, most);
-            lines.push_back("ROLLBACK " + std::to_string(most) + "F  " + std::to_string(count) + "/S");
-            float y = strip || !hidden || spectatorsShown ? fpsY : 1.0f;
-            for (const std::string &text : lines) {
-                const float width = recomp::text::SmallTextWidth(text.c_str(), 1) - 1;
-                const float x = W - 3 - width;
-                canvas.Fill(x - 2, y, width + 4, 7, {20, 22, 30, onlineOpacity.panel});
-                canvas.SmallText(x, y + 1, 1, {255, 255, 255, onlineOpacity.ink}, text.c_str());
-                if (panels) {
-                    panels->push_back({static_cast<int>(x) - 2, static_cast<int>(y), static_cast<int>(width) + 5, 7});
-                }
-                y += 7;
+            readout.push_back({each, {255, 255, 255, onlineOpacity.ink}});
+        }
+        if (!watchers.empty() && notices) {
+            readout.push_back({watchers, {255, 210, 80, onlineOpacity.ink}}); // (the spectators watching, when there are any)
+        }
+        float readY = strip || !hidden ? fpsY : 1.0f;
+        for (size_t n = 0; n < readout.size(); n++) {
+            const std::string &text = readout[n].first;
+            const float width = recomp::text::SmallTextWidth(text.c_str(), 1) - 1;
+            const float x = W - 3 - width;
+            // (the first along the top edge, where the strip leaves room for it and nothing else is there)
+            const bool top = n == 0 && strip && topRightFree && width + 8 <= room[1];
+            const float y = top ? 1.0f : readY;
+            shadowed(x, y, readout[n].second, text);
+            if (panels) {
+                panels->push_back({static_cast<int>(x), static_cast<int>(y), static_cast<int>(width) + 2, 6});
             }
-            fpsY = std::max(fpsY, y + 1);
+            if (!top) {
+                readY += 6;
+            }
+        }
+        if (!readout.empty()) {
+            fpsY = std::max(fpsY, readY + 1);
         }
         // The chat: its lines at the left, above the super gauges, the newest lowest, and the line being typed under them
         float y = H - 44.0f;
