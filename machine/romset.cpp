@@ -522,7 +522,7 @@ namespace {
     }
 } // namespace
 
-std::vector<std::string> SetsThere(const std::string &path, const RomList &list) {
+std::vector<std::string> SetsThere(const std::string &path, const RomList &list, std::vector<std::string> *names) {
     std::vector<std::string> there;
     Places places;
     std::string error;
@@ -556,10 +556,16 @@ std::vector<std::string> SetsThere(const std::string &path, const RomList &list)
     };
     if (has(list.set, list.program, list.key, list.graphics)) {
         there.push_back(list.set);
+        if (names) names->push_back("");
     }
     for (const RomList::Other &other : list.others) {
+        // (a patched set's older releases have its name too, each its own files: the first whose program is there)
+        if (std::find(there.begin(), there.end(), other.set) != there.end()) {
+            continue;
+        }
         if (has(other.set, other.program, other.key, other.graphics.empty() ? list.graphics : other.graphics)) {
             there.push_back(other.set);
+            if (names) names->push_back(other.name);
         }
     }
     return there;
@@ -656,9 +662,10 @@ bool ReadRomSet(const std::string &path, const RomList &list, RomSet &set, std::
     chosen = chosen.substr(chosen.find_last_of("/\\") + 1);
     chosen = recomp::WithoutArchiveEnding(chosen);
     std::vector<const RomList::Other *> order;
+    size_t named = 0; // (those named so, in the list's order: a patched set's releases, the latest first)
     for (const RomList::Other &other : list.others) {
         if (other.set == chosen) {
-            order.insert(order.begin(), &other);
+            order.insert(order.begin() + static_cast<std::ptrdiff_t>(named++), &other);
         } else {
             order.push_back(&other);
         }
@@ -684,18 +691,20 @@ bool ReadRomSet(const std::string &path, const RomList &list, RomSet &set, std::
     const bool other = !wanted.empty() && !own && list.only.empty() && std::any_of(order.begin(), order.end(), [&](const RomList::Other *one) {
         return one->set == wanted && take(*one, ignored);
     });
-    if (!list.only.empty()) { // (that one, whatever else is beside it)
+    if (!list.only.empty()) { // (that one, whatever else is beside it; of a patched set's releases, the one there)
         const auto only = std::find_if(order.begin(), order.end(), [&](const RomList::Other *other) { return other->set == list.only; });
         if (only == order.end()) {
             error = "this game has no set " + list.only;
             return false;
         }
-        if (!take(**only, error)) {
+        if (!take(**only, error) && std::none_of(only + 1, order.end(), [&](const RomList::Other *other) {
+                return other->set == list.only && take(*other, ignored);
+            })) {
             return false;
         }
     } else if (own || other) {
         // (read)
-    } else if (order.empty() || order[0]->set != chosen || !take(*order[0], ignored)) {
+    } else if (std::none_of(order.begin(), order.begin() + static_cast<std::ptrdiff_t>(named), [&](const RomList::Other *one) { return take(*one, ignored); })) {
         if (!readProgram(list.program, list.key, error)) {
             if (std::none_of(order.begin(), order.end(), [&](const RomList::Other *other) { return take(*other, ignored); })) {
                 return false; // (what was missing of the set's own)

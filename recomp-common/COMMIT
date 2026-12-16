@@ -1,5 +1,5 @@
 # A copy of recomp-common's src/ and launcher/, made by tools/sync-common.sh. Do not change it here.
-commit 1987d573329d291e73bc19ef732c012e5eaaaaff
+commit c9fafb34538f77eccbedcace0c341cf23204efb0
 1643b2ddb384a04bb4f1bdeb616bf7f2c15d35a3625acdf99ab8ab72207f7f60  arcade_screen.cpp
 426a2534e7c94590e4653c2f288149074ff1849b9c48c2f8c2741905cad90a61  arcade_screen.h
 0da4baa8a0ce1568d02e4118ef393e510e8ff1c4986c2065b20e8c6f58999c5b  arcade_sdl.h
@@ -42,7 +42,7 @@ df1dfdaa7128aaa62ded970684e947e25bc343fa44a540d939bfac10514ce511  launcher/src/g
 0f41a7e604eaf65118bbd3a2efc8d766b674003ba751d637a25aabab476b8344  launcher/src/json.h
 535001e4e9e9218dec3e9dd2d3fc1995db5fc94141077d13121bb6103a8a01b8  launcher/src/launcher.h
 b94c0931a6723a6ee8af9aff5f6a23e49156ec434032b32a956251c9dd9b3e4d  launcher/src/layout.h
-ddaaa0817d4377786d7846154eb5924e72a8d676c66e929ec5e74b4ccea06a94  launcher/src/main.cpp
+615e7adf993bae06aedc9758792e39d937592ee05c76e7a84f05228c7a3adc7d  launcher/src/main.cpp
 725f0656ad206c6f8810eea99ec8951ef933e9ae4ec6715312559cc0b47f32f1  launcher/src/messages.cpp
 2b4221fe87aafb4bba9d74fa758bd4c51dd3f01a1443e9950de9a23d5eccc0ff  launcher/src/messages.h
 26d05951d7cb039347ebd0c69610fc6929447823f2c158ed8f29ecc01b3100ce  launcher/src/online.cpp

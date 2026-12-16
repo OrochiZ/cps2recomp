@@ -221,8 +221,9 @@ bool LoadRomSet(const std::string &path, const RomList &list, RomSet &set, std::
 bool CheckRomSet(const std::string &path, const RomList &list, RomSet &set, std::string &error);
 // Which of the list's sets (its own first, then its others) LoadRomSet could read from `path` as `wanted`: those whose
 // program files and key are there, and the graphics where the sets' differ. The files they share are not looked at.
-// Found as CheckRomSet finds them, by the checksums the zips list.
-std::vector<std::string> SetsThere(const std::string &path, const RomList &list);
+// Found as CheckRomSet finds them, by the checksums the zips list. A set named twice (a patched set's releases: the
+// kits make one at a time) is listed once. `names`: each one's name as its config gives it ("": the game's own).
+std::vector<std::string> SetsThere(const std::string &path, const RomList &list, std::vector<std::string> *names = nullptr);
 // The same for a set named without its ending ("sfa2u" beside the game: sfa2u.zip, else sfa2u.7z, else sfa2u.rar). `error` is the
 // first one's when none could be read.
 bool LoadFromArchive(const std::string &name, const RomList &list, RomSet &set, std::string &error);

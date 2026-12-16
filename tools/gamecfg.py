@@ -10,6 +10,7 @@
 """
 
 import os
+import re
 import sys
 
 # Where games/ is: where this is run from (make runs it from the top, the example from example/), or else this repository
@@ -34,17 +35,34 @@ def read(path):
     return cfg
 
 
+def older_release(name):
+    """Whether a patched set's config file is one of its set's older releases, kept so that a set made with that kit still
+    plays when the kit's page offers only the latest (games/<id>/patched/<set>-rc5.cfg beside <set>.cfg)"""
+    return "-" in os.path.basename(name)
+
+
+def patched_files(folder):
+    """A game's patched sets' configs, each set's latest release first and then its older ones, newest first"""
+    def order(name):
+        stem = name[:-len(".cfg")]
+        number = re.search(r"-rc(\d+)$", stem)
+        return (stem.split("-")[0], 1 if older_release(name) else 0, -int(number.group(1)) if number else 0, stem)
+    names = [name for name in os.listdir(folder) if name.endswith(".cfg")] if os.path.isdir(folder) else []
+    return [os.path.join(folder, name) for name in sorted(names, key=order)]
+
+
 def patched(game):
     """The game's patched sets (games/<id>/patched/*.cfg: community patches of its own set, which its program plays
-    too, docs/TOOLKIT.md), each with the lists of files it does not change taken from the game's"""
+    too, docs/TOOLKIT.md), each with the lists of files it does not change taken from the game's. A set's older
+    releases (older_release) come after it, with its name: the program takes the one whose files are there."""
     folder = os.path.join(ROOT, "games", game, "patched")
     cfg = load(game)
     sets = []
-    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
-        if name.endswith(".cfg"):
-            one = read(os.path.join(folder, name))
-            own = {key: one.get(key, "") for key in ("graphics", "sound_program", "samples", "board")}
-            sets.append((dict(cfg, other_set="", **one), own))
+    for path in patched_files(folder):
+        one = read(path)
+        one["older_release"] = older_release(path)
+        own = {key: one.get(key, "") for key in ("graphics", "sound_program", "samples", "board")}
+        sets.append((dict(cfg, other_set="", **one), own))
     return sets
 
 
