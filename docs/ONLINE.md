@@ -52,7 +52,9 @@ effort: if the game reads a part of its program where the two sets still differ,
 
 Each game's own page has the same under Play, in its **Online** card. Codes try a direct connection without router
 setup; networks that block it need one of the alternatives below. The
-host is player 1. The game's window says it is waiting until the other player comes, or how many more a match of four
+host is player 1, unless **Preferred side** (each player's own, on the Online page) says otherwise: in a match of two a
+player who picks Player 1 or Player 2 gets it, and if both pick the same one it is chosen at random (the chat says so);
+the host playing while it waits (`--net-arcade`) stays player 1. The game's window says it is waiting until the other player comes, or how many more a match of four
 waits for (Esc gives up). From a terminal:
 
 ```sh

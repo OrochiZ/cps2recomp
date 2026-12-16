@@ -35,6 +35,7 @@
 #include <cmath>
 #include <cstring>
 #include <filesystem>
+#include <random>
 #include <thread>
 
 using namespace cps2recomp;
@@ -866,6 +867,24 @@ void Netplay::Assign() {
         links[i].machine = static_cast<int>(i) + 1;
         give(roster[i + 1], links[i].people, links[i].name);
     }
+    // A match of two: each player's Preferred side. One who wants a side gets it; both wanting the same one, it is
+    // picked at random; neither wanting one, the host is player 1 as ever
+    if (SidesByPreference() && machines == 2 && roster[0].people == 1 && roster[1].people == 1) {
+        const int mine = settings.side, theirs = links[0].side;
+        bool swap = false;
+        if (mine && theirs && mine == theirs) {
+            swap = (std::random_device()() & 1) != 0;
+        } else if (mine) {
+            swap = mine == 2;
+        } else if (theirs) {
+            swap = theirs == 1;
+        }
+        if (swap) std::swap(roster[0].players[0], roster[1].players[0]);
+        if (mine || theirs) {
+            fprintf(stderr, "online: sides by preference (the host's %d, the other's %d; 0 none)%s: the host is player %d\n", mine, theirs,
+                    mine && mine == theirs ? ", the same: picked at random" : "", roster[0].players[0] + 1);
+        }
+    }
 }
 
 // (hosting) the start for a joining machine: the machines, each one's players and name, and which it is
@@ -932,7 +951,10 @@ void Netplay::Welcome(Port &port, const std::vector<uint8_t> *snapshot, uint32_t
     welcome.U32(static_cast<uint32_t>(stateSize));
     welcome.U32(static_cast<uint32_t>(state.size()));
     // (flags: 1, this side's player is already in the game, which was played while it waited)
-    welcome.U8(port.cameIn ? 1 : 0);
+    // 2, the sides are given by what each player wants (Preferred side): a match of two, the host's player not already
+    // in the game it played while it waited (--net-arcade: player 1 there, as ever)
+    sidesByPreference = needed == 2 && !(settings.arcade && port.cameIn);
+    welcome.U8(static_cast<uint8_t>((port.cameIn ? 1 : 0) | (sidesByPreference ? 2 : 0)));
     // (this side's set: the other side says so when it has another region's)
     welcome.Text(SetName(port));
     welcome.Text(settings.name);
@@ -969,7 +991,10 @@ void Netplay::Hello() {
         hello.U8(static_cast<uint8_t>(std::clamp(settings.runAhead, 0, 254)));      // (... and its run-ahead)
         // (... and its flags: 1, Early frame on, and 4, One frame less on, for the others' network readout; 2,
         // widescreen on: the match is widescreen only when every machine has it on)
-        hello.U8(static_cast<uint8_t>((settings.earlyFrame ? 1 : 0) | (settings.widescreen ? 2 : 0) | (settings.oneFrameLess ? 4 : 0)));
+        // widescreen on: the match is widescreen only when every machine has it on; 8 and 16, the side this player
+        // wants, Preferred side: 8 player 1, 16 player 2, for the host to give (Assign: an older host leaves them be)
+        hello.U8(static_cast<uint8_t>((settings.earlyFrame ? 1 : 0) | (settings.widescreen ? 2 : 0) | (settings.oneFrameLess ? 4 : 0) |
+                                      ((std::clamp(settings.side, 0, 2) & 3) << 3)));
     }
     greeting = hello.out;
 }
@@ -1607,7 +1632,7 @@ int Netplay::Waiting(Port &port, std::string &error) {
                 const uint32_t theirTicket = in.U32();
                 const int theirDelay = std::clamp<int>(in.U8(), 0, kMostAhead);
                 const int theirRunAhead = in.U8();
-                const int theirFlags = in.U8(); // (1: Early frame; 2: widescreen; 4: One frame less)
+                const int theirFlags = in.U8(); // (1: Early frame; 2: widescreen; 4: One frame less; 8/16: side wanted)
                 // (in a match of two, one at each machine, whatever the other machine's People at this machine says)
                 const int bringing = needed > 2 ? theirPeople : 1;
                 std::string why;
@@ -1680,6 +1705,8 @@ int Netplay::Waiting(Port &port, std::string &error) {
                 link->runAhead = theirRunAhead;
                 link->early = theirFlags & 1;
                 link->oneLess = (theirFlags >> 2) & 1;
+                link->side = (theirFlags >> 3) & 3;
+                if (link->side > 2) link->side = 0;
                 if (link->chunksHad == 0) {
                     SendTo(link->address, greeting);
                     link->greeted = now;
@@ -1994,7 +2021,9 @@ int Netplay::Waiting(Port &port, std::string &error) {
             error = "The host's welcome did not make sense.";
             return -1;
         }
-        hostIn = (in.U8() & 1) != 0;
+        const int welcomeFlags = in.U8();
+        hostIn = (welcomeFlags & 1) != 0;
+        sidesByPreference = (welcomeFlags & 2) != 0;
         // (the host's set: where this side's is another region's, the match is played as the host's)
         const std::string hostSet = in.Text();
         links[0].name = in.Text();
@@ -2322,6 +2351,29 @@ void Netplay::Take(Link &link, const uint8_t *data, size_t size) {
         for (uint64_t at = watchUpTo; at < first + count; ++at) watchInputs[at % kWatchFrames] = frames[at - first];
         watchUpTo = std::max(watchUpTo, first + count);
         link.lastHeard = now;
+        // (the match's readout after them, from a host that sends it: WatchSend)
+        const int ping = in.U16(), jitter = in.U16(), relayed = in.U8(), rollCount = in.U8(), rollMost = in.U8();
+        const int told = in.U8();
+        std::array<int, kMostMachines * 3> each{};
+        for (int m = 0; m < told && m < kMostMachines; m++) {
+            each[m * 3] = in.U8();
+            each[m * 3 + 1] = in.U8();
+            each[m * 3 + 2] = in.U8();
+        }
+        if (in.ok && told == machines) {
+            matchSaid = true;
+            matchPing = ping;
+            matchJitter = jitter;
+            matchRelayed = relayed != 0;
+            matchRollCount = rollCount;
+            matchRollMost = rollMost;
+            for (int m = 0; m < told && m < kMostMachines; m++) {
+                delays[m] = std::clamp(each[m * 3], 0, kMostAhead);
+                aheads[m] = each[m * 3 + 1] == 255 ? -1 : each[m * 3 + 1];
+                earlies[m] = each[m * 3 + 2] == 255 ? -1 : each[m * 3 + 2] & 1;
+                lesses[m] = each[m * 3 + 2] == 255 ? -1 : (each[m * 3 + 2] >> 1) & 1;
+            }
+        }
         return;
     }
     if (settings.watching && data[4] != kBye && data[4] != kRefuse && data[4] != kChat && data[4] != kChatAck) return;
@@ -3184,6 +3236,25 @@ void Netplay::WatchCapture(Port &port) {
 
 void Netplay::WatchSend() {
     const uint64_t now = NowMs();
+    // (the match's readout, sent with the controls for the spectators' Network stats: the ping, jitter, relay and
+    // rollbacks as the host has them, then each machine's delay, run-ahead, and Early frame 1 | One frame less 2.
+    // After the controls: a spectator from before it reads the controls alone)
+    Writer said(kWatchControls);
+    if (!viewers.empty()) {
+        int count = 0, most = 0;
+        Rollbacks(count, most);
+        said.U16(static_cast<uint16_t>(std::clamp(Ping(), 0, 65535)));
+        said.U16(static_cast<uint16_t>(std::clamp(Jitter(), 0, 65535)));
+        said.U8(Relayed() ? 1 : 0);
+        said.U8(static_cast<uint8_t>(std::clamp(count, 0, 255)));
+        said.U8(static_cast<uint8_t>(std::clamp(most, 0, 255)));
+        said.U8(static_cast<uint8_t>(machines));
+        for (int m = 0; m < machines && m < kMostMachines; m++) {
+            said.U8(static_cast<uint8_t>(delays[m]));
+            said.U8(static_cast<uint8_t>(aheads[m] < 0 ? 255 : aheads[m]));
+            said.U8(static_cast<uint8_t>(earlies[m] < 0 ? 255 : earlies[m] | (lesses[m] > 0 ? 2 : 0)));
+        }
+    }
     for (auto it = viewers.begin(); it != viewers.end();) {
         Viewer &v = *it;
         // Admission happens in Ready(), before Frame() assigns a confirmed starting snapshot.
@@ -3214,6 +3285,7 @@ void Netplay::WatchSend() {
                 for (uint16_t value : f.players) inputs.U16(value);
                 inputs.U32(f.hash);
             }
+            inputs.out.insert(inputs.out.end(), said.out.begin() + 5, said.out.end());
             SendTo(v.address, inputs.out);
         }
     }
