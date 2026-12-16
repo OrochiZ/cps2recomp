@@ -141,17 +141,17 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 | [Night Warriors EX](https://arcadepatches.com/nwarr-ex/) | `nwarrex` | rc1 | Console mode (Versus, Training and Options), the first Darkstalkers' music, colours and scenery, with the English Restoration | `vhuntj` and `vampj` |
 | [Vampire Hunter EX (Japan)](https://arcadepatches.com/nwarr-ex/) | `nwarrexj` | rc1 | Night Warriors EX in Japanese | `vhuntj` and `vampj` |
 | [Night Warriors English Restoration](https://arcadepatches.com/nwarr-restoration/) | `nwarrru` | rc2 | The Japanese game in English | `vhuntj` |
-| [Vampire Hunter 2 English Translation](https://arcadepatches.com/vhunt2-english/) | `vhunt2s01` | rc4 | The Japan-only game in English, as Night Warriors 2 | `vhunt2` |
-| [Night Warriors 2 Arrange](https://arcadepatches.com/vhunt2-arrange/) | `vhunt2s02` | rc6 | The arranged Vampire Hunter 2 of the PlayStation 2 collection as an arcade set, with Jedah, Lilith, Q-Bee, B.B. Hood and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
-| [Vampire Hunter 2 Arrange](https://arcadepatches.com/vhunt2-arrange/) | `vhunt2s03` | rc6 | `vhunt2s02` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
-| [Vampire Savior English Restoration](https://arcadepatches.com/vsav-restoration/) | `vsavru` | rc3 | The Japanese game in English | `vsavj` |
-| [Vampire Savior Arrange](https://arcadepatches.com/vsav-arrange/) | `vsavs01` | rc7 | The arranged Vampire Savior of the PlayStation 2 collection as an arcade set, with Donovan, Huitzil, Pyron and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vsavj` and `vsav2` |
-| [Vampire Savior Arrange (Japan)](https://arcadepatches.com/vsav-arrange/) | `vsavs02` | rc7 | `vsavs01` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vsavj` and `vsav2` |
+| [Vampire Hunter 2 English Translation](https://arcadepatches.com/vhunt2-english/) | `vhunt2s01` | rc4 (rc3 too) | The Japan-only game in English, as Night Warriors 2 | `vhunt2` |
+| [Night Warriors 2 Arrange](https://arcadepatches.com/vhunt2-arrange/) | `vhunt2s02` | rc6 (rc5 too) | The arranged Vampire Hunter 2 of the PlayStation 2 collection as an arcade set, with Jedah, Lilith, Q-Bee, B.B. Hood and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
+| [Vampire Hunter 2 Arrange](https://arcadepatches.com/vhunt2-arrange/) | `vhunt2s03` | rc6 (rc5 too) | `vhunt2s02` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
+| [Vampire Savior English Restoration](https://arcadepatches.com/vsav-restoration/) | `vsavru` | rc3 (rc2 too) | The Japanese game in English | `vsavj` |
+| [Vampire Savior Arrange](https://arcadepatches.com/vsav-arrange/) | `vsavs01` | rc7 (rc6 too) | The arranged Vampire Savior of the PlayStation 2 collection as an arcade set, with Donovan, Huitzil, Pyron and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vsavj` and `vsav2` |
+| [Vampire Savior Arrange (Japan)](https://arcadepatches.com/vsav-arrange/) | `vsavs02` | rc7 (rc6 too) | `vsavs01` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vsavj` and `vsav2` |
 | [Darkstalkers Chronicle EX](https://arcadepatches.com/darkstalkers-chronicle-ex/) | `dstlkcex` | rc1 | Darkstalkers, Night Warriors, Vampire Savior, Vampire Savior 2 and Vampire Hunter 2 as the five modes of one game, with all 19 fighters to choose in each | `vsav2`, `vsavj`, `vsav`, `vhunt2`, `vhuntj` and `vampj`, Vampire: Darkstalkers Collection disc (PlayStation 2, Japan) and Vampire Chronicle: The Chaos Tower disc (PSP, Japan) |
 | [Vampire Chronicle EX (Japan)](https://arcadepatches.com/darkstalkers-chronicle-ex/) | `dstlkcexj` | rc1 | `dstlkcex` in Japanese | `vsav2`, `vsavj`, `vsav`, `vhunt2`, `vhuntj` and `vampj`, Vampire: Darkstalkers Collection disc (PlayStation 2, Japan) and Vampire Chronicle: The Chaos Tower disc (PSP, Japan) |
-| [Vampire Savior 2 English Translation](https://arcadepatches.com/vsav2-english/) | `vsav2s04` | rc4 | The Japan-only game in English | `vsav2` |
-| [Vampire Savior 2 Arrange](https://arcadepatches.com/vsav2-arrange/) | `vsav2s05` | rc6 | The arranged Vampire Savior 2 of the PlayStation 2 collection as an arcade set, with Jon Talbain, Rikuo, Sasquatch and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
-| [Vampire Savior 2 Arrange (Japan)](https://arcadepatches.com/vsav2-arrange/) | `vsav2s06` | rc6 | `vsav2s05` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
+| [Vampire Savior 2 English Translation](https://arcadepatches.com/vsav2-english/) | `vsav2s04` | rc4 (rc3 too) | The Japan-only game in English | `vsav2` |
+| [Vampire Savior 2 Arrange](https://arcadepatches.com/vsav2-arrange/) | `vsav2s05` | rc6 (rc5 too) | The arranged Vampire Savior 2 of the PlayStation 2 collection as an arcade set, with Jon Talbain, Rikuo, Sasquatch and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
+| [Vampire Savior 2 Arrange (Japan)](https://arcadepatches.com/vsav2-arrange/) | `vsav2s06` | rc6 (rc5 too) | `vsav2s05` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
 
 ### Marvel patches
 
@@ -172,21 +172,21 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 
 | Patch | Set | Version | What it is | Made from your own |
 | --- | --- | --- | --- | --- |
-| [Street Fighter Alpha EX](https://arcadepatches.com/sfa-ex/) | `sfaexu` | rc5 | Alpha with a console mode, its own training, Akuma, Dan and M. Bison on the character screen, and six colours a fighter | `sfzj` |
+| [Street Fighter Alpha EX](https://arcadepatches.com/sfa-ex/) | `sfaexu` | rc5 (rc4 too) | Alpha with a console mode, its own training, Akuma, Dan and M. Bison on the character screen, and six colours a fighter | `sfzj` |
 | [Street Fighter Alpha English Restoration](https://arcadepatches.com/sfa-restoration/) | `sfaru` | rc2 | The Japanese game in English | `sfzj` |
 | [Street Fighter Zero English Restoration (Asia)](https://arcadepatches.com/sfa-restoration/) | `sfzra` | rc2 | In English, with the Zero title | `sfzj` |
 | [Street Fighter Zero Restoration (Japan)](https://arcadepatches.com/sfa-restoration/) | `sfzrj` | rc2 | The Japanese text, with its fixes | `sfzj` |
 | [Street Fighter Alpha 2 English Restoration](https://arcadepatches.com/sfa2-restoration/) | `sfa2ru` | rc2 | The Japanese game in English | `sfz2j` |
 | [Street Fighter Zero 2 English Restoration (Asia)](https://arcadepatches.com/sfa2-restoration/) | `sfz2ra` | rc2 | In English, with the Zero title | `sfz2j` |
 | [Street Fighter Zero 2 Restoration (Japan)](https://arcadepatches.com/sfa2-restoration/) | `sfz2rj` | rc2 | The Japanese text, with its fixes | `sfz2j` |
-| [Street Fighter Alpha 3 MAX](https://arcadepatches.com/sfa3-double-upper-cps2/) | `sfa3max` | rc2 | The PSP's Alpha 3 MAX as an arcade set, with Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu, Shin Akuma, Eagle, Maki, Yun and Ingrid | `sfa3`, `sfa3u`, `sfz3j` and `qsound`, Alpha Anthology disc (PlayStation 2, USA), Zero Fighter's Generation disc (PlayStation 2, Japan), Zero 3 Upper GD-ROM (NAOMI) and Alpha 3 MAX disc (PSP, USA) |
+| [Street Fighter Alpha 3 MAX](https://arcadepatches.com/sfa3-double-upper-cps2/) | `sfa3max` | rc2 (rc1 too) | The PSP's Alpha 3 MAX as an arcade set, with Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu, Shin Akuma, Eagle, Maki, Yun and Ingrid | `sfa3`, `sfa3u`, `sfz3j` and `qsound`, Alpha Anthology disc (PlayStation 2, USA), Zero Fighter's Generation disc (PlayStation 2, Japan), Zero 3 Upper GD-ROM (NAOMI) and Alpha 3 MAX disc (PSP, USA) |
 | [Street Fighter Alpha 3 English Restoration](https://arcadepatches.com/sfa3-restoration/) | `sfa3ru` | rc7 | The Japanese game in English | `sfz3j` |
 | [Street Fighter Alpha 3 Upper](https://arcadepatches.com/sfa3-upper-cps2/) | `sfa3up` | rc5 | The NAOMI's Zero 3 Upper as an arcade set, in English, with Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu and Shin Akuma | `sfa3`, `sfa3u`, `sfz3j` and `qsound`, Alpha Anthology disc (PlayStation 2, USA), Zero Fighter's Generation disc (PlayStation 2, Japan) and Zero 3 Upper GD-ROM (NAOMI) |
 | [Street Fighter Zero 3 Double Upper (Japan)](https://arcadepatches.com/sfa3-double-upper-cps2/) | `sfz3dup` | rc2 | Alpha 3 MAX as Japan has it, with the Japanese text and names | `sfa3`, `sfa3u`, `sfz3j` and `qsound`, Alpha Anthology disc (PlayStation 2, USA), Zero Fighter's Generation disc (PlayStation 2, Japan), Zero 3 Upper GD-ROM (NAOMI) and Zero 3 Double Upper disc (PSP, Japan) |
 | [Street Fighter Zero 3 Restoration (Japan)](https://arcadepatches.com/sfa3-restoration/) | `sfz3rj` | rc7 | The Japanese text, with its fixes | `sfz3j` |
 | [Street Fighter Zero 3 Upper (Japan)](https://arcadepatches.com/sfa3-upper-cps2/) | `sfz3up` | rc5 | The NAOMI's Zero 3 Upper as an arcade set, with the Japanese text | `sfa3`, `sfa3u`, `sfz3j` and `qsound`, Alpha Anthology disc (PlayStation 2, USA), Zero Fighter's Generation disc (PlayStation 2, Japan) and Zero 3 Upper GD-ROM (NAOMI) |
-| [Street Fighter Alpha 2 EX](https://arcadepatches.com/sfa2-ex/) | `sfa2ex` | rc6 | Alpha 2 Gold with a console mode, its own training and more | `sfz2al` and Street Fighter Alpha Anthology disc (PlayStation 2, USA) |
-| [Street Fighter Alpha 2 Gold](https://arcadepatches.com/sfa2-gold/) | `sfa2g` | rc10 | The home version's Cammy and the rest put into Zero 2 Alpha | `sfz2al` and Street Fighter Alpha Anthology disc (PlayStation 2, USA) |
+| [Street Fighter Alpha 2 EX](https://arcadepatches.com/sfa2-ex/) | `sfa2ex` | rc6 (rc5 too) | Alpha 2 Gold with a console mode, its own training and more | `sfz2al` and Street Fighter Alpha Anthology disc (PlayStation 2, USA) |
+| [Street Fighter Alpha 2 Gold](https://arcadepatches.com/sfa2-gold/) | `sfa2g` | rc10 (rc9 too) | The home version's Cammy and the rest put into Zero 2 Alpha | `sfz2al` and Street Fighter Alpha Anthology disc (PlayStation 2, USA) |
 | [Street Fighter Zero 2 Alpha English Restoration](https://arcadepatches.com/sfz2al-restoration/) | `sfz2alr` | rc2 | The Japanese script in English | `sfz2al` |
 
 ### Street Fighter II patches
@@ -196,8 +196,8 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 | [Hyper Street Fighter II English Restoration](https://arcadepatches.com/hsf2-restoration/) | `hsf2re` | rc3 | The Japanese game in English | `hsf2j` |
 | [Super Street Fighter II English Restoration](https://arcadepatches.com/ssf2-restoration/) | `ssf2re` | rc2 | The Japanese game in English | `ssf2j` |
 | [Super Street Fighter II Turbo: Grand Master Challenge](https://arcadepatches.com/ssf2t-gmc/) | `ssf2tgmc` | rc5 | Japan's Super Street Fighter II X in English | `ssf2xj` |
-| [Super Street Fighter II EX](https://arcadepatches.com/ssf2-ex/) | `ssf2tuc` | rc16 | Super Turbo with Akuma, the bonus stages and more, in English | `ssf2xj` |
-| [Super Street Fighter II EX (Japan)](https://arcadepatches.com/ssf2-ex/) | `ssf2xuc` | rc16 | The same, with the Japanese text | `ssf2xj` |
+| [Super Street Fighter II EX](https://arcadepatches.com/ssf2-ex/) | `ssf2tuc` | rc16 (rc15 too) | Super Turbo with Akuma, the bonus stages and more, in English | `ssf2xj` |
+| [Super Street Fighter II EX (Japan)](https://arcadepatches.com/ssf2-ex/) | `ssf2xuc` | rc16 (rc15 too) | The same, with the Japanese text | `ssf2xj` |
 | [Ultra Street Fighter II (Japan)](https://arcadepatches.com/usf2-backport/) | `usf2j` | rc9 | The Switch's game as an arcade set, with the Japanese text | `ssf2xj` and Ultra Street Fighter II (Nintendo Switch) |
 | [Ultra Street Fighter II](https://arcadepatches.com/usf2-backport/) | `usf2u` | rc9 | The Switch's game as an arcade set, with Evil Ryu, Violent Ken and Akuma to choose, a stage select, its sounds and endings, and a console mode, in English | `ssf2xj` and Ultra Street Fighter II (Nintendo Switch) |
 

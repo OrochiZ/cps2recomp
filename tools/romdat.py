@@ -71,6 +71,8 @@ def sets():
             add(parts[0], parts[1], cfg["rom_set"] if not cfg.get("rom_parent") else cfg["rom_parent"],
                 files(" ".join([parts[2], graphics, own["sound_program"], own["samples"], parts[3]])))
         for patch, its in gamecfg.patched(game):
+            if patch["older_release"]:
+                continue  # (a set's older releases have its name, which a list has once: the latest's)
             add(patch["rom_set"], patch.get("rom_name", patch.get("name", "")), patch.get("rom_parent") or cfg["rom_set"],
                 files(" ".join([patch["program"], its["graphics"] or own["graphics"], its["sound_program"] or own["sound_program"],
                                 its["samples"] or own["samples"], patch.get("key", own["key"])])),
