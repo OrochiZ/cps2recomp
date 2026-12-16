@@ -17,6 +17,7 @@
 //   flags.cpp   Portugal's and the Netherlands' flags and names
 //   teams.cpp   16 teams to choose: the team select's second row, the tournament's draw
 //   markers.cpp the markers over the players' characters: co-op's yellow 2P, and at the screen's edge when off it
+//   widescreen.cpp  the picture in 16:9, menus and matches
 #pragma once
 
 #include "csclub.h"
@@ -131,6 +132,16 @@ void MakeFlagsData(const std::function<void(uint32_t address, const std::vector<
 // countries.cpp
 void RegisterCountries();
 void CountriesBeforeFrame();
+
+// widescreen.cpp: the picture in 16:9
+void RegisterWidescreen();
+void WidescreenBeforeFrame(Machine &machine);
+void WidescreenState(Archive &ar);
+bool WideOn();
+// The columns added on each side of the board's picture (0 without widescreen), and how far a match's picture is moved
+// over near an end of the stage (negative: the pitch's objects drawn that much further right in the object list's places)
+int WideSide();
+int WidePitchShift();
 
 // teams.cpp
 void RegisterTeams();

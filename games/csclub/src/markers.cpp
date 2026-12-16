@@ -7,7 +7,8 @@
 //   made each frame by coop.cpp).
 // - A player's arrow points the way his team scores (team 0 to the right, team 1 to the left): co-op's player 2 "2P>".
 // - A player's character off the screen (the pitch is wider and taller than it): his marker at the screen's edge
-//   nearest him, its arrow on that side (pointing at him past the edge; above or below only, the way he scores).
+//   nearest him, its arrow on that side (pointing at him past the edge; above or below only, the way he scores). In
+//   widescreen, the wide picture's edges.
 // - A player's character near the top of the screen: his marker kept below the score's line (not over the clock),
 //   drawn after his character (in front of his head).
 // "1P" has its arrow on the right ("1P>"), "2P" on the left ("<2P"); the other way, the arrow's tile is drawn mirrored
@@ -78,8 +79,11 @@ namespace {
         if (!SoccerOnly()) {
             return game(x, y);
         }
-        const int across = sx - kScreenLeft, feet = 0x100 - sy - kScreenTop;
-        const bool offLeft = across < 0, offRight = across >= kScreenWidth;
+        // (the screen as it is shown: in widescreen, its added columns too, the picture moved over near an end of
+        // the stage as widescreen.cpp moves it)
+        const int screenLeft = kScreenLeft - WideSide() - WidePitchShift(), screenWidth = kScreenWidth + 2 * WideSide();
+        const int across = sx - screenLeft, feet = 0x100 - sy - kScreenTop;
+        const bool offLeft = across < 0, offRight = across >= screenWidth;
         const bool off = offLeft || offRight || feet < 0 || feet - kCharacterHeight >= kScreenHeight;
         // (team 0's "1P", arrow right; team 1's "2P", arrow left: 03CE22, 03CE2A, by its frame)
         const bool two = coopTwo || team == 1;
@@ -101,7 +105,7 @@ namespace {
             m.x[0] = x, m.y[0] = underScore ? kScreenTop + kTopGap : y;
             m.tile[0] = tile, m.attributes[0] = static_cast<uint16_t>(kThreeAcross | palette);
         } else {
-            const int left = off ? std::clamp(x - kScreenLeft, kEdgeGap, kScreenWidth - kMarkerWidth - kEdgeGap) + kScreenLeft : x;
+            const int left = off ? std::clamp(x - screenLeft, kEdgeGap, screenWidth - kMarkerWidth - kEdgeGap) + screenLeft : x;
             const int top = std::clamp(y - kScreenTop, kTopGap, kScreenHeight - kMarkerHeight - kEdgeGap) + kScreenTop;
             uint16_t tiles[3], attributes[3] = {palette, palette, palette};
             if (two == arrowLeft) {

@@ -141,7 +141,28 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
   covered it; under his feet, the kicker in front of him did).
   The game calls `03C952` for every controlled character, on the screen or not (screen x from `+34` - 0x40, the list's
   y less 16 the screen's).
-- The buttons: Shoot | Pass | Tackle | Switch (game.cfg); the fourth is the port's (the game never reads it).
+- **Widescreen** (`widescreen`, Display, the launcher's first page under Full screen; off unless switched on;
+  [src/widescreen.cpp](src/widescreen.cpp)): the whole game in 16:9, 64 columns more on each side (`Video::wide`), with
+  Soccer only or without. Only the picture is wider: the camera and the players keep the board's bounds. The menus'
+  backgrounds are patterns that go on past the board's edges, and their objects stay where the game puts them (the
+  board's picture in the middle). The galaxy behind the titles (Capcom Sports Club's, Kick Stars') is painted only as
+  wide as the board's picture, black beside it (the port's hole filling was tried: the black is painted, not the
+  backdrop, and it smeared the QSound screen's text). In a match the game draws its characters, stands and crowd in the
+  added columns too (it keeps an object far past the screen), and the pitch (scroll 3) and the stands at its ends
+  (scroll 2) are painted there. Past the stage's ends they are not: the 16-pixel screen's map is 1024 pixels across
+  (the camera's C0-340 plus the board's 384 columns) and wraps round to the other end's stand; basketball's courts have
+  nothing past theirs. So within 64 of where the camera stops, the picture is moved over by the columns missing: the
+  scroll screens and the objects, not those of the score's line (palettes 10-17: its flags, scores, clock, texts, the
+  attract mode's logos, the goal's fans). The camera's record and its ends are taken from its routine each frame
+  (`0400C4` soccer's, `196C4C` basketball's: A6), the place from the registers' values (`FF8B06`, `FF8B0E`) as the
+  frame begins, which is what that frame's picture is drawn with; the routine is not run while a goal is celebrated, so
+  a match counts as on for 120 frames after it last ran (in the state). Tennis's court is shown whole. The markers
+  (markers.cpp) are kept at the wide picture's edges: so with widescreen a marker at the edge goes in the object list
+  at another place (the only difference in the machine's state: work RAM the same, checked over 6,000 frames).
+  Checked: shots of every screen (boot, title, attract mode's three loops with Soccer only and without, the game and
+  mode selects, team select, tournament, ranking, a soccer match at both ends and sliding frame by frame at 12 pixels
+  a frame, the beach pitch's ends in the demonstration, basketball's court at its end, tennis); `check-rollback` (it
+  has widescreen on) and a 6,000-frame rollback test of a 1P match in widescreen (identical).
 - Checked: the mode select's three panels and cursor (round both ways), co-op matches with made-up play for both
   players (six 20,000-frame movies: 47 magnetized passes, 41 caught by their receiver, 4 volleyed, 1 loose at 90
   degrees; the control rules held on every frame of play), Switch's directions, `check-rollback`, and a rollback test
@@ -172,7 +193,7 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
 - `sound.cpp`: sounds and music into the game's sound queue. `title.cpp`: the boot screen's line and the title as Kick Stars'. `select.cpp`: the game
   select run unseen, the mode select's third entry. `attract.cpp`: the attract mode, soccer alone. `coop.cpp`: 2P VS
   CPU. `cheats.cpp`: the idle CPU team, the clock stopped, the debug radar and menu. `giants.cpp`: big heads and a giant
-  ball (cheats drawn). `golden.cpp`: golden goal.
+  ball (cheats drawn). `golden.cpp`: golden goal. `widescreen.cpp`: the picture in 16:9.
 - After the tournament won (EXTEND PLAY, CONTINUE): the game select shows a moment (soccer chosen, the cursor kept on
   it: the board would move it to a sport left), then the team select (no mode select).
 - Not verified: the unseen run in the window (headless shots show every frame); `check-rollback` passes but its 3,000
@@ -206,6 +227,7 @@ palette and the layers were all right; it was the first thing that went wrong).
 | `FF8C92` | 4 bytes | The match clock: minutes, tens, units, the second's frames (2'00" is `02000000`; `078230` ticks it) |
 | `FF8BF2` | byte | The sport chosen: 0 soccer, 1 tennis, 2 basketball (also set by the attract mode). `0xBF2(a5)` |
 | `FF8BDB` | byte | The map is the sport's (else Capcom Sports Club's blue, 3). `0xBDB(a5)` |
+| `FF8B06`, `FF8B0E` | words | Scroll 2's and scroll 3's x for the registers (`FF8AFE` scroll 1's), as a frame begins what its picture is drawn with: a match's camera's place (soccer's `FF95F2` and `FF9672`; basketball's by `142E94`). The match's scroll 1 x is (x + 256) / 2, but 0 in the attract mode's demonstration |
 | `FF8B4E` | byte | Set (`st`) when the palette in video memory changed |
 | `FFD03E` + n × 0x80 | 0x80 | Object slots (A6 in their code), below |
 | `914000` | | Palette: page 0 objects, 1, 2 scroll 2, 3 scroll 3 (0x400 each; a palette is 16 words of brightness+RGB) |
@@ -228,6 +250,9 @@ palette and the layers were all right; it was the first thing that went wrong).
 
 | Address | What |
 | --- | --- |
+| `0400C4` | Soccer's camera each frame (A6 its record, `FF95D2`: place across `+20`, ends `+6C` C0 and `+6A` 340, set at `040008`; not run while a goal is celebrated). Hooked: `SoccerCamera` (widescreen) |
+| `196C4C` | Basketball's camera each frame, every court's (`196C1A`, `197144` ... go there; set up at `196B7E` ends -40/240, `1970B2` and `1973CC` -20/220; narrowed for a while at `196CA0`, `196CDC`; A6 `FF9652`). Hooked: `BasketballCamera` (widescreen) |
+| `142E94` | Basketball's scroll values from its cameras (`FF9606` into `FF8B06`, `FF9686` into `FF8B0E`) |
 | `011BBC` | Animation stepper: the next script step's frame into `+12`, the script on into `+16` |
 | `011CA0`-`011D26` | Put A6 on one of the draw lists if in use and shown |
 | `011D28` | Take a free object slot (A0; Z set when none) |

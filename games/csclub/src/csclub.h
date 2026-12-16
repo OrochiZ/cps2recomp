@@ -260,6 +260,15 @@ constexpr uint32_t kBallMoves = 0x06467A; // the ball each frame
 // 0xFF none: it stands, 04FF86), for every team; 0502AA its script's next move (pass, shoot, tackle: the jump table at
 // 0502CE), for a team no human plays (04AE08: its bit not in FF8BDC). +05 the role (0 the keeper, his own at 05062E)
 constexpr uint32_t kAiHeading = 0x04FF94, kAiScript = 0x0502AA;
+// A match's camera (A6 its record: its place across at +20, the scroll screens' from it, and its ends across at +6C and
+// +6A, the left and the right; its routine by +08, 0 setting it up, 4 each frame). Soccer's: set up at 040008 (its ends
+// C0 and 340, the same on every pitch), each frame 0400C4 (not while a goal is celebrated). Basketball's: one for each
+// court (set up at 196B7E, 1970B2, 1973CC: ends -40 and 240, or -20 and 220), each frame from 196C4C (196C1A, 197144 ...
+// go there), whose ends can be narrowed for a while (196CA0, 196CDC). Their places go to FF8B06 (scroll 2's x) and
+// FF8B0E (scroll 3's), the registers' values for the picture (basketball's by 142E94, from FF9606 and FF9686).
+constexpr uint32_t kSoccerCamera = 0x0400C4, kBasketballCamera = 0x196C4C;
+constexpr uint32_t kCameraPlace = 0x20, kCameraRightEnd = 0x6A, kCameraLeftEnd = 0x6C;
+constexpr uint32_t kScroll2XValue = 0xFF8B06, kScroll3XValue = 0xFF8B0E;
 // The debug switches (FF8B37, from 8040B0 each frame, 001522; FF8B36 from 8040B1): bit 4 the radar (03C164, 03CCFE),
 // set as the match's objects are about to be drawn (03C14A)
 constexpr uint32_t kDebugSwitches = 0xFF8B37, kMatchObjectsDrawn = 0x03C14A;

@@ -121,6 +121,7 @@ namespace {
         TitleBeforeFrame();
         CountriesBeforeFrame();
         TeamsBeforeFrame();
+        WidescreenBeforeFrame(machine);
     }
 
     void Frame(Machine &) {
@@ -136,6 +137,7 @@ namespace {
         CoopState(ar);
         TeamsState(ar);
         CheatsState(ar);
+        WidescreenState(ar);
     }
 } // namespace
 
@@ -167,6 +169,7 @@ void RegisterGame() {
     RegisterTeams();
     RegisterCountries();
     RegisterFlags();
+    RegisterWidescreen();
     game.beforeFrame = BeforeFrame;
     game.frame = Frame;
     game.state = State;
