@@ -441,6 +441,9 @@ struct Port {
     std::string SoundtrackFolder() const;
     // The shader preset to draw with (shading.h): --shader's, or the Display page's Shader's; "" for none
     std::string ShaderPreset() const;
+    // What the preset's own settings (the menu's Shader settings page) are kept under in settings.ini: the built-in
+    // shader's name ("crt-lottes"), "own:" and the file's name for Your own, "file:" and the file's for --shader
+    std::string ShaderKey() const;
     void SoundtrackFollow(); // (each frame: the feature switched on or off in the menu)
     // One frame: input (window, movie or made up), the machine, the per-frame outputs
     void RunFrame();

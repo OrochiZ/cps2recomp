@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Shader settings while playing**: Display > Shader settings lists the shader's own settings (scanline strength, mask,
+  curve, brightness and the rest, as its maker named them) and changes the picture as you step them. Each shader keeps
+  its own, and Default puts a row back to the shader's value.
 - **The Punisher in widescreen, played through**: the 16:9 picture holds together from the first street to the ending. The
   view keeps to each room and fight (no more seeing past a door or into the next train car), moves
   with the scroll the board draws, and keeps still when a fight locks the camera; enemies come in from past the wide
