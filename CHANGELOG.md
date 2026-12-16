@@ -7,6 +7,12 @@
   Gold rc9 and rc10, Super Street Fighter II EX rc15 and rc16, Alpha 3 MAX rc1 and rc2, and the release before the
   latest of each Vampire Savior, Vampire Hunter 2 and Vampire Savior 2 Arrange and English set. The kits' pages offer
   only the newest, so a set made before an update could otherwise no longer be played.
+- **The Punisher in widescreen, played through**: the 16:9 picture holds together from the first street to the ending. The
+  view keeps to each room and fight (no more seeing past a door or into the next train car), moves
+  with the scroll the board draws, and keeps still when a fight locks the camera; enemies come in from past the wide
+  picture, while doors, the parked car and other set pieces stay where the board puts them; the red flash, the bonus
+  round, the bus scene, Kingpin's room, the elevator and the building's fall fill the whole width; bosses and the
+  objects past the board's 256 sprites are no longer cut off at the strips.
 - **Preferred side online**: the Online page's **Preferred side** (No preference, Player 1, Player 2) picks the side you
   play in a match of two, hosting or joining. A player with a preference gets it; both wanting the same side, it is
   picked at random and the chat says so; neither, the host is player 1 as before. The host can still Swap sides.
