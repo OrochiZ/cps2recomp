@@ -288,6 +288,8 @@ struct Port {
         StateRing ring;
         bool was = false;    // (rewinding the tick before)
         int ticks = 0;       // (how long it has been held, for the notice)
+        uint64_t countEnds = 0;  // (the countdown after rewind: when it ends, NowNs; none: 0)
+        uint64_t countFrame = 0; // (the game's frame it waits at: another one means it was taken somewhere)
     } rewind;
     bool rewindHeld = false; // (set by the window each tick; tests: 'w' switches it)
     // The ranking kept (runtime/score_table.h, game.cfg's score_table): scores.bin beside the EEPROM's file. Only in
@@ -301,6 +303,8 @@ struct Port {
     void SaveScores(bool atEnd);
     void ScoresPutOver(); // (after a state put back that the player chose: a save state, rewind, the practice point)
     bool RewindOn() const;
+    int RewindCountdownSeconds() const; // (the Game page's Countdown after rewind: 0, 1, 3 or 5)
+    int RewindCountdownLeft() const;    // (whole seconds left of it, rounded up; 0 when none)
     void RewindKeep(const uint16_t *pressed); // (each frame, before it runs)
     bool RewindTick();                        // (a tick while held: false if there was nothing to go back to)
     struct Practice {
