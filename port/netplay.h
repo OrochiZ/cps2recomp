@@ -305,6 +305,21 @@ public:
     // went back
     int Jitter() const;
     void Rollbacks(int &count, int &most);
+    // The match's readout for Network stats: this machine's own (Ping, Jitter, Rollbacks, Relayed); a spectator's, the
+    // host's as it sends it with the controls (from a host from before it, never: MatchSaid false), with each machine's
+    // DelayOf, AheadOf, EarlyOf and OneLessOf as the host has them
+    bool MatchSaid() const { return !settings.watching || matchSaid; }
+    int MatchPing() const { return settings.watching ? matchPing : Ping(); }
+    int MatchJitter() const { return settings.watching ? matchJitter : Jitter(); }
+    bool MatchRelayed() const { return settings.watching ? matchRelayed : Relayed(); }
+    void MatchRollbacks(int &count, int &most) {
+        if (settings.watching) {
+            count = matchRollCount;
+            most = matchRollMost;
+        } else {
+            Rollbacks(count, most);
+        }
+    }
     // The frame just run as the one shown (not run again in a rollback): the controls it was run with, every player's
     // (this machine's own, the others' as they came or as guessed); false when it did not run (the host's pause for
     // choosing) or this machine is watching. Run-ahead and the input lag readout run on from it (Port::RunFrame).
@@ -565,6 +580,10 @@ private:
     std::array<int, kMostMachines> earlies{}; // (... and its Early frame: EarlyOf)
     std::array<int, kMostMachines> lesses{};  // (... and its One frame less: OneLessOf)
     int spectatorsSaid = 0;     // (joining: the host's spectators, as its controls last said: SpectatorCount)
+    // (watching: the match's readout as the host last sent it with the controls: MatchSaid and the rest)
+    bool matchSaid = false;
+    int matchPing = 0, matchJitter = 0, matchRollCount = 0, matchRollMost = 0;
+    bool matchRelayed = false;
     bool widescreenOff = false; // (hosting: widescreen off for the match, a joining machine having it off: WidescreenOff)
     uint64_t rollbackSecond = 0;              // (Rollbacks: the second counted, its rollbacks and their most frames,
     int rollbackCount = 0, rollbackMost = 0;  //  and the last whole second's)

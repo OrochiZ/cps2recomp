@@ -2322,6 +2322,29 @@ void Netplay::Take(Link &link, const uint8_t *data, size_t size) {
         for (uint64_t at = watchUpTo; at < first + count; ++at) watchInputs[at % kWatchFrames] = frames[at - first];
         watchUpTo = std::max(watchUpTo, first + count);
         link.lastHeard = now;
+        // (the match's readout after them, from a host that sends it: WatchSend)
+        const int ping = in.U16(), jitter = in.U16(), relayed = in.U8(), rollCount = in.U8(), rollMost = in.U8();
+        const int told = in.U8();
+        std::array<int, kMostMachines * 3> each{};
+        for (int m = 0; m < told && m < kMostMachines; m++) {
+            each[m * 3] = in.U8();
+            each[m * 3 + 1] = in.U8();
+            each[m * 3 + 2] = in.U8();
+        }
+        if (in.ok && told == machines) {
+            matchSaid = true;
+            matchPing = ping;
+            matchJitter = jitter;
+            matchRelayed = relayed != 0;
+            matchRollCount = rollCount;
+            matchRollMost = rollMost;
+            for (int m = 0; m < told && m < kMostMachines; m++) {
+                delays[m] = std::clamp(each[m * 3], 0, kMostAhead);
+                aheads[m] = each[m * 3 + 1] == 255 ? -1 : each[m * 3 + 1];
+                earlies[m] = each[m * 3 + 2] == 255 ? -1 : each[m * 3 + 2] & 1;
+                lesses[m] = each[m * 3 + 2] == 255 ? -1 : (each[m * 3 + 2] >> 1) & 1;
+            }
+        }
         return;
     }
     if (settings.watching && data[4] != kBye && data[4] != kRefuse && data[4] != kChat && data[4] != kChatAck) return;
@@ -3184,6 +3207,25 @@ void Netplay::WatchCapture(Port &port) {
 
 void Netplay::WatchSend() {
     const uint64_t now = NowMs();
+    // (the match's readout, sent with the controls for the spectators' Network stats: the ping, jitter, relay and
+    // rollbacks as the host has them, then each machine's delay, run-ahead, and Early frame 1 | One frame less 2.
+    // After the controls: a spectator from before it reads the controls alone)
+    Writer said(kWatchControls);
+    if (!viewers.empty()) {
+        int count = 0, most = 0;
+        Rollbacks(count, most);
+        said.U16(static_cast<uint16_t>(std::clamp(Ping(), 0, 65535)));
+        said.U16(static_cast<uint16_t>(std::clamp(Jitter(), 0, 65535)));
+        said.U8(Relayed() ? 1 : 0);
+        said.U8(static_cast<uint8_t>(std::clamp(count, 0, 255)));
+        said.U8(static_cast<uint8_t>(std::clamp(most, 0, 255)));
+        said.U8(static_cast<uint8_t>(machines));
+        for (int m = 0; m < machines && m < kMostMachines; m++) {
+            said.U8(static_cast<uint8_t>(delays[m]));
+            said.U8(static_cast<uint8_t>(aheads[m] < 0 ? 255 : aheads[m]));
+            said.U8(static_cast<uint8_t>(earlies[m] < 0 ? 255 : earlies[m] | (lesses[m] > 0 ? 2 : 0)));
+        }
+    }
     for (auto it = viewers.begin(); it != viewers.end();) {
         Viewer &v = *it;
         // Admission happens in Ready(), before Frame() assigns a confirmed starting snapshot.
@@ -3214,6 +3256,7 @@ void Netplay::WatchSend() {
                 for (uint16_t value : f.players) inputs.U16(value);
                 inputs.U32(f.hash);
             }
+            inputs.out.insert(inputs.out.end(), said.out.begin() + 5, said.out.end());
             SendTo(v.address, inputs.out);
         }
     }

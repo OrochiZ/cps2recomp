@@ -1452,6 +1452,12 @@ struct NetplayTest {
         viewer.start = viewer.ack = 10000;
         viewer.heard = NowMs();
         host.confirmed = 10005;
+        for (int m = 0; m < 4; ++m) { // (each machine's readout: delay, run-ahead, Early frame and One frame less)
+            host.delays[m] = m + 1;
+            host.aheads[m] = m == 3 ? -1 : m;
+            host.earlies[m] = m & 1;
+            host.lesses[m] = m == 2 ? 1 : 0;
+        }
         for (uint32_t frame = viewer.start; frame < host.confirmed; ++frame) {
             auto &input = host.watchInputs[frame % Netplay::kWatchFrames];
             for (int player = 0; player < 4; ++player) input.players[player] = InputAt(player, frame - viewer.start);
@@ -1472,6 +1478,21 @@ struct NetplayTest {
         watch.watchToken = viewer.token;
         watch.Take(watch.links[0], packet.data(), packet.size());
         Require(watch.watchUpTo == host.confirmed, "late spectator did not advance to confirmed frame");
+        Require(watch.MatchSaid() && watch.MatchPing() == host.Ping() && watch.DelayOf(0) == 1 && watch.DelayOf(3) == 4 &&
+                    watch.AheadOf(2) == 2 && watch.AheadOf(3) == -1 && watch.EarlyOf(1) == 1 && watch.EarlyOf(2) == 0 &&
+                    watch.OneLessOf(2) == 1 && watch.OneLessOf(1) == 0,
+                "spectator did not take the match's readout sent with the controls");
+        {
+            // (a host from before it sends the controls alone: the spectator reads them, and says no readout)
+            Netplay older(settings);
+            older.links.resize(1);
+            older.needed = older.machines = 4;
+            older.current = older.watchUpTo = 10000;
+            older.watchToken = viewer.token;
+            const size_t controls = 5 + 2 + viewer.token.size() + 4 + 1 + 5 * (4 * 2 + 4);
+            older.Take(older.links[0], packet.data(), controls);
+            Require(older.watchUpTo == host.confirmed && !older.MatchSaid(), "controls without a readout were refused, or read as one");
+        }
         for (uint32_t frame = viewer.start; frame < host.confirmed; ++frame) {
             const auto &actual = watch.watchInputs[frame % Netplay::kWatchFrames];
             const auto &expected = host.watchInputs[frame % Netplay::kWatchFrames];
