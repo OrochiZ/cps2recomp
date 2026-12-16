@@ -8,6 +8,9 @@
   picture, while doors, the parked car and other set pieces stay where the board puts them; the red flash, the bonus
   round, the bus scene, Kingpin's room, the elevator and the building's fall fill the whole width; bosses and the
   objects past the board's 256 sprites are no longer cut off at the strips.
+- **Preferred side online**: the Online page's **Preferred side** (No preference, Player 1, Player 2) picks the side you
+  play in a match of two, hosting or joining. A player with a preference gets it; both wanting the same side, it is
+  picked at random and the chat says so; neither, the host is player 1 as before. The host can still Swap sides.
 - **Online co-op of three and four in the beat-'em-ups**: Warriors of Fate, Cadillacs and Dinosaurs, Alien vs. Predator, Armored Warriors, Captain Commando and Final Fight Anniversary Edition play online with all
   their players. **Players in the match** on the host's Online page (2 unless chosen) makes a match of 3 or 4, as many as
   the Board page seats; each person on their own machine or two at one (People at this machine), side by side, in the
