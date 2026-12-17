@@ -101,7 +101,7 @@ its inputs, its settings memory and QSound.
 - Your ROM set is only ever read. Settings, save states and the board's settings memory go in your own user folder,
   or beside the launcher in [portable mode](../../docs/LAUNCHER.md#portable-mode).
 
-![Kick Stars' team select: the game's eight teams and seven more](../../docs/screenshots/csclub/team-select.png)
+![Kick Stars' team select with Extra teams: 16 teams, STAR chosen](../../docs/screenshots/csclub/team-select.png)
 
 ![Soccer co-op: player 1 and player 2 (yellow) on Germany against the computer's Brazil](../../docs/screenshots/csclub/coop.png)
 
