@@ -20,9 +20,15 @@ from a board you own. This project cannot help you get one.
 
 This project is not affiliated with, endorsed by, or sponsored by Capcom.
 
+![Capcom Sports Club's own title, all three sports (Sports: All three)](../../docs/screenshots/csclub/title-all.png)
+
 ![Kick Stars' title (Sports: Kick Stars)](../../docs/screenshots/csclub/title.png)
 
 ![A match: Germany against Brazil, player 1 and player 2 on their markers](../../docs/screenshots/csclub/match.png)
+
+![Basketball: a match in play](../../docs/screenshots/csclub/basketball.png)
+
+![Tennis: a match in play](../../docs/screenshots/csclub/tennis.png)
 
 ## What it is
 
