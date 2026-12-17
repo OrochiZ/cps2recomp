@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Chanh Allaux
 //
-// Capcom Sports Club, Soccer only: the markers over the players' characters (03C952: "1P", "2P", the CPU's "COM").
+// Capcom Sports Club, Kick Stars (Sports: soccer alone) and soccer co-op: the markers over the players' characters
+// (03C952: "1P", "2P", the CPU's "COM").
 //
 // - 2P VS CPU: player 2's on team 0 is the team 1 player's "2P" (team 0's would say "1P"), in yellow (palette 0xA,
 //   made each frame by coop.cpp).
@@ -76,7 +77,7 @@ namespace {
         // (where the game puts it, in the list's places, and where the character is on the screen)
         const int sx = static_cast<int16_t>(Ram16(who + kObjScreenX)), sy = static_cast<int16_t>(Ram16(who + kObjScreenY));
         const int x = sx - kMarkerLeft, y = 0x100 - sy - kMarkerAbove - lift;
-        if (!SoccerOnly()) {
+        if (!SoccerOnly() && !CoopActive()) {
             return game(x, y);
         }
         // (the screen as it is shown: in widescreen, its added columns too, the picture moved over near an end of

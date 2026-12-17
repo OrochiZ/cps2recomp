@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 130 of Capcom's, 1 community game, 54 patched ones, and 2 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 131 of Capcom's, 1 community game, 54 patched ones, and 2 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -105,6 +105,7 @@ regions: they run on the same program, and play as the board plays in that regio
 | [Armored Warriors](../games/armwar/README.md) | `armwar` (Europe 941024) | – |
 | [Cadillacs and Dinosaurs](../games/dino/README.md) | `dino` (World 930201) | – |
 | [Cadillacs and Dinosaurs Japan](../games/dinoj/README.md) | `dinoj` (Japan 930201) | – |
+| [Capcom Sports Club](../games/csclub/README.md) | `csclub` (Europe 971017) | – |
 | [Captain Commando](../games/captcomm/README.md) | `captcomm` (World 911202) | `captcommj` (Japan 911202) |
 | [Cyberbots: Fullmetal Madness](../games/cybots/README.md) | `cybots` (Europe 950424) | `cybotsu` (USA 950424) |
 | [Cyberbots: Fullmetal Madness Japan](../games/cybotsj/README.md) | `cybotsj` (Japan 950420) | – |

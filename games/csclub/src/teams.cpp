@@ -1,22 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Chanh Allaux
 //
-// Capcom Sports Club, Soccer only: 16 teams to choose from. The team select's bottom row is the game's own nine (its eight
-// and STAR, always there: the layout the game has once STAR is unlocked); a row above it has seven more, of the
-// countries the game knows (the sports' list) that have a voice saying their name: the UK, the USA, China, Korea, Taiwan,
-// Singapore and Australia, in the middle seven of the bottom row's places. (Portugal and the Netherlands, made by the
-// port in Russia's and Canada's data, countries.cpp and flags.cpp, were there too at first: they have no voice of their
-// own, Russia's and Canada's names being said.) Left and right go along a row, up and down from one to the other; the
-// team shown over the flags (its portrait, name and type) and the countdown move up to make room.
+// Capcom Sports Club, Extra teams: soccer's team select has 16 teams. Its bottom row is the game's own nine (its eight
+// and STAR, there from the start: the layout the game has once STAR is unlocked, FF8BFA set); a row above it has seven
+// more, of the countries the game knows (the sports' list) that have a voice saying their name: the UK, the USA, China,
+// Korea, Taiwan, Singapore and Australia, in the middle seven of the bottom row's places. Left and right go along a
+// row, up and down from one to the other; the team shown over the flags (its portrait, name and type) and the countdown
+// move up to make room. Extra teams off, the board's own team select and rule: STAR after its bonus match in the 1P
+// tournament.
 //
-// STAR is locked, as on the board (FF8BFA 0): the bottom row the game's eight, in the eight-flag layout's places, STAR's
-// flag hidden. Won by beating STAR in the 1P tournament's bonus match (a goal difference of 15 or more over its three
-// wins: "HERE COMES NEW CHALLENGER!", EXTRA STAGE), it is unlocked till the game is quit (kept in the state: save states
-// and online alike), in the middle of the bottom row, the nine-flag layout's places.
-//
-// Slots (a flag's place; B50[slot] its country): 0-7 the game's eight, 8 STAR, 9 the bonus match's STAR (no flag), 10-16
-// the new row. The 1P tournament keeps its eight teams: the player's and seven drawn from the other fourteen (STAR not
-// among them), in a table of its own the game is pointed at, as it does itself for STAR (B54).
+// Slots (a flag's place; B50[slot] its country): 0-7 the game's eight, 8 STAR, 9 the bonus match's STAR (no flag),
+// 10-16 the new row. The 1P tournament keeps its eight teams: the player's and seven drawn from the other fourteen
+// (STAR not among them), in a table of its own the game is pointed at, as it does itself for STAR (B54).
 #include "parts.h"
 #include "state.h"
 
@@ -30,7 +25,6 @@ namespace {
     // (the rows, by their flags' places, left to right: the bottom one's nine, STAR in the middle; the top one's seven,
     // over the bottom's middle seven)
     constexpr int kBottom[kRow] = {0, 1, 2, 3, kStarSlot, 4, 5, 6, 7};
-    constexpr int kBottomLocked[kRow - 1] = {0, 1, 2, 3, 4, 5, 6, 7};
     constexpr int kTop[kTopRow] = {16, 10, 11, 12, 13, 14, 15};
     constexpr int kTopFrom = (kRow - kTopRow) / 2;
     // (the new row's countries)
@@ -48,7 +42,7 @@ namespace {
         uint32_t regionTable = 0;          // B50 as the game had it, before the port's
         uint8_t tournament[10] = {};       // the 1P tournament's teams (slots 0-7), STAR in 8 and 9
         bool tournamentDrawn = false;
-        bool starUnlocked = false;         // STAR beaten in the bonus match: on the team select
+        int16_t unlockKept = -1;           // FF8BFA as the game had it before Extra teams set it (-1: not set)
     } g_mem;
     bool g_redrawing = false; // (DrawObject drawing an object again, moved: not again)
 
@@ -57,14 +51,7 @@ namespace {
     }
     // The 16-team layout is the team select's now
     bool LayoutOn() {
-        return SoccerOnly() && (Ram32(kTeamLayout) & 0xFFFFFF) == kLayout;
-    }
-    // The bottom row as STAR's lock has it
-    const int *Bottom() {
-        return g_mem.starUnlocked ? kBottom : kBottomLocked;
-    }
-    int BottomCount() {
-        return g_mem.starUnlocked ? kRow : kRow - 1;
+        return ExtraTeams() && (Ram32(kTeamLayout) & 0xFFFFFF) == kLayout;
     }
     uint8_t SlotCountry(int slot) {
         if (slot >= kNewSlots) {
@@ -86,13 +73,14 @@ namespace {
             const int place = at < 4 ? at : at == 4 ? 8 : at - 1;
             return static_cast<int16_t>(ProgramWord(kFlagsNine + static_cast<uint32_t>(place) * 2));
         }
-        return static_cast<int16_t>(ProgramWord((g_mem.starUnlocked ? kFlagsNine : kFlagsEight) + static_cast<uint32_t>(slot) * 2));
+        return static_cast<int16_t>(ProgramWord(kFlagsNine + static_cast<uint32_t>(slot) * 2));
     }
     int FlagY(int slot) {
         return kFlagsRowY + Row(slot) * kRowHeight;
     }
 
-    // The tables into the program ROM's unused end, from what is kept (the state): each frame, and as a state is put back
+    // The tables into the program ROM's unused end, from what is kept (the state): each frame, and as a state is put
+    // back
     void WriteTables() {
         uint8_t *all = Program(kAllSlots);
         for (int slot = 0; slot < kSlots; slot++) {
@@ -117,16 +105,17 @@ namespace {
 
     // 044DD4, the team select set up (FF8C1A just set): the nine-flag layout (STAR always there)
     bool TeamSelectSetUp(M68K &) {
-        if (SoccerOnly()) {
+        if (ExtraTeams()) {
             SetRam8(kNineFlags, 1);
         }
         return false;
     }
 
-    // 044E78, the layout chosen (FF0A06), before the flags are made: the port's, its slots' countries the port's table's
+    // 044E78, the layout chosen (FF0A06), before the flags are made: the port's, its slots' countries the port's
+    // table's
     bool TeamSelectLayout(M68K &) {
         const uint32_t table = Ram32(kSlotCountry) & 0xFFFFFF;
-        if (!SoccerOnly()) {
+        if (!ExtraTeams()) {
             if (Ours(table) && g_mem.regionTable) {
                 SetRam32(kSlotCountry, g_mem.regionTable);
             }
@@ -152,8 +141,8 @@ namespace {
         const uint32_t player = c.a[4] & 0xFFFFFF;
         const uint8_t pressed = Ram8(player + 1);
         const int slot = Ram8(player + 4);
-        const int *row = Row(slot) ? kTop : Bottom();
-        const int count = Row(slot) ? kTopRow : BottomCount();
+        const int *row = Row(slot) ? kTop : kBottom;
+        const int count = Row(slot) ? kTopRow : kRow;
         int at = 0;
         for (int n = 0; n < count; n++) {
             at = row[n] == slot ? n : at;
@@ -164,8 +153,8 @@ namespace {
         } else if (pressed & kStickLeft) {
             to = row[(at + count - 1) % count];
         } else if ((pressed & kStickUp && !Row(slot)) || (pressed & kStickDown && Row(slot))) {
-            const int *other = Row(slot) ? Bottom() : kTop;
-            const int others = Row(slot) ? BottomCount() : kTopRow;
+            const int *other = Row(slot) ? kBottom : kTop;
+            const int others = Row(slot) ? kRow : kTopRow;
             int best = 0;
             for (int n = 1; n < others; n++) {
                 best = std::abs(FlagX(other[n]) - FlagX(slot)) < std::abs(FlagX(other[best]) - FlagX(slot)) ? n : best;
@@ -226,7 +215,7 @@ namespace {
     // 046496, the 1P tournament drawn: its eight teams the player's and seven of the other fourteen (not STAR), by the
     // game's random numbers (FF8C90: x 5 + 0x3711, as 01183A), in the port's table; the player's slot its place there
     bool TournamentDraw(M68K &) {
-        if (!SoccerOnly() || (Ram32(kSlotCountry) & 0xFFFFFF) != kAllSlots) {
+        if (!ExtraTeams() || (Ram32(kSlotCountry) & 0xFFFFFF) != kAllSlots) {
             return false;
         }
         const uint32_t playerSlot = (Ram8(kPlayersIn) & 1) ? kTeamOneSlot : kTeamTwoSlot;
@@ -254,9 +243,9 @@ namespace {
         return false;
     }
 
-    // The plate under the flags (frame 1F6ECC: a top row of tiles, its top border and stone, and a bottom row, stone and
-    // its bottom border), made a row taller for both rows of flags, as one: its top row a row higher, its bottom row
-    // where it is, two rows of stone between (the top row's tiles without their border: MakePlateTiles, bank 0)
+    // The plate under the flags (frame 1F6ECC: a top row of tiles, its top border and stone, and a bottom row, stone
+    // and its bottom border), made a row taller for both rows of flags, as one: its top row a row higher, its bottom
+    // row where it is, two rows of stone between (the top row's tiles without their border: MakePlateTiles, bank 0)
     Drawn DrawTallPlate(M68K &c, uint32_t obj) {
         const uint32_t frame = Ram32(obj + kObjFrame) & 0xFFFFFF;
         const uint32_t places = (static_cast<uint32_t>(ProgramWord(frame + kFramePlaces)) << 16) | ProgramWord(frame + kFramePlaces + 2);
@@ -282,11 +271,11 @@ namespace {
     }
 } // namespace
 
-// The plate's stone tiles (bank 0, kPlateStone + the low byte of each of its top row's tiles): those tiles without their
-// top border (rows 0-3), their stone (rows 4-15) going on in its place
+// The plate's stone tiles (bank 0, kPlateStone + the low byte of each of its top row's tiles): those tiles without
+// their top border (rows 0-3), their stone (rows 4-15) going on in its place
 void MakePlateTiles(uint8_t *graphics, size_t size) {
-    if (size < kObjectBank * 128u) {
-        return;
+    if (size < (kObjectBank + 0x10000u) * 128u) {
+        return; // (the plate's tiles are read from the objects' bank, anywhere in it)
     }
     const uint32_t frame = kFlagPlateFrame;
     const uint32_t places = (static_cast<uint32_t>(ProgramWord(frame + kFramePlaces)) << 16) | ProgramWord(frame + kFramePlaces + 2);
@@ -317,7 +306,7 @@ Drawn TeamsObject(M68K &c, uint32_t obj) {
         return Drawn::AsIs;
     }
     const uint32_t handler = Ram32(obj + kObjHandler) & 0xFFFFFF;
-    if (handler == kFlagHandler && (Ram8(obj + kObjIndex) == kBonusSlot || (Ram8(obj + kObjIndex) == kStarSlot && !g_mem.starUnlocked))) {
+    if (handler == kFlagHandler && Ram8(obj + kObjIndex) == kBonusSlot) {
         return Drawn::Hidden;
     }
     if (handler == kTeamHeadingHandler) {
@@ -351,17 +340,22 @@ Drawn TeamsObject(M68K &c, uint32_t obj) {
 }
 
 void TeamsBeforeFrame() {
-    // (STAR beaten in the bonus match: its fourth win)
-    if (SoccerOnly() && Ram8(kTournamentWins) >= kBonusWon) {
-        g_mem.starUnlocked = true;
-    }
-    if (SoccerOnly()) {
+    // (Extra teams: every sport's secret team there from the start, STAR's in soccer's team select, the 16-team layout;
+    // off, the board's own rule: STAR after its bonus match, the others by the board's date or its settings)
+    if (ExtraTeams()) {
+        if (g_mem.unlockKept < 0) {
+            g_mem.unlockKept = Ram8(kSecretUnlocked);
+        }
+        SetRam8(kSecretUnlocked, 1);
         WriteTables();
+    } else if (g_mem.unlockKept >= 0) {
+        SetRam8(kSecretUnlocked, static_cast<uint8_t>(g_mem.unlockKept)); // (turned off: the board's rule again)
+        g_mem.unlockKept = -1;
     }
 }
 
 void TeamsState(Archive &ar) {
-    ar.Mark(0x43535445); // CSTE
+    ar.Mark(0x43535433); // CST3 (FF8BFA's own value kept since CST2)
     ar.Pod(g_mem);
     WriteTables();
 }

@@ -4,8 +4,9 @@
 // Capcom Sports Club: what the game's own sources add to the port (the map of the game: csclub.h, PROGRESS.md; the
 // parts: parts.h).
 //
-// Soccer only: Kick Stars alone, as a game of its own (title.cpp, attract.cpp, select.cpp), with a third way to play,
-// two players on one team against the CPU (coop.cpp).
+// Sports: one sport alone, as a game of its own (title.cpp, attract.cpp, select.cpp); soccer's co-op, two players on
+// one team against the CPU (coop.cpp), its golden goal (golden.cpp) and Extra teams (teams.cpp, countries.cpp,
+// flags.cpp).
 #include "parts.h"
 #include "machine.h"
 #include "state.h"
@@ -14,8 +15,21 @@ namespace cps2recomp {
 
 namespace csclub {
 
+int OneSport() {
+    const int chosen = FeatureValue("sports");
+    return chosen >= 1 && chosen <= 3 ? chosen - 1 : -1;
+}
+
 bool SoccerOnly() {
-    return FeatureOn("soccer_only");
+    return OneSport() == kSportSoccer;
+}
+
+bool ExtraTeams() {
+    return FeatureOn("extra_teams");
+}
+
+bool CoopOn() {
+    return FeatureOn("coop") && Ram8(kSport) == kSportSoccer; // (soccer's: with All three, not in the other sports)
 }
 
 uint16_t ProgramWord(uint32_t address) {
@@ -72,6 +86,7 @@ namespace {
     // The graphics as loaded: the port's own tiles (where the board has none)
     void MakeGraphics(uint8_t *graphics, size_t size) {
         MakeCoopLabel(graphics, size);
+        MakeCoopCursor(graphics, size);
         MakeCountryTiles(graphics, size);
         MakePlateTiles(graphics, size);
         MakeGiants(graphics, size);
@@ -88,10 +103,7 @@ namespace {
             Return(c);
             return true;
         }
-        if (!SoccerOnly()) {
-            return false;
-        }
-        for (Drawn (*part)(M68K &, uint32_t) : {TitleObject, SelectObject, CoopObject, TeamsObject, FlagsObject}) {
+        for (Drawn (*part)(M68K &, uint32_t) : {TitleObject, SelectObject, TeamsObject, FlagsObject}) {
             if (part(c, obj) == Drawn::Hidden) {
                 Return(c);
                 return true;
@@ -146,15 +158,27 @@ namespace {
 void RegisterGame() {
     using namespace csclub;
     Game &game = TheGame();
-    game.features.push_back({"soccer_only", "Game", "Soccer only",
-                             "Kick Stars alone: the title is Kick Stars' (its logo, on the green background), the attract "
-                             "mode shows soccer only, Start goes straight to the mode select, which adds 2P VS CPU (two "
-                             "players on one team), and 15 teams to choose (the UK, the USA, "
-                             "China, Korea, Taiwan, Singapore, Australia added), STAR's too once beaten in the tournament's "
-                             "bonus match. Level at the end of injury time, golden goal: "
-                             "the match goes on till the next goal, which wins it. Off: all three sports, as the board has "
-                             "them.",
+    game.features.push_back({"sports", "Game", "Sports",
+                             "All three, as the board has them, or one of them alone as a game of its own: its name on "
+                             "the boot screen, its logo on the title, an attract mode of that sport only, and Start "
+                             "straight to its mode select.",
+                             0,
+                             {"All three", "Kick Stars (soccer)", "Smash Stars (tennis)", "Dunk Stars (basketball)"},
+                             {"all", "soccer", "tennis", "basketball"}});
+    game.features.push_back({"coop", "Game", "Soccer co-op (2P VS CPU)",
+                             "Soccer's mode select adds CO-OP: the tournament with both players on one team against the "
+                             "computer. The player with the ball plays it; the other moves, volleys and takes another "
+                             "teammate with the fourth button (Switch).",
                              kFeatureEnhanced});
+    game.features.push_back({"golden_goal", "Game", "Soccer golden goal",
+                             "Level at the end of injury time, the match goes on till the next goal, which wins it: in "
+                             "1P, 2P VS and co-op.",
+                             kFeatureEnhanced});
+    game.features.push_back({"extra_teams", "Game", "Extra teams",
+                             "Every sport's secret team from the start (STAR in soccer and tennis, Golden USA in "
+                             "basketball). Soccer's team select has 16 teams: the board's eight, the ones other regions' "
+                             "boards have (Korea, Taiwan, the USA, Australia, Singapore), the UK and China.",
+                             0});
     AddHook(HookAt(kDrawObject), "DrawObject", DrawObject);
     AddHook(HookAt(kObjectDrawn), "ObjectDrawn", ObjectDrawn);
     AddHook(HookAt(kLoadObjectPalettes), "LoadObjectPalettes", LoadObjectPalettes);
@@ -168,7 +192,6 @@ void RegisterGame() {
     RegisterMarkers();
     RegisterTeams();
     RegisterCountries();
-    RegisterFlags();
     RegisterWidescreen();
     game.beforeFrame = BeforeFrame;
     game.frame = Frame;

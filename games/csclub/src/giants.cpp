@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Chanh Allaux
 //
-// Capcom Sports Club, cheats drawn: Big heads (the soccer characters' heads twice as big) and Giant ball (the ball three
-// times as big). Both are only drawn: the game plays as it does (the ball is caught, kicked and scored as its own
+// Capcom Sports Club, cheats drawn: Big heads (the soccer characters' heads twice as big) and Giant ball (the ball
+// three times as big). Both are only drawn: the game plays as it does (the ball is caught, kicked and scored as its own
 // size).
 //
 // The board's objects can't be scaled, so the port makes the scaled pictures as the graphics load (Game::graphics),
@@ -14,7 +14,8 @@
 //
 // As the draw routine (03C552) has written a character's or the ball's pieces (03C59A), the big picture's go into the
 // object list after them (in front: on a CPS2 the list's later entries are), placed, mirrored and coloured as the
-// game's writers do theirs (03C814 a character's, 03C6DE and 03C67A the ball's): the small head, the small ball covered.
+// game's writers do theirs (03C814 a character's, 03C6DE and 03C67A the ball's): the small head, the small ball
+// covered.
 #include "parts.h"
 
 #include <algorithm>
@@ -292,7 +293,7 @@ namespace {
             if (own < 0) {
                 attributes = static_cast<uint16_t>((attributes & 0xFFE0) | (own & 0x1F));
             }
-            attributes = static_cast<uint16_t>(attributes + static_cast<int8_t>(Ram8(obj + kObjAttributesAdd)));
+            attributes = static_cast<uint16_t>(attributes + static_cast<int8_t>(Ram8(obj + kObjPaletteAdd)));
         }
         const bool mirrored = type == kFrameFour && Ram8(obj + kObjMirrored) != 0;
         if (mirrored) {
@@ -322,6 +323,9 @@ void MakeGiants(uint8_t *graphics, size_t size) {
     if (size < 2 * kObjectBank * 128u) {
         return;
     }
+    g_tiles.clear(); // (the graphics loaded again: made anew)
+    g_heads.clear();
+    g_balls.clear();
     Maker maker;
     maker.graphics = graphics;
     // (frame records are words apart; one is taken when its pieces' tiles are as many as it says)
@@ -361,7 +365,11 @@ void GiantsObject(M68K &c, uint32_t obj) {
     if ((!heads && !ball) || !Ram8(obj + kObjShown)) {
         return;
     }
+    // (a frame of the program's only: some objects' are in work RAM, 03194C)
     const uint32_t frame = Ram32(obj + kObjFrame) & 0xFFFFFF;
+    if (!InProgram(frame) || !InProgram(frame + 3)) {
+        return;
+    }
     const uint16_t type = ProgramWord(frame + 2);
     if (heads && obj >= kTeam0 && obj < kBall) {
         const auto made = g_heads.find(frame);

@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Chanh Allaux
 //
-// Capcom Sports Club, Soccer only: from Start on the title to the mode select.
+// Capcom Sports Club, one sport alone (Sports): from Start on the title to the mode select.
 //
-// The game select chooses soccer by itself and, with Kick Stars' logo screen after it, is run unseen; its tennis and
-// basketball panels are not drawn should it be seen.
+// The game select chooses the sport by itself and, with its logo screen after it, is run unseen; the other sports'
+// panels are not drawn should it be seen.
 //
-// The mode select has a third entry, 2P VS CPU: a third panel on the right, the 2P VS panel's picture and border again
-// (two more of the game's panel objects, kObjIndex 2 and 3), its label "CO-OP" (the border drawn here: the plate with
-// its letters covered, "CO-OP" in the game's yellow font in the label's colours), chosen with the cursor at 4. The three panels side by side fill the screen; the corner logos make room. Its colours are the 2P
-// panel's in palettes of their own (0x14-0x17), bright and flashing when it is chosen, dim when not (and the 2P panel's
-// dim then). Chosen, the game goes on as 1P PLAY (the tournament), with two players on the team (coop.cpp).
+// Kick Stars' mode select has a third entry, 2P VS CPU: a third panel on the right, the 2P VS panel's picture and
+// border again (two more of the game's panel objects, kObjIndex 2 and 3), its label "CO-OP" (the border drawn here: the
+// plate with its letters covered, "CO-OP" in the game's yellow font in the label's colours), chosen with the cursor at
+// 4. The three panels side by side fill the screen; the corner logos make room. Its colours are the 2P panel's in
+// palettes of their own (0x14-0x17), bright and flashing when it is chosen, dim when not (and the 2P panel's dim then).
+// Chosen, the game goes on as 1P PLAY (the tournament), with two players on the team (coop.cpp).
 #include "parts.h"
 #include "state.h"
 
@@ -19,11 +20,11 @@ namespace cps2recomp::csclub {
 namespace {
     struct Memory {
         bool skipping = false; // from the game select's start to the mode select, unseen
-        bool fast = false;     // (what the window was last told)
         int32_t skipped = 0;   // frames of it so far
         // The third panel's two objects, its border (index 2) and picture (index 3): their slots (0 none)
         uint32_t coopPanel[2] = {};
     } g_mem;
+    bool g_fast = false; // (what the window was last told: the host's, not the game's, so not in a save state)
     // (never longer than this, whatever happens: 10 seconds)
     constexpr int32_t kMostSkipped = 600;
     // ("CO-OP", where on the third panel's label: from its top left, in pixels; a letter's width)
@@ -58,12 +59,20 @@ namespace {
         return palette >= kVersusPicturePalette && palette <= kVersusBorderPalette;
     }
 
-    // 0029A6, the game select's controls read: soccer chosen at once (a button, the cursor on it)
+    // Soccer's co-op on this mode select (the sport chosen soccer's, Soccer co-op on)
+    bool CoopHere() {
+        return CoopOn() && Ram8(kSport) == kSportSoccer;
+    }
+
+    // Each sport's place on the game select (kSport... to kPlace...)
+    constexpr uint8_t kSportPlace[] = {kPlaceSoccer, kPlaceTennis, kPlaceBasketball};
+
+    // 0029A6, the game select's controls read: the sport chosen at once (a button, the cursor on it)
     bool SelectButtons(M68K &c) {
-        if (!SoccerOnly()) {
+        if (OneSport() < 0) {
             return false;
         }
-        SetRam16(kSelectCursor, kPlaceSoccer);
+        SetRam16(kSelectCursor, kSportPlace[OneSport()]);
         c.d[7] |= 0x10;
         return false;
     }
@@ -71,20 +80,20 @@ namespace {
     // 002700, the game select being set up (Start pressed on the title, or EXTEND PLAY's CONTINUE): a new game, unseen
     // from here to the mode select (or the team select, after EXTEND PLAY)
     bool SelectSetUp(M68K &) {
-        if (SoccerOnly() && !g_mem.skipping) {
+        if (OneSport() >= 0 && !g_mem.skipping) {
             g_mem.skipping = true;
             g_mem.skipped = 0;
-            CoopGameBegins();
         }
+        CoopGameBegins(); // (with every sport: co-op left over from a game before is ended)
         return false;
     }
 
     // 0029DE, the select's left and right: none (the routine's rts at 0029EE)
     bool SelectMove(M68K &c) {
-        if (!SoccerOnly()) {
+        if (OneSport() < 0) {
             return false;
         }
-        SetRam16(kSelectCursor, kPlaceSoccer);
+        SetRam16(kSelectCursor, kSportPlace[OneSport()]);
         Return(c);
         return true;
     }
@@ -99,7 +108,7 @@ namespace {
     // palettes, dim
     bool ModeSetUpDone(M68K &c) {
         g_mem.coopPanel[0] = g_mem.coopPanel[1] = 0;
-        if (!SoccerOnly()) {
+        if (!CoopHere()) {
             return false;
         }
         for (int n = 0; n < 2; n++) {
@@ -130,7 +139,7 @@ namespace {
 
     // 003152, whether a panel is the one chosen (its index & 2 is the cursor): the third panel's when the cursor is 4
     bool PanelChooses(M68K &c) {
-        if (!SoccerOnly() || !IsCoopPanel(c.a[6] & 0xFFFFFF)) {
+        if (!CoopHere() || !IsCoopPanel(c.a[6] & 0xFFFFFF)) {
             return false;
         }
         c.pc = Ram16(kModeCursor) == kModeCoop ? kPanelChosen : kPanelNotChosen;
@@ -149,24 +158,24 @@ namespace {
         c.pc = on;
     }
     bool ModeRight(M68K &c) {
-        if (!SoccerOnly()) {
+        if (!CoopHere()) {
             return false;
         }
         MoveCursor(c, true, kModeRightOn);
         return true;
     }
     bool ModeLeft(M68K &c) {
-        if (!SoccerOnly()) {
+        if (!CoopHere()) {
             return false;
         }
         MoveCursor(c, false, kModeLeftOn);
         return true;
     }
 
-    // 002D96, the mode chosen: the third (4) is played as 1P PLAY (the tournament, the game's own), with the second player
-    // on the team
+    // 002D96, the mode chosen: the third (4) is played as 1P PLAY (the tournament, the game's own), with the second
+    // player on the team
     bool ModeChosen(M68K &) {
-        if (SoccerOnly() && Ram16(kModeCursor) == kModeCoop) {
+        if (CoopHere() && Ram16(kModeCursor) == kModeCoop) {
             CoopChosen(true);
             SetRam16(kModeCursor, kModeOnePlayer);
         }
@@ -260,7 +269,7 @@ bool SelectSkipping() {
 // border's flashing) go to the third panel's when it is the one chosen, the 2P panel's own dim then; when it is not,
 // its palettes are dim. Done here, as the game's loader does it.
 bool SelectPalettes(M68K &c) {
-    if (!SoccerOnly() || !CoopPanelUp()) {
+    if (!CoopHere() || !CoopPanelUp()) {
         return false;
     }
     const uint32_t from = c.a[0] & 0xFFFFFF;
@@ -298,7 +307,7 @@ bool SelectPalettes(M68K &c) {
 // panels: three side by side, the third with its own palettes and its border drawn here, "CO-OP" on its label.
 Drawn SelectObject(M68K &c, uint32_t obj) {
     const uint32_t handler = Ram32(obj + kObjHandler);
-    if (handler == kPanelHandler && Ram8(obj + kObjIndex) != kPlaceSoccer) {
+    if (handler == kPanelHandler && OneSport() >= 0 && Ram8(obj + kObjIndex) != kSportPlace[OneSport()]) {
         return Drawn::Hidden;
     }
     if (handler == kPanelHandlerMode) {
@@ -317,19 +326,19 @@ Drawn SelectObject(M68K &c, uint32_t obj) {
         }
         return Drawn::AsIs;
     }
-    if (handler == kSportLogoHandler && Ram8(obj + kObjKind) == kSportLogoSmall) {
+    if (g_mem.coopPanel[0] != 0 && handler == kSportLogoHandler && Ram8(obj + kObjKind) == kSportLogoSmall) {
         return Drawn::Hidden;
     }
     return Drawn::AsIs;
 }
 
 void SelectFrame() {
-    if (g_mem.skipping && (!SoccerOnly() || ++g_mem.skipped > kMostSkipped)) {
+    if (g_mem.skipping && (OneSport() < 0 || ++g_mem.skipped > kMostSkipped)) {
         g_mem.skipping = false;
     }
-    if (g_mem.skipping != g_mem.fast) {
-        g_mem.fast = g_mem.skipping;
-        SetFastForward(g_mem.fast);
+    if (g_mem.skipping != g_fast) {
+        g_fast = g_mem.skipping;
+        SetFastForward(g_fast);
     }
     // (the third panel's slots, let go once the game has freed them)
     for (uint32_t &obj : g_mem.coopPanel) {
@@ -340,7 +349,7 @@ void SelectFrame() {
 }
 
 void SelectState(Archive &ar) {
-    ar.Mark(0x43535345); // CSSE
+    ar.Mark(0x43535346); // CSSF (the window's fast-forward not kept since CSSE)
     ar.Pod(g_mem);
 }
 

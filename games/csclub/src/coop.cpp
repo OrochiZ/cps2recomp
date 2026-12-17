@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Chanh Allaux
 //
-// Capcom Sports Club, Soccer only: 2P VS CPU, two players on one team (team 0, player 1's) against the CPU, through the
-// 1P PLAY tournament. The game plays it as 1P PLAY; the port lets player 2's controls through (FF8BDB bit 1) and says
-// which of team 0's characters each player controls (+02: 1 player 1, 2 player 2, 0 the CPU), in place of the game's
-// switching for team 0:
+// Capcom Sports Club, Soccer co-op: 2P VS CPU, two players on one team (team 0, player 1's) against the CPU, through
+// the 1P PLAY tournament. The game plays it as 1P PLAY; the port lets player 2's controls through (FF8BDB bit 1) and
+// says which of team 0's characters each player controls (+02: 1 player 1, 2 player 2, 0 the CPU), in place of the
+// game's switching for team 0:
 //
 // - The one with the ball plays as usual. The other moves, volleys (B1) and switches (the fourth button): to the
 //   teammate in the direction held (a 90-degree cone, the nearest), or with none there or none held the one nearest the
 //   ball; never the ball's holder, the other player's, or the keeper. Defending or with the ball loose, both play fully
 //   and both switch; nothing switches by itself.
-// - A CPU teammate who gets the ball (a pass to him, or a loose ball) is taken by the other player, not the one who last
+// - A CPU teammate who gets the ball (a pass to him, or a loose ball) is taken by the other player, not the one who
+// last
 //   had it (he keeps his own; the other's goes to the CPU); the keeper holding it, by the player nearer him, who goes
 //   back to his own as the keeper lets it go.
 // - Defending (the CPU's team holding the ball): a CPU teammate within 32 pixels of the ball for 1.5 seconds is taken
@@ -23,7 +24,8 @@
 //   among his team catches it; opponents intercept it as usual. Past 3 seconds, or the receiver tackled, it is a loose
 //   ball. Should the receiver switch away, the passer takes the one it goes to.
 // - Player 2's controls: in a match's play only (its kickoffs, play and goals). Anywhere else while co-op is on (the
-//   team select, the screens before and after a match, RESULT, TRY AGAIN, EXTEND PLAY) only his coin goes in: his buttons and stick are left out before the frame. Lost
+//   team select, the screens before and after a match, RESULT, TRY AGAIN, EXTEND PLAY) only his coin goes in: his
+// buttons and stick are left out before the frame. Lost
 //   (TRY AGAIN, player 1's countdown): player 1's Start continues, co-op again.
 // - The tournament won (EXTEND PLAY): CONTINUE plays it again, co-op. Player 2's controls pass in a match only (FF8BDB
 //   bit 1): CONTINUE takes the players in from them (00510A), which made it a 2P VS team select.
@@ -65,10 +67,13 @@ namespace {
         int32_t lastX[kTeamSize] = {}, lastY[kTeamSize] = {}; // team 0's places the frame before (their runs)
         int8_t tryAgainUp = 0; // player 1's TRY AGAIN seen this frame or the last
         int16_t nearBall[kTeamSize] = {}; // defending: frames each CPU teammate has been near the ball
+        uint8_t heldBack[kPlayers] = {};  // B2 and B3 held but held back last frame (ControlsCopy)
     } g_mem;
 
     // (defending: near the ball, in 1/256 pixels, and how long till a player takes him)
     constexpr int64_t kNearBall = 32 * 256;
+    // (the fourth button, a player's Switch: the port's bit for it)
+    constexpr uint16_t kSwitchButton = kKick1;
     constexpr int16_t kNearFrames = 90;
     constexpr int32_t kMostTurn = 1000, kMostTurned = 15000; // thousandths of a degree
     constexpr int16_t kMostHoming = 180;                     // 3 seconds
@@ -122,7 +127,7 @@ namespace {
     // A match of 2P VS CPU on. (Player 1 in it, BDC: once the game is over, chosen till the next, the attract mode's
     // demonstrations were played as co-op, two "COM" markers on team 0)
     bool Active() {
-        if (!g_mem.chosen || !SoccerOnly() || (Ram8(kPlayersIn) & 1) == 0 || Ram8(kTwoPlayers) != 0) {
+        if (!g_mem.chosen || !CoopOn() || (Ram8(kPlayersIn) & 1) == 0 || Ram8(kTwoPlayers) != 0) {
             return false;
         }
         const uint16_t mode = Ram16(kMatchMode);
@@ -182,8 +187,8 @@ namespace {
         return best;
     }
 
-    // The fourth button: the teammate in the direction held (a 90-degree cone from the player's character, the nearest),
-    // else the one nearest the ball
+    // The fourth button: the teammate in the direction held (a 90-degree cone from the player's character, the
+    // nearest), else the one nearest the ball
     void Switch(int p) {
         const int now = g_mem.human[p];
         const uint8_t stick = Ram8(p == 0 ? kControlsP1 : kControlsP2) & 0x0F;
@@ -227,6 +232,9 @@ namespace {
             if (back < 1 || back == g_mem.human[1 - p] || back == holder) {
                 back = NearestFree(kBall, p, kNone);
             }
+            if (back == kNone) {
+                back = g_mem.keeperBefore; // (none free: the one he had, rather than none)
+            }
             g_mem.human[p] = static_cast<int8_t>(back);
             g_mem.keeperBy = kNone;
         }
@@ -263,7 +271,8 @@ namespace {
                                owner < kTeam1 + kTeamSize * kCharSize;
         for (int i = 0; i < kTeamSize; i++) {
             const bool cpu = i >= 1 && i != g_mem.human[0] && i != g_mem.human[1] && Ram8(Char(i) + kChrActive) != 0;
-            const bool near = defending && cpu && g_mem.kicker == kNone && Distance2(Char(i), kBall) <= kNearBall * kNearBall;
+            const bool near = defending && cpu && g_mem.kicker == kNone && Ram16(kMatchMode) != kModeKickoffWait &&
+                              Distance2(Char(i), kBall) <= kNearBall * kNearBall; // (not in the CPU's kickoff's wait)
             g_mem.nearBall[i] = near ? static_cast<int16_t>(g_mem.nearBall[i] + 1) : 0;
             if (g_mem.nearBall[i] < kNearFrames) {
                 continue;
@@ -330,8 +339,6 @@ namespace {
         SetRam8(kKickPlayer, static_cast<uint8_t>(g_mem.kicker + 1));
     }
 
-    // The pass just kicked aimed straight at where its receiver will be as it gets there: where he is, and his run of the
-    // last frame that many frames on (the pass's own speed kept; positions and speeds 16.16 pixels, a speed a frame's)
     // Where the receiver will be as the pass gets there, from the ball (in 1/256 pixels: dx, dy)
     void Lead(int64_t speed, int64_t &dx, int64_t &dy) {
         const uint32_t target = Char(g_mem.target);
@@ -350,6 +357,9 @@ namespace {
         dy = (py - by) >> 8;
     }
 
+    // The pass just kicked aimed straight at where its receiver will be as it gets there: where he is, and his run of
+    // the last frame that many frames on (the pass's own speed kept; positions and speeds 16.16 pixels, a speed a
+    // frame's)
     void AimPass() {
         const int64_t speed = g_mem.homingSpeed;
         if (speed <= 0) {
@@ -499,23 +509,32 @@ namespace {
     }
 
     // 03920C, the controls let through: the one without the ball while his teammate has it only moves, volleys and
-    // switches (B2 and B3 held back)
+    // switches (B2 and B3 held back). Each frame the game moves "now" to "before" (001504: FF8B32 to FF8B33, FF8B34 to
+    // FF8B35), new presses being now and not before: what was held back is put back in "before", or a button held as
+    // the ball came to him would be a new press then
     bool ControlsCopy(M68K &) {
         if (!Active()) {
+            g_mem.heldBack[0] = g_mem.heldBack[1] = 0;
             return false;
         }
         const int holder = Team0Holder();
         for (int p = 0; p < kPlayers; p++) {
+            const uint32_t at = p == 0 ? kControlsP1 : kControlsP2;
+            if (g_mem.heldBack[p]) {
+                SetRam8(at + 1, static_cast<uint8_t>(Ram8(at + 1) | g_mem.heldBack[p]));
+                g_mem.heldBack[p] = 0;
+            }
             if (holder != kNone && holder == g_mem.human[1 - p]) {
-                const uint32_t at = p == 0 ? kControlsP1 : kControlsP2;
-                SetRam8(at, static_cast<uint8_t>(Ram8(at) & ~(kButton2 | kButton3)));
+                const uint8_t now = Ram8(at);
+                g_mem.heldBack[p] = static_cast<uint8_t>(now & (kButton2 | kButton3));
+                SetRam8(at, static_cast<uint8_t>(now & ~(kButton2 | kButton3)));
             }
         }
         return false;
     }
 
-    // 049B9E and 049BA6, the game's switching for team 0: given the stick of the player with the ball (the pass's target
-    // follows it), then the players' characters put back
+    // 049B9E and 049BA6, the game's switching for team 0: given the stick of the player with the ball (the pass's
+    // target follows it), then the players' characters put back
     bool Team0Switches(M68K &) {
         if (!Active()) {
             return false;
@@ -545,9 +564,9 @@ namespace {
         return false;
     }
 
-    // 04AB28, a character's frame, its controls (+5E, +5F) just copied by its +02 (04AB04): team 1's "COM" character has
-    // +02 2, which in a one-player game reads nothing (FF8BDB without player 2's bit); here player 2's controls pass,
-    // and would reach him. Team 1 gets none, but for the CPU's kickoff (the game's forced kick)
+    // 04AB28, a character's frame, its controls (+5E, +5F) just copied by its +02 (04AB04): team 1's "COM" character
+    // has +02 2, which in a one-player game reads nothing (FF8BDB without player 2's bit); here player 2's controls
+    // pass, and would reach him. Team 1 gets none, but for the CPU's kickoff (the game's forced kick)
     bool CharacterFrame(M68K &c) {
         const uint32_t who = c.a[6] & 0xFFFFFF;
         if (who >= kTeam1 && who < kTeam1 + kTeamSize * kCharSize && Active() && !CpuKickoffWait()) {
@@ -558,7 +577,7 @@ namespace {
 
     // 001EA2, player 2's Start during a game: none (he plays already)
     bool JoinPlayer2(M68K &c) {
-        if (!g_mem.chosen || !SoccerOnly()) {
+        if (!g_mem.chosen || !CoopOn()) {
             return false;
         }
         c.pc = kJoinPlayer2Not;
@@ -575,12 +594,12 @@ namespace {
     // 0049CE and 00482E, player 1's TRY AGAIN (a player's object, A4: +2 its player) reading the Start presses (011A86;
     // then D0 less 1 against +2): in co-op player 2's taken as player 1's, both going on together
     bool TryAgain(M68K &c, uint32_t then) {
-        if (!g_mem.chosen || !SoccerOnly() || Ram8((c.a[4] & 0xFFFFFF) + kPromptPlayer) != 0) {
+        if (!g_mem.chosen || !CoopOn() || Ram8((c.a[4] & 0xFFFFFF) + kPromptPlayer) != 0) {
             return false;
         }
         g_mem.tryAgainUp = 2;
         const uint8_t presses = StartPresses();
-        c.d[0] = (c.d[0] & 0xFFFF0000u) | static_cast<uint32_t>(presses & 2 ? 1 : StartPressed(presses));
+        c.d[0] = (c.d[0] & 0xFFFF0000u) | static_cast<uint32_t>(presses != 0 ? 1 : 0); // (player 2's as player 1's)
         c.d[1] = (c.d[1] & 0xFFFF0000u) | presses;
         c.pc = then;
         return true;
@@ -594,7 +613,7 @@ namespace {
     // 004D5A, a player's object waiting for his Start (a game of his own): player 2's not, in co-op while player 1's
     // TRY AGAIN is up (it went to him)
     bool OwnStart(M68K &c) {
-        if (!g_mem.chosen || !SoccerOnly() || g_mem.tryAgainUp == 0 || Ram8((c.a[4] & 0xFFFFFF) + kPromptPlayer) != 1) {
+        if (!g_mem.chosen || !CoopOn() || g_mem.tryAgainUp == 0 || Ram8((c.a[4] & 0xFFFFFF) + kPromptPlayer) != 1) {
             return false;
         }
         const uint8_t presses = StartPresses();
@@ -609,7 +628,7 @@ namespace {
     // is played, from its team select on, and at player 1's TRY AGAIN (he plays already; his Start is left out there):
     // an entry of nothing in its place
     bool PromptsCopied(M68K &c) {
-        if (!g_mem.chosen || !SoccerOnly() || (Ram8(kPlayersIn) == 0 && g_mem.tryAgainUp == 0)) {
+        if (!g_mem.chosen || !CoopOn() || (Ram8(kPlayersIn) == 0 && g_mem.tryAgainUp == 0)) {
             return false;
         }
         for (int n = 0; n < kPromptEntries; n++) {
@@ -633,9 +652,11 @@ namespace {
         return true;
     }
 
-    // Palette 0xA (kMarkerTwoPalette: unused in a match): the markers' (8) with the ramp the "2P" marker is drawn in (1-6, "COM"'s blue: 1 the arrow's edge,
-    // 2 the box behind the letters, 3 their outline, 5 the letters and the arrow) yellow on a gold box, to be read on the
-    // grass; each colour's brightness as palette 8 has it
+    // Palette 0xA (kMarkerTwoPalette: unused in a match): the markers' (8) with the ramp the "2P" marker is drawn in
+    // (1-6, "COM"'s blue: 1 the arrow's edge, 2 the box behind the letters, 3 their outline, 5 the letters and the
+    // arrow) yellow on a gold box, to be read on the grass; each colour's brightness as palette 8 has it. Written each
+    // frame of a co-op match, in the game's memory (palette RAM: kept in a state, the same on every machine); nothing
+    // else in the game uses palette 0xA, and a screen's own palettes are loaded over it as it changes
     void YellowMarkerPalette() {
         static constexpr uint16_t kYellow[6] = {0x730, 0xB60, 0xE90, 0xFF0, 0xFF6, 0xFFF};
         for (uint32_t n = 0; n < 16; n++) {
@@ -657,6 +678,7 @@ void CoopGameBegins() {
 }
 
 void CoopChosen(bool on) {
+    g_mem = Memory{}; // (nothing of the game before)
     g_mem.chosen = on;
     g_mem.human[0] = kKicker;
     g_mem.human[1] = kKicker - 1;
@@ -665,37 +687,195 @@ void CoopChosen(bool on) {
     g_mem.homing = false;
 }
 
-Drawn CoopObject(M68K &, uint32_t) {
-    return Drawn::AsIs;
+// The team select's cursor in co-op: its top-left piece (tile 5406, 2 x 1, palette 0x0E) has player 1's tab, "1P" in
+// pen 1 (orange) on a box of pen 0 (dark), rows 3-12, over the frame's corner; the port's copy (kCoopCursor, bank 0)
+// and the top edge beside it (5408; kCoopCursor + 2) have "CO-OP" (its middle 8 pixels before "1P"'s), in the same pens
+// and strokes (2 pixels, 8 rows, a pixel of pen 0 round them), the frame redrawn where "1P"'s box was. Put in the
+// picture's copy of the object list only, as the board takes it
+namespace {
+    constexpr uint16_t kCursorTile = 0x5406, kCursorEdge = 0x5408, kCursorPalette = 0x0E, kCoopCursor = 0xFA80;
+    constexpr uint8_t kBoxPen = 0, kTextPen = 1;
+    constexpr int kTall = 8, kLetters = 5;
+    constexpr const char *kCoopGlyphs[kLetters][kTall] = { // (C O - O P: their widths their rows')
+        {".####", "##...", "##...", "##...", "##...", "##...", "##...", ".####"},
+        {".###.", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", ".###."},
+        {"...", "...", "...", "###", "###", "...", "...", "..."},
+        {".###.", "##.##", "##.##", "##.##", "##.##", "##.##", "##.##", ".###."},
+        {"####.", "##.##", "##.##", "##.##", "####.", "##...", "##...", "##..."}};
+    constexpr int TextWide() { // (the letters, a pixel between, an outline each side)
+        int wide = 2 + kLetters - 1;
+        for (const auto &glyph : kCoopGlyphs) {
+            int n = 0;
+            while (glyph[0][n] != 0) {
+                n++;
+            }
+            wide += n;
+        }
+        return wide;
+    }
+} // namespace
+
+void MakeCoopCursor(uint8_t *graphics, size_t size) {
+    if ((kObjectBank + kCursorEdge + 1) * 128u > size) {
+        return;
+    }
+    // (the tab's piece, 2 x 1, and the frame's top edge right of it, 5408: CO-OP is wider than "1P")
+    constexpr int kAcross = 48, kBefore = 4;
+    const uint16_t from[3] = {kCursorTile, kCursorTile + 1, kCursorEdge};
+    uint8_t piece[16][kAcross];
+    for (int t = 0; t < 3; t++) {
+        uint8_t tile[16][16];
+        ReadTile(graphics, kObjectBank + from[t], tile);
+        for (int r = 0; r < 16; r++) {
+            for (int x = 0; x < 16; x++) {
+                piece[r][t * 16 + x] = tile[r][x];
+            }
+        }
+    }
+    int top = 16, bottom = -1, left = kAcross, right = -1;
+    for (int r = 0; r < 16; r++) {
+        for (int x = 0; x < 32; x++) {
+            if (piece[r][x] == kBoxPen || piece[r][x] == kTextPen) {
+                top = std::min(top, r);
+                bottom = std::max(bottom, r);
+                left = std::min(left, x);
+                right = std::max(right, x);
+            }
+        }
+    }
+    constexpr int kWide = TextWide();
+    // (its middle 8 pixels before "1P"'s: as though begun 4 pixels before it, 25 wide)
+    const int place = std::max(0, left - kBefore - (kWide - 25) / 2);
+    if (bottom - top + 1 < kTall + 2 || place + kWide > kAcross) {
+        return;
+    }
+    // (the old tab taken off: clear above the frame; on the frame, its top edge (pen 2, the row the frame's corner
+    // starts on beside the tab) and its inside (pen 3) as the frame has them beside it)
+    int edge = 16; // (the frame's top row: its outline's first, right of the tab)
+    for (int r = 0; r < 16 && edge == 16; r++) {
+        for (int x = right + 1; x < 32 && edge == 16; x++) {
+            edge = piece[r][x] != 15 && piece[r][x] != kBoxPen && piece[r][x] != kTextPen ? r : 16;
+        }
+    }
+    const uint8_t outline = edge < 16 ? piece[edge][right + 1] : 15;
+    const uint8_t inside = edge + 2 < 16 ? piece[edge + 2][right + 1] : 15;
+    for (int r = top; r <= bottom; r++) {
+        for (int x = 0; x < 32; x++) {
+            if (piece[r][x] == kBoxPen || piece[r][x] == kTextPen) {
+                piece[r][x] = r < edge ? 15 : r == edge ? outline : inside;
+            }
+        }
+    }
+    // (CO-OP: its strokes in pen 1, a pixel of pen 0 round them, as "1P" was)
+    bool text[16][kAcross] = {};
+    for (int n = 0, at = place + 1; n < kLetters; n++) {
+        int c = 0;
+        for (; kCoopGlyphs[n][0][c] != 0; c++) {
+            for (int r = 0; r < kTall; r++) {
+                if (kCoopGlyphs[n][r][c] == '#') {
+                    text[top + 1 + r][at + c] = true;
+                }
+            }
+        }
+        at += c + 1;
+    }
+    for (int r = 0; r < 16; r++) {
+        for (int x = 0; x < kAcross; x++) {
+            bool near = false;
+            for (int dr = -1; dr <= 1 && !near; dr++) {
+                for (int dx = -1; dx <= 1 && !near; dx++) {
+                    const int rr = r + dr, xx = x + dx;
+                    near = rr >= 0 && rr < 16 && xx >= 0 && xx < kAcross && text[rr][xx];
+                }
+            }
+            if (text[r][x]) {
+                piece[r][x] = kTextPen;
+            } else if (near) {
+                piece[r][x] = kBoxPen;
+            }
+        }
+    }
+    for (int t = 0; t < 3; t++) {
+        uint8_t tile[16][16];
+        for (int r = 0; r < 16; r++) {
+            for (int x = 0; x < 16; x++) {
+                tile[r][x] = piece[r][t * 16 + x];
+            }
+        }
+        WriteTile(graphics, kCoopCursor + t, tile);
+    }
+}
+
+void CoopObjectsTaken(uint16_t *list, int last) {
+    if (!g_mem.chosen || !CoopOn() || (Ram8(kPlayersIn) & 2) != 0) {
+        return;
+    }
+    const auto ours = [&](int i, uint16_t tile, uint16_t size) {
+        return list[i + 2] == tile && (list[i + 1] & kObjectBankBits) != 0 && (list[i + 3] & 0x1F) == kCursorPalette &&
+               (list[i + 3] & 0xFF60) == size;
+    };
+    for (int i = 0; i <= last; i += 4) {
+        if (!ours(i, kCursorTile, 0x0100)) {
+            continue;
+        }
+        list[i + 1] = static_cast<uint16_t>(list[i + 1] & ~kObjectBankBits);
+        list[i + 2] = kCoopCursor;
+        // (the top edge beside it, 32 to its right on its row, unflipped)
+        for (int j = 0; j <= last; j += 4) {
+            if (ours(j, kCursorEdge, 0x0000) && list[j + 1] == (list[i + 1] | kObjectBankBits) &&
+                (list[j] & 0x3FF) == ((list[i] + 32) & 0x3FF)) {
+                list[j + 1] = list[i + 1];
+                list[j + 2] = kCoopCursor + 2;
+            }
+        }
+    }
 }
 
 void CoopBeforeFrame(uint16_t *players) {
-    // Player 2 outside a match's play (kickoffs, play, goals) while co-op is on (player 1 in, or his TRY AGAIN up): his coin only. Not once the game
-    // is over (player 2's Start may begin a game of his own), nor while he has one
+    // Player 2 outside a match's play (kickoffs, play, goals) while co-op is on (player 1 in, or his TRY AGAIN up): his
+    // coin only. Not once the game is over (player 2's Start may begin a game of his own), nor while he has one
     const uint8_t in = Ram8(kPlayersIn);
     const uint16_t mode = Ram16(kMatchMode);
     const bool playing = Active() && mode >= kModeKickoffSetUp && mode <= kModePlay; // (not before it, nor its RESULT)
-    if (g_mem.chosen && SoccerOnly() && !playing && (in & 2) == 0 && ((in & 1) != 0 || g_mem.tryAgainUp > 0)) {
-        players[1] &= kCoin;
+    // (and the name entry, FF8B9E, player 1's alone: after a won match, or once the game is over, player 1 no longer
+    // in)
+    const bool naming = Ram8(kNameEntryOn) != 0;
+    if (g_mem.chosen && CoopOn() && (in & 2) == 0 && ((in & 1) != 0 || g_mem.tryAgainUp > 0 || naming)) {
+        // (in play too, his Start: the prompt's object at the top right takes it for a challenger, 004C86, the co-op
+        // match left for 2P VS; 001EA2's join is not the way it goes)
+        players[1] &= playing ? static_cast<uint16_t>(~kStart) : static_cast<uint16_t>(kCoin);
     }
     if (g_mem.tryAgainUp > 0) {
         g_mem.tryAgainUp--;
     }
     for (int p = 0; p < kPlayers; p++) {
-        const bool held = (players[p] & kKick1) != 0;
+        const bool held = (players[p] & kSwitchButton) != 0;
         g_mem.switchPressed[p] = held && !g_mem.switchHeld[p];
         g_mem.switchHeld[p] = held;
     }
 }
 
 void CoopFrame() {
-    if (g_mem.chosen && SoccerOnly() && Ram16(kMatchMode) == kModeBefore) {
+    // (co-op turned off during a co-op game: the game's own 1P game again, player 2's controls let go, his character
+    // the CPU's)
+    if (g_mem.chosen && !CoopOn()) {
+        const bool inMatch = Ram8(Char(0) + kChrActive) != 0 && Ram16(kMatchMode) >= kModeBefore &&
+                             Ram16(kMatchMode) <= kModeOver;
+        if (inMatch && g_mem.human[1] != kNone && Ram8(Char(g_mem.human[1]) + kChrController) == 2) {
+            SetRam8(Char(g_mem.human[1]) + kChrController, 0);
+        }
+        if ((Ram8(kPlayersIn) & 2) == 0) {
+            SetRam8(kControlsIn, static_cast<uint8_t>(Ram8(kControlsIn) & ~2));
+        }
+        CoopChosen(false);
+    }
+    if (g_mem.chosen && CoopOn() && Ram16(kMatchMode) == kModeBefore) {
         g_mem.newMatch = true;
     }
     if (!Active()) {
         // (player 2's controls pass in a match only: EXTEND PLAY's CONTINUE takes the players in from them, 00510A,
         // and other screens take whose controls they read from them, 034262. Not while player 2 has a game of his own)
-        if (g_mem.chosen && SoccerOnly() && (Ram8(kPlayersIn) & 2) == 0 && (Ram8(kControlsIn) & 2) != 0) {
+        if (g_mem.chosen && CoopOn() && (Ram8(kPlayersIn) & 2) == 0 && (Ram8(kControlsIn) & 2) != 0) {
             SetRam8(kControlsIn, static_cast<uint8_t>(Ram8(kControlsIn) & ~2));
         }
         return;
@@ -717,7 +897,7 @@ void CoopFrame() {
 }
 
 void CoopState(Archive &ar) {
-    ar.Mark(0x4353434F); // CSCO
+    ar.Mark(0x43534332); // CSC2 (the buttons held back kept since CSCO)
     ar.Pod(g_mem);
 }
 

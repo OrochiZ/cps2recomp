@@ -77,8 +77,8 @@ namespace {
     }
 
     // The developers' test menu (the Cheats page's Debug menu): the test switch held a few frames, and as test mode
-    // begins (028D66, its task waking: FF8BE0 set) the developers' menu (02ADC2) in place of the operator's (028D8E). The board's own way: Shot held
-    // by player 1 as test mode begins, with FF8C17 set or FF8BA2 1
+    // begins (028D66, its task waking: FF8BE0 set) the developers' menu (02ADC2) in place of the operator's (028D8E).
+    // The board's own way: Shot held by player 1 as test mode begins, with FF8C17 set or FF8BA2 1
     struct Memory {
         bool debugMenu = false; // asked for: the next test mode is the developers'
         int32_t testFrames = 0; // the test switch held so many frames more

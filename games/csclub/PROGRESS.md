@@ -8,8 +8,18 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
 
 - Builds and runs: 73,766 68000 instructions translated (5,400 entries from `make explore` and play), the sound
   program's 4,568, nothing left to the interpreter in a 4,000-frame run.
-- **Soccer only** (`soccer_only`, Game, on in the Enhanced preset; [src/game.cpp](src/game.cpp)): Kick Stars as a game
-  of its own. The boot screen (after the memory test) reads "KICK STARS" over the version and region (its text
+- **Sports** (`sports`, Game: `all` by default, `soccer`, `tennis`, `basketball`; [src/game.cpp](src/game.cpp)): one
+  sport alone is a game of its own, by the same hooks for each (`OneSport()`): its boot title ("SMASH STARS", "DUNK
+  STARS"), its logo on the title (the sport logo routine 0036C2's frames by its scripts at 003912: 1FBF6A, 1FC0D2,
+  1FBDAA; their palettes by the table at 003782), its background and their colours (the map's from 01240E, the
+  pattern's by 0124B8 from 007B54), its name said on the menu (E7-E9), the attract mode's previews of its sport alone
+  (each loop's calls from soccer's to its own, then to where they end; on its logo only its own character, 025B92 past
+  the others'), every demonstration and ranking its own, and the game select passed unseen with its place chosen.
+  Kick Stars (`sports` = `soccer`) adds the markers' arrows; soccer's co-op, golden goal and Extra teams are features
+  of their own (Game page), in soccer with All three too (`CoopOn()`, golden.cpp's `On()`: the sport soccer). Checked: each sport's boot, attract mode (6,000 frames) and Start through its mode and
+  team select into a match.
+- **Kick Stars** (`sports` = `soccer`; at first `soccer_only`, which had co-op, golden goal and the teams too): Kick
+  Stars as a game of its own. The boot screen (after the memory test) reads "KICK STARS" over the version and region (its text
   written over the program ROM's data: eight copies of the line, one a region, from `0236F3`; each record a word, the
   row, the colour, the text with a space between letters, FE the next line, FF the end; the game's put back when off).
   The title's "PRESS 1P OR 2P START" is centred between "CAP'S MINISOCCER" and "CAPCOM" (6 pixels lower than its
@@ -27,7 +37,8 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
   three loops the soccer preview only (its name, then Kick Stars' logo, which ends as basketball's did, the title
   next), soccer's demonstration and ranking (the board's second and third loops are tennis's and basketball's), and
   not the winnings of all three sports. The opening (Capcom Sports Club's bubbles) is as the board has it.
-- **2P VS CPU** (part of Soccer only; [src/coop.cpp](src/coop.cpp), the mode select in [src/select.cpp](src/select.cpp)):
+- **2P VS CPU** (Soccer co-op, `coop`, Game page, on in Enhanced; [src/coop.cpp](src/coop.cpp), the mode select in
+  [src/select.cpp](src/select.cpp)):
   a third panel on the mode select (the 2P VS panel again, labelled "CO-OP", palettes 0x14-0x17 of its own), played as
   1P PLAY (the tournament) with player 2 on player 1's team. The port says which of team 0's characters each player
   controls (+02), in place of the game's switching for team 0: the one with the ball plays as usual, the other moves,
@@ -42,12 +53,23 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
   Over the six co-op movies (made-up play, the receiver's run changing often): 81 passes, 80 reaching the receiver
   (caught, trapped or volleyed), 1 intercepted. Markers: "1P" red, "2P" yellow (palette 0xA, palette
   8's blue ramp turned yellow on a gold box; at first 0x17, which a goal's celebration draws fans with, `00D314` into
-  0x14-0x17 at `03EEBC`: one recoloured each frame, as did the screens before and after a match), "COM" blue. Player 2's Start during it is not a challenger. All in integers (online).
+  0x14-0x17 at `03EEBC`: one recoloured each frame, as did the screens before and after a match), "COM" blue. Player 2's Start during it is not a challenger: dropped before the frame while player 1 is in (the
+  top right prompt's object takes it, `004C86`, and the co-op match was left for 2P VS's team select; `001EA2`'s join,
+  hooked at first, is not the way it goes). A new game ends co-op left over from the one before, with every sport
+  (`002700`: with All three, a 1P game after a co-op one kept it). All in integers (online).
   Defending (the CPU's team holding the ball): a CPU teammate within 32 pixels of the ball for 1.5 seconds (90 frames)
   is taken by the player whose character is farther from the ball (not one on the keeper, nor in a kickoff's wait):
   `TakeNearBall`. In the idle test matches no CPU teammate stayed that close that long (they tackle or move off), so it
   was checked with a test build at 80 pixels and 20 frames: four takes, each by the farther player.
-  Player 2's controls count in a match's play only (modes 0xC-0x14: kickoffs, play, goals): anywhere else while co-op is
+  The team select's cursor (and the tournament's bracket, the same pieces in its blue) reads "CO-OP" in co-op, not
+  "1P": its top-left piece (tile `5406`, 2 x 1, palette 0x0E: the tab, "1P" in pen 1 on a box of pen 0, rows 3-12)
+  and the frame's top edge right of it (`5408`) copied by the port as the graphics load (tiles `FA80`-`FA82`, bank 0):
+  the tab taken off (the frame's edge and inside drawn again where it was over them) and CO-OP drawn in 2-pixel
+  strokes, 8 rows, a pixel of pen 0 round them (a box of it looked a black rectangle), its middle 8 pixels left of
+  "1P"'s; swapped in the picture's copy of the object list only (the cursor is not drawn through `03C552`), so the
+  game's memory is the same.
+  In the name entry (`FF8B9E`, after a won match or once the game is over) player 2 has his coin only too: player 1
+  names the team. Player 2's controls count in a match's play only (modes 0xC-0x14: kickoffs, play, goals): anywhere else while co-op is
   on (team select, the screens before a match, RESULT, TRY AGAIN, EXTEND PLAY; player 1 in, or his TRY AGAIN up) only
   his coin goes in, his stick and buttons cleared before the frame (`CoopBeforeFrame`); his "PRESS START" prompt is
   hidden at TRY AGAIN too. Once the game is over, his Start begins a game of his own. Checked by movies: player 2
@@ -61,29 +83,32 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
   screen reads from them too (`BDB` - 1: 3 read `FF8B36`). Co-op's matches need player 1 in (`BDC` bit 0): after a game
   over co-op stays chosen till the next game, and the attract mode's demonstrations were played as co-op (team 0 with
   two "COM" markers, its characters switched by the port).
-- **STAR locked** (Soccer only; [src/teams.cpp](src/teams.cpp)): as on the board (`FF8BFA` 0: its unlock at `01293E` is
+- **STAR locked** (Extra teams off, the board's rule; [src/teams.cpp](src/teams.cpp)): as on the board (`FF8BFA` 0: its unlock at `01293E` is
   by a date, `C1E` ≥ 1997, or `BA2` 3), STAR is not on the team select till beaten. The 1P tournament won with a goal
   difference of 15 or more over its three wins (`FF8CC2`, `0396E4`) gives the game's own bonus match: RESULT, name
   entry, the bracket (120 frames, `039370`), "HERE COMES NEW CHALLENGER!" (mode 0x1C, `FF8CD2` 2), EXTRA STAGE against
   STAR on the dirt pitch. Won (the fourth win, `FF8C9C` 4), STAR is unlocked till the game is quit (the port's state:
   save states, rollback and online alike). At first the port had it always there. Checked with test pokes (the goal
   difference and scores put in): the bonus match reached, won 3-0, EXTEND PLAY's team select with STAR; before it, the
-  eight flags (left wraps to Brazil, four rights reach Spain, up and down between the rows).
-- **16 teams** (Soccer only; [src/teams.cpp](src/teams.cpp), [src/countries.cpp](src/countries.cpp),
-  [src/flags.cpp](src/flags.cpp)): the team select's bottom row the game's eight, and STAR once unlocked (the nine-flag
-  layout's places then; the eight-flag layout's, STAR's flag hidden, before), a row above of seven more, over the bottom's middle seven places: the UK,
+  eight flags (left wraps to Brazil, four rights reach Spain, up and down between the rows). With Extra teams on,
+  every sport's secret team is there from the start (`FF8BFA` set each frame), STAR in the 16-team layout's middle:
+  the port's own lock in that layout went with it.
+- **16 teams** (Extra teams, `extra_teams`, Game page; [src/teams.cpp](src/teams.cpp), [src/countries.cpp](src/countries.cpp),
+  [src/flags.cpp](src/flags.cpp)): the team select's bottom row the game's eight and STAR (the nine-flag layout's
+  places), a row above of seven more, over the bottom's middle seven places: the UK,
   the USA, China, Korea, Taiwan, Singapore, Australia (countries of the sports' list with a voice of their own). At first
   nine, with Portugal and the Netherlands (made in Russia's and Canada's data, which soccer never plays): taken out, the
   voice of each country's name being Russia's and Canada's. Every country of the sports' list has its name said (0x80 +
   the country, `006472`: each of 0x80-0x96 played alone into the sound queue, a distinct voice of about a second; 0x97
-  none). Their makeover (kits, portraits, flags, names, "Kick Stars!" said for them) is still made, unused. Left/right along a row, up/down between them; the team shown (portrait, name, type)
+  none). Their makeover (kits, portraits, flags, an emblem, names, "Kick Stars!" said for them) was taken out of the
+  sources with them. Left/right along a row, up/down between them; the team shown (portrait, name, type)
   and the countdown up a row; the plate under the flags one, a row taller (its top row up a row, two rows of stone the
   port makes from its tiles between). The 1P tournament: the player's team and seven drawn from the other fourteen (not STAR), by
-  the game's random numbers. China's, Portugal's, the Netherlands' and the UK's kits and portraits made from Spain's colours (China
-  Korea's skin and hair; the UK's flag, name and voice the game's); their types and strengths given; Portugal and the Netherlands (no voice) say "Kick Stars!";
-  their flags (small, big, the score bar's) and names (the team select's, the score bar's, the VS screen's) made by the
-  port. Kits too close in colour: team 1 in its change kit. All of it written over the program ROM's data while Soccer
-  only is on, the game's put back when off.
+  the game's random numbers. China's and the UK's kits and portraits made from Spain's colours (China Korea's skin and
+  hair; the UK's flag, name and voice the game's); their types and strengths given; the USA's and the UK's names (the
+  team select's, the score bar's, the VS screen's) spelled by the port "USA" and "UK". Kits too close in colour: team 1
+  in its change kit. All of it written over the program ROM's data while Extra teams is on, the game's put back when
+  off.
 - **Debug radar** (`debug_radar`, Cheats; [src/cheats.cpp](src/cheats.cpp)): the developers' map of the pitch (a dot,
   numbered, for each player, the ball's, the pass's target marked), left behind a debug switch: `FF8B37` (read from
   `8040B0` each frame, `001522`) bit 4, set as the match's objects are about to be drawn (`03C14A`); `03C164` keeps the
@@ -101,15 +126,19 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
 - **Infinite time** (`infinite_time`, Cheats; [src/cheats.cpp](src/cheats.cpp)): the match clock (`FF8C92`-`FF8C95`:
   minutes, tens, units, the second's frames) never ticks: its tick (`078230`; another sport's `1E1EDE`) goes straight
   to its drawing (`07828A`; `1E1FA6`). The match goes on till the player leaves it.
-- **Golden goal** (Soccer only's rule, no setting of its own; [src/golden.cpp](src/golden.cpp)): injury time is the game's, level or not (its
+- **Golden goal** (Soccer golden goal, `golden_goal`, Game page, on in Enhanced; [src/golden.cpp](src/golden.cpp)): injury time is the game's, level or not (its
   step, `07830A`: `FF0AF0`, 0x4B0 at most from 0'00", and `FF8CD4`, the stoppages, counted down, the match over at
   `078318` as either runs out). Only if it runs out with the scores level does golden goal begin: injury time goes on
-  (at `0783B8`, counting nothing), called GOLDEN GOAL, and the next goal wins. Without stoppages it runs out at once
-  (level at 0'00": straight to golden goal). At first golden goal began at 0'00" whenever level, the game's injury time
-  skipped. While it goes on, injury time's frames (`FF0AF0`) are kept at 0x7FFF;
-  the scores no longer level, that says the goal was golden, 0x7FFE that its kickoff is set up: its waits (`FF070C`)
-  cut to their last frame, the kick forced (`03EDAC`), and the match ends as play starts, the game's own way
-  (`078318`). (The clock's task waits outside play, so the match can't end in the goal's celebration or the kickoff's
+  (at `0783B8`, counting nothing), called GOLDEN GOAL, and the next goal wins. The game's stoppages are its goals' only
+  (80-130 frames each, `03EE66` from the table at `03DAEA`): a goalless match has none, and went from 0'00" straight to
+  golden goal; so with golden goal on injury time lasts 600 frames (10 seconds) at least (`FF8CD4` raised on its first
+  frame). At first golden goal began at 0'00" whenever level, the game's injury time skipped. While it goes on, injury time's frames (`FF0AF0`) are kept at 0x7FFF;
+  the scores no longer level, that says the goal was golden. Its celebration and GOAL wipe over, as `03EFDA` puts the
+  kickoff's set up next (mode 0xC, step 0), the port puts play instead (mode 0x14, steps 0, the clock going:
+  `FF8CAA` 2, as the kick sets it, `03EDC0`; `FF8BEF` 0) with `FF0AF0` 0x7FFE, and the clock's task ends the match at
+  once, the game's own way (`078318`): RESULT (WIN/LOSE) next, no kickoff. (At first the kickoff was set up and
+  taken at once, its waits, `FF070C`, cut, the kick forced, `03EDAC`, the match ending as play started: the ball back
+  in the middle first. With only the mode put to play the clock stood still, `FF8CAA` 0, and the GOAL wipe stayed.) (The clock's task waits outside play, so the match can't end in the goal's celebration or the kickoff's
   set up; and the celebration is mode 0x10 running the kickoff's wait too, `03ED20`: the set up, 0xC, tells the
   kickoff's apart.) The label in the clock's place reads GOLDEN GOAL from then (INJURY TIME before it, as
   the game's), and so would the announcement across the screen (`0497C2`/`0497AA`; made at 0'01", before golden goal,
@@ -120,8 +149,9 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
   37 seconds long (past the game's 20), an equaliser in the game's injury time going on to golden goal, a lead at
   0'00" (the game's injury time, as without it), off (a draw lost, as the game); three movies rolled back (identical).
   Since golden goal waits for injury time's end: level at 0'00" with 300 frames of stoppages (put in for the test),
-  INJURY TIME for those 300 frames, then GOLDEN GOAL; without stoppages, GOLDEN GOAL at 0'00".
-  (A cheat, `golden_goal`, at first: Soccer only's own rule since.)
+  INJURY TIME for those 300 frames, then GOLDEN GOAL; without stoppages, GOLDEN GOAL at 0'00" at first, now INJURY
+  TIME for 600 frames, then GOLDEN GOAL (checked: a goalless match with the CPU idle).
+  (A cheat, `golden_goal`, at first, then Soccer only's own rule; a feature of its own since.)
 - **Big heads** and **Giant ball** (`big_heads`, `giant_ball`, Cheats; [src/giants.cpp](src/giants.cpp)): only drawn
   (the game plays as it does). As the graphics load, every soccer character's frame (type 4, `21E000`-`22A000`: 1,627
   records, 1,497 with a head) is drawn whole, its head found (hair colours 13-14, the skin 9-12 joined to it within a
@@ -132,7 +162,7 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
   list's later entries are in front: first, they went behind, the small head showing over the big one), placed, mirrored and coloured as `03C814` (a character's) or `03C6DE`/`03C67A` (the ball's) place theirs,
   the object budget (`FF8C70`) charged. The markers (`03C952`) are raised 20 pixels over
   the big heads (the game's own drawn by the port then: `03CE22`/`03CE2A` a player's, `03CE32`/`03CE3A` the CPU's).
-- **Markers' arrows** (Soccer only, every mode; [src/markers.cpp](src/markers.cpp)): a player's arrow points the way
+- **Markers' arrows** (Kick Stars, every mode, and co-op; [src/markers.cpp](src/markers.cpp)): a player's arrow points the way
   his team scores (team 0 to the right, past x 0x500; team 1 to the left): co-op's player 2 "2P>". A player's character
   off the screen (the pitch is wider and taller) has his marker kept at the screen's edge nearest him, its arrow
   pointing his way (above or below only: the way he scores). On the screen, a player's marker that would go into the
@@ -143,7 +173,7 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
   y less 16 the screen's).
 - **Widescreen** (`widescreen`, Display, the launcher's first page under Full screen; off unless switched on;
   [src/widescreen.cpp](src/widescreen.cpp)): the whole game in 16:9, 64 columns more on each side (`Video::wide`), with
-  Soccer only or without. Only the picture is wider: the camera and the players keep the board's bounds. The menus'
+  Kick Stars or without. Only the picture is wider: the camera and the players keep the board's bounds. The menus'
   backgrounds are patterns that go on past the board's edges, and their objects stay where the game puts them (the
   board's picture in the middle). The galaxy behind the titles (Capcom Sports Club's, Kick Stars') is painted only as
   wide as the board's picture, black beside it (the port's hole filling was tried: the black is painted, not the
@@ -156,17 +186,70 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
   attract mode's logos, the goal's fans). The camera's record and its ends are taken from its routine each frame
   (`0400C4` soccer's, `196C4C` basketball's: A6), the place from the registers' values (`FF8B06`, `FF8B0E`) as the
   frame begins, which is what that frame's picture is drawn with; the routine is not run while a goal is celebrated, so
-  a match counts as on for 120 frames after it last ran (in the state). Tennis's court is shown whole. The markers
+  a match counts as on for 240 frames after it last ran (in the state). Tennis's court is shown whole. The markers
   (markers.cpp) are kept at the wide picture's edges: so with widescreen a marker at the edge goes in the object list
   at another place (the only difference in the machine's state: work RAM the same, checked over 6,000 frames).
-  Checked: shots of every screen (boot, title, attract mode's three loops with Soccer only and without, the game and
+  Checked: shots of every screen (boot, title, attract mode's three loops with Kick Stars and without, the game and
   mode selects, team select, tournament, ranking, a soccer match at both ends and sliding frame by frame at 12 pixels
   a frame, the beach pitch's ends in the demonstration, basketball's court at its end, tennis); `check-rollback` (it
   has widescreen on) and a 6,000-frame rollback test of a 1P match in widescreen (identical).
+- **Widescreen, more** ([src/widescreen.cpp](src/widescreen.cpp)): the wipe between screens (routine 040B9A's 42
+  panels, palette 0x0F: its left and right columns drawn again 64 further out, unmoved near a stage's end; the GOAL wipe
+  is the same controller, 04094C, by 03B5D6); basketball's dunk (scroll 2's red streaks, tiles 35DD-35EF palette 0x1F,
+  the board's edge tile of each row in the added columns; scroll 3's solid 000F past the right edge blanked; the shift
+  taken from scroll 3, the court, so the court and players stay put as it begins and ends); the intro's spotlights
+  (palette 2 blocks, 6C4B and 6C42: a row reaching the board's edge goes on past it); and near a stage's end only the
+  stage's palettes are moved (0-4, 8, 9, 0x0E, 0x0F, 0x18-0x1F), so GOAL!, TIME UP! (0x0B) and the score's line stay
+  where the game puts them. A light circle at the edge of the spotlights is still cut there.
+- **Widescreen, matches** ([src/widescreen.cpp](src/widescreen.cpp)): the court or pitch (scroll 3, `FF8B0E`) is at
+  the camera's place, so the shift is taken from it on every frame of a match, and each other scroll screen is moved by
+  what its own place says: at the camera's pace, at half or a quarter of it about 256 (soccer's city, scroll 1:
+  (x + 256) / 2; the rooftop court's city, scroll 2, and girders, scroll 1), or still (the dunk's streaks, the
+  three-pointer's galaxy: not moved). At first the shift was taken only with scroll 2 at the camera's place: none on the
+  rooftop court, nor as a dunk began (two frames) nor in a three-pointer, the court and players jumping 64 pixels, and
+  past the court's end a solid block (white or yellow by the palette). A match counts as on for 240 frames after the
+  camera's routine last ran (the three-pointer's galaxy: 118 frames without it).
+  Basketball's camera narrows its ends to the half the ball is in for a while (`196CA0`, `196CDC`): the shift is from
+  the widest ends since the camera was set up (soccer's `040008`, the courts' `196B7E`, `1970B2`, `1973CC`: one record
+  for all, `FF9652`), not the narrowed ones, which moved the picture over by up to 64 at once as a player crossed half
+  court. Soccer's city is streamed into scroll 1's map, a ring 512 pixels across, as the camera goes (`03F9E2`, task
+  `FF9552`: 16-pixel columns, the city's x 0-3FF, from `06BCD2` + the table at the task's +60, a word for each 256
+  pixels, the lower 32 rows' from +8, + (x & F0) << 4; two map columns of 32 rows each), as much as the board's picture
+  and a margin need, a gap of 32 blank pixels left: the wide picture, as wide as the ring, showed the gap (a black corner
+  at the top) and columns 512 pixels old on the side the camera went towards. Past the board's columns its tiles are
+  the stage's own, from where the game writes them from. Its art ends at x 3A0 (blank after, `3020`): where a row ends
+  in sky (`3CC2`), the sky goes on to the picture's edge (a black corner at the top right, otherwise). The rooftop court's city (scroll 2) is painted a little past
+  what the board shows at the camera's ends: past its art, its last columns mirrored (flipped) round its edge. The
+  three-pointer's galaxy (scroll 2, tiles 34F0-35D0, 27 columns from 0, its right edge its left mirrored, each line
+  waving) went blank past its art in the wide picture (black curves): its art goes on round from its other edge; the
+  titles' galaxy is the same tiles, its sides filled the same way now (black before). Basketball's score after a basket
+  (tiles 2240 + 2 x the digit, 2 x 2, palettes 12 and 13, but 09 as it blinks white) stays where the game puts it, as
+  the score's line (the white frames were moved with the court, 64 pixels from the yellow). The wipe's rows of one
+  piece (basketball's purple, tennis's balls) are filled across the added columns from their own spacing (the game
+  leaves out the purple behind the rolling ball, which left a hole past the board's right edge; a row of one ball at
+  the edge, a gap); the others' edge column is copied 64 further out as before. Checked by shots of made-up play:
+  basketball's three courts at both ends, dunks, a three-pointer (frame by frame), the score's blink, the purple
+  transition and tennis's wipe; soccer at both ends and turning back from the left end, the city at both ends, the
+  screens after a match; the titles.
+  The scroll registers are written by the IRQ (`0013E8`) from `FF8B00`, `FF8B08`, `FF8B10`: the frame before's
+  `FF8AFE`, `FF8B06`, `FF8B0E`. The picture is drawn with the former: the shift is taken from them (from the latter
+  at first, a frame ahead as the camera went: a strip of 8-12 pixels at the picture's edge as it came out of a stage's
+  end, past it the other end's stand or black, and the city jerking). A basket's flash puts scroll 3 alone on a solid
+  colour (`FF8B10` 1024, 000F from column 32, the camera's place staying): not moved (its blank edge showed, the
+  court beside it). Basketball's cheering crowd after a basket and in a three-pointer (tiles 5500-71FF, palettes 4-7,
+  none in play) stays where the game puts it, as the score (moved with the court, it was off the middle). An object's
+  tile is compared without its bank (from the entry's y). The city's fraction of the shift is from its place as the
+  game rounds it, with the camera where the picture shows it. Checked: soccer scrolled into and out of both ends
+  frame by frame against the board's picture (every frame the board's at one place, but the markers), basketball's
+  flashes (red, yellow, white) and the cheer's frames.
+  Soccer's GOAL! (letters palette 0x0B, as TIME UP!; its burst palette 0x0F, tiles 5500-62FF, not the wipe's) is
+  across the middle of the screen, not at the goal: kept where the game puts it (it was moved with the pitch, 64 pixels
+  off the middle at a pitch's end). The score after a goal (the teams' names and 0 - 1, palettes 12-13) was already
+  kept. Checked against the board's picture at a goal at the left end.
 - Checked: the mode select's three panels and cursor (round both ways), co-op matches with made-up play for both
   players (six 20,000-frame movies: 47 magnetized passes, 41 caught by their receiver, 4 volleyed, 1 loose at 90
   degrees; the control rules held on every frame of play), Switch's directions, `check-rollback`, and a rollback test
-  over 9,000 frames of a co-op movie (straight and rolled back identical); the attract mode in Soccer only over 16,000
+  over 9,000 frames of a co-op movie (straight and rolled back identical); the attract mode in Kick Stars over 16,000
   frames (shots: three loops of soccer, the demonstrations on different pitches), rolled back over 15,000 frames with
   made-up controls (1,082 rollbacks, identical). Co-op's kickoffs (after a first try by hand: the players swapped
   characters as the kick was taken) logged frame by frame over the six movies: 69 kickoffs, the kicker on 4 and the
@@ -187,13 +270,15 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
 ## The sources
 
 - `parts.h`: what the parts share; `csclub.h`: the map, as constants.
-- `game.cpp`: the feature, the hooks shared by parts (the draw routine 03C552: each part says what it makes of an
+- `game.cpp`: the features, the hooks shared by parts (the draw routine 03C552: each part says what it makes of an
   object; the palette loader 02639E), `PutPiece` (a piece into the object list, through the bus: object memory is not
   work RAM), the frame and the state.
 - `sound.cpp`: sounds and music into the game's sound queue. `title.cpp`: the boot screen's line and the title as Kick Stars'. `select.cpp`: the game
   select run unseen, the mode select's third entry. `attract.cpp`: the attract mode, soccer alone. `coop.cpp`: 2P VS
   CPU. `cheats.cpp`: the idle CPU team, the clock stopped, the debug radar and menu. `giants.cpp`: big heads and a giant
-  ball (cheats drawn). `golden.cpp`: golden goal. `widescreen.cpp`: the picture in 16:9.
+  ball (cheats drawn). `golden.cpp`: golden goal. `teams.cpp`, `countries.cpp`, `flags.cpp`: Extra teams (the 16-team
+  select, the new countries' colours, flags and names). `markers.cpp`: the markers' arrows and places.
+  `widescreen.cpp`: the picture in 16:9.
 - After the tournament won (EXTEND PLAY, CONTINUE): the game select shows a moment (soccer chosen, the cursor kept on
   it: the board would move it to a sport left), then the team select (no mode select).
 - Not verified: the unseen run in the window (headless shots show every frame); `check-rollback` passes but its 3,000
@@ -250,7 +335,7 @@ palette and the layers were all right; it was the first thing that went wrong).
 
 | Address | What |
 | --- | --- |
-| `0400C4` | Soccer's camera each frame (A6 its record, `FF95D2`: place across `+20`, ends `+6C` C0 and `+6A` 340, set at `040008`; not run while a goal is celebrated). Hooked: `SoccerCamera` (widescreen) |
+| `0400C4` | Soccer's camera each frame (A6 its record, `FF9652`, basketball's too: place across `+20`, ends `+6C` C0 and `+6A` 340, set at `040008`; not run while a goal is celebrated). Hooked: `SoccerCamera` (widescreen) |
 | `196C4C` | Basketball's camera each frame, every court's (`196C1A`, `197144` ... go there; set up at `196B7E` ends -40/240, `1970B2` and `1973CC` -20/220; narrowed for a while at `196CA0`, `196CDC`; A6 `FF9652`). Hooked: `BasketballCamera` (widescreen) |
 | `142E94` | Basketball's scroll values from its cameras (`FF9606` into `FF8B06`, `FF9686` into `FF8B0E`) |
 | `011BBC` | Animation stepper: the next script step's frame into `+12`, the script on into `+16` |
@@ -276,19 +361,24 @@ palette and the layers were all right; it was the first thing that went wrong).
 | `04AB28` | A character's frame (A6), its controls just copied (`04AADC` team 0, `04AB04` team 1). Hooked (co-op): team 1's cleared, but in the CPU's kickoff's wait |
 | `044DD4`, `044E78`, `04534E`, `0456BE`, `04571A`, `045A16`, `0451FC` | The team select: set up, layout, cursor moved, flag placed and sliding, cursor placed, countdown. Hooked (teams.cpp): 16 teams, two rows |
 | `046496` | The tournament drawn. Hooked: the player's team and seven of the other fourteen, in the port's table |
-| `038F76`, `006472`, `00648C` | Team 1's kit chosen; the country voices. Hooked (countries.cpp): kit clashes; Portugal and the Netherlands "Kick Stars!" |
-| `078022` | The results' small flag. Hooked (flags.cpp): Portugal's and the Netherlands' |
+| `038F76` | Team 1's kit chosen. Hooked (countries.cpp): kit clashes |
 | `028D66` | Test mode's task waking. Hooked (the Debug menu command): the developers' test menu (`02ADC2`) |
 | `078230`, `1E1EDE` | The match clock's tick, each frame (`FF8C95` from `FF0AF2` each second, the digits borrowed; 0'00" time up; `FF0AF4` counts the seconds for the crowd's cheers), then drawn at `07828A`, `1E1FA6` (`07829C` a sound at 1'05"). 2'00" set at `0780E4` (3'00" when `FF8BF1`). Hooked (`infinite_time`): straight to its drawing |
-| `07830A`, `0783B8` | Injury time's step (the clock's task, in play only) and its going on (the label "INJURY TIME" in the clock's place, then `rts`). Hooked (golden goal, Soccer only): `InjuryTime`, `InjuryLabel` |
-| `049498`, `0495BE` | The time's announcements made (2'30" ... 0'01"); 0'01" "INJURY TIME" (`0497C2`, "LOSS TIME" `0497AA` with `FF8C0B` 0). Drawn as GOLDEN GOAL by golden goal (golden.cpp, from `DrawObject`, Soccer only) |
+| `07830A`, `0783B8` | Injury time's step (the clock's task, in play only) and its going on (the label "INJURY TIME" in the clock's place, then `rts`). Hooked (Soccer golden goal): `InjuryTime`, `InjuryLabel` |
+| `049498`, `0495BE` | The time's announcements made (2'30" ... 0'01"); 0'01" "INJURY TIME" (`0497C2`, "LOSS TIME" `0497AA` with `FF8C0B` 0). Drawn as GOLDEN GOAL by golden goal (golden.cpp, from `DrawObject`, Soccer golden goal) |
 | `03C59A` | An object's pieces written (A4 past them; on to `03C36A`). Hooked (`ObjectDrawn`, giants.cpp, markers.cpp): the big heads and the giant ball after them, in front (a CPS2's later list entries are in front), then a player's marker kept below the score's line |
 | `022E4C`, `022E04`, `022EC2` | Scroll 1's texts: text D1 from the table `023674` (word offsets; each line x, y, colour, the letters, FE the next, FF the end; D1 negative clears), letters `3300` + the character (`3000` + by `022E04`), at `906408` + x × 128 + y × 4. "PRESS 1P OR 2P START" is text 0x17 (by `00593E`, with the credits) |
-| `03C0FA`, `03C130` | The objects' list begun each frame: its budget 0x341, A4 at `708010` from `03C130`. Hooked (`ObjectListBegins`, Soccer only): the title's PRESS START letters first in it |
+| `03C0FA`, `03C130` | The objects' list begun each frame: its budget 0x341, A4 at `708010` from `03C130`. Hooked (`ObjectListBegins`, Kick Stars): the title's PRESS START letters first in it |
 | `03C814` | A character's pieces (type 4 with A6 below the ball, `FFB5FE`; from `03C6DE`): a piece's palette not 4, 5 or E has the team's two added (`+6D` × 2), `+6` negative its own; mirrored (`+7`) x = `+34` - place - width, flipped. The giants' big heads are placed by it (giants.cpp) |
 | `03C14A` | The match's objects about to be drawn. Hooked (`debug_radar`): the debug switches' radar bit set |
 | `04FF94`, `0502AA` | An AI character's heading (`+E2`), an AI team's next move. Hooked (`idle_cpu`): none for the CPU team's field players in play |
 | `001EA2` | Player 2 joining. Hooked (co-op): not |
+| `004C86`, `004D10` | A player's prompt's object waiting for his Start: player 2's in a 1P game makes him a challenger (2P VS's team select next). In co-op his Start is dropped before the frame (`CoopBeforeFrame`) |
+| `0013E8` | The IRQ's scroll registers: x from `FF8B00`, `FF8B08`, `FF8B10`, each the frame before's `FF8AFE`, `FF8B06`, `FF8B0E` (copied there after): what the picture is drawn with. A basket's flash writes `FF8B10` alone (1024) |
+| `03F9E2` | Soccer's far city streamed into scroll 1's map (task `FF9552`, routine `03F93E`): 16-pixel columns from `06BCD2` + the task's table at +60 (a word for each 256 pixels; the lower 32 rows' at +8). Widescreen paints the added columns from the same data |
+| `196CA0`, `196CDC` | Basketball's camera's ends narrowed to the half the ball holder is in (+6C 1B0, +6A 50) |
+| `03EFDA` | A goal's celebration over (its GOAL wipe closed): the kickoff's set up next (mode 0xC, steps 0). Golden goal puts play there instead, the match ending at once |
+| `039A54`, `0308DA` | The name entry (mode 0x18 step 0xC; `FF8B9E` set while it goes on, at `039AF6`, `00451A` after a game over) |
 | `03C952` | A marker. Hooked (`Marker`, markers.cpp): co-op's player 2 on team 0 "2P" in palette 0xA; a player's arrow the way his team scores; a player's character off the screen, his marker at its edge (below the score's line at the top), the arrow on his side (its tile mirrored to the other side: "<1P", "2P>"); on the screen, one that would go into the score's line kept below it, after his character (`03C59A`) |
 | `0026E4` | The select task's step (`+0x10`): 0 `002700` game select set up (hooked: `SelectSetUp`, the unseen run begins; co-op off but after EXTEND PLAY), 4 `00295A` game select, 8 `002B12` a sport chosen, 0xC `002B96` mode select set up, 0x10 `002C60` mode select, 0x14 `002D22` |
 | `0029A6` | Game select: the controls just read into D7 (buttons bits 4-6 choose at `0029F0`). Hooked: `SelectButtons` (a button) |
@@ -307,9 +397,9 @@ palette and the layers were all right; it was the first thing that went wrong).
 | `0123C8` | Scroll 2's map palette for D1 (table `01240E`: 0 `007394` green, 3 `007354` blue; `0123BA` picks 3 unless `FF8BDB`). Hooked: `Scroll2MapPalette` |
 | `02639E` | Palettes from ROM into page 0 (A0 colours, D0 first, D1 count; brightness kept); `0263A8`, `0263B2`, `0263BC` pages 1-3. Hooked: `LoadObjectPalettes` (the title logo's 8 → Kick Stars' 4 + the rest) |
 | `025D9E` | The title's fade from white (table `0260EA`, as data), a step `025DDA` (A2 colours, A1 dest, D5 palettes, D7 white added per channel). Hooked: `FadeFromWhite` |
-| `02508C` | **The attract mode** (after the warnings): three loops alike but for their sport, then again (`0252B8`). Each: the opening (Capcom Sports Club's bubbles), the previews, the title (`025792`), a fade (`026058`), a demonstration (600 frames of a game playing itself: task 0x80 from `039116` soccer, `079426` tennis, `140432` basketball; `025872`, `0258A0`, `0258CE`), its sport's ranking (`02594A`, `025954`, `02595E`, by `032662` with FF8BF2), a fade, the winnings of all three (`025968`, sport 3), a fade (`025FFA`). Hooked (Soccer only): `DemoTennis`, `DemoBasketball`, `RankingTennis`, `RankingBasketball` (→ soccer's), `Winnings` (not shown) |
-| `025110`... | The previews, in each loop (`025110`, `0251B0`, `025250`): a sport's name in letters (`02599A`, `0259A8`, `0259B6`, sound by `0063CC`), then its logo with the characters of the sports so far (`025AFE`, `025B0C`, `025B1A`, its name by `0063E0`); the title's galaxy loaded before basketball's (`025C48`, again by the title at `0257D8`). Hooked (Soccer only): `OtherPreviews1`-`3` at `025118`, `0251B8`, `025258` (after soccer's, on to `02512C`, `0251CC`, `02526C`) |
-| `025B26` | A logo's screen (the sport in FF8BF2): frames in `FF0252` (0x58; 0x68 and the characters told so by D3 = 1, +4 of their objects, for basketball, the last), a character's object made at `025B8E` (`025C96`, handler `01DE34`), the frames counted at `025BFC`; at the end the last stays (`025C02` → an `rts`), the others wipe out (`025C0C`, `005A24`). Hooked (Soccer only): `LogoCharacters`, `LogoFrames` (soccer's ends as the last) |
+| `02508C` | **The attract mode** (after the warnings): three loops alike but for their sport, then again (`0252B8`). Each: the opening (Capcom Sports Club's bubbles), the previews, the title (`025792`), a fade (`026058`), a demonstration (600 frames of a game playing itself: task 0x80 from `039116` soccer, `079426` tennis, `140432` basketball; `025872`, `0258A0`, `0258CE`), its sport's ranking (`02594A`, `025954`, `02595E`, by `032662` with FF8BF2), a fade, the winnings of all three (`025968`, sport 3), a fade (`025FFA`). Hooked (Kick Stars): `DemoTennis`, `DemoBasketball`, `RankingTennis`, `RankingBasketball` (→ soccer's), `Winnings` (not shown) |
+| `025110`... | The previews, in each loop (`025110`, `0251B0`, `025250`): a sport's name in letters (`02599A`, `0259A8`, `0259B6`, sound by `0063CC`), then its logo with the characters of the sports so far (`025AFE`, `025B0C`, `025B1A`, its name by `0063E0`); the title's galaxy loaded before basketball's (`025C48`, again by the title at `0257D8`). Hooked (Kick Stars): `OtherPreviews1`-`3` at `025118`, `0251B8`, `025258` (after soccer's, on to `02512C`, `0251CC`, `02526C`) |
+| `025B26` | A logo's screen (the sport in FF8BF2): frames in `FF0252` (0x58; 0x68 and the characters told so by D3 = 1, +4 of their objects, for basketball, the last), a character's object made at `025B8E` (`025C96`, handler `01DE34`), the frames counted at `025BFC`; at the end the last stays (`025C02` → an `rts`), the others wipe out (`025C0C`, `005A24`). Hooked (Kick Stars): `LogoCharacters`, `LogoFrames` (soccer's ends as the last) |
 | `025E36` | Fade to black (brightness down by the table at `025EA8`); `005B..`-`005D..` a brightness fade task |
 | `0265DA` | Every colour of a page to full brightness |
 
@@ -499,13 +589,6 @@ Found with `--ram-log` per frame, the listing and movies (2P VS against 1P PLAY)
   letters, `0791CC` places; indent `0791F8` = (11 − letters) × 8); palettes small flag `013200` (0x1B-0x1F), big
   `01321A` (`009B34` + it × 32 into 0x14/0x15); score bar `12D5A` (16 bytes: name and flag entries, x, y with bank
   bits, tile, attributes; `012794`/`0127C8`); results flag `13234` (`078022`). STAR's 0x16 is 0x17/0x18 in some.
-- **Portugal's flags**: one emblem everywhere, on the green and red's border, mostly yellow (a gold ring and band, the
-  armillary sphere) with a red shield, white inside but for a blue cross of quinas. The small flag's by hand (13 × 13,
-  in Mexico's small flags' palette 0x1C: A yellow, 7 gold, 3 red, 0 white, 5 blue); the big flags' (portrait, VS)
-  drawn at their size (radius a quarter of the height, its middle on the border) into the port's tiles `FD00` on (in
-  Mexico's big flags' palette 0x15: 5 yellow, 6 gold, 2 red, 0 white, 12 blue; the plain tiles' green 9, red 2), and
-  those two frames drawn by the port (FlagsObject → DrawBig, as `03C6DE`/`03C67A` would: the game's writers put every
-  tile in bank 1).
 - **Names on the team select**: each name's picture is placed so that its middle is at the frame's 40; player 1's at
   0x50 less the indent (`045D2C`), player 2's at 0x160 plus it (`045D54`): the game's names start at x 81 (player 1's)
   and end at 431 (player 2's). The indent must stay a byte's worth: `045D4A` loads the slot into the low byte of the
@@ -542,10 +625,10 @@ Found with `--ram-log` per frame, the listing and movies (2P VS against 1P PLAY)
   row stone then a border (its stone the top's, mirrored). The 1-tile pieces' rows are 16 apart.
 - Free: program ROM `26EB7A`-`27FFFF` (FF), the port's tables from `26F000`; graphics bank 0 (tiles 0000-FFFF: the
   set's start at @800000), the port's tiles 0100-F9FF (giants.cpp's big pictures), FA00-FA3F (scroll 1's letters, title.cpp), FB68-FB8C (the
-  plate's stone), FC00-FC36 (flags.cpp's flags and names), FD00-FDFF (Portugal's big flags' emblem), FE00-FE15 (CO-OP),
+  plate's stone), FC30-FC36 (flags.cpp's names), FE00-FE15 (CO-OP),
   FF00-FF19 and FF20-FF24 (golden.cpp's GOLDEN GOAL: the announcement's, the label's).
 
-## Sounds seen## Sounds seen
+## Sounds seen
 
 Music (by `005E90`, logged before its check):
 
@@ -586,7 +669,7 @@ Sounds:
   default 2,000 reports are used up by the start's memory test). Object RAM is `700000`-`70FFFF`: watching it for a
   tile number found the frame writer.
 - **A clock**: three dumps a second apart, the bytes falling by one each time; the clock's seconds digit then the
-  code that reads the block (`lea 0xC92(a5)`). `--watch-writes` (the interpreter) stops with Soccer only on (a port
+  code that reads the block (`lea 0xC92(a5)`). `--watch-writes` (the interpreter) stops with Kick Stars on (a port
   hook's call: "instruction FFFF at FEDCBA"), so the listing was searched instead.
 - **A frame record's pictures**: the records walk one after another (type 4: 12 bytes and 4 a piece; type 0xC: 12 and
   2 a tile), and one is told apart by its pieces' tiles adding up to its first word. Drawn whole from the graphics (the

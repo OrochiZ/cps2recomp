@@ -1,21 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Chanh Allaux
 //
-// Capcom Sports Club, Kick Stars: golden goal (Soccer only's rule, not a setting of its own). At 0'00" the game plays
-// injury time for the stoppages (20 seconds at most), then the match ends, level or not (a 1P tournament's draw is lost).
-// Soccer only, injury time is the game's (level or not); only if it runs out with the scores level does golden goal
-// begin: the match goes on, called GOLDEN GOAL, till the next goal, which wins it, the match ending after its
-// celebration (as its kickoff is taken: the game ends matches in play only). Without stoppages, injury time runs out at
-// once: level at 0'00", straight to golden goal. (Soccer only off: the board's own rule, a draw.)
+// Capcom Sports Club: soccer's golden goal (Soccer golden goal, Game page, on in Enhanced). At 0'00" the game plays
+// injury time for the stoppages (20 seconds at most), then the match ends, level or not (a 1P tournament's draw is
+// lost). With golden goal on, injury time is the game's (level or not), but at least 10 seconds (the game's stoppages
+// are its goals' only: a goalless match has none, and went straight from 0'00" to golden goal); only if it runs out
+// with the scores level does golden goal begin: the match goes on, called GOLDEN GOAL, till the next goal, which wins
+// it, the match ending after its celebration and GOAL wipe, the results next (the game ends matches in play only: play
+// is put where the kickoff's set up was next, and the clock's task ends the match). (Off: the board's own rule, a
+// draw.)
 //
 // While golden goal goes on, injury time's frames (FF0AF0, 0x4B0 at most) are kept at kGolden: once the scores are not
-// level, that says the goal was golden, and kGoldenKickoff that its kickoff is set up (in the game's memory: rollback and
-// save states keep it). The kickoff is taken at once (its waits cut short), and the match ends as play starts.
+// level, that says the goal was golden, and kGoldenKickoff that the match is to end (in the game's memory: rollback and
+// save states keep it).
 //
-// "GOLDEN GOAL" is drawn in the game's two fonts, the announcement's across the screen (0'01": its O, L, E and N, and G, D
-// and A the port draws as those letters are drawn: 5-pixel strokes, a 2-pixel outline, the colours by the row) and the
-// label's in the clock's place (all its letters drawn by the port, 7 pixels each where the game's are 8: in the 80 pixels
-// between the scores), into the port's tiles (bank 0, kGoldenTiles).
+// "GOLDEN GOAL" is drawn in the game's two fonts, the announcement's across the screen (0'01": its O, L, E and N, and
+// G, D and A the port draws as those letters are drawn: 5-pixel strokes, a 2-pixel outline, the colours by the row) and
+// the label's in the clock's place (all its letters drawn by the port, 7 pixels each where the game's are 8: in the 80
+// pixels between the scores), into the port's tiles (bank 0, kGoldenTiles).
 #include "parts.h"
 
 namespace cps2recomp::csclub {
@@ -23,6 +25,9 @@ namespace cps2recomp::csclub {
 namespace {
     // (injury time's frames, FF0AF0, while golden goal goes on; then once the golden goal's kickoff is set up)
     constexpr uint16_t kGolden = 0x7FFF, kGoldenKickoff = 0x7FFE;
+    constexpr uint16_t kBallWaitedOn = 4; // (the ball's state that 078318 waits on before it ends a match)
+    // Injury time's least, with golden goal on (frames: 10 seconds, of the game's 20 at most)
+    constexpr int16_t kInjuryLeast = 600;
     // The port's tiles: the announcement's GOLDEN (6 x 2: from kGoldenTiles, the row under it + 0x10) and GOAL (4 x 2,
     // from + 6); the label (5 x 1, 80 pixels)
     constexpr uint16_t kGoldenTiles = 0xFF00, kGoldenLabel = 0xFF20;
@@ -33,7 +38,7 @@ namespace {
     constexpr int kTextLeft = -56, kTextTop = -32, kLetter = 16, kGoalPlace = 7;
 
     bool On() {
-        return SoccerOnly();
+        return FeatureOn("golden_goal") && Ram8(kSport) == kSportSoccer;
     }
     bool Level() {
         return Ram16(kScoreZero) == Ram16(kScoreOne);
@@ -220,14 +225,19 @@ namespace {
     // --- In the match ---
 
     // 07830A, injury time's frame (in play only: the clock's task waits otherwise). The game's: FF0AF0 (20 seconds at
-    // most) and FF8CD4 (the stoppages) counted down, the match over (078318) when either runs out. Run out with the scores
-    // level: golden goal instead, going on, counting nothing; the golden goal scored, on through its celebration and
-    // kickoff (GoldenBeforeFrame), then the match ends as play starts again, the game's own way (078318)
+    // most) and FF8CD4 (the stoppages) counted down, the match over (078318) when either runs out. Run out with the
+    // scores level: golden goal instead, going on, counting nothing; the golden goal scored, on through its celebration
+    // and kickoff (GoldenBeforeFrame), then the match ends as play starts again, the game's own way (078318)
     bool InjuryTime(M68K &c) {
         if (!On()) {
             return false;
         }
         if (!Golden()) {
+            // (its first frame: the game's stoppages are only its goals', 80-130 frames each (03EE66, the table at
+            // 03DAEA), none in a goalless match: at least kInjuryLeast, so injury time is played before golden goal)
+            if (Ram16(kInjuryFrames) == kInjuryMost && static_cast<int16_t>(Ram16(kInjuryStoppages)) < kInjuryLeast) {
+                SetRam16(kInjuryStoppages, kInjuryLeast);
+            }
             const bool runsOut = static_cast<int16_t>(Ram16(kInjuryFrames)) - 1 < 0 ||
                                  static_cast<int16_t>(Ram16(kInjuryStoppages)) - 1 < 0;
             if (!runsOut || !Level()) {
@@ -266,9 +276,11 @@ namespace {
 } // namespace
 
 void GoldenBeforeFrame() {
-    // The golden goal's kickoff (its set up seen, at 0'00", the scores not level): its waits (30 frames, then the kick's,
-    // 120 at most: FF070C) cut to their last frame, the kick forced at once (03EDAC). The goal's celebration is mode 0x10
-    // too, and runs the kickoff's wait as well (03ED20): told apart by the set up before the kickoff's
+    // The golden goal scored, its celebration over (the kickoff's set up next, at 0'00", the scores not level): no
+    // kickoff, the match ends there. (With the ball's state 4, which 078318 waits on, the kickoff is set up and taken
+    // at once instead, as at first: its waits, 30 frames then the kick's, 120 at most, FF070C, cut to their last frame,
+    // the kick forced, 03EDAC, the match ending as play starts. The goal's celebration is mode 0x10 too, and runs the
+    // kickoff's wait as well, 03ED20: told apart by the set up before the kickoff's.)
     if (!On() || !Golden()) {
         return;
     }
@@ -280,8 +292,18 @@ void GoldenBeforeFrame() {
     if (Level() || Ram32(kMatchClock) != 0) {
         return;
     }
-    if (frames == kGolden && mode == kModeKickoffSetUp) {
+    if (frames == kGolden && mode == kModeKickoffSetUp && Ram16(kMatchStep) == 0) {
         SetRam16(kInjuryFrames, kGoldenKickoff);
+        if (Ram16(kBall + kBallState) == kBallWaitedOn) {
+            return;
+        }
+        // (its GOAL wipe closed, 03EFDA has put the kickoff's set up next: play instead, its steps 0, so that the
+        // clock's task ends the match at once, the game's own way, 078318: no kickoff, the results next)
+        SetRam16(kMatchMode, kModePlay);
+        SetRam16(kMatchStep, 0);
+        SetRam16(kMatchSubStep, 0);
+        SetRam8(kClockOn, 2);     // (the clock going, as the kick sets it, 03EDC0: the goal stopped it, 03EE46)
+        SetRam8(kMatchPaused, 0); // (03941C)
     } else if (frames == kGoldenKickoff && mode == kModeKickoffWait && Ram16(kMatchStep) != 0 && Ram16(kKickWait) > 1) {
         SetRam16(kKickWait, 1);
     }
@@ -316,8 +338,9 @@ void MakeGoldenGoal(uint8_t *graphics, size_t size) {
     MakeLabel(graphics);
 }
 
-// The announcement's "INJURY TIME" (or "LOSS TIME") once golden goal has begun: "GOLDEN GOAL", drawn as the game's writer
-// (03C6DE) draws a type 4 frame, from bank 0: GOLDEN and GOAL in the frame's colours, its tiles charged to the budget
+// The announcement's "INJURY TIME" (or "LOSS TIME") once golden goal has begun: "GOLDEN GOAL", drawn as the game's
+// writer (03C6DE) draws a type 4 frame, from bank 0: GOLDEN and GOAL in the frame's colours, its tiles charged to the
+// budget
 Drawn GoldenObject(M68K &c, uint32_t obj) {
     if (!On() || !Golden()) {
         return Drawn::AsIs;

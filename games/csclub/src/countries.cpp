@@ -1,21 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Chanh Allaux
 //
-// Capcom Sports Club, Soccer only: the countries the 18-team select adds (teams.cpp) that the game has no colours for.
-// The sports' list has 23 countries; soccer plays 8 (and STAR), and of the others some are grey (placeholders): China,
-// and Russia and Canada, which the soccer game never plays and the port makes over as Portugal and the Netherlands.
+// Capcom Sports Club, Extra teams: the countries the 16-team select adds (teams.cpp) that the game has no colours for.
+// The sports' list has 23 countries; soccer plays 8 (and STAR), and of the others two are grey (placeholders): China
+// and the UK (their flags, names and voices the game's).
 //
 // Their kits (the match's palettes) and portraits (the shared drawing's) are Spain's made over: China's red and yellow
-// as Spain's, with Korea's skin and hair; Portugal's red with green (Spain's yellow made green) and dark hair; the
-// Netherlands' orange (Spain's red made orange) with white, and fair hair; the UK's (grey too: its flag, name and voice
-// the game's) white with navy, and brown hair. Their team types and strengths (the
-// tournament's other results) are given too, and Portugal and the Netherlands, who have no voice, say "Kick Stars!".
-// Their flags and names are drawn by the port (flags.cpp).
+// as Spain's, with Korea's skin and hair; the UK's white with navy, and brown hair. Their team types and strengths (the
+// tournament's other results) are given too. The USA's and the UK's names are spelled by the port (flags.cpp).
 //
-// All of it is written over the program ROM's data while Soccer only is on, and the game's put back when it is off.
+// All of it is written over the program ROM's data while Extra teams is on, and the game's put back when it is off.
 #include "parts.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <functional>
 #include <vector>
@@ -58,16 +56,10 @@ namespace {
     }
 
     // How each new country is made from Spain's colours
-    enum class Made { China, Portugal, Netherlands, UnitedKingdom };
+    enum class Made { China, UnitedKingdom };
     uint16_t Kit(Made made, uint16_t c) {
         switch (made) {
         case Made::China: return c;
-        case Made::Portugal: return Yellow(c) ? Rgb(0, G(c) - 1, B(c) / 2) : c;
-        case Made::Netherlands:
-            if (Red(c)) {
-                return Rgb(R(c), R(c) / 2 + G(c) / 2, B(c) / 3);
-            }
-            return Yellow(c) ? Rgb(G(c), G(c), G(c)) : c;
         case Made::UnitedKingdom:
             // (white shirts, Spain's reds made greys; navy shorts, its yellow made navy)
             if (Red(c)) {
@@ -80,9 +72,7 @@ namespace {
     // The portraits' skin and hair (Spain's, by its colours), as each new country has them
     constexpr uint16_t kSpainSkin[] = {0x853, 0xB75, 0xEA8, 0xFCB, 0xFFD};
     constexpr uint16_t kSpainHair[] = {0x842, 0xB42, 0xD63, 0xF95};
-    constexpr uint16_t kHairs[4][4] = {{0x222, 0x333, 0x555, 0x776},  // China (Korea's)
-                                       {0x321, 0x432, 0x543, 0x765},  // Portugal, dark
-                                       {0x960, 0xCA2, 0xEC4, 0xFE8},  // the Netherlands, fair
+    constexpr uint16_t kHairs[2][4] = {{0x222, 0x333, 0x555, 0x776},  // China (Korea's)
                                        {0x531, 0x742, 0x963, 0xB85}}; // the UK, brown
     constexpr uint16_t kAsianSkin[] = {0x953, 0xB74, 0xD96, 0xFC8, 0xFEB}; // (Korea's)
     // (the portraits' shirt colours, Spain's: its reds and its yellow trim; the rest, skin and cheeks, stay)
@@ -115,7 +105,7 @@ namespace {
         g_kept.push_back({to, std::vector<uint8_t>(Program(to), Program(to) + size)});
         std::copy(bytes.begin(), bytes.end(), Program(to));
     }
-    void MakeBytes(uint32_t address, std::initializer_list<uint8_t> bytes) {
+    void MakeBytes(uint32_t address, const std::vector<uint8_t> &bytes) {
         g_kept.push_back({address, std::vector<uint8_t>(Program(address), Program(address) + bytes.size())});
         std::copy(bytes.begin(), bytes.end(), Program(address));
     }
@@ -125,12 +115,10 @@ namespace {
             uint8_t country;
             Made made;
             uint8_t type;
-            std::initializer_list<uint8_t> strength;
+            std::array<uint8_t, 4> strength;
         };
         const New made[] = {
             {kChina, Made::China, kTypeDefensive, {0x00, 0x04, 0x00, 0x01}},
-            {kPortugal, Made::Portugal, kTypeBalanced, {0x00, 0x06, 0x00, 0x03}},
-            {kNetherlands, Made::Netherlands, kTypeOffensive, {0x00, 0x06, 0x00, 0x03}},
             {kUnitedKingdom, Made::UnitedKingdom, kTypeBalancedOther, {0x00, 0x05, 0x00, 0x03}},
         };
         for (const New &one : made) {
@@ -152,9 +140,9 @@ namespace {
                 MakeEntry(portrait, kPortraitSize, one.country, [how](size_t, uint16_t c) { return Portrait(how, c); });
             }
             MakeBytes(kTeamTypes + one.country, {one.type});
-            MakeBytes(kTeamStrengths + one.country * 4u, one.strength);
+            MakeBytes(kTeamStrengths + one.country * 4u, {one.strength.begin(), one.strength.end()});
         }
-        // (Portugal's and the Netherlands' flags and names: flags.cpp)
+        // (the USA's and the UK's names: flags.cpp)
         MakeFlagsData([](uint32_t address, const std::vector<uint8_t> &bytes) {
             g_kept.push_back({address, std::vector<uint8_t>(Program(address), Program(address) + bytes.size())});
             std::copy(bytes.begin(), bytes.end(), Program(address));
@@ -167,23 +155,11 @@ namespace {
         g_kept.clear();
     }
 
-    // 006472 and 00648C, a country's name said (D0 the country; player 1's, player 2's): Portugal and the Netherlands
-    // have none, "Kick Stars!" said for them
-    bool CountryVoice(M68K &c) {
-        const uint8_t country = static_cast<uint8_t>(c.d[0]);
-        if (!SoccerOnly() || (country != kPortugal && country != kNetherlands)) {
-            return false;
-        }
-        QueueSound(kVoiceKickStars);
-        Return(c);
-        return true;
-    }
-
-    // 038F76, team 1's kit chosen (A0 its shirts' table, A4 its keepers', D1 its country, D0 team 0's): the game's change
-    // kit only when both are the same team; here also when the two shirts are close in colour (Spain, Portugal, China and
+    // 038F76, team 1's kit chosen (A0 its shirts' table, A4 its keepers', D1 its country, D0 team 0's): the game's
+    // change kit only when both are the same team; here also when the two shirts are close in colour (Spain, China and
     // Korea's reds...): team 1 in its change kit
     bool KitClash(M68K &c) {
-        if (!SoccerOnly() || (c.a[0] & 0xFFFFFF) != kKitShirts) {
+        if (!ExtraTeams() || (c.a[0] & 0xFFFFFF) != kKitShirts) {
             return false;
         }
         const uint32_t one = kKitShirts + (c.d[0] & 0xFF) * kKitSize, two = kKitShirts + (c.d[1] & 0xFF) * kKitSize;
@@ -200,10 +176,10 @@ namespace {
     }
 } // namespace
 
-// Each frame (and as a state is put back): the new countries as Soccer only has them, or the game's
+// Each frame (and as a state is put back): the new countries as Extra teams has them, or the game's
 void CountriesBeforeFrame() {
-    if (SoccerOnly() != g_made) {
-        g_made = SoccerOnly();
+    if (ExtraTeams() != g_made) {
+        g_made = ExtraTeams();
         if (g_made) {
             MakeCountries();
         } else {
@@ -213,8 +189,6 @@ void CountriesBeforeFrame() {
 }
 
 void RegisterCountries() {
-    AddHook(HookAt(kCountryVoiceOne), "CountryVoice", CountryVoice);
-    AddHook(HookAt(kCountryVoiceTwo), "CountryVoice", CountryVoice);
     AddHook(HookAt(kTeamTwoKit), "KitClash", KitClash);
 }
 

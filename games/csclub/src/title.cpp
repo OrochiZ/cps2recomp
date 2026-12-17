@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Chanh Allaux
 //
-// Capcom Sports Club, Soccer only: the title as Kick Stars'. Its logo in place of Capcom Sports Club's, on soccer's green
-// background (pattern and map), without the three characters, the pieces that build the old logo or the "STARRING"
-// line; it fades in from white in Kick Stars' colours. No voice in the attract mode; on the menu (a coin in, silent on
-// the board) "Kick Stars!", then the attract mode's music. Everything is the game's own, for soccer, where it would
-// show Capcom Sports Club's. The boot screen's first line reads "KICK STARS" (written over its text in the program
-// ROM's data while Soccer only is on, the game's put back when off). Its "PRESS 1P OR 2P START" is centred between
-// "CAP'S MINISOCCER" and "CAPCOM": scroll 1's letters keep to 8-pixel rows, so the text is written to a row off the
-// screen and its letters drawn from there as objects, 6 pixels lower than its own row (made as the graphics load).
+// Capcom Sports Club, one sport alone (Sports): the title as that sport's game's, Kick Stars', Smash Stars' or Dunk
+// Stars' (written here for Kick Stars; the others alike, with their own logo, colours, background and name). Its logo
+// in place of Capcom Sports Club's, on soccer's green background (pattern and map), without the three characters, the
+// pieces that build the old logo or the "STARRING" line; it fades in from white in Kick Stars' colours. No voice in the
+// attract mode; on the menu (a coin in, silent on the board) "Kick Stars!", then the attract mode's music. Everything
+// is the game's own, for soccer, where it would show Capcom Sports Club's. The boot screen's first line reads "KICK
+// STARS" (written over its text in the program ROM's data while one sport is chosen, the game's put back when not). Its
+// "PRESS 1P OR 2P START" is centred between "CAP'S MINISOCCER" and "CAPCOM": scroll 1's letters keep to 8-pixel rows,
+// so the text is written to a row off the screen and its letters drawn from there as objects, 6 pixels lower than its
+// own row (made as the graphics load).
 #include "parts.h"
 #include "state.h"
 
@@ -21,10 +23,12 @@ namespace {
     struct Memory {
         int32_t musicIn = 0; // frames until the menu's music, after its "Kick Stars!" (0: none to come)
     } g_mem;
-    // The boot screen's title as Kick Stars': centred on the version's column, as the game's is
-    constexpr char kBootKickStars[kBootTitleSize + 1] = "              K I C K   S T A R S        ";
-    static_assert(sizeof(kBootKickStars) == kBootTitleSize + 1);
-    bool g_bootMade = false;
+    // The boot screen's title as the sport's game's: centred on the version's column, as the game's is
+    constexpr char kBootTitle[3][kBootTitleSize + 1] = {"              K I C K   S T A R S        ",
+                                                        "             S M A S H   S T A R S       ",
+                                                        "              D U N K   S T A R S        "};
+    static_assert(sizeof(kBootTitle[0]) == kBootTitleSize + 1);
+    int g_bootMade = -1; // (the sport whose title is written there, -1 the game's own)
     uint8_t g_bootKept[std::size(kBootTitles)][kBootTitleSize];
 
     // "PRESS 1P OR 2P START": written to a row off the screen (the screen shows rows 0-27), drawn from there 6 pixels
@@ -44,7 +48,7 @@ namespace {
     // Where the title's logo colours (8 object palettes) are taken: Kick Stars' four for the first four, the rest the
     // title's own
     uint32_t TitleLogoColour(uint32_t n) {
-        return n < 4 * 16 ? kKickStarsLogoPalettes + n * 2 : kTitleLogoPalettes + n * 2;
+        return n < 4 * 16 ? kSportLogoPalettes[OneSport()] + n * 2 : kTitleLogoPalettes + n * 2;
     }
     bool TitleLogoColours(uint32_t from, uint32_t to, uint32_t palettes) {
         return from == kTitleLogoPalettes && to == kObjectPalettes && palettes == kTitleLogoPaletteCount;
@@ -53,7 +57,7 @@ namespace {
     // 0060AE, a sound asked for with its place and volume: the title's sound as its logo is made (EB, 0062D8) is not
     // played
     bool TitleLogoSound(M68K &c) {
-        if (!SoccerOnly() || (c.d[0] & 0xFFFF) != kTitleLogoSound) {
+        if (OneSport() < 0 || (c.d[0] & 0xFFFF) != kTitleLogoSound) {
             return false;
         }
         Return(c);
@@ -64,11 +68,11 @@ namespace {
     // back: in the attract mode not said (its music is still playing); on the menu (a credit in, which has no music of
     // its own) Kick Stars' "Kick Stars!" (E7), and as it ends the attract mode's music (1, by TitleFrame)
     bool TitleVoice(M68K &c) {
-        if (!SoccerOnly()) {
+        if (OneSport() < 0) {
             return false;
         }
         if (Ram8(kCredits) != 0) {
-            QueueSound(kVoiceKickStars);
+            QueueSound(kSportVoice[OneSport()]);
             g_mem.musicIn = kVoiceFrames;
         }
         c.cycles += 200;
@@ -78,14 +82,14 @@ namespace {
 
     // 01243C and 0123C8: Capcom Sports Club's own background (the title's, the game select's) is soccer's
     bool Scroll3Background(M68K &c) {
-        if (SoccerOnly() && (c.d[0] & 0xFFFF) == kBackgroundClub) {
-            c.d[0] = (c.d[0] & 0xFFFF0000u) | kBackgroundSoccer;
+        if (OneSport() >= 0 && (c.d[0] & 0xFFFF) == kBackgroundClub) {
+            c.d[0] = (c.d[0] & 0xFFFF0000u) | static_cast<uint32_t>(OneSport());
         }
         return false;
     }
     bool Scroll2MapPalette(M68K &c) {
-        if (SoccerOnly() && (c.d[1] & 0xFFFF) == kBackgroundClub) {
-            c.d[1] = (c.d[1] & 0xFFFF0000u) | kBackgroundSoccer;
+        if (OneSport() >= 0 && (c.d[1] & 0xFFFF) == kBackgroundClub) {
+            c.d[1] = (c.d[1] & 0xFFFF0000u) | static_cast<uint32_t>(OneSport());
         }
         return false;
     }
@@ -97,7 +101,7 @@ namespace {
 bool TitlePalettes(M68K &c) {
     const uint32_t from = c.a[0] & 0xFFFFFF;
     const uint32_t first = c.d[0] & 0xFFFF, palettes = c.d[1] & 0xFFFF;
-    if (!SoccerOnly() || first != 0 || !TitleLogoColours(from, kObjectPalettes, palettes)) {
+    if (OneSport() < 0 || first != 0 || !TitleLogoColours(from, kObjectPalettes, palettes)) {
         return false;
     }
     for (uint32_t n = 0; n < palettes * 16; n++) {
@@ -117,14 +121,14 @@ namespace {
     // to each of red, green and blue, as far as 15). The title's (its table at 0260EA): its map and pattern colours
     // soccer's, its logo's Kick Stars' (the step done here, as the game does it)
     bool FadeFromWhite(M68K &c) {
-        if (!SoccerOnly()) {
+        if (OneSport() < 0) {
             return false;
         }
         const uint32_t from = c.a[2] & 0xFFFFFF, to = c.a[1] & 0xFFFFFF, palettes = c.d[5] & 0xFFFF;
         if (from == kClubMapPalette) {
-            c.a[2] = kSoccerMapPalette;
+            c.a[2] = kSportMapPalette[OneSport()];
         } else if (from == kClubPatternPalette) {
-            c.a[2] = kSoccerPatternPalette;
+            c.a[2] = kSportPatternPalette[OneSport()];
         }
         if (!TitleLogoColours(from, to, palettes)) {
             return false;
@@ -153,13 +157,13 @@ namespace {
 // and the "STARRING" line not drawn
 Drawn TitleObject(M68K &, uint32_t obj) {
     const uint32_t script = Ram32(obj + kObjScript);
-    if (Ram32(obj + kObjHandler) != kTitleHandler || script < kTitleScripts || script >= kTitleScriptsEnd) {
+    if (OneSport() < 0 || Ram32(obj + kObjHandler) != kTitleHandler || script < kTitleScripts || script >= kTitleScriptsEnd) {
         return Drawn::AsIs;
     }
     if (Ram32(obj + kObjFrame) == kTitleStarringFrame || Ram8(obj + kObjIndex) != 0) {
         return Drawn::Hidden;
     }
-    SetRam32(obj + kObjFrame, kKickStarsLogoFrame);
+    SetRam32(obj + kObjFrame, kSportLogoFrame[OneSport()]);
     SetRam16(obj + kObjX, static_cast<uint16_t>(kKickStarsLogoX));
     SetRam16(obj + kObjY, static_cast<uint16_t>(kKickStarsLogoY));
     SetRam8(obj + kObjPaletteAdd, 0);
@@ -167,10 +171,21 @@ Drawn TitleObject(M68K &, uint32_t obj) {
 }
 
 namespace {
-    // 03C130, the objects' list begun (A4 at its first entry; the routine ends here): with Soccer only, "PRESS 1P OR 2P
-    // START" first in it (behind the rest), its letters from the row off the screen
+    // (the title is up: its object, in one of the slots)
+    bool TitleUp() {
+        for (uint32_t obj = kSlots; obj + kSlotSize <= 0x1000000; obj += kSlotSize) {
+            if (Ram8(obj + kObjActive) && Ram32(obj + kObjHandler) == kTitleHandler) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 03C130, the objects' list begun (A4 at its first entry; the routine ends here): with one sport, on the title,
+    // "PRESS 1P OR 2P START" first in it (behind the rest), its letters from the row off the screen (where the game
+    // leaves them as the screen changes: not drawn elsewhere)
     bool ObjectListBegins(M68K &c) {
-        if (!SoccerOnly()) {
+        if (OneSport() < 0 || !TitleUp()) {
             return false;
         }
         c.a[4] = kObjectListFirst;
@@ -216,8 +231,8 @@ void MakeLetterTiles(uint8_t *graphics, size_t size) {
 }
 
 void TitleBeforeFrame() {
-    if (SoccerOnly() != g_pressMade) {
-        g_pressMade = SoccerOnly();
+    if ((OneSport() >= 0) != g_pressMade) {
+        g_pressMade = OneSport() >= 0;
         uint8_t *row = Program(kPressStartRow);
         if (g_pressMade) {
             g_pressKept = *row;
@@ -226,24 +241,23 @@ void TitleBeforeFrame() {
             *row = g_pressKept;
         }
     }
-    if (SoccerOnly() == g_bootMade) {
+    if (OneSport() == g_bootMade) {
         return;
     }
-    g_bootMade = SoccerOnly();
     for (size_t n = 0; n < std::size(kBootTitles); n++) {
         uint8_t *text = Program(kBootTitles[n]);
-        if (g_bootMade) {
+        if (g_bootMade < 0) {
             std::memcpy(g_bootKept[n], text, kBootTitleSize);
-            std::memcpy(text, kBootKickStars, kBootTitleSize);
-        } else {
-            std::memcpy(text, g_bootKept[n], kBootTitleSize);
         }
+        const void *title = OneSport() >= 0 ? static_cast<const void *>(kBootTitle[OneSport()]) : g_bootKept[n];
+        std::memcpy(text, title, kBootTitleSize);
     }
+    g_bootMade = OneSport();
 }
 
 void TitleFrame() {
     // (the menu's music after its voice, unless a game began meanwhile: its own music comes with it)
-    if (g_mem.musicIn > 0 && --g_mem.musicIn == 0 && SoccerOnly() && Ram8(kCredits) != 0 && !SelectSkipping() &&
+    if (g_mem.musicIn > 0 && --g_mem.musicIn == 0 && OneSport() >= 0 && Ram8(kCredits) != 0 && !SelectSkipping() &&
         !Ram8(kMusicOff)) {
         QueueSound(kMusicAttract);
     }

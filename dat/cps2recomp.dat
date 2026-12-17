@@ -353,6 +353,40 @@
 		<rom name="ccj_18.11c" merge="cc_18.11c" size="131072" crc="6de2c2db" sha1="9a1eaba8d104f59a5e61f89679bb5de0c0c64364"/>
 		<rom name="ccj_19.12c" merge="cc_19.12c" size="131072" crc="b99091ae" sha1="b19197c7ad3aeaf5f41c26bf853b0c9b502ecfca"/>
 	</game>
+	<game name="csclub">
+		<description>Capcom Sports Club (Europe 971017)</description>
+		<rom name="csce.03a" size="524288" crc="824082be" sha1="a44e7e17d73e089b4e7784317f2387d135d01482"/>
+		<rom name="csce.04a" size="524288" crc="74e6a4fe" sha1="2a732a6e57088885e77256eb17ddd3ae523db09f"/>
+		<rom name="csce.05a" size="524288" crc="8ae0df19" sha1="88e7bf1ee0e18d74748cecd875cb96524dfa01cf"/>
+		<rom name="csce.06a" size="524288" crc="51f2f0d3" sha1="067a0bded69767b9f30073012ad62f4608b7610a"/>
+		<rom name="csce.07a" size="524288" crc="003968fd" sha1="95f59a29a404a1c1e86d5f43526a80aa97f25621"/>
+		<rom name="csc.73" size="524288" crc="335f07c3" sha1="44e0385120e2c81fd1072e19b7e3ff05d42be226"/>
+		<rom name="csc.63" size="524288" crc="3711b8ca" sha1="ff7ba4f73d227212377327f4fcbe8f555ac4b9c9"/>
+		<rom name="csc.83" size="524288" crc="0750d12a" sha1="4c36cba88c58bdbfed923f56a6d489f42a4d0f6e"/>
+		<rom name="csc.93" size="524288" crc="a756c7f7" sha1="d0f44f8ded12291d5c79282eac45d088cb365b09"/>
+		<rom name="csc.74" size="524288" crc="ab215357" sha1="c2600b5ba62a570f8a32de9c06f93ea8ae6cd854"/>
+		<rom name="csc.64" size="524288" crc="828a06d8" sha1="ce1d147f1d747fcd90d93f7dcca0cdd24c85a971"/>
+		<rom name="csc.84" size="524288" crc="90a92f39" sha1="75bef2440147bac417b48d61ff64b71ed5b9eb67"/>
+		<rom name="csc.94" size="524288" crc="fb7ccc73" sha1="763e6fe1baf73341747c74d89df9443561fca4fa"/>
+		<rom name="csc.75" size="524288" crc="a2367381" sha1="49d562be42c10cdf4e55e3b76c388f0b0121a967"/>
+		<rom name="csc.65" size="524288" crc="86ee4569" sha1="725d82a1669f6f78fb4ef8756ceac8b444dcbd43"/>
+		<rom name="csc.85" size="524288" crc="d08ab012" sha1="7f2e71b6bd85c6a3efbd417977261c21f3d6cb7c"/>
+		<rom name="csc.95" size="524288" crc="4d014297" sha1="df172a3723793b9955ff1f65e76fe5c20fc37b89"/>
+		<rom name="csc.76" size="524288" crc="728aac1f" sha1="2d04e8803f41af2372fc342fcd8a076c14338198"/>
+		<rom name="csc.66" size="524288" crc="c24f577f" sha1="d3b97091e1f0171e087feb9d497c94a48872cd21"/>
+		<rom name="csc.86" size="524288" crc="41652583" sha1="7132647dc9a29ce98866f489140703c5ed3d6051"/>
+		<rom name="csc.96" size="524288" crc="6754b1ef" sha1="ab5d62056b19999ccecd0eeec7b7c5869ca8fea8"/>
+		<rom name="csc.01" size="131072" crc="ee162111" sha1="ce8d4bd32bb10ee8b0274ba6fcef05a583b39d48"/>
+		<rom name="csc.51" size="524288" crc="5a52afd5" sha1="ab873ec556933b75be82ba249357cceb01a7a0bd"/>
+		<rom name="csc.52" size="524288" crc="1408a811" sha1="1d31e3cd505245b5ff4d3c55d5fa7017c0f1e168"/>
+		<rom name="csc.53" size="524288" crc="4fb9f57c" sha1="093e8e3a03b62783a84fe4ae239e9eb46cbfd71e"/>
+		<rom name="csc.54" size="524288" crc="9a8f40ec" sha1="c8db1ecfd6b08e9c83ae53a1d25c1387ab95535c"/>
+		<rom name="csc.55" size="524288" crc="91529a91" sha1="183569100ae98e17688e0e25932850e73a41eb88"/>
+		<rom name="csc.56" size="524288" crc="9a345334" sha1="330291400a73215c9797457507a86c90ba415247"/>
+		<rom name="csc.57" size="524288" crc="aedc27f2" sha1="55137f0f22c4823558e6a8ba76011695579a4f1f"/>
+		<rom name="csc.58" size="524288" crc="2300b7b3" sha1="f5ecbb45c24f7de1c1aa435870695551d4e343ca"/>
+		<rom name="csclub.key" size="20" crc="903907d7" sha1="d70384b64637dbbcc064d39f984f73fc48bbac44"/>
+	</game>
 	<game name="cybots">
 		<description>Cyberbots: Fullmetal Madness (Europe 950424)</description>
 		<year>1995</year>
