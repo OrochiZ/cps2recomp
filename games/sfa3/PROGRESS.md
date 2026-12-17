@@ -335,3 +335,12 @@ Run on 2026-10-25, macOS (Apple silicon), each alone:
   plans run, the game's own walking is not told.
 - The music's 1C, 2A and 2E; the board's time-release levels beyond the hidden characters (01E7B0: a hidden ism).
 - The colour editor's "Stage in front" and Line search, Save set and Load; PalMod itself.
+
+## Dramatic battle
+
+The board's own (src/dramatic.cpp): a player putting itself in (008E9C) with the three kicks held and no punch, once
+the time release (A5+EE) is at 4, sets A5+168; the match's set-up (009292) then makes the mode of play A5+138 6: both
+players' records in and the third (C00, the computer's: +125 1) the opponent of both, the fourth out. Alone, player
+2's record is the computer's partner. (A5+138 2 or 4 is a one-against-two fight, the third and fourth records both
+against one player: issue #796.) The Alternative modes switch sets A5+168 at 008F1A whatever is held. The ladder and
+versus movies with `--features free_play,dramatic_battle`: 12,000 frames with no instruction left to the interpreter.

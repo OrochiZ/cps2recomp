@@ -64,6 +64,14 @@ into a fighter knocks them down. First to 3, 5 or 10, against the CPU or player 
 
 ![The court in Vampire Savior, widescreen](screenshots/vampire_savior/court.png)
 
+### Dramatic battle
+
+Alpha, Zero 2 Alpha and Alpha 3 have a dramatic battle of the board's own: two fighters against one of the computer's,
+entered on the board with a code. The switch on the page does what the code does, so the next game begun is the
+dramatic battle. In Zero 2 Alpha and Alpha 3, two players fight side by side, and a player alone gets the computer as
+partner. In Alpha, player 1 must choose Ryu and player 2 Ken, against M. Bison. It is the game's own fight, so online
+it plays as any match does. The sources: `fight/dramatic.h` and each game's `dramatic.cpp`.
+
 ### Tag team battle
 
 In every fighting game but Alpha, Pocket Fighter and Marvel Super Heroes. Two teams of two or three. In the

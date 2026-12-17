@@ -30,6 +30,7 @@ void RegisterTraining(); // training.cpp
 void RegisterCourt();    // court.cpp (before the battle's: its page is among theirs)
 void RegisterBattle();   // battle.cpp
 void RegisterChoosing(); // choosing.cpp
+void RegisterDramatic(); // dramatic.cpp
 void ChoosingBeforeFrame(Machine &machine);
 void RegisterWidescreen(); // widescreen.cpp
 void RegisterComputer();   // computer.cpp
@@ -56,6 +57,7 @@ void RegisterGame() {
     RegisterModel();
     RegisterColours();
     RegisterChoosing();
+    RegisterDramatic();
     RegisterWidescreen();
     RegisterComputer();
     RegisterCoins();
