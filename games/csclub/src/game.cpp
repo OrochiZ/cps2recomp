@@ -166,7 +166,7 @@ void RegisterGame() {
     using namespace csclub;
     Game &game = TheGame();
     game.features.push_back({"free_play", "Game", "Free play", "Start works without a coin (the board's own free play).",
-                             0});
+                             kFeatureEnhanced});
     game.features.push_back({"sports", "Game", "Sports",
                              "All three, as the board has them, or one of them alone as a game of its own: its name on "
                              "the boot screen, its logo on the title, an attract mode of that sport only, and Start "

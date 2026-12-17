@@ -8,7 +8,7 @@
   straight to its mode select. **Soccer co-op** (2P VS CPU: both players on one team against the computer, the fourth
   button switching teammates, passes aimed at the other player, the cursor reading CO-OP) and **soccer golden goal**
   (injury time 10 seconds at least, then the next goal wins and ends the match; in 1P, 2P VS and co-op), on in
-  Enhanced; **Free play** (off unless chosen); **Extra teams**: every sport's secret team from the start, and soccer's 16 teams (the other regions'
+  Enhanced, as is **Free play**; **Extra teams**: every sport's secret team from the start, and soccer's 16 teams (the other regions'
   Korea, Taiwan, USA, Australia and Singapore, and the UK and China). Kick Stars' markers point the way each player
   scores. Widescreen (16:9, menus and matches), and cheats: Infinite time, Idle CPU team, Big heads, Giant
   ball, the developers' Debug radar and Debug menu. Widescreen covers the screens' wipes, soccer's far city, basketball's

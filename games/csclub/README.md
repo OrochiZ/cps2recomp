@@ -30,7 +30,7 @@ The game's 68000 program is translated ahead of time into C++ and compiled into 
 program. What the program expects of the board is code written for this project, not an emulator: the CPS-2's video,
 its inputs, its settings memory and QSound.
 
-- **Free play** (Game page, off unless chosen): Start without a coin (the board's own free play, FREE PLAY on the
+- **Free play** (Game page, on in Enhanced): Start without a coin (the board's own free play, FREE PLAY on the
   title).
 - **Sports** (Game page): All three (the default, as the board has them), or one of them alone, as a game of its own:
   **Kick Stars** (soccer), **Smash Stars** (tennis) or **Dunk Stars** (basketball). Each has its name on the boot
@@ -62,7 +62,7 @@ its inputs, its settings memory and QSound.
   (Shoot and Pass together: a lob), **Tackle** (a hop with the ball), and the port's **Switch** for 2P VS CPU.
 - An in-game menu (Esc or `F1`; on a gamepad, the left stick's click or Start and Select together) with save states,
   speed (1/8 to 8x), pause and frame advance, the cheats, every feature, and a Reset all options row.
-- **Pure** plays exactly as the board does. **Enhanced** (the default) adds soccer's co-op and golden goal.
+- **Pure** plays exactly as the board does. **Enhanced** (the default) adds free play, soccer's co-op and golden goal.
   Every other feature is a switch of its own.
 - **Cheats**: Infinite time (the match clock stands still), Idle CPU team (the computer's field players stand still
   once play begins; its keeper and kickoffs still play), Big heads and Giant ball (only drawn bigger: the game plays as
