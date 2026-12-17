@@ -27,7 +27,6 @@
 #include "../runtime/spare.h"
 #include "../runtime/guest.h"
 #include "port.h"
-#include "controls.h"
 #include "../recomp-common/arcade_screen.h"
 #include "../recomp-common/borderless.h"
 #include "../recomp-common/folders.h"
@@ -6063,37 +6062,12 @@ void Port::RunFrame() {
     }
     // (tests: --menu FRAME:KEYS[:shot.png]: the menu opened at that frame and those buttons pressed in it:
     // u d l r, a for a button, b for Back, q and e for the tab before and after, x for an option's default, h for a
-    // hotkey, k to give it F3 then, c to close the menu and press F3 in the game, which says what it did on stderr; the
-    // Controls tab's listening given W (w), Esc (n), Backspace (z), a gamepad's South button (g), its bindings written to
-    // the settings and the result on stderr)
+    // hotkey, k to give it F3 then, c to close the menu and press F3 in the game, which says what it did on stderr)
     if (!opt.menuTest.empty() && strtoull(opt.menuTest.c_str(), nullptr, 10) == frame) {
-        if (!menu.controls) {
-            static const port::BoundTable &table = port::MakeBoundTable(port::GamePlayers(), port::GameButtons(), InCollection());
-            static port::Bindings bindings = opt.settingsPath.empty() ? recomp::DefaultBindings(table.table)
-                                                                     : port::LoadBindings(opt.settingsPath, table);
-            static port::Controls testControls(bindings, table, opt.settingsPath);
-            menu.controls = &testControls;
-        }
         const auto MenuTestKey = [this](char key) {
             SDL_Event f3{};
             f3.type = SDL_EVENT_KEY_DOWN;
             f3.key.scancode = SDL_SCANCODE_F3;
-            SDL_Event bind{};
-            bind.type = SDL_EVENT_KEY_DOWN;
-            switch (key) {
-            case 'w': bind.key.scancode = SDL_SCANCODE_W; break;
-            case 'n': bind.key.scancode = SDL_SCANCODE_ESCAPE; break;
-            case 'z': bind.key.scancode = SDL_SCANCODE_BACKSPACE; break;
-            case 'g':
-                bind.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
-                bind.gbutton.button = SDL_GAMEPAD_BUTTON_SOUTH;
-                break;
-            default: break;
-            }
-            if (key == 'w' || key == 'n' || key == 'z' || key == 'g') {
-                fprintf(stderr, "controls: %s\n", menu.BindListen(bind) ? "taken" : "not listening");
-                return Menu::Action::None;
-            }
             switch (key) {
             case 'h': return menu.Press(recomp::kMenuHotkey);
             case 'k': menu.HotkeyListen(f3, [](recomp::Hotkey) { return std::string(); }); return Menu::Action::None;

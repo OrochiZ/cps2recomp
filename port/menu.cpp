@@ -3,7 +3,6 @@
 //
 // The in-game menu (menu.h): the shared menu told what a CPS-2 game's is made of.
 #include "menu.h"
-#include "controls.h"
 
 #include <cstring>
 
@@ -119,14 +118,9 @@ void Menu::OpenOnline(Online online) {
 namespace {
     constexpr const char *kSavedMatches = "Saved matches";
     constexpr const char *kSavedScenes = "Saved scenes";
-    constexpr const char *kControls = "Controls";
-    std::string ControlsPage(int player) {
-        return "Player " + std::to_string(player + 1) + " controls";
-    }
 } // namespace
 
 void Menu::Open(bool withStates) {
-    m_listening = false;
     if (onOpen) {
         onOpen();
     }
@@ -217,21 +211,6 @@ void Menu::Configure(bool withStates) {
             config.pages.push_back({page.name, kSavedMatches, page.description, false});
         }
         config.tabs.insert(training == config.tabs.end() ? config.tabs.end() : training + 1, recomp::MenuTab{"Replays", {"Replays", kSavedMatches}});
-    }
-    // (the Controls tab, before System: a page for each player's keys and buttons)
-    if (controls) {
-        recomp::MenuTab tab{kControls, {kControls}};
-        config.pages.push_back({kControls, "",
-                                "Each player's keys and gamepad buttons, changed here as on the launcher's Controllers page.", false});
-        for (int player = 0; player < controls->Players(); player++) {
-            const std::string page = ControlsPage(player);
-            config.pages.push_back({page, kControls,
-                                    "Choose an action, then press its key or gamepad button. Esc: unchanged. Backspace: no key.", false});
-            tab.pages.push_back(page);
-        }
-        auto system = std::find_if(config.tabs.begin(), config.tabs.end(),
-                                   [](const recomp::MenuTab &t) { return t.name == recomp::layout::kTabSystem; });
-        config.tabs.insert(system, tab);
     }
     if (scenesPage) {
         config.pages.push_back({kSavedScenes, recomp::layout::kSceneExport,
@@ -343,19 +322,6 @@ void Menu::Configure(bool withStates) {
     if (scenesPage) {
         for (const SceneRow &row : scenes) {
             config.commands.push_back({kSavedScenes, row.title, row.detail});
-        }
-    }
-    // (then the Controls tab's: each player's actions, then his Usual layout)
-    m_bindBase = SIZE_MAX;
-    if (controls) {
-        m_bindBase = config.commands.size();
-        for (int player = 0; player < controls->Players(); player++) {
-            const std::string page = ControlsPage(player);
-            for (int action = 0; action < controls->Actions(); action++) {
-                config.commands.push_back({page, controls->Row(player, action),
-                                           "Choose, then press the key or gamepad button for it. Esc: unchanged. Backspace: no key."});
-            }
-            config.commands.push_back({page, "Usual layout", "Puts this player's keys and gamepad buttons back as they first were."});
         }
     }
     // (a row's feature, by its place in the game's: SIZE_MAX for a row that is none)
@@ -530,36 +496,7 @@ void Menu::Faster(int by) {
     m_menu.SetSpeed(m_menu.Speed() + by);
 }
 
-void Menu::StartListening(int player, int action) {
-    m_listening = true;
-    m_bindPlayer = player;
-    m_bindAction = action;
-    m_menu.Note("Press a key or gamepad button for player " + std::to_string(player + 1) + "'s " +
-                controls->ActionTitle(action) + "   Esc: unchanged   Backspace: no key");
-}
-
-bool Menu::BindListen(const SDL_Event &event) {
-    if (!m_listening || !controls || m_online || !m_menu.IsOpen()) {
-        m_listening = false;
-        return false;
-    }
-    bool taken = false;
-    std::string said;
-    const Controls::Heard heard = controls->Listen(event, m_bindPlayer, m_bindAction, taken, said);
-    if (heard == Controls::Heard::Refused) {
-        m_menu.Note(said + "   Esc: unchanged");
-    } else if (heard != Controls::Heard::Nothing) {
-        m_listening = false;
-        Configure(m_withStates); // (the rows say what each action has now)
-        m_menu.Note(heard == Controls::Heard::Cancelled ? std::string("Unchanged.") : controls->Row(m_bindPlayer, m_bindAction));
-    }
-    return taken;
-}
-
 Menu::Action Menu::Buttons(uint16_t pressed) {
-    if (m_listening) {
-        return Action::None; // (the key or button is BindListen's)
-    }
     unsigned buttons = 0;
     buttons |= (pressed & cps2recomp::kUp) ? recomp::kMenuUp : 0;
     buttons |= (pressed & cps2recomp::kDown) ? recomp::kMenuDown : 0;
@@ -577,15 +514,12 @@ Menu::Action Menu::Buttons(uint16_t pressed) {
 }
 
 Menu::Action Menu::Press(unsigned buttons) {
-    if (m_listening) {
-        return Action::None;
-    }
     return Act(Shown().Buttons(buttons));
 }
 
 bool Menu::Mouse(const SDL_Event &event, SDL_Window *window, const recomp::sdl::MenuPlace &place, Action &action) {
     recomp::Menu::Chosen chosen;
-    if (!IsOpen() || m_listening || !recomp::sdl::MouseEvent(event, window, place, Shown(), chosen)) {
+    if (!IsOpen() || !recomp::sdl::MouseEvent(event, window, place, Shown(), chosen)) {
         action = Action::None;
         return false;
     }
@@ -602,20 +536,6 @@ Menu::Action Menu::Act(const recomp::Menu::Chosen &chosen) {
     case recomp::Menu::Chosen::ResetOptions: return Action::ResetOptions;
     case recomp::Menu::Chosen::Command:
         m_command = static_cast<size_t>(chosen.id);
-        if (!m_online && controls && m_command >= m_bindBase) {
-            // (a Controls row: an action, listening for its key or button; or the player's Usual layout)
-            const size_t rows = static_cast<size_t>(controls->Actions()) + 1;
-            const int player = static_cast<int>((m_command - m_bindBase) / rows);
-            const int row = static_cast<int>((m_command - m_bindBase) % rows);
-            if (row == controls->Actions()) {
-                controls->Reset(player);
-                Configure(m_withStates);
-                m_menu.Note("Player " + std::to_string(player + 1) + "'s controls are back as they first were.");
-            } else {
-                StartListening(player, row);
-            }
-            return Action::None;
-        }
         if (!m_online && m_command >= cps2recomp::TheGame().commands.size()) {
             m_replay = m_command - cps2recomp::TheGame().commands.size();
             if (m_replay >= replays.size()) {
