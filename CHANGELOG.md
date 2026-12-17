@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 2.7.0
+
+**Capcom Sports Club and Warriors of Fate, online co-op for three and four players, and controls you can change while
+playing.** Two new games join the collection: Capcom's soccer, basketball and tennis, with soccer co-op and golden goal,
+and Warriors of Fate for up to four. Every beat-'em-up now plays online with all its players, you can pick your side
+online, and the in-game menu has a Controls tab. strygo's Street Fighter Alpha 3 Upper, Night Warriors EX and Ultra
+Street Fighter II play as versions of their games, and Super Street Fighter II EX moves to rc16. **Online, both players
+need this version.**
+
 - **Capcom Sports Club** (`games/csclub`, set `csclub`, Europe 971017; early): Capcom's 1997
   soccer, basketball and tennis on the CPS-2. **Sports** (Game page): all three, or one alone as a game of its own,
   Kick Stars, Smash Stars or Dunk Stars, each with its name on the boot screen, its own title and attract mode, and Start
