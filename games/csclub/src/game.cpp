@@ -125,7 +125,14 @@ namespace {
         return TitlePalettes(c) || SelectPalettes(c);
     }
 
+    // Free play: the game's own flag (csclub.h) set each frame; off, as the board's coin mode has it (the game's rule)
+    void FreePlay() {
+        const bool board = (Ram8(kSettingsRecord + kSettingCoinMode) & 0xFE) == kCoinModeFreePlay;
+        SetRam8(kFreePlay, FeatureOn("free_play") || board ? 1 : 0);
+    }
+
     void BeforeFrame(Machine &machine) {
+        FreePlay();
         MarkersBeforeFrame();
         GoldenBeforeFrame();
         CoopBeforeFrame(machine.players);
@@ -158,6 +165,8 @@ namespace {
 void RegisterGame() {
     using namespace csclub;
     Game &game = TheGame();
+    game.features.push_back({"free_play", "Game", "Free play", "Start works without a coin (the board's own free play).",
+                             0});
     game.features.push_back({"sports", "Game", "Sports",
                              "All three, as the board has them, or one of them alone as a game of its own: its name on "
                              "the boot screen, its logo on the title, an attract mode of that sport only, and Start "

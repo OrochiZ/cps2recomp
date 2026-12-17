@@ -338,6 +338,7 @@ palette and the layers were all right; it was the first thing that went wrong).
 | `0400C4` | Soccer's camera each frame (A6 its record, `FF9652`, basketball's too: place across `+20`, ends `+6C` C0 and `+6A` 340, set at `040008`; not run while a goal is celebrated). Hooked: `SoccerCamera` (widescreen) |
 | `196C4C` | Basketball's camera each frame, every court's (`196C1A`, `197144` ... go there; set up at `196B7E` ends -40/240, `1970B2` and `1973CC` -20/220; narrowed for a while at `196CA0`, `196CDC`; A6 `FF9652`). Hooked: `BasketballCamera` (widescreen) |
 | `142E94` | Basketball's scroll values from its cameras (`FF9606` into `FF8B06`, `FF9686` into `FF8B0E`) |
+| `001DE0`, `02774C` | Start: no credit taken with free play (`FF8BDA`), which the settings' load sets from the coin mode (the record `FF025E` + 0x20, 0x24 free play). Free play (game.cpp): the flag set each frame |
 | `011BBC` | Animation stepper: the next script step's frame into `+12`, the script on into `+16` |
 | `011CA0`-`011D26` | Put A6 on one of the draw lists if in use and shown |
 | `011D28` | Take a free object slot (A0; Z set when none) |
