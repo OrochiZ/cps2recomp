@@ -35,7 +35,7 @@ program; what the program expects of the board is code written for this project,
 - **The board's settings** on the Board page, as its test menu has them: players and coin chutes, difficulty
   (0-7), extend, lives (at the start and after a continue), continue and demo sound; each as the board is set unless
   chosen.
-- **Free play**: Start works without a coin (off unless chosen): the credits are kept up, as the collection's other
+- **Free play**: Start works without a coin (on in Enhanced): the credits are kept up, as the collection's other
   beat-'em-ups have it.
 - **Straight to the title**: the board's start, Capcom's notice and the story run unseen.
 - **Start at stage**: a new game starts at the beginning of any of stages 1-7.

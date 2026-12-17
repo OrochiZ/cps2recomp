@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Armored Warriors: Free play is on in Enhanced**, as in the other games; Pure still starts with none.
 - **Shader settings while playing**: Display > Shader settings lists the shader's own settings (scanline strength, mask,
   curve, brightness and the rest, as its maker named them) and changes the picture as you step them. Each shader keeps
   its own, and Default puts a row back to the shader's value.
