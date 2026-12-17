@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Capcom Sports Club** (`games/csclub`, set `csclub`, Europe 971017; early), Chanh Allaux's port: Capcom's 1997
+- **Capcom Sports Club** (`games/csclub`, set `csclub`, Europe 971017; early): Capcom's 1997
   soccer, basketball and tennis on the CPS-2. **Sports** (Game page): all three, or one alone as a game of its own,
   Kick Stars, Smash Stars or Dunk Stars, each with its name on the boot screen, its own title and attract mode, and Start
   straight to its mode select. **Soccer co-op** (2P VS CPU: both players on one team against the computer, the fourth

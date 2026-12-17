@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club (csclub, Europe 971017): what the port knows of the game's memory and code. Every address here
 // was found in this set's program (games/csclub/PROGRESS.md says how, and has the rest of the map).

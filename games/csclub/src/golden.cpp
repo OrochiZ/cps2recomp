@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club: soccer's golden goal (Soccer golden goal, Game page, on in Enhanced). At 0'00" the game plays
 // injury time for the stoppages (20 seconds at most), then the match ends, level or not (a 1P tournament's draw is

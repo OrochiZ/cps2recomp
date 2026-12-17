@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club, one sport alone (Sports): the attract mode shows that sport only. Its previews are its own (its
 // name, then its logo with its character alone, which stays as basketball's does, the title next); every loop's

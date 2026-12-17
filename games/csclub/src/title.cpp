@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club, one sport alone (Sports): the title as that sport's game's, Kick Stars', Smash Stars' or Dunk
 // Stars' (written here for Kick Stars; the others alike, with their own logo, colours, background and name). Its logo

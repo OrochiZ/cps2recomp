@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club: what the parts of the game's own sources share. The map of the game is csclub.h (and
 // PROGRESS.md); each part keeps its own state, saved with the machine's (online play runs frames again from it).

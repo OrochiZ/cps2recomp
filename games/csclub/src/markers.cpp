@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club, Kick Stars (Sports: soccer alone) and soccer co-op: the markers over the players' characters
 // (03C952: "1P", "2P", the CPU's "COM").

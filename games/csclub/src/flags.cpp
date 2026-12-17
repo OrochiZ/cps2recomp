@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club, Extra teams: the USA's and the UK's names, spelled by the port "USA" and "UK" (the game's "U S
 // A", "U K", spaced out), with letters cut from the game's own names: the name picture (the team select, the score bar:

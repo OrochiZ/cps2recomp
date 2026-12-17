@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club: sounds and music written into the game's sound queue (FF9152, 16-byte entries: csclub.h), as
 // 005F8C and its callers put them there; the sound program plays them as ones the game asked for.

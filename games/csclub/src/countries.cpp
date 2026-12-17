@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club, Extra teams: the countries the 16-team select adds (teams.cpp) that the game has no colours for.
 // The sports' list has 23 countries; soccer plays 8 (and STAR), and of the others two are grey (placeholders): China

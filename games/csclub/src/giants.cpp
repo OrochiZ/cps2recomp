@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club, cheats drawn: Big heads (the soccer characters' heads twice as big) and Giant ball (the ball
 // three times as big). Both are only drawn: the game plays as it does (the ball is caught, kicked and scored as its own

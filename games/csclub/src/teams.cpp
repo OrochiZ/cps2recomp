@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club, Extra teams: soccer's team select has 16 teams. Its bottom row is the game's own nine (its eight
 // and STAR, there from the start: the layout the game has once STAR is unlocked, FF8BFA set); a row above it has seven

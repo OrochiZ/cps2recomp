@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club: widescreen, 64 columns more on each side (16:9 where the board's picture is 4:3), everywhere:
 // the menus, the attract mode and the matches. Only what is shown changes: the game, its camera and its players keep

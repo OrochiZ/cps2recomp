@@ -118,6 +118,5 @@ nothing from the game, ever).
 ## License and credits
 
 GPL-3.0-only (see [LICENSE](../../LICENSE)); [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) lists what comes
-from other projects. The port of Capcom Sports Club is Chanh Allaux's. The repository holds no game data and no key:
-the names header's addresses are numbers, and the teams, flags and letters the port adds are made by its code as the
-game's graphics load.
+from other projects. The repository holds no game data and no key: the names header's addresses are numbers, and the
+teams, flags and letters the port adds are made by its code as the game's graphics load.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Copyright (C) 2026 Chanh Allaux
+// Copyright (C) 2026 cps2recomp contributors. Part of cps2recomp.
 //
 // Capcom Sports Club, Soccer co-op: 2P VS CPU, two players on one team (team 0, player 1's) against the CPU, through
 // the 1P PLAY tournament. The game plays it as 1P PLAY; the port lets player 2's controls through (FF8BDB bit 1) and
