@@ -205,7 +205,8 @@ void RegisterGame() {
                              {kAsSet, "Off", "On"}});
     game.features.push_back({"board_demo_sound", kBoardPage, "Demo sound", "Whether the attract mode plays sound. A new board: off.",
                              0, {kAsSet, "Off", "On"}});
-    game.features.push_back({"free_play", "Game", "Free play", "Start works without a coin (the credits kept up). Off: the board starts with none."});
+    game.features.push_back({"free_play", "Game", "Free play", "Start works without a coin (the credits kept up). Off: the board starts with none.",
+                             kFeatureEnhanced});
     AddHook(0x000EE8, "SettingsIn", SettingsIn);
     AddHook(0x000EEC, "SettingsOut", SettingsOut);
     game.features.push_back({"start_stage", "Game", "Start at stage", "A new game starts at the beginning of the stage chosen.", 0,

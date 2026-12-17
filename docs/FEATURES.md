@@ -133,6 +133,12 @@ out with its own launcher's table; the shared buttons its table has not got are 
 game, which reads the shared table, has only its own. A fighting game's table (and the shared one) has two more:
 `ppp` and `kkk`, all three punches and all three kicks at once, with no key or button until they are given one.
 
+The in-game menu's **Controls** tab changes them while playing (`port/controls.h`): a section for each player, a row for
+each action with its key and gamepad button. A row chosen listens: the next key or gamepad button (or trigger) is the
+action's, Esc leaves it as it was, Backspace takes its key away, and Usual layout puts the player's back. The Controllers
+page's rules hold (a gamepad input another of the player's actions had is swapped with it; a key is one player's only),
+and each change is written to `settings.ini` and played with at once.
+
 For JoyToKey or another controller-to-keyboard mapper, turn on **Game → Keyboard only**. The game reads the mapped
 keys and ignores native gamepad buttons, sticks and shortcuts, including right-stick chat. Online it is your machine's
 own, as set before the match. Turn it off to use your gamepad bindings again.
