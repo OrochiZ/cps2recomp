@@ -56,7 +56,7 @@ namespace {
     // The order a tab's rows come in: those most often changed first (the rest after them, as the game lists them)
     int MenuRank(const char *name) {
         static const char *const kOrder[] = {
-            "free_play", "run_ahead", "early_frame", "one_frame_less", "rewind", "practice_point", "rapid_fire",                                   // Game
+            "free_play", "run_ahead", "early_frame", "one_frame_less", "rewind", "rewind_countdown", "practice_point", "rapid_fire",                                   // Game
             "display_shader", "display_shape", "display_scaling", "overlay_opacity", "custom_colours", "widescreen_walls", "input_lag", "fps_counter", "speedrun_timer", // Display
             "custom_soundtrack", "sound_filter",                                                                  // Sound
             "hit_boxes", "frame_data", "frame_meter", "input_display", "damage_readout", "health_refill", "gauge_refill",
@@ -159,6 +159,8 @@ void Menu::Configure(bool withStates) {
         config.pages.push_back({name, page ? page->parent : "", page ? page->description : ""});
     }
     config.pages.push_back({"Arcade monitor", "Display", "A CRT at the board's own resolution: set on the launcher."});
+    // (the preset drawing now's own settings: with no shader it has no rows, and is not there)
+    config.pages.push_back({recomp::shaders::kParametersPage, recomp::layout::kDisplay, recomp::shaders::kParametersPageDescription, false});
     std::vector<std::string> modes;
     for (const cps2recomp::Page &page : game.pages) {
         if (std::any_of(std::begin(standard), std::end(standard), [&page](const char *name) { return !strcmp(page.name, name); })) {
@@ -263,6 +265,14 @@ void Menu::Configure(bool withStates) {
         config.features.push_back({feature.category, feature.title, description, {feature.choices.begin(), feature.choices.end()},
                                    (feature.flags & cps2recomp::kFeatureFavourites) != 0});
     }
+    // (the Shader settings page's rows, after the game's: `config.value` and the rest take a row from `base + of->size()` on
+    // for one of them, and a row that is none of the game's features is no feature of it)
+    const size_t shaderAt = config.features.size();
+    m_shaderRows = recomp::shaders::RowsOf(shaderParameters);
+    m_shaderRows.resize(std::min(m_shaderRows.size(), shaderValues.size()));
+    for (const recomp::shaders::Row &row : m_shaderRows) {
+        config.features.push_back({recomp::shaders::kParametersPage, row.title, row.description, row.steps.labels});
+    }
     // (the player's favourite stages, by name, the same for every list of them: settings.ini's [favourites] stages, the
     // names a "|" apart)
     {
@@ -350,11 +360,31 @@ void Menu::Configure(bool withStates) {
     }
     // (a row's feature, by its place in the game's: SIZE_MAX for a row that is none)
     const auto featureOf = [of, base](size_t row) { return row >= base && row - base < of->size() ? (*of)[row - base] : SIZE_MAX; };
-    config.value = [featureOf](size_t row) {
+    config.value = [this, featureOf, shaderAt](size_t row) {
+        if (row >= shaderAt) {
+            const size_t k = row - shaderAt;
+            return k < m_shaderRows.size() ? m_shaderRows[k].steps.IndexOf(shaderValues[k]) : 0;
+        }
         const size_t feature = featureOf(row);
         return feature == SIZE_MAX ? 0 : cps2recomp::FeatureSetting(cps2recomp::TheGame().features[feature].name);
     };
-    config.setValue = [this, decided, featureOf](size_t row, int value) {
+    config.setValue = [this, decided, featureOf, shaderAt](size_t row, int value) {
+        if (row >= shaderAt) {
+            // (a Shader settings row: the shader's value at once, and kept for this preset)
+            const size_t k = row - shaderAt;
+            if (k >= m_shaderRows.size() || k >= shaderParameters.size() || k >= shaderValues.size()) {
+                return;
+            }
+            shaderValues[k] = m_shaderRows[k].steps.ValueAt(value);
+            if (shaderSet) {
+                shaderSet(shaderParameters[k].name, shaderValues[k]);
+            }
+            recomp::Ini settings(cps2recomp::SettingsPath());
+            settings.load();
+            recomp::shaders::Keep(settings, shaderKey, shaderParameters[k], shaderValues[k]);
+            settings.save();
+            return;
+        }
         const size_t feature = featureOf(row);
         if (feature == SIZE_MAX || (decided && decided(feature)) || ReadOnly(cps2recomp::TheGame().features[feature].name)) {
             return;
@@ -399,7 +429,11 @@ void Menu::Configure(bool withStates) {
         recomp::Ini preset("");
         recomp::SetPreset(preset, list, "enhanced");
         std::vector<int> defaults = recomp::FeatureValues(preset, list);
-        config.defaultValue = [defaults = std::move(defaults), featureOf](size_t row) {
+        config.defaultValue = [this, defaults = std::move(defaults), featureOf, shaderAt](size_t row) {
+            if (row >= shaderAt) {
+                // (a Shader settings row: the preset's own value)
+                return row - shaderAt < m_shaderRows.size() ? m_shaderRows[row - shaderAt].steps.initial : 0;
+            }
             const size_t feature = featureOf(row);
             return feature < defaults.size() ? defaults[feature] : 0;
         };

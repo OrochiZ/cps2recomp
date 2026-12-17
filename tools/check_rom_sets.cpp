@@ -6,8 +6,11 @@
 #include "romset.h"
 
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <vector>
+
+#include <zlib.h>
 
 using namespace cps2recomp;
 
@@ -92,6 +95,37 @@ int main(int argc, char **argv) {
         Same("graphics: Japan wanted", first(in + "/graphics/game", "gamej"), "gamej:xyxy:abcdefgh");
         Same("graphics: Japan's chosen", first(in + "/graphics/gamej", ""), "gamej:xyxy:abcdefgh");
         Same("graphics: Japan's without one of them", There(in + "/lacking/gamej", own8), "");
+    }
+    // A patched set's two releases, by the same name (the kits make one at a time), the game's own set beside each:
+    // whichever is there is read (not the game's own), listed once, by its own name, and --patched (`only`) takes it too
+    {
+        auto crc = [](char c) {
+            const std::string data(64, c);
+            char text[16];
+            snprintf(text, sizeof text, "%08lx", crc32(0, reinterpret_cast<const Bytef *>(data.data()), static_cast<uInt>(data.size())));
+            return std::string(text);
+        };
+        const std::string releases = "gamex | Game X [rc2] | rc2.03:" + crc('2') + " both.04 |  || gamex | Game X [rc1] | rc1.03:" + crc('1') +
+                                     " both.04 | ";
+        RomList list2 = ParseRomList(own.c_str(), "", "", "", "", "game", "", "cps1-classic", "", releases.c_str());
+        auto named = [&](const std::string &path) {
+            std::vector<std::string> names;
+            const std::vector<std::string> ids = SetsThere(path, list2, &names);
+            std::string text;
+            for (size_t n = 0; n < ids.size(); n++) {
+                text += (text.empty() ? "" : ", ") + ids[n] + " " + names[n];
+            }
+            return text;
+        };
+        Same("releases: the new one there", named(in + "/rc2/gamex.zip"), "game , gamex Game X [rc2]");
+        Same("releases: the old one there", named(in + "/rc1/gamex.zip"), "game , gamex Game X [rc1]");
+        Same("releases: both there, listed once", named(in + "/rcboth/gamex"), "gamex Game X [rc2]");
+        Same("releases: the new one read", Read(in + "/rc2/gamex.zip", list2, ""), "gamex:2");
+        Same("releases: the old one read", Read(in + "/rc1/gamex.zip", list2, ""), "gamex:1");
+        Same("releases: the old one wanted", Read(in + "/rc1/gamex.zip", list2, "gamex"), "gamex:1");
+        list2.only = "gamex";
+        Same("releases: the old one with --patched", Read(in + "/rc1/gamex.zip", list2, ""), "gamex:1");
+        Same("releases: the new one with --patched", Read(in + "/rc2/gamex.zip", list2, ""), "gamex:2");
     }
     return failures ? 1 : 0;
 }

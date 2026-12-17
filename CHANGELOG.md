@@ -14,6 +14,15 @@
   ball, the developers' Debug radar and Debug menu. Widescreen covers the screens' wipes, soccer's far city, basketball's
   courts, dunks, three-pointers and flashes, and the intro's spotlights; near a stage's end the picture moves over
   rather than show past it, and the score, GOAL! and the other announcements stay where the game puts them.
+- **Shader settings while playing**: Display > Shader settings lists the shader's own settings (scanline strength, mask,
+  curve, brightness and the rest, as its maker named them) and changes the picture as you step them. Each shader keeps
+  its own, and Default puts a row back to the shader's value.
+- **The Punisher in widescreen, played through**: the 16:9 picture holds together from the first street to the ending. The
+  view keeps to each room and fight (no more seeing past a door or into the next train car), moves
+  with the scroll the board draws, and keeps still when a fight locks the camera; enemies come in from past the wide
+  picture, while doors, the parked car and other set pieces stay where the board puts them; the red flash, the bonus
+  round, the bus scene, Kingpin's room, the elevator and the building's fall fill the whole width; bosses and the
+  objects past the board's 256 sprites are no longer cut off at the strips.
 - **Preferred side online**: the Online page's **Preferred side** (No preference, Player 1, Player 2) picks the side you
   play in a match of two, hosting or joining. A player with a preference gets it; both wanting the same side, it is
   picked at random and the chat says so; neither, the host is player 1 as before. The host can still Swap sides.
@@ -88,6 +97,11 @@
 - **A black window with a shader on, once the picture or the menu grew past a size**, on PCs whose graphics driver
   forces antialiasing (an override in the NVIDIA control panel): the picture is now drawn to the window, never copied,
   which such a window refuses at any size but its own.
+- **Older patch releases still play**: a set made with an earlier kit of a strygo patch (arcadepatches.com) keeps working
+  when a new release comes out, beside the new one: Street Fighter Alpha 2 EX rc5 and rc6, Alpha EX rc4 and rc5, Alpha 2
+  Gold rc9 and rc10, Super Street Fighter II EX rc15 and rc16, Alpha 3 MAX rc1 and rc2, and the release before the
+  latest of each Vampire Savior, Vampire Hunter 2 and Vampire Savior 2 Arrange and English set. The kits' pages offer
+  only the newest, so a set made before an update could otherwise no longer be played.
 
 ## 2.6.0
 

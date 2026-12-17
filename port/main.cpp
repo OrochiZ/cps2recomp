@@ -862,6 +862,12 @@ void RegisterPortFeatures() {
                                   "state every few frames, a few dozen megabytes of memory. With it on, the left trigger "
                                   "rewinds in place of a tag game's Tag. Not online.",
                                   0});
+    // (the choice's index is the stored value; Port::RewindCountdownSeconds maps it to seconds: 0, 1, 3, 5)
+    TheGame().features.push_back({"rewind_countdown", "Game", "Countdown after rewind",
+                                  "When you let go of rewind, the game waits this long with a countdown over it before it goes "
+                                  "on from there, so you are ready. Off: it goes on at once. Not online.",
+                                  0,
+                                  {"Off", "1 second", "3 seconds", "5 seconds"}});
     TheGame().features.push_back({"practice_point", "Game", "Practice point",
                                   "] (a gamepad's left shoulder held half a second) keeps the game as it is that instant; "
                                   "Backspace (the shoulder tapped) puts it back, at once and as often as you like; Backslash "
@@ -1793,6 +1799,21 @@ std::string Port::ShaderPreset() const {
     return PathText(program / "shaders" / kShaderPresets[value - 1]);
 }
 
+std::string Port::ShaderKey() const {
+    const std::string preset = ShaderPreset();
+    if (preset.empty()) {
+        return "";
+    }
+    const std::filesystem::path file = TextPath(preset);
+    if (!opt.shader.empty()) {
+        return "file:" + PathText(file.filename());
+    }
+    if (FeatureValue("display_shader") == kYourOwnShader) {
+        return "own:" + PathText(file.filename());
+    }
+    return PathText(file.stem());
+}
+
 std::string Port::BezelFolder() const {
     return opt.settingsPath.empty() ? "" : PathText(TextPath(opt.settingsPath).parent_path() / "bezels");
 }
@@ -2458,13 +2479,32 @@ bool Port::Tick() {
         if (!rewinding && shotSaid == recomp::Tr("REWINDING")) {
             shotTicks = 0; // (let go: the notice goes with it)
         }
+        // (let go of rewind itself, not the game's Tag the trigger stands in for when rewind is off: that never gets here.
+        // Not when it ended because the game was stopped, fast-forwarded or the menu opened: nothing to be ready for)
+        if (!rewinding && RewindCountdownSeconds() > 0 && RewindOn() && !paused && !FastForward() && !menu.IsOpen()) {
+            rewind.countEnds = NowNs() + static_cast<uint64_t>(RewindCountdownSeconds()) * 1000000000ull;
+            rewind.countFrame = frame;
+        }
     }
     if (rewinding) {
+        rewind.countEnds = 0; // (held again during the countdown: it rewinds further, and a new one starts at the next let go)
         rewind.ticks++;
         if (rewind.ticks == 1 || rewind.ticks % 30 == 0) {
             Said("REWINDING");
         }
         return RewindTick();
+    }
+    // The countdown after rewind: the game does not advance at all (no frames, no sound, nothing kept) with the rewound
+    // picture on the screen; the window goes on being drawn and heard from (the menu opens, Esc quits), as when stopped.
+    // Anything that took the game somewhere (a state put back: PutBackState; a reset or another game: the frame) or
+    // stopped it ends it. The buttons held reach the game on the first frame after, as they would at any frame.
+    if (rewind.countEnds) {
+        if (!RewindOn() || paused || menu.IsOpen() || frame != rewind.countFrame || FastForward() || NowNs() >= rewind.countEnds) {
+            rewind.countEnds = 0;
+            owed = 0; // (the frame clock starts from here: it does not run the time it waited to catch up)
+        } else {
+            return false;
+        }
     }
     if (FastForward()) {
         // The game's sources are taking the game somewhere: as fast as it goes, a slice at a time
@@ -2716,6 +2756,19 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     }
     if (shotTicks > 0) {
         said += status(shotSaid.c_str(), said);
+    }
+    // (the countdown after rewind: big, in the middle of the rewound picture the game waits on)
+    if (const int left = RewindCountdownLeft(); left > 0 && notices) {
+        const std::string text = std::string(recomp::Tr("RESUMING IN")) + " " + std::to_string(left);
+        const recomp::text::Canvas canvas{px, W, H};
+        const float dot = std::max(1.0f, std::floor(static_cast<float>(W) / 160.0f));
+        const float width = recomp::text::TextWidth(text.c_str(), dot);
+        const float x = (W - width) / 2, y = H / 2.0f - 5 * dot;
+        canvas.Fill(x - 4 * dot, y - 3 * dot, width + 8 * dot, 14 * dot, {20, 22, 30, onlineOpacity.panel});
+        canvas.Text(x, y, dot, 0, {255, 255, 255, 255}, text.c_str());
+        if (panels) {
+            panels->push_back({static_cast<int>(x - 4 * dot), static_cast<int>(y - 3 * dot), static_cast<int>(width + 8 * dot), static_cast<int>(14 * dot)});
+        }
     }
     // (a video being recorded: how long so far, all the while, in the window only)
     if (recorder.Recording() && !shooting) {
@@ -3632,6 +3685,14 @@ void Port::ReplayKeep(const uint16_t *pressed) {
 bool Port::RewindOn() const {
     return FeatureOn("rewind") && !net && !opt.rollbackTest && !matches.playing; // (a replay has its own: MatchTick)
 }
+int Port::RewindCountdownSeconds() const {
+    static constexpr int kSeconds[] = {0, 1, 3, 5};
+    return kSeconds[std::clamp(FeatureValue("rewind_countdown"), 0, 3)];
+}
+int Port::RewindCountdownLeft() const {
+    const uint64_t now = NowNs();
+    return rewind.countEnds && rewind.countEnds > now ? static_cast<int>((rewind.countEnds - now + 999999999ull) / 1000000000ull) : 0;
+}
 bool Port::PracticeOn() const {
     return FeatureOn("practice_point") && !net && !opt.rollbackTest && !matches.playing;
 }
@@ -4262,6 +4323,7 @@ void Port::KeepState(std::vector<uint8_t> &data) {
 }
 
 void Port::PutBackState(const std::vector<uint8_t> &data) {
+    rewind.countEnds = 0; // (the game taken somewhere else: no countdown after rewind to wait out; RewindTick starts its own after)
     std::vector<uint8_t> &from = const_cast<std::vector<uint8_t> &>(data); // (an Archive that reads does not change it)
     Archive ar(from, false);
     machine->Serialize(ar);
@@ -5559,7 +5621,7 @@ void Port::OpenOnlineMenu() {
             const std::string name = feature.name, category = feature.category;
             if (!InGameMenuRow(feature) || Netplay::MatchDecides(feature) ||
                 (feature.flags & (kFeatureOwn | kFeatureTraining | kFeatureSession | kFeatureLauncherOnly)) || category == "Online" ||
-                category == "Replays" || category == kReplayViewer || name == "rewind" || name == "practice_point" ||
+                category == "Replays" || category == kReplayViewer || name == "rewind" || name == "rewind_countdown" || name == "practice_point" ||
                 name == "court_camera" || (name.size() > 5 && name.compare(name.size() - 5, 5, "_best") == 0)) {
                 continue;
             }

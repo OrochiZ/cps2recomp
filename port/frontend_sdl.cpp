@@ -495,6 +495,35 @@ int RunWindowed(Port &port) {
         }
     };
     sayPresenter();
+    // The preset drawing now's own settings (the menu's Shader settings page, recomp-common/shader_params.h): the player's
+    // kept for it in settings.ini set in the shader, and the menu given them (none, with no shader)
+    auto applyShaderSettings = [&]() {
+        port.menu.shaderParameters.clear();
+        port.menu.shaderValues.clear();
+        port.menu.shaderKey.clear();
+        port.menu.shaderSet = nullptr;
+        if (presenter.Shaded()) {
+            port.menu.shaderParameters = presenter.Shader()->Parameters();
+            port.menu.shaderKey = port.ShaderKey();
+            recomp::Ini settings(port.opt.settingsPath);
+            if (!port.opt.settingsPath.empty()) {
+                settings.load();
+            }
+            port.menu.shaderValues = recomp::shaders::Values(settings, port.menu.shaderKey, port.menu.shaderParameters);
+            for (size_t i = 0; i < port.menu.shaderParameters.size(); i++) {
+                if (port.menu.shaderValues[i] != port.menu.shaderParameters[i].initial) {
+                    presenter.Shader()->SetParameter(port.menu.shaderParameters[i].name, port.menu.shaderValues[i]);
+                }
+            }
+            port.menu.shaderSet = [&presenter](const std::string &name, float value) {
+                if (presenter.Shaded()) {
+                    presenter.Shader()->SetParameter(name, value);
+                }
+            };
+        }
+        port.menu.ShaderChanged();
+    };
+    applyShaderSettings();
     // The Display page's Shader changed in the menu: another preset in the same window, or the window made again
     // for or without OpenGL, where it is and as large
     auto followShader = [&]() {
@@ -515,6 +544,7 @@ int RunWindowed(Port &port) {
             if (presenter.SetPreset(next, shaderError)) {
                 preset = next;
                 sayPresenter();
+                applyShaderSettings();
             } else {
                 fprintf(stderr, "shader %s: %s; the one before is kept\n", next.c_str(), shaderError.c_str());
             }
@@ -540,6 +570,7 @@ int RunWindowed(Port &port) {
             return;
         }
         sayPresenter();
+        applyShaderSettings();
     };
 
     // Sound: how much is kept waiting to be played (seconds), and how much is too much. The device is asked

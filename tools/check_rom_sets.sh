@@ -39,6 +39,12 @@ zipped("split/gamej.zip", "japan.03")
 folder("folders/game", "own.03", "both.04")
 folder("folders/gamej", "japan.03", "both.04")
 zipped("one/gamej.zip", "japan.03", "both.04")
+files["rc1.03"], files["rc2.03"] = b"1" * 64, b"2" * 64
+zipped("rc1/gamex.zip", "rc1.03", "both.04")
+zipped("rc2/gamex.zip", "rc2.03", "both.04")
+zipped("rc1/game.zip", "own.03", "both.04")
+zipped("rc2/game.zip", "own.03", "both.04")
+folder("rcboth/gamex", "rc1.03", "rc2.03", "both.04")
 print(*(f"{zlib.crc32(files[f]):08x}" for f in ("own.03", "japan.03", "asia.03")))
 PY
 for f in recomp-common/lzma/*.c; do
