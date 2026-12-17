@@ -2,7 +2,8 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of cps2recomp.
 //
 // The in-game menu: save states (save, load, slot), a coin, the speed the game runs at, the game's optional
-// features and commands (a page for each of their categories), and leaving the game, while playing.
+// features and commands (a page for each of their categories), each player's keys and gamepad buttons (the Controls
+// tab: controls.h), and leaving the game, while playing.
 // The frontend opens it, stops the game while it is open and gives it the player's presses; it draws itself
 // over a copy of the game's picture.
 //
@@ -26,6 +27,8 @@ struct Feature;
 }
 
 namespace port {
+
+class Controls;
 
 class Menu {
 public:
@@ -64,8 +67,17 @@ public:
         return m_online && m_onlineMenu.IsOpen();
     }
     void Close() {
+        m_listening = false;
         m_menu.Close();
         m_onlineMenu.Close();
+    }
+    // The Controls tab (port/controls.h): each player's keys and gamepad buttons, a row each action; set by the window
+    // (none: no tab). A row chosen listens for the key or button: BindListen, given each event first while it does,
+    // answers it (true: the event was taken, none of the window's or the game's then)
+    Controls *controls = nullptr;
+    bool BindListen(const SDL_Event &event);
+    bool BindListening() const {
+        return m_listening;
     }
     bool IsOpen() const {
         return m_menu.IsOpen() || m_onlineMenu.IsOpen();
@@ -214,6 +226,12 @@ private:
     bool m_configured = false;      // (Configure has given m_menu the game's features)
     bool m_hotkeysLoaded = false;
     bool m_withStates = true;
+    // (the Controls tab's rows: commands from m_bindBase, each player's actions and then his Usual layout; the row
+    // listening, while m_listening)
+    size_t m_bindBase = SIZE_MAX;
+    bool m_listening = false;
+    int m_bindPlayer = 0, m_bindAction = 0;
+    void StartListening(int player, int action);
 };
 
 // Whether the in-game menu has a row for the feature (the online match's menu takes each player's own of them as well)

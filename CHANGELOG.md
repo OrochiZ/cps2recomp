@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Controls in the in-game menu**: a Controls tab with a section for each player and a row for each of the game's
+  actions, its key and gamepad button. Choose a row, then press the new key or button (or trigger): Esc leaves it as it
+  was, Backspace takes its key away, and Usual layout puts the player's back. The launcher's Controllers page's rules
+  hold (a gamepad input another of the player's actions had is swapped with it; a key is one player's only), and each
+  change is written to settings.ini and played with at once (`port/controls.h`). By Chanh Allaux.
 - **Shader settings while playing**: Display > Shader settings lists the shader's own settings (scanline strength, mask,
   curve, brightness and the rest, as its maker named them) and changes the picture as you step them. Each shader keeps
   its own, and Default puts a row back to the shader's value.

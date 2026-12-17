@@ -13,6 +13,7 @@
 #include "../recomp-common/crt_picture.h"
 #include "../recomp-common/settings.h"
 #include "bindings.h"
+#include "controls.h"
 #include "gamepad_slots.h"
 #include "keyboard_input.h"
 #include "online_pad_queue.h"
@@ -312,6 +313,9 @@ int RunWindowed(Port &port) {
     if (!port.opt.settingsPath.empty()) {
         g_bindings = LoadBindings(port.opt.settingsPath, Table());
     }
+    // (the menu's Controls tab changes these bindings, the ones played with, and writes them to settings.ini)
+    static Controls controls(g_bindings, Table(), port.opt.settingsPath);
+    port.menu.controls = &controls;
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
         return 1;
@@ -628,6 +632,7 @@ int RunWindowed(Port &port) {
     // (the menu's picture's size where it is drawn on the screen's own pixels: Port::MenuPicture; 0: as usual)
     int menuWantWidth = 0, menuWantHeight = 0;
     bool menuDirty = false;
+    bool bindSettle = false; // (a key or button the Controls tab took: the menu's presses none till all are let go)
     uint16_t previousPad = 0, heldAtClose = 0;
     recomp::MenuRepeat menuRepeat; // (the arrows held go on through the rows and the choices)
     int triggerHeld = 0;
@@ -921,6 +926,15 @@ int RunWindowed(Port &port) {
             }
             if ((ev.type == SDL_EVENT_KEY_DOWN && !ev.key.repeat) || ev.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN) {
                 port.LagPressed(ev.common.timestamp); // (the input lag readout: Port::Lag)
+            }
+            // The Controls tab listening for a key or button (port/controls.h): the event is its answer, nobody else's;
+            // the menu's own buttons held then do nothing till let go (bindSettle)
+            if (port.menu.BindListening()) {
+                if (port.menu.BindListen(ev)) {
+                    menuDirty = true;
+                    bindSettle = true;
+                    continue;
+                }
             }
             // Hotkeys (recomp-common/hotkey.h): while the menu asks for one (H or Y on an option's row), the key or button
             // pressed is the answer, any but those that play the game; in the game (not online: the match decides its
@@ -1310,6 +1324,12 @@ int RunWindowed(Port &port) {
             unsigned menuPressed = menuRepeat.Step(menuNow);
             if (menuChord.held || buttonSetup.IsOpen()) {
                 menuPressed = 0;
+            }
+            // (a key or button just bound, or the one that answered: not also a press of the menu's, till let go)
+            if (bindSettle || port.menu.BindListening()) {
+                bindSettle = bindSettle && menuNow != 0;
+                menuPressed = 0;
+                pressed = 0;
             }
             if (port.menu.IsOpen()) {
                 if (menuPressed) {
