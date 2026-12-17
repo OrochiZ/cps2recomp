@@ -20,15 +20,38 @@ from a board you own. This project cannot help you get one.
 
 This project is not affiliated with, endorsed by, or sponsored by Capcom.
 
-![Capcom Sports Club's own title, all three sports (Sports: All three)](../../docs/screenshots/csclub/title-all.png)
+![Capcom Sports Club's title: all three sports, as the board has them](../../docs/screenshots/csclub/title-all.png)
 
-![Kick Stars' title (Sports: Kick Stars)](../../docs/screenshots/csclub/title.png)
+![The same title in widescreen](../../docs/screenshots/csclub/title-all-widescreen.png)
+
+## Three games in one
+
+The board's three sports, each also a game of its own (Sports, on the Game page), with its own title, attract mode
+and mode select.
+
+### Kick Stars (soccer)
+
+![Kick Stars' title](../../docs/screenshots/csclub/title.png)
 
 ![A match: Germany against Brazil, player 1 and player 2 on their markers](../../docs/screenshots/csclub/match.png)
 
-![Basketball: a match in play](../../docs/screenshots/csclub/basketball.png)
+![The same match in widescreen](../../docs/screenshots/csclub/widescreen.png)
 
-![Tennis: a match in play](../../docs/screenshots/csclub/tennis.png)
+### Smash Stars (tennis)
+
+![Smash Stars' title](../../docs/screenshots/csclub/title-tennis.png)
+
+![A tennis match](../../docs/screenshots/csclub/tennis.png)
+
+![The same match in widescreen](../../docs/screenshots/csclub/tennis-widescreen.png)
+
+### Dunk Stars (basketball)
+
+![Dunk Stars' title](../../docs/screenshots/csclub/title-basketball.png)
+
+![A basketball match](../../docs/screenshots/csclub/basketball.png)
+
+![A basketball match in widescreen](../../docs/screenshots/csclub/basketball-widescreen-play.png)
 
 ## What it is
 
@@ -79,8 +102,6 @@ its inputs, its settings memory and QSound.
   or beside the launcher in [portable mode](../../docs/LAUNCHER.md#portable-mode).
 
 ![Kick Stars' team select: the game's eight teams and seven more](../../docs/screenshots/csclub/team-select.png)
-
-![The same match in widescreen](../../docs/screenshots/csclub/widescreen.png)
 
 ![Soccer co-op: player 1 and player 2 (yellow) on Germany against the computer's Brazil](../../docs/screenshots/csclub/coop.png)
 
