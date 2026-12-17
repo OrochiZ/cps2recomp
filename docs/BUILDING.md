@@ -61,6 +61,7 @@ the build tells you which one is missing or different.
 | [The Punisher (Japan)](../games/punisherj/README.md) | `punisherj` | `punisherj` (Japan 930422) |
 | [Warriors of Fate](../games/wof/README.md) | `wof` | `wof` (World 921031) |
 | [Ghouls'n Ghosts (Japan)](../games/daimakair/README.md) | `daimakair` | `daimakair` (Japan, the resale version) |
+| [Capcom Sports Club](../games/csclub/README.md) | `csclub` | `csclub` (Europe 971017) |
 
 ## macOS
 

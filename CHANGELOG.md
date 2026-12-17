@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Capcom Sports Club** (`games/csclub`, set `csclub`, Europe 971017; early): Capcom's 1997
+  soccer, basketball and tennis on the CPS-2. **Sports** (Game page): all three, or one alone as a game of its own,
+  Kick Stars, Smash Stars or Dunk Stars, each with its name on the boot screen, its own title and attract mode, and Start
+  straight to its mode select. **Soccer co-op** (2P VS CPU: both players on one team against the computer, the fourth
+  button switching teammates, passes aimed at the other player, the cursor reading CO-OP) and **soccer golden goal**
+  (injury time 10 seconds at least, then the next goal wins and ends the match; in 1P, 2P VS and co-op), on in
+  Enhanced, as is **Free play**; **Extra teams**: every sport's secret team from the start, and soccer's 16 teams (the other regions'
+  Korea, Taiwan, USA, Australia and Singapore, and the UK and China). Kick Stars' markers point the way each player
+  scores. Widescreen (16:9, menus and matches), and cheats: Infinite time, Idle CPU team, Big heads, Giant
+  ball, the developers' Debug radar and Debug menu. Widescreen covers the screens' wipes, soccer's far city, basketball's
+  courts, dunks, three-pointers and flashes, and the intro's spotlights; near a stage's end the picture moves over
+  rather than show past it, and the score, GOAL! and the other announcements stay where the game puts them.
 - **Controls in the in-game menu**: a Controls tab with a section for each player and a row for each of the game's
   actions, its key and gamepad button. Choose a row, then press the new key or button (or trigger): Esc leaves it as it
   was, Backspace takes its key away, and Usual layout puts the player's back. The launcher's Controllers page's rules

@@ -1506,6 +1506,10 @@ bool Port::Init(std::string &error) {
 #endif
     SetEeprom(&machine->eeprom);
     RegisterGame();
+    // (tiles of the game sources' own, before anything is drawn from the graphics: runtime/game.h)
+    if (TheGame().graphics && !roms.graphics.empty()) {
+        TheGame().graphics(roms.graphics.data(), roms.graphics.size());
+    }
 #ifdef GAME_REGION_AT
     RegisterRegion(static_cast<uint32_t>(strtoul(GAME_REGION_AT, nullptr, 16)));
 #endif
