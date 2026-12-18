@@ -25,5 +25,11 @@
 - **Players**: two `0xC0`-byte records from `FF8568`: `+00` in play, `+14` character (`0..2`), `+18` health, `+1A` red bar,
   `+1C` max health (`0x90`), `+80` lives, `+84` BCD score.
 - **Timer**: `FF80AF` (BCD), `FF80B0` frame counter.
+- **Objects**: every 0xC0-byte object has its hit boxes at `+2C` (body box id) and `+2D` (attack box id), entries of its
+  box table `+38`; `obj_boxes_update` (`0x00328A`) puts the entries chosen into `+70`/`+78` with their centres at
+  `+74`/`+76` and `+7C`/`+7E`, mirrored by facing `+2E`. Pools: enemies `FF86E8` (13), weapons `FF90A8` (6), bosses
+  `FF9528` (8), stage objects `FF9B28` (30), containers `FFB2E8` (16), items `FFBEE8` (10), each run by its own loop
+  (`0x0057B4` enemies, `0x0059DC` bosses...). These and the spawners, camera hold and difficulty come from
+  cerroverb's [ffight-disasm](https://github.com/cerroverb/ffight-disasm), checked against our listing.
 - **Sound**: Z80 song table at `0x1003` (`0x60` entries of 2 bytes big-endian); 19 music tracks mapped in `music.cpp`.
 - **Widescreen**: not implemented yet (beat-'em-up widescreen tracked in #92).
