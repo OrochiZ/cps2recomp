@@ -154,6 +154,8 @@ Linux, the Steam Deck and Windows can play each other.
   someone joins), and give the other player its **code**: they type it on the launcher's **Online** page. If you've
   set your name, the match is also listed in the **lobby**, where anyone can pick it from **Online matches**. Nothing
   needs setting up on either router.
+- **On the same network** (LAN), no internet needed: a match hosted there shows under **On this network** on the other
+  machines' Online page, to join with one press. Its host's game shows its address, which the join box takes too.
 - The **waiting room** lists the players whose Online page is open: **Invite** one to a match in any game, and they
   **Accept** from their launcher.
 - Both players need the same version of CPS-2 Recomp (the launcher shows yours at the top); a match on another
@@ -290,8 +292,9 @@ place. Back, or the screen's **Menu**, opens the in-game menu.
 ## What you need
 
 - The ROM set of each game you want, as named in the table above: a .zip, .7z or .rar (with its parent set's beside it if your
-  collection keeps the shared files there) or a folder of its files. The launcher checks every file and says which
-  is missing or different. **Other regions** of the same release work too for many games, played as the board plays in
+  collection keeps the shared files there) or a folder of its files. The launcher checks every file and says why a
+  set won't do: a split set without its parent's zip, an old set without its `.key` file, another revision, a hack or
+  another game's set. A current MAME set, non-merged, is the surest. **Other regions** of the same release work too for many games, played as the board plays in
   that region, and so do strygo's patches from [arcadepatches.com](https://arcadepatches.com/): **[every region and patch
   supported](docs/VERSIONS.md)**. Other revisions don't work: each port is made from one version's program.
   Vampire Savior Definitive needs both `vsavj` and `vsav2`, and shows the first

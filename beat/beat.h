@@ -14,6 +14,9 @@
 //                  and its music. The stick scrolls it, or it scrolls by itself from one end to the other and back;
 //                  "Infinite" is every stage in turn. It is a game begun unseen and taken to that stage, whose camera
 //                  is then the viewer's: the game's sources say how to get there, and how far the camera goes.
+//   Hit boxes      (the Cheats page) the boxes the game tests drawn over the picture: where each one can be hit (blue)
+//                  and its attacks (red), in every mode but the viewers.
+//
 //   Model viewer   one of the players' characters by itself, on one of the stages or on white or black, at any
 //                  size, moved with player 1's controls or going through any of its animations (beat/model.cpp).
 //                  It is a game begun unseen on the stage with that character, the enemies standing still and unseen;
@@ -93,6 +96,12 @@ struct Description {
     void (*standing)(int &x, int &y) = nullptr;
     // characterObject can take other things too (told by colour, say): only what touches the character is kept
     bool sharedObjects = false;
+    // --- hit boxes ---
+    // The boxes the game tests, as they are now, in the picture's places: kind kHudHurt (where it can be hit) or
+    // kHudAttack, and its player (0, 1) when it is a player's; the colours are the toolkit's
+    void (*hitBoxes)(std::vector<HudBox> &boxes) = nullptr;
+    // 1: the board shows the object list made from the places of the frame before (as shmup.h's listLag)
+    int listLag = 0;
     // Puts the character in the middle of the picture across (each frame of viewing until player 1 moves it: a
     // stage can begin with the players walking in from its edge)
     void (*centre)() = nullptr;

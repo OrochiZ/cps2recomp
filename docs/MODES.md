@@ -72,6 +72,13 @@ dramatic battle. In Zero 2 Alpha and Alpha 3, two players fight side by side, an
 partner. In Alpha, player 1 must choose Ryu and player 2 Ken, against M. Bison. It is the game's own fight, so online
 it plays as any match does. The sources: `fight/dramatic.h` and each game's `dramatic.cpp`.
 
+Alpha 3 also has it 2 vs 2, all four fighters on screen at once: players 1 and 2 against two of the computer's; player
+1 and the computer against player 2 and the computer; or players 1 and 2 against players 3 and 4, a match of four
+online. Those on the right side choose their characters while the left side chooses on the game's screen: left and
+right on the stick the character, up and down the ism, a punch or a kick the colours. The left side winning goes on
+to the next opponents, as the dramatic battle does; the right side winning is the left side's continue. The source:
+`games/sfa3/src/teams.cpp`.
+
 ### Tag team battle
 
 In every fighting game but Alpha, Pocket Fighter and Marvel Super Heroes. Two teams of two or three. In the

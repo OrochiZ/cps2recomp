@@ -3,7 +3,8 @@
 //
 // The in-game menu's Controls tab (port/menu.h): each player's key and gamepad button for each of the game's actions,
 // changed while playing, as the launcher's Controllers page changes them. A row chosen listens: the next key gives the
-// action that key, the next gamepad button (or trigger) that button; Backspace or Delete leave it no key, Esc (or a
+// action that key, the next gamepad button (or trigger) that button (the left stick, pushed for a direction, has it
+// already: said so); Backspace or Delete leave it no key, Esc (or a
 // click) leaves it as it was. As the launcher's: a gamepad input one of the player's other actions had is swapped with
 // it; a key is one player's only (the same player's other action swaps it, another player's has none then). Each change
 // is written to settings.ini at once ([keyboard1], [gamepad1]...: bindings.h) and played with at once (the bindings are
@@ -44,6 +45,7 @@ public:
         Cleared,   // no key for it now
         Cancelled, // left as it was
         Refused,   // one that cannot be bound (said: why): still listening
+        Already,   // the left stick pushed the way the direction waiting goes: it moves it already, left as it was (said)
     };
     Heard Listen(const SDL_Event &event, int player, int action, bool &taken, std::string &said) {
         taken = true;
@@ -75,13 +77,27 @@ public:
             }
             BindPad(player, action, {event.gbutton.button, -1});
             return Heard::Bound;
-        case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+        case SDL_EVENT_GAMEPAD_AXIS_MOTION: {
+            // (the left stick, an arcade stick's lever as SDL reads many: it always moves the player, and a binding is a
+            // button or a trigger, so a direction waiting is told it has it already; any other push is no answer.
+            // recomp-common's bindings.h. Before, a lever pushed here was not heard at all.)
+            const int stick = recomp::LeftStickAnswer(event.gaxis, m_table.table, action);
+            if (stick > 0) {
+                said = "The left stick moves " + std::string(ActionTitle(action)) +
+                       " already. To make a lever the d-pad: the launcher's Controllers, Set up buttons.";
+                return Heard::Already;
+            }
+            if (stick < 0) {
+                said = "The left stick always moves the player and can't be given to an action: press a button.";
+                return Heard::Refused;
+            }
             if ((event.gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || event.gaxis.axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) &&
                 event.gaxis.value > recomp::kTriggerPressed) {
                 BindPad(player, action, {-1, event.gaxis.axis});
                 return Heard::Bound;
             }
             return Heard::Nothing;
+        }
         case SDL_EVENT_MOUSE_BUTTON_DOWN: return Heard::Cancelled;
         case SDL_EVENT_KEY_UP:
         case SDL_EVENT_GAMEPAD_BUTTON_UP:

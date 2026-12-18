@@ -551,7 +551,9 @@ bool Menu::BindListen(const SDL_Event &event) {
     } else if (heard != Controls::Heard::Nothing) {
         m_listening = false;
         Configure(m_withStates); // (the rows say what each action has now)
-        m_menu.Note(heard == Controls::Heard::Cancelled ? std::string("Unchanged.") : controls->Row(m_bindPlayer, m_bindAction));
+        m_menu.Note(heard == Controls::Heard::Cancelled ? std::string("Unchanged.")
+                    : heard == Controls::Heard::Already ? said
+                                                        : controls->Row(m_bindPlayer, m_bindAction));
     }
     return taken;
 }

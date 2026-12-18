@@ -27,6 +27,8 @@
 #include <deque>
 #include <filesystem>
 #include <fstream>
+#include <map>
+#include <mutex>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -229,8 +231,36 @@ launcher::FileCheck check_rom_set(const GameInfo& game, const std::string& path)
 #endif
         }
     } else {
-        check.message = "Not usable: " + message + ". This port needs the set " + sets_named(game) + (*game.key ? ", with its key file" : "") +
-                        ". Other versions of the game will not work.";
+        // (the reason in plain words when it is one of the usual ones: a split set without its parent, an old set
+        // without its key, another version, a hack; else what the game's reading says)
+        // (worked out once for each game's set as it is: a folder set's files are all read for it. A zip added beside
+        // it, or the set changed, is a new reading)
+        static std::mutex lock;
+        static std::map<std::string, std::string> explained;
+        const std::filesystem::path at = std::filesystem::u8path(path);
+        std::error_code unknown;
+        const auto when = [&unknown](const std::filesystem::path& one) {
+            return std::to_string(static_cast<long long>(std::filesystem::last_write_time(one, unknown).time_since_epoch().count()));
+        };
+        const std::string key = std::string(game.id) + "\n" + path + "\n" + when(at) + "\n" + when(at.parent_path());
+        std::string why;
+        {
+            std::lock_guard<std::mutex> hold(lock);
+            auto found = explained.find(key);
+            if (found != explained.end()) {
+                why = found->second;
+            } else {
+                for (const romcheck::Game& one : romcheck::games()) {
+                    if (one.id == game.id) {
+                        why = romcheck::explain(std::filesystem::u8path(path), one, romcheck::games());
+                        break;
+                    }
+                }
+                explained[key] = why;
+            }
+        }
+        check.message = (why.empty() ? "Not usable: " + message + "." : "Not usable. " + why) + " This port needs the set " + sets_named(game) +
+                        (*game.key ? ", with its key file" : "") + ". Other versions of the game will not work.";
     }
     return check;
 }
@@ -276,13 +306,14 @@ std::vector<std::filesystem::path> rom_set_candidates(const GameInfo& game, cons
 // then those of each other region of it (game.cfg's other_set, which has its own program files and key and the set's
 // graphics, sound and samples)
 std::vector<romcheck::Game> rom_games_of(const GameInfo* list, size_t count) {
-    auto add = [](std::vector<romcheck::Need>& into, const std::vector<cps2recomp::RomFile>& from) {
+    using romcheck::Part;
+    auto add = [](std::vector<romcheck::Need>& into, const std::vector<cps2recomp::RomFile>& from, Part kind = Part::Other) {
         for (const cps2recomp::RomFile& file : from) {
             for (const cps2recomp::RomFile& part : file.parts) {
-                into.push_back({part.name, part.crc});
+                into.push_back({part.name, part.crc, kind});
             }
             if (file.parts.empty()) {
-                into.push_back({file.name, file.crc});
+                into.push_back({file.name, file.crc, kind});
             }
         }
     };
@@ -299,21 +330,21 @@ std::vector<romcheck::Game> rom_games_of(const GameInfo* list, size_t count) {
         romcheck::Region own;
         own.id = game.rom_set;
         own.name = game.rom_name;
-        add(own.files, roms.program);
+        add(own.files, roms.program, Part::Program);
         add(own.files, roms.graphics);
         add(own.files, roms.soundProgram);
         add(own.files, roms.samples);
-        add(own.files, roms.key);
+        add(own.files, roms.key, Part::Key);
         one.regions.push_back(std::move(own));
         for (const cps2recomp::RomList::Other& other : roms.others) {
             romcheck::Region region;
             region.id = other.set;
             region.name = other.name;
-            add(region.files, other.program);
+            add(region.files, other.program, Part::Program);
             add(region.files, other.graphics.empty() ? roms.graphics : other.graphics);
             add(region.files, roms.soundProgram);
             add(region.files, roms.samples);
-            add(region.files, other.key);
+            add(region.files, other.key, Part::Key);
             one.regions.push_back(std::move(region));
         }
         games.push_back(std::move(one));
