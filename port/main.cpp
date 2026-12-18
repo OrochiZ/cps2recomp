@@ -1403,6 +1403,10 @@ bool Port::Init(std::string &error) {
     if (!LoadRomSet(opt.romPath, list, roms, error, opt.romSet)) {
         return false;
     }
+    for (const std::string &name : roms.differing) {
+        fprintf(stderr, "%s: %s is not the file this port is made from (another checksum): the picture or sound may be wrong\n",
+                GAME_NAME, name.c_str());
+    }
     AdjustGraphics(roms.graphics); // (the game sources' own tiles, if they have some: runtime/game.h)
     if (roms.patched) {
         SetPatchedSet(roms.set);

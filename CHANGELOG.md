@@ -23,6 +23,10 @@
   instead of a missing file's checksum: a split set without its parent's zip (and which zip to add), an old set
   without its `.key` file, another revision or region of the game, a hack or bad dump, or another game's set
   (`launcher/src/romcheck.cpp`, `romcheck::explain`).
+- **Another dump of a graphics or samples file plays, with a warning** (#773): when a set's program, sound program and key
+  are right, a graphics or QSound samples file with another checksum is taken by its name if its size is right, and the
+  launcher says which. Online, a set with other samples meets only one with the same (`RomSet::differing`,
+  `machine/romsizes.h`, made by `tools/romdat.py`).
 
 ## 2.7.0
 

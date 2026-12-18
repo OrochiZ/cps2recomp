@@ -127,5 +127,52 @@ int main(int argc, char **argv) {
         Same("releases: the old one with --patched", Read(in + "/rc1/gamex.zip", list2, ""), "gamex:1");
         Same("releases: the new one with --patched", Read(in + "/rc2/gamex.zip", list2, ""), "gamex:2");
     }
+    // Another dump of a graphics or samples file is taken by its name and size, and said; the program and the sound program
+    // are not, nor a file of another size, nor one that is not there
+    {
+        auto crc = [](char c, size_t size) {
+            const std::string data(size, c);
+            char text[16];
+            snprintf(text, sizeof text, "%08lx", crc32(0, reinterpret_cast<const Bytef *>(data.data()), static_cast<uInt>(data.size())));
+            return std::string(text);
+        };
+        const std::string program = "own.03:" + crc('E', 64) + " both.04:" + crc('b', 64);
+        const std::string graphics = "g0:" + crc('0', 32) + " g1:" + crc('1', 32) + " g2:" + crc('2', 32) + " g3:" + crc('3', 32);
+        const std::string sound = "z0:" + crc('z', 32), samples = "s0:" + crc('s', 32);
+        const RomList dumps = ParseRomList(program.c_str(), graphics.c_str(), sound.c_str(), samples.c_str(), "", "game", "", "cps1-classic");
+        auto read = [&](const std::string &name) {
+            std::string both;
+            for (const char *form : {"/game.zip", "/folder/game"}) {
+                RomSet loaded, checked;
+                std::string error;
+                const std::string path = in + "/dumps/" + name + form;
+                const bool ok = LoadRomSet(path, dumps, loaded, error), said = CheckRomSet(path, dumps, checked, error);
+                std::string text = ok ? "read" : "refused";
+                for (const std::string &one : loaded.differing) {
+                    text += ok ? " " + one : "";
+                }
+                text += ok && loaded.differingSamples ? " (samples)" : "";
+                if (ok != said || (ok && loaded.differing != checked.differing)) {
+                    text += ", the launcher's check not alike";
+                }
+                if (both.empty()) {
+                    both = text;
+                } else if (both != text) {
+                    both += "; as a folder: " + text;
+                }
+                if (name == "right" || name == "missing") {
+                    break; // (only a zip)
+                }
+            }
+            return both;
+        };
+        Same("dumps: the set's own", read("right"), "read");
+        Same("dumps: another graphics file", read("picture"), "read g1");
+        Same("dumps: another samples file", read("samples"), "read s0 (samples)");
+        Same("dumps: another sound program", read("sound"), "refused");
+        Same("dumps: another program", read("program"), "refused");
+        Same("dumps: a graphics file too short", read("short"), "refused");
+        Same("dumps: a graphics file missing", read("missing"), "refused");
+    }
     return failures ? 1 : 0;
 }

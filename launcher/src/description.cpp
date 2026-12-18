@@ -216,6 +216,19 @@ launcher::FileCheck check_rom_set(const GameInfo& game, const std::string& path)
                 check.versions.push_back({id, bracketed ? full.substr(open + 1, close - open - 1) : full, full});
             }
         }
+        if (!set.differing.empty()) {
+            // (it plays: the program, the sound program and the key are the set's)
+            std::string files;
+            for (size_t n = 0; n < set.differing.size() && n < 3; n++) {
+                files += (n ? ", " : "") + set.differing[n];
+            }
+            if (set.differing.size() > 3) {
+                files += " and " + std::to_string(set.differing.size() - 3) + " more";
+            }
+            check.result = launcher::FileCheck::Result::Usable;
+            check.message += "; it runs, but some graphics or sound files are not the original ones (" + files +
+                             "), so the picture or sound may be wrong";
+        }
         if (!extra_set_beside(game, path)) {
             const std::string extra = game.extra_set;
 #ifdef LAUNCHER_COLLECTION

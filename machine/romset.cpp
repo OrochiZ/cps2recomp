@@ -3,6 +3,12 @@
 
 #include "romset.h"
 
+#ifdef CPS2RECOMP_ROM_SIZES // (tools/check_rom_sets.sh's, of its made-up files)
+#include CPS2RECOMP_ROM_SIZES
+#else
+#include "romsizes.h"
+#endif
+
 #include "kabuki.h"
 
 #include "cps2crypt.h"
@@ -231,6 +237,39 @@ namespace {
 
     bool ReadFile(const Places &places, const RomFile &file, std::vector<uint8_t> &data, std::string &error, bool needed = false) {
         return ReadAlone(places, file, data, error, needed) || (file.packedCrc && ReadPacked(places, file, data));
+    }
+
+    std::string LowerName(const std::string &path) {
+        std::string name = path.substr(path.find_last_of('/') + 1);
+        std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return static_cast<char>(tolower(c)); });
+        return name;
+    }
+
+    // A graphics or samples file of the set's that is not there by its checksum: one with its name and its size
+    // (romsizes.h), whatever its checksum is. Never for the program, the sound program or the key, which the translated
+    // code was made from.
+    bool ReadByName(const Places &places, const RomFile &file, std::vector<uint8_t> &data) {
+        const RomSize *end = std::end(kRomSizes);
+        const RomSize *known = std::lower_bound(std::begin(kRomSizes), end, file.crc, [](const RomSize &one, uint32_t crc) { return one.crc < crc; });
+        if (!file.crc || known == end || known->crc != file.crc) {
+            return false;
+        }
+        const std::string name = LowerName(file.name);
+        for (const recomp::Archive &zip : places.zips) {
+            for (const recomp::Archive::Entry &e : zip.entries) {
+                if (e.size != known->size || LowerName(e.name) != name) {
+                    continue;
+                }
+                if (places.listOnly) {
+                    data.clear();
+                    return true;
+                }
+                if (zip.Read(e, data) && data.size() == known->size) {
+                    return true;
+                }
+            }
+        }
+        return !places.folder.empty() && ReadWhole(places.folder + "/" + file.name, data) && data.size() == known->size;
     }
 
     // The graphics ROMs' address lines are wired in a shuffled order; this undoes it for one bank
@@ -593,6 +632,19 @@ bool ReadRomSet(const std::string &path, const RomList &list, RomSet &set, std::
         std::string second;
         return ReadFile(folder, file, data, why, needed) || (!wanted.empty() && ReadFile(beside, file, data, second, needed));
     };
+    // (graphics and samples: by its name when it is nowhere by its checksum)
+    set.differing.clear();
+    set.differingSamples = 0;
+    auto readPicture = [&](const RomFile &file, std::string &why) {
+        if (readFile(file, why)) {
+            return true;
+        }
+        if (!ReadByName(folder, file, data) && (wanted.empty() || !ReadByName(beside, file, data))) {
+            return false;
+        }
+        set.differing.push_back(file.name);
+        return true;
+    };
 
     // Program: the files hold each 16-bit word low byte first; the set's own, else one of its others' (the first
     // whose files are all there), with its key
@@ -744,7 +796,7 @@ bool ReadRomSet(const std::string &path, const RomList &list, RomSet &set, std::
     // Graphics: four files side by side make 64-bit words, two bytes from each; or eight joined files, one byte from
     // each
     auto readInto = [&](const RomFile &file, std::vector<uint8_t> &to) {
-        if (!readFile(file, error)) {
+        if (!readPicture(file, error)) {
             return false;
         }
         to.swap(data);
@@ -848,14 +900,19 @@ bool ReadRomSet(const std::string &path, const RomList &list, RomSet &set, std::
 
     // Samples: on a CPS-2, 16-bit words low byte first, like the program; on a CPS-1, bytes as they are
     set.samples.clear();
+    const size_t differingPictures = set.differing.size();
     for (const RomFile &file : taken && !taken->samples.empty() ? taken->samples : list.samples) {
-        if (!ReadFile(folder, file, data, error)) {
+        if (!readPicture(file, error)) {
             return false;
         }
+        error.clear();
         for (size_t i = 0; i + 1 < data.size(); i += 2) {
             set.samples.push_back(data[list.board.cps1 ? i : i + 1]);
             set.samples.push_back(data[list.board.cps1 ? i + 1 : i]);
         }
+    }
+    if (set.differing.size() > differingPictures) {
+        set.differingSamples = static_cast<uint32_t>(crc32(0, set.samples.data(), static_cast<uInt>(set.samples.size())));
     }
     return true;
 }
