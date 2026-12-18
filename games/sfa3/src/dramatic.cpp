@@ -14,6 +14,8 @@
 
 namespace cps2recomp {
 
+void TeamsPlayerIn(); // teams.cpp
+
 namespace {
     using namespace sfa3;
 
@@ -23,6 +25,7 @@ namespace {
     bool PlayerIn(M68K &) {
         if (dramatic::Wanted() && !PlusSet()) {
             SetRam8(kDramatic, 1);
+            TeamsPlayerIn();
         }
         return false;
     }
@@ -36,7 +39,18 @@ void RegisterDramatic() {
     AddHook(HookAt(At(0x008F1A)), "PlayerIn", PlayerIn);
     dramatic::Register("A game begun is the board's dramatic battle: two fighters against one of the computer's, as "
                        "Start with the three kicks held gives once the board's time release is over. Alone, the "
-                       "computer plays your partner.");
+                       "computer plays your partner. The 2 vs 2 choices put a second fighter on the other side: "
+                       "two of the computer's; player 2 and the computer (player 1 and the computer against them); or "
+                       "players 3 and 4 (online, four people). Those on the right side choose their characters over the "
+                       "picture while the left side chooses: the stick's left and right the character, up and down the "
+                       "ism, a punch or a kick the colours.");
+    TheGame().features.back().choices = {"Off", "2 vs 1 (the board's)", "2 vs 2: P1 + P2 vs computer", "2 vs 2: P1 + computer vs P2 + computer",
+                                         "2 vs 2: P1 + P2 vs P3 + P4"};
+}
+
+// The choice of the switch (0 off, 1 the board's, 2-4 the 2 vs 2 ones: teams.cpp)
+int TeamsVariant() {
+    return PlusSet() ? 0 : FeatureValue(dramatic::kFeature);
 }
 
 } // namespace cps2recomp
