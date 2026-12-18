@@ -209,6 +209,12 @@ namespace {
             const uint32_t own = port.roms.patchedCrc; // (as it was read: custom colours are written over it)
             h = crc32(h, reinterpret_cast<const Bytef *>(&own), sizeof(own));
         }
+        // (samples that are not the set's: only with the same ones, as a sample's length is heard by the sound program.
+        // Graphics that are not may differ: no program reads them)
+        if (port.roms.differingSamples) {
+            const uint32_t own = port.roms.differingSamples;
+            h = crc32(h, reinterpret_cast<const Bytef *>(&own), sizeof(own));
+        }
         return static_cast<uint32_t>(h);
     }
 #ifndef GAME_ONLINE_WORDS

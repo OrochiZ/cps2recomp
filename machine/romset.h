@@ -142,6 +142,12 @@ struct RomSet {
     uint32_t key[2] = {};     // the board's 64-bit key
     uint32_t encryptedEnd = 0; // program below this address is enciphered
 
+    // The graphics and samples files read that are not the set's (another dump of them, or changed ones): found by their
+    // names, of the right size, with another checksum. The program, the sound program and the key are never read so.
+    std::vector<std::string> differing;
+    // ... and the samples' CRC when one of those differs (0: none does): online play needs the same on both sides
+    uint32_t differingSamples = 0;
+
     Board board;
     // (a CPS-1 with Kabuki: the sound program's first 0x8000 bytes as the Z80's opcode reads see them; soundProgram
     // has them as its other reads do. Empty: the program is not enciphered.)
@@ -209,7 +215,8 @@ RomList ParseRomList(const char *program, const char *graphics, const char *soun
 
 // Reads the set from `path`: a folder of its files, or a zip (<set>.zip; files not in it are looked for in
 // the parent's and the set's zips beside it, and a folder's files can be in such zips inside it). Files in
-// zips are found by checksum, whatever they are called. Nothing is written or changed. Where the set's own
+// zips are found by checksum, whatever they are called. A graphics or samples file not there by its checksum is taken by
+// its name if its size is right (RomSet::differing). Nothing is written or changed. Where the set's own
 // program is not there, each of its others' is tried (RomSet::set says which was read).
 // `wanted` is the set the player chose of those (its own or one of its others'), or "": the one `path` gives. Its
 // program is looked for in that set's folder beside `path` too; when it is nowhere, the set is read as without it.
