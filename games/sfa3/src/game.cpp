@@ -31,6 +31,9 @@ void RegisterCourt();    // court.cpp (before the battle's: its page is among th
 void RegisterBattle();   // battle.cpp
 void RegisterChoosing(); // choosing.cpp
 void RegisterDramatic(); // dramatic.cpp
+void RegisterTeams();    // teams.cpp
+void TeamsBeforeFrame(Machine &machine);
+void TeamsFrame(Machine &machine);
 void ChoosingBeforeFrame(Machine &machine);
 void RegisterWidescreen(); // widescreen.cpp
 void RegisterComputer();   // computer.cpp
@@ -58,6 +61,7 @@ void RegisterGame() {
     RegisterColours();
     RegisterChoosing();
     RegisterDramatic();
+    RegisterTeams();
     RegisterWidescreen();
     RegisterComputer();
     RegisterCoins();
@@ -68,6 +72,7 @@ void RegisterGame() {
     RegisterCheats();
     TheGame().beforeFrame = [](Machine &machine) {
         BoardBeforeFrame(machine);
+        TeamsBeforeFrame(machine);
         ChoosingBeforeFrame(machine);
         WidescreenBeforeFrame(machine);
         session::BeforeFrame(machine);
@@ -87,6 +92,7 @@ void RegisterGame() {
     TheGame().frame = [](Machine &machine) {
         session::Frame(machine);
         modes::Frame(machine);
+        TeamsFrame(machine);
         BattleFrame(machine);
         ModelFrame(machine);
         TitleFrame(machine);

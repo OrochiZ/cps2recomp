@@ -344,3 +344,13 @@ players' records in and the third (C00, the computer's: +125 1) the opponent of 
 2's record is the computer's partner. (A5+138 2 or 4 is a one-against-two fight, the third and fourth records both
 against one player: issue #796.) The Alternative modes switch sets A5+168 at 008F1A whatever is held. The ladder and
 versus movies with `--features free_play,dramatic_battle`: 12,000 frames with no instruction left to the interpreter.
+
+2 vs 2 (src/teams.cpp, issue #796): the fourth record (1000) brought in beside C00 when the match is set up (009424),
+and every place that knows of mode 6's three fighters told of four (the file's head lists them: the pairs, the targets,
+the knock-out, the time over, the bars, the draw list and its drawing, the camera). Its colours: the palette buffer holds
+three fighters' five sets (0-0E), so its sets go to work RAM that nothing uses (FF5000: watched over 2 x 40,000 frames
+of made-up play) and its body's set is copied to 0E each frame, keeping the buffer's brightness (the fades set it
+there). Players 3 and 4 (and player 2 in "P1 + computer vs P2 + computer") are given to C00 and 1000 as the game keeps
+a player's controls (+11A, +370 on). Checked: movies/teams.txt (four people) and versus.txt, all three choices, no
+instruction left to the interpreter; --rollback-test the same as a plain run; tools/check_online.sh with four machines
+and with two. SFA3_TEAMS_WEAK=left or right keeps that side's health at 8, to get to the next match or the continue.

@@ -7,6 +7,10 @@
   score made with them on is still kept. The beat-'em-up toolkit has them for the other beat-'em-ups to take up.
 - **Final Fight**: every instruction of cerroverb's MAME traces ([ffight-disasm](https://github.com/cerroverb/ffight-disasm))
   now runs translated (1,186 more), and the game's addresses are named from that disassembly.
+- **ROM sets: why one won't do, in plain words** (#773): a set the launcher can't use now says what is wrong with it
+  instead of a missing file's checksum: a split set without its parent's zip (and which zip to add), an old set
+  without its `.key` file, another revision or region of the game, a hack or bad dump, or another game's set
+  (`launcher/src/romcheck.cpp`, `romcheck::explain`).
 
 ## 2.7.0
 
