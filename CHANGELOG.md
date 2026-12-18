@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Capcom Sports Club in widescreen**: the rays behind WINNING TEAM after the tournament reach the picture's edges,
+  and the results after a soccer match no longer show specks of the match at their sides.
+
 ## 2.7.0
 
 **Capcom Sports Club and Warriors of Fate, online co-op for three and four players, and controls you can change while

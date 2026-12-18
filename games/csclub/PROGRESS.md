@@ -227,7 +227,12 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
   the score's line (the white frames were moved with the court, 64 pixels from the yellow). The wipe's rows of one
   piece (basketball's purple, tennis's balls) are filled across the added columns from their own spacing (the game
   leaves out the purple behind the rolling ball, which left a hole past the board's right edge; a row of one ball at
-  the edge, a gap); the others' edge column is copied 64 further out as before. Checked by shots of made-up play:
+  the edge, a gap); the others' edge column is copied 64 further out as before. After the tournament, WINNING TEAM's
+  rays (scroll 2, painted only as wide as the board's picture, tiles 3450-34EF at its edges) are mirrored past its
+  edges, as a city at its own pace is; and off soccer's pitch, scroll 2's map past the board's columns, which the game
+  never clears there, is blank in a row blank at the board's edge (the results showed specks of the match's pitch and
+  stands at their sides). Found with a test hook (not kept) that put the player's team's score at 9 in every match: the
+  tournament, STAR's bonus match and the ending played through. Checked by shots of made-up play:
   basketball's three courts at both ends, dunks, a three-pointer (frame by frame), the score's blink, the purple
   transition and tennis's wipe; soccer at both ends and turning back from the left end, the city at both ends, the
   screens after a match; the titles.
