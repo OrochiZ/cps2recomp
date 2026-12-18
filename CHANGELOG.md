@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Final Fight: hit boxes** (Cheats page): where each player, enemy, boss and thing can be hit (blue) and every attack
+  (red), drawn from the boxes the game tests, as its own test-mode overlay places them, with each picture's objects. A
+  score made with them on is still kept. The beat-'em-up toolkit has them for the other beat-'em-ups to take up.
+- **Final Fight**: every instruction of cerroverb's MAME traces ([ffight-disasm](https://github.com/cerroverb/ffight-disasm))
+  now runs translated (1,186 more), and the game's addresses are named from that disassembly.
+
 ## 2.7.0
 
 **Capcom Sports Club and Warriors of Fate, online co-op for three and four players, and controls you can change while

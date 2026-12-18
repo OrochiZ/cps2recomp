@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <fstream>
 #include <string>
+#include <zlib.h>
 
 namespace cps2recomp::beat {
 
@@ -19,6 +20,12 @@ namespace {
     constexpr int kShownFor = 6 * 60; // frames a score attack's words stay up
 
     Description g_d;
+
+    // The hit boxes go with the objects the board shows (drawing only: not in the state): the boxes of the frame
+    // before, the object list the board takes next (a hash of it: a new one is a list the game has made), and the boxes
+    // of the places that list was made from
+    std::vector<HudBox> g_boxesBefore, g_boxesListed;
+    uint32_t g_listed = 0;
 
     enum class Mode : int32_t { None, Attract, Score, Viewer, Model };
     struct State {
@@ -425,6 +432,34 @@ void BeforeFrame(Machine &machine) {
     }
 }
 
+namespace {
+    void Boxes(const Machine &machine, bool viewing) {
+        std::vector<HudBox> boxes;
+        if (g_d.hitBoxes && FeatureOn("hitboxes") && !viewing && !g.starting) {
+            g_d.hitBoxes(boxes);
+            for (HudBox &box : boxes) {
+                // (the fighting games' colours: blue where it can be hit, red its attacks)
+                if (box.kind == kHudAttack) {
+                    box.r = 255, box.g = 40, box.b = 40;
+                } else {
+                    box.r = 70, box.g = 130, box.b = 255;
+                }
+            }
+        }
+        if (boxes.empty() && g_boxesBefore.empty() && g_boxesListed.empty() && cps2recomp::Boxes().empty()) {
+            return;
+        }
+        const std::vector<HudBox> shown = g_boxesListed;
+        const uint32_t listed = static_cast<uint32_t>(crc32(0, machine.ObjectsToCome(), 0x2000));
+        if (listed != g_listed) {
+            g_listed = listed;
+            g_boxesListed = g_d.listLag ? g_boxesBefore : boxes;
+        }
+        g_boxesBefore = std::move(boxes);
+        SetBoxes(shown);
+    }
+} // namespace
+
 void Frame(Machine &machine) {
     if (g.mode == Mode::Attract && g.starting) {
         // (the board's start, unseen unless everything is wanted)
@@ -453,6 +488,7 @@ void Frame(Machine &machine) {
         machine.video.layerMask = viewing ? g_d.viewLayers : 0xF;
         hid = viewing;
     }
+    Boxes(machine, viewing);
 }
 
 void State(Archive &ar) {
@@ -498,9 +534,14 @@ void Register(const Description &description) {
                                  "back (Infinite: on to the next stage at the end).",
                                  0, {"With the stick", "Slow", "Medium", "Fast"}});
     }
+    if (description.hitBoxes) {
+        game.features.push_back({"hitboxes", "Cheats", "Hit boxes",
+                                 "Draws the boxes the game tests over the picture: where each player, enemy and thing can be hit "
+                                 "(blue) and their attacks (red). In every mode but the viewers."});
+    }
     RegisterModel(description);
     // (their choices are this game's: in the collection, the fighting games' rows of the same names are others')
-    OwnFeatures({"attract_show", "viewer_stage", "model_character", "model_background", "model_animation"});
+    OwnFeatures({"attract_show", "viewer_stage", "model_character", "model_background", "model_animation", "hitboxes"});
     game.commands.push_back({"score_start", kScore, "Start",
                              "Starts a game for player 1 alone: one credit and no continue, from the first round, with free play, "
                              "the cheats and \"Start at round\" left out. The best score is kept. The game over ends it.",
