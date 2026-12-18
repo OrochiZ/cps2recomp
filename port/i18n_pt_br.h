@@ -699,6 +699,7 @@ inline constexpr recomp::i18n::Entry kPortuguese[] = {
     {"Esc: quit", "Esc: sair"},
     {"Stopped hosting: {}", "Parou de hospedar: {}"},
     {"Match code {}", "Código da partida {}"},
+    {"On this network: {}", "Nesta rede: {}"},
     {"Listed in the lobby", "Listada no lobby"},
     {"Esc: give up", "Esc: desistir"},
     {"Waiting for 1 more player", "Esperando mais 1 jogador"},
