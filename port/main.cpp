@@ -6098,9 +6098,14 @@ void Port::RunFrame() {
                 bind.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
                 bind.gbutton.button = SDL_GAMEPAD_BUTTON_SOUTH;
                 break;
+            case 'j': // (the left stick pushed up: an arcade stick's lever, as SDL reads many)
+                bind.type = SDL_EVENT_GAMEPAD_AXIS_MOTION;
+                bind.gaxis.axis = SDL_GAMEPAD_AXIS_LEFTY;
+                bind.gaxis.value = -32768;
+                break;
             default: break;
             }
-            if (key == 'w' || key == 'n' || key == 'z' || key == 'g') {
+            if (key == 'w' || key == 'n' || key == 'z' || key == 'g' || key == 'j') {
                 fprintf(stderr, "controls: %s\n", menu.BindListen(bind) ? "taken" : "not listening");
                 return Menu::Action::None;
             }

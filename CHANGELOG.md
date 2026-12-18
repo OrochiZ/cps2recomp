@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Arcade sticks: the lever on the Controls pages**: a stick in its PC or analog mode sends its lever as the left
+  stick, and in 2.7.0 neither the in-game menu's new Controls tab nor the launcher's Controllers page heard it pushed
+  for Up, Down, Left or Right, so the directions "wouldn't set". Pushed the way the direction goes, the lever now ends
+  the wait with a note: it moves that direction already (the left stick always does), and the launcher's Controllers,
+  Set up buttons makes it the d-pad everywhere, the launcher too. Pushed another way, it says to press a button.
+  (recomp-common #206)
 - **Final Fight: hit boxes** (Cheats page): where each player, enemy, boss and thing can be hit (blue) and every attack
   (red), drawn from the boxes the game tests, as its own test-mode overlay places them, with each picture's objects. A
   score made with them on is still kept. The beat-'em-up toolkit has them for the other beat-'em-ups to take up.
