@@ -189,6 +189,9 @@ public:
         // (--net-forward on|off: the home router asked to forward a port to the game, by UPnP or NAT-PMP (portmap.h),
         // the address outside it made told with the rest)
         bool forward = true;
+        // (the match said on this network while the host waits, and its address there shown: LanSay. Off only in the
+        // protocol checks, which touch no network but the loopback)
+        bool lan = true;
         int delay = kDefaultDelay;
         int runAhead = 0; // (this machine's run-ahead, as the others' network readout shows it: its own)
         bool earlyFrame = false; // (... and its Early frame)
@@ -231,7 +234,7 @@ public:
     // reach, and a direct connection with most of them can't be made. -1: not known (a server didn't answer)
     int StrictNetwork() const { return strict; }
     std::string code;    // (hosting) the match's code, once the service has given one, as said ("K7Q-M2X")
-    // (hosting) this machine's address on its home network, as the others on it join at ("192.168.1.20", with ":PORT"
+    // (hosting) this machine's address on its home network, as the others on it join at (its IPv4 address, with ":PORT"
     // off the usual port): said while it waits, as the launchers there list the match (LanSay: cps2recomp #751)
     std::string lan;
     const std::string &Secret() const {

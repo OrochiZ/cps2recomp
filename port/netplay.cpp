@@ -826,7 +826,7 @@ std::string Netplay::LanWords() const {
 }
 
 void Netplay::LanSay() {
-    if (settings.hosting && settings.invite.empty() && Wanted() > 0) {
+    if (settings.hosting && settings.lan && settings.invite.empty() && Wanted() > 0) {
         lanBeacon.say(LanWords()); // (once a second at most)
     }
 }
@@ -1037,7 +1037,7 @@ bool Netplay::Begin(Port &port, std::string &error) {
         }
         needed = MatchPlayers();
         people = needed > 2 ? PeopleHere() : 1;
-        for (const launcher::LocalAddress &here : launcher::local_addresses()) {
+        for (const launcher::LocalAddress &here : settings.lan ? launcher::local_addresses() : std::vector<launcher::LocalAddress>{}) {
             if (here.kind == "home network") {
                 lan = here.address + (socket.LocalPort() == kDefaultPort ? "" : ":" + std::to_string(socket.LocalPort()));
                 break;
@@ -1644,7 +1644,7 @@ int Netplay::Waiting(Port &port, std::string &error) {
         while ((got = socket.Receive(packet, sizeof(packet), from)) >= 0) {
             const size_t ask = strlen(launcher::kLanAsk);
             if (static_cast<size_t>(got) == ask && !memcmp(packet, launcher::kLanAsk, ask)) {
-                if (settings.invite.empty() && Wanted() > 0) {
+                if (settings.lan && settings.invite.empty() && Wanted() > 0) {
                     const std::string words = LanWords();
                     socket.Send(from, reinterpret_cast<const uint8_t *>(words.data()), words.size());
                 }
