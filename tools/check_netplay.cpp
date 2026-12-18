@@ -37,6 +37,14 @@ namespace launcher {
 std::vector<LocalAddress> local_addresses() {
     throw std::runtime_error("unexpected network interface discovery");
 }
+// (the match said on this network: Settings::lan is off here)
+LanBeacon::~LanBeacon() {}
+void LanBeacon::say(const std::string &) {
+    throw std::runtime_error("unexpected broadcast on this network");
+}
+std::string lan_words(const LanMatch &) {
+    throw std::runtime_error("unexpected broadcast on this network");
+}
 }
 
 namespace port {
@@ -53,6 +61,7 @@ struct NetplayTest {
         settings.people = 1;
         settings.name = hosting ? "Host" : "Guest";
         settings.service = "off";
+        settings.lan = false;
         return settings;
     }
 

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Online play on the same network, no internet needed** (#751): a host's game says what it hosts on its network while
+  it waits, and the launcher's Online page lists those matches under **On this network**, joined straight at the host's
+  address; nothing goes through the online service. The host's waiting screen shows its address on the network, and
+  the join box (**Have a code or an address for a match?**) takes that address as well as a code. Before, a match could
+  only be found through the online service, so without it ("Couldn't reach the online service") two machines side by
+  side couldn't play. (recomp-common #202)
 - **ROM sets: why one won't do, in plain words** (#773): a set the launcher can't use now says what is wrong with it
   instead of a missing file's checksum: a split set without its parent's zip (and which zip to add), an old set
   without its `.key` file, another revision or region of the game, a hack or bad dump, or another game's set
