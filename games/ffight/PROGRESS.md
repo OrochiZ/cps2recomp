@@ -6,8 +6,11 @@
 - **The board**: classic CPS-1 (`board = cps1-classic pairs=2`, `cpu_clock = 10`, YM2151 + OKI MSM6295). CPS-B-04
   (`cps_b = 2E 26 30 28 32 2A 02 04 08 20 0004`), graphics mapper (`gfx_map = 8000 | objects:0-43ff:0 scroll1:4400-4bff:0 scroll3:4c00-5fff:0 scroll2:6000-7fff:0`),
   default DIPs `FF F4 9F`.
-- **Translated code**: `make explore` found 619 entries (57,278 instructions; 77 left to the interpreter, 57 data) and
-  71 Z80 entries (15,399 instructions; 13 left to the interpreter). `make check`, `check-blocks`, `check-release`,
+- **Translated code**: `make explore` found 619 entries, and cerroverb's MAME traces
+  ([ffight-disasm](https://github.com/cerroverb/ffight-disasm), every instruction run in attract, play to the ending,
+  test mode and all 256 sound commands) added 44 more: 658 entries (58,888 instructions; 67 left to the interpreter,
+  57 of them data) and 76 Z80 entries (15,438 instructions; 13 left to the interpreter). Every traced instruction is
+  translated. `make check`, `check-blocks`, `check-release`,
   `check-rollback`, `check-online`, and `--video gpu-check` all pass.
 
 ## What is known of the game (`src/ffight.h`)
