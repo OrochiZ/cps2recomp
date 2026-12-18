@@ -292,8 +292,9 @@ place. Back, or the screen's **Menu**, opens the in-game menu.
 ## What you need
 
 - The ROM set of each game you want, as named in the table above: a .zip, .7z or .rar (with its parent set's beside it if your
-  collection keeps the shared files there) or a folder of its files. The launcher checks every file and says which
-  is missing or different. **Other regions** of the same release work too for many games, played as the board plays in
+  collection keeps the shared files there) or a folder of its files. The launcher checks every file and says why a
+  set won't do: a split set without its parent's zip, an old set without its `.key` file, another revision, a hack or
+  another game's set. A current MAME set, non-merged, is the surest. **Other regions** of the same release work too for many games, played as the board plays in
   that region, and so do strygo's patches from [arcadepatches.com](https://arcadepatches.com/): **[every region and patch
   supported](docs/VERSIONS.md)**. Other revisions don't work: each port is made from one version's program.
   Vampire Savior Definitive needs both `vsavj` and `vsav2`, and shows the first
