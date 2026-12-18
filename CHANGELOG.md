@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **ROM sets: why one won't do, in plain words** (#773): a set the launcher can't use now says what is wrong with it
+  instead of a missing file's checksum: a split set without its parent's zip (and which zip to add), an old set
+  without its `.key` file, another revision or region of the game, a hack or bad dump, or another game's set
+  (`launcher/src/romcheck.cpp`, `romcheck::explain`).
+
 ## 2.7.0
 
 **Capcom Sports Club and Warriors of Fate, online co-op for three and four players, and controls you can change while
