@@ -18,6 +18,9 @@
 # A game that is another version of one that is here (game.cfg's version_of: the Japanese programs) has only its build,
 # check and check-online; ALL=1 runs the rest too.
 # A game whose build fails, or whose key cannot be made, runs every step.
+# The slowest games start first (each game's last time is kept in ~/.cache/cps2recomp/check-times.txt, CHECK_TIMES;
+# a game with none counts as slowest): started in their folders' order, the three Darkstalkers games' hour-long
+# widescreen checks ran at the end with nothing beside them, an hour more than the checks need.
 #   ALL=1 tools/release/checks.sh       every step, passed before or not
 #
 # Every game's code must have been found first (work/<id>/entries.txt: make GAME=<id> explore, or
@@ -30,6 +33,7 @@ LOGS=build/release-checks
 mkdir -p "$LOGS"
 
 CACHE="${CHECKS_CACHE:-$HOME/.cache/cps2recomp/checks}"
+TIMES="${CHECK_TIMES:-$HOME/.cache/cps2recomp/check-times.txt}"
 key=""
 step() { # game, step's name, make's arguments
     game=$1 name=$2
@@ -57,6 +61,9 @@ step() { # game, step's name, make's arguments
 # One game's steps (the main part below runs this for each game, JOBS at once): status 1 if one failed
 if [ "${1:-}" = --game ]; then
     game=$2 failed=0
+    started=$(date +%s)
+    # (how long the game's steps took, for the next run's order: only when it ran them, not when it skipped them all)
+    trap 'took=$(($(date +%s) - started)); [ "$took" -lt 60 ] || { mkdir -p "$(dirname "$TIMES")" && echo "$game $took" >> "$TIMES"; }' EXIT
     if [ ! -d "rom/$game" ]; then
         echo "$game rom: FAILED (no ROM set in rom/$game)"
         exit 1
@@ -94,6 +101,11 @@ if [ -n "$unexplored" ]; then
     echo "  make GAME=<id> explore, or tools/seed_entries.sh <a tree where it was explored>" >&2
     exit 1
 fi
+# (slowest first: each game's last time, a game with none first of all)
+GAMES=$(for game in $GAMES; do
+    t=$( [ -f "$TIMES" ] && awk -v g="$game" '$1 == g { t = $2 } END { print t }' "$TIMES")
+    printf '%s %s\n' "${t:-999999}" "$game"
+done | sort -rn | cut -d' ' -f2)
 # (each step's line as it ends, kept for the summary)
 printf '%s\n' $GAMES | xargs -P "${JOBS:-3}" -n 1 "$0" --game | tee "$LOGS/steps.txt"
 failed=$(sed -n 's/^\([^ ]*\) \([^:]*\): FAILED.*/\1:\2/p' "$LOGS/steps.txt" | tr '\n' ' ')
