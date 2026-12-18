@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Online play on the same network, no internet needed** (#751): a host's game says what it hosts on its network while
+  it waits, and the launcher's Online page lists those matches under **On this network**, joined straight at the host's
+  address; nothing goes through the online service. The host's waiting screen shows its address on the network, and
+  the join box (**Have a code or an address for a match?**) takes that address as well as a code. Before, a match could
+  only be found through the online service, so without it ("Couldn't reach the online service") two machines side by
+  side couldn't play. (recomp-common #202)
+
 ## 2.7.0
 
 **Capcom Sports Club and Warriors of Fate, online co-op for three and four players, and controls you can change while

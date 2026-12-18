@@ -813,6 +813,24 @@ void Netplay::SayWaiting() {
     }
 }
 
+std::string Netplay::LanWords() const {
+    launcher::LanMatch match;
+    match.game = PlayedId();
+    match.title = PlayedName();
+    match.version = RECOMP_VERSION;
+    match.protocol = kProtocol;
+    match.port = socket.LocalPort();
+    match.name = settings.name;
+    match.wanted = Wanted();
+    return launcher::lan_words(match);
+}
+
+void Netplay::LanSay() {
+    if (settings.hosting && settings.invite.empty() && Wanted() > 0) {
+        lanBeacon.say(LanWords()); // (once a second at most)
+    }
+}
+
 int Netplay::MachineOf(int player) const {
     for (int machine = 0; machine < machines; machine++) {
         for (int person = 0; person < roster[machine].people; person++) {
@@ -1019,6 +1037,12 @@ bool Netplay::Begin(Port &port, std::string &error) {
         }
         needed = MatchPlayers();
         people = needed > 2 ? PeopleHere() : 1;
+        for (const launcher::LocalAddress &here : launcher::local_addresses()) {
+            if (here.kind == "home network") {
+                lan = here.address + (socket.LocalPort() == kDefaultPort ? "" : ":" + std::to_string(socket.LocalPort()));
+                break;
+            }
+        }
         SayWaiting();
     } else {
         Hello();
@@ -1616,7 +1640,16 @@ int Netplay::Waiting(Port &port, std::string &error) {
     }
     if (settings.hosting) {
         int got;
+        LanSay();
         while ((got = socket.Receive(packet, sizeof(packet), from)) >= 0) {
+            const size_t ask = strlen(launcher::kLanAsk);
+            if (static_cast<size_t>(got) == ask && !memcmp(packet, launcher::kLanAsk, ask)) {
+                if (settings.invite.empty() && Wanted() > 0) {
+                    const std::string words = LanWords();
+                    socket.Send(from, reinterpret_cast<const uint8_t *>(words.data()), words.size());
+                }
+                continue;
+            }
             if (TakeStun(packet, got, from) || got < 5 || memcmp(packet, kMagic, 4)) {
                 continue;
             }

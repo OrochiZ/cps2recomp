@@ -26,6 +26,7 @@
 #include "first_to.h"
 
 #include "portmap.h"
+#include "../recomp-common/launcher/src/online.h"
 #include "turn.h"
 
 #include <array>
@@ -230,6 +231,9 @@ public:
     // reach, and a direct connection with most of them can't be made. -1: not known (a server didn't answer)
     int StrictNetwork() const { return strict; }
     std::string code;    // (hosting) the match's code, once the service has given one, as said ("K7Q-M2X")
+    // (hosting) this machine's address on its home network, as the others on it join at ("192.168.1.20", with ":PORT"
+    // off the usual port): said while it waits, as the launchers there list the match (LanSay: cps2recomp #751)
+    std::string lan;
     const std::string &Secret() const {
         return secret;
     }
@@ -471,6 +475,13 @@ private:
     // the match off the relay (RelaySocket::Through then sends straight to it)
     void TryDirect(uint64_t now);
     RelaySocket socket;
+    // Matches on this network (launcher::LanBeacon): while the host waits for players its game says what it is every
+    // second by a broadcast, and to a launcher that asks at its address (a kLanAsk to the game's port), so that a
+    // launcher on the same network lists it and joins it at its address, the online service not needed. Not for a
+    // match made for an invited player
+    launcher::LanBeacon lanBeacon;
+    std::string LanWords() const;
+    void LanSay();
     // (the handshake: the hello or the welcome, sent again until answered)
     std::vector<uint8_t> greeting;
     uint32_t build = 0;
