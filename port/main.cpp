@@ -28,6 +28,7 @@
 #include "../runtime/guest.h"
 #include "port.h"
 #include "controls.h"
+#include "state_file.h"
 #include "../recomp-common/arcade_screen.h"
 #include "../recomp-common/borderless.h"
 #include "../recomp-common/folders.h"
@@ -892,6 +893,13 @@ void RegisterPortFeatures() {
     TheGame().features.push_back({"keyboard_only", "Game", "Keyboard only",
                                   "For JoyToKey and other keyboard mappers. Ignore native gamepad buttons, sticks and shortcuts, "
                                   "including the chat button. Your keyboard bindings still work."});
+    // (right_stick_click: the frontend's own use of the click, frontend_sdl.cpp; a hotkey or a game's button set to it,
+    // and the zoom's shortcut, are not this choice's)
+    TheGame().features.push_back({"right_stick_click", "Game", "Right stick click",
+                                  "What a click of a gamepad's right stick does when it isn't one of your game buttons: pause the "
+                                  "game, or open the chat in an online match. Nothing: a click by accident does neither (P still "
+                                  "pauses and T still opens the chat).",
+                                  0, {"Pause, or chat online", "Nothing"}});
     // (socd: port/socd.h, in the window's reading of the controls, so online the other side gets them cleaned)
     TheGame().features.push_back({"socd", "Game", "SOCD cleaner",
                                   "What holding opposite directions does. Neutral: they cancel. Hit box: up beats down, "
@@ -2985,10 +2993,10 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         };
         // (and under them, what the keys and buttons are: while a line is typed, and for a while as a match begins)
 #ifdef __ANDROID__
-        const char *open = FeatureOn("keyboard_only") ? "Chat: tap CHAT" : "Chat: tap CHAT (or a gamepad's right stick click)";
+        const char *open = !RightStickShortcut() ? "Chat: tap CHAT" : "Chat: tap CHAT (or a gamepad's right stick click)";
         const char *keys = "Enter: send   CHAT or Back: cancel";
 #else
-        const bool keysOnly = FeatureOn("keyboard_only");
+        const bool keysOnly = !RightStickShortcut();
         const char *open = keysOnly ? "Chat: T" : "Chat: T, or a gamepad's right stick click";
         const char *keys = keysOnly ? "Enter: send   Esc: cancel" : "Enter: send   Esc or right stick click: cancel";
 #endif
@@ -4043,7 +4051,8 @@ bool Port::SaveState(const std::string &path, std::string &error) {
     if (TheGame().state) {
         TheGame().state(ar);
     }
-    if (!WriteFile(path, data.data(), data.size())) {
+    std::vector<uint8_t> packed;
+    if (!PackState(data, packed) || !WriteFile(path, packed.data(), packed.size())) {
         error = "cannot write " + path;
         return false;
     }
@@ -4118,6 +4127,10 @@ bool Port::LoadState(const std::string &path, std::string &error) {
     std::vector<uint8_t> data;
     if (!ReadFile(path, data)) {
         error = "cannot read " + path;
+        return false;
+    }
+    if (!UnpackState(data)) {
+        error = path + " is not a state this build wrote";
         return false;
     }
     Archive ar(data, false);
