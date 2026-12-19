@@ -15,8 +15,10 @@ mode, online play with rollback, widescreen and new modes.
 
 **No game files are included.** You need your own copy of each game: its arcade ROM set (a CPS-2 game's with its key
 file). Only the versions named below work for each game, and this project cannot help you get one.
-[`dat/cps2recomp.dat`](dat/cps2recomp.dat) lists every set and the files each game reads, with their sizes and checksums,
-for a ROM manager (clrmamepro, ROMVault) to check your sets or rebuild them.
+[`dat/cps2recomp.dat`](dat/cps2recomp.dat) (also included in every release download) lists every set and the files each
+game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, **ROMVault**) to check your sets or
+rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
+for how split, merged and non-merged sets work and why files may be missing.
 
 ![The model viewer: Psylocke at 1.5x, going through her animations](docs/screenshots/msh/model-viewer-psylocke.gif)
 

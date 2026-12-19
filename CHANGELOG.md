@@ -9,6 +9,19 @@
   sixteen stages, cheats (infinite health, lives and time), score attack, attract mode (all of it, or only the title,
   the demonstrations, the story and the characters, or the ranking), a stage viewer for every stage, the custom
   soundtrack, the ranking kept from one play to the next and the board's DIP switches on the Board page.
+- **Online: "I see them come in and they drop"**: joining often failed just after the two found each other ("Lost the
+  connection to the host", or the host back to waiting), and worked after some tries or with the other player hosting.
+  With both a direct way and the relay open, the two could each settle on another way in the first moment, the relay
+  being the faster one for some pairs, and then not know each other's packets. Now each knows the other by any of its
+  addresses, answers the way it was heard, and stays on the way the other confirmed; a player who can be heard
+  straight but can't hear straight is reached through the relay. The log says which way each was heard, and how far a
+  player who went quiet had come. A joining player who gives up tells the host at once.
+- **Right stick click** (the launcher's Controllers page): a click of a gamepad's right stick pauses the game, or opens
+  the chat online, which a click by accident did too. Set to Nothing, it does neither. As it was unless changed.
+- **Split and merged ROM sets of four games**: Super Puzzle Fighter II Turbo USA (`spf2tu`), Street Fighter Zero 2 Alpha
+  Japan (`sfz2alj`), X-Men Vs. Street Fighter Japan 960910 (`xmvsfjr3`) and 1941 USA (`1941u`) did not look in their
+  parent's zip, so a split set was refused ("the set has no pzf.04") with the parent beside it, and a merged one was not
+  found by its name. They do now, and CI checks that every game names its set's parent.
 - **Arcade sticks: the lever on the Controls pages**: a stick in its PC or analog mode sends its lever as the left
   stick, and in 2.7.0 neither the in-game menu's new Controls tab nor the launcher's Controllers page heard it pushed
   for Up, Down, Left or Right, so the directions "wouldn't set". Pushed the way the direction goes, the lever now ends
