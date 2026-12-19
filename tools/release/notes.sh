@@ -28,6 +28,9 @@ $summary
 
 Unofficial native ports of Capcom's CPS-2 (and CPS-1) arcade games, in one download with one launcher. **No game
 is included: you need your own ROM sets** ([which ones](https://github.com/tmcleroy/cps2recomp#what-you-need)).
+Each download includes \`cps2recomp.dat\` for this version, for a ROM manager (**clrmamepro**, **ROMVault**) to check
+and rebuild your sets; see [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html) for how
+split, merged and non-merged sets work and why files may be missing.
 
 ## Download
 
