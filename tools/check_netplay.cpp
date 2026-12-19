@@ -1272,6 +1272,37 @@ struct NetplayTest {
         }
     }
 
+    // One machine, heard from several addresses as the way changes in the handshake (the relay's copy of a hello first,
+    // then a direct one): its packets are still its own on both sides, and nobody else's are taken for them
+    static void MovedLinks() {
+        std::string error;
+        std::array<NetAddress, 5> at;
+        for (int n = 0; n < 5; ++n) {
+            Require(UdpSocket::Resolve("127.0.0.1", 21000 + n, at[n], error), "address: " + error);
+        }
+        Netplay client(Settings(false));
+        client.candidates = {at[0], at[1]};
+        Require(!client.LinkMoved(at[0]), "a host was made of an address before its welcome");
+        client.links.resize(1);
+        client.links[0].address = at[0];
+        Require(client.LinkMoved(at[1]) == &client.links[0] && client.links[0].address == at[1],
+                "the host's packets from another of its addresses were not taken");
+        Require(!client.LinkMoved(at[2]) && client.links[0].address == at[1], "a stranger was taken for the host");
+
+        Netplay host(Settings(true));
+        host.candidates = {at[0], at[1], at[2], at[3]};
+        host.Belongs(at[0], 1), host.Belongs(at[1], 1), host.Belongs(at[2], 2), host.Belongs(at[3], 3), host.Belongs(at[4], 0);
+        host.links.resize(2);
+        host.links[0].address = at[0], host.links[0].ticket = 1;
+        host.links[1].address = at[2], host.links[1].ticket = 2;
+        Require(host.LinkMoved(at[1]) == &host.links[0] && host.links[0].address == at[1], "a player who changed ways was not known");
+        Require(host.LinkMoved(at[2]) == &host.links[1] && host.links[0].address == at[1], "one player's address went to another");
+        Require(!host.LinkMoved(at[3]), "one who is not here yet was taken for a player");
+        Require(!host.LinkMoved(at[4]), "an address of no ticket was taken for a player's");
+        host.Belongs(at[0], 2); // (the last to say it has it)
+        Require(host.LinkMoved(at[0]) == &host.links[1], "an address did not go to the ticket that said it last");
+    }
+
     // A host waiting for a player: a STUN server is asked now and then (the router keeps the port), and another address in
     // the answer is told to the service with the same code, once it says nobody has joined
     static void WaitingHostAddress() {
@@ -1674,6 +1705,7 @@ struct NetplayTest {
                  {"preferred sides in a match of two: given, both the same at random, the hello's flags", PreferredSides},
                  {"a strict network from two STUN servers' answers", StrictNetwork},
                  {"a strict host, heard from another port than it told", StrictHost},
+                 {"one machine heard from several addresses as its way changes", MovedLinks},
                  {"a waiting host's port kept open, a changed address told", WaitingHostAddress},
                  {"the relay's TURN client: digests, private addresses, an allocation", TurnClient},
                  {"the router's forward: UPnP (a taken port, chunked description), NAT-PMP, a private address, no router", RouterForward}}) {

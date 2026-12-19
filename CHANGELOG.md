@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Online: "I see them come in and they drop"**: joining often failed just after the two found each other ("Lost the
+  connection to the host", or the host back to waiting), and worked after some tries or with the other player hosting.
+  With both a direct way and the relay open, the two could each settle on another way in the first moment, the relay
+  being the faster one for some pairs, and then not know each other's packets. Now each knows the other by any of its
+  addresses, answers the way it was heard, and stays on the way the other confirmed; a player who can be heard
+  straight but can't hear straight is reached through the relay. The log says which way each was heard, and how far a
+  player who went quiet had come. A joining player who gives up tells the host at once.
 - **Right stick click** (the launcher's Controllers page): a click of a gamepad's right stick pauses the game, or opens
   the chat online, which a click by accident did too. Set to Nothing, it does neither. As it was unless changed.
 - **Split and merged ROM sets of four games**: Super Puzzle Fighter II Turbo USA (`spf2tu`), Street Fighter Zero 2 Alpha
