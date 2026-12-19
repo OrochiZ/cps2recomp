@@ -4,6 +4,10 @@
 
 - **Right stick click** (the launcher's Controllers page): a click of a gamepad's right stick pauses the game, or opens
   the chat online, which a click by accident did too. Set to Nothing, it does neither. As it was unless changed.
+- **Split and merged ROM sets of four games**: Super Puzzle Fighter II Turbo USA (`spf2tu`), Street Fighter Zero 2 Alpha
+  Japan (`sfz2alj`), X-Men Vs. Street Fighter Japan 960910 (`xmvsfjr3`) and 1941 USA (`1941u`) did not look in their
+  parent's zip, so a split set was refused ("the set has no pzf.04") with the parent beside it, and a merged one was not
+  found by its name. They do now, and CI checks that every game names its set's parent.
 - **Arcade sticks: the lever on the Controls pages**: a stick in its PC or analog mode sends its lever as the left
   stick, and in 2.7.0 neither the in-game menu's new Controls tab nor the launcher's Controllers page heard it pushed
   for Up, Down, Left or Right, so the directions "wouldn't set". Pushed the way the direction goes, the lever now ends
@@ -15,6 +19,8 @@
   score made with them on is still kept. The beat-'em-up toolkit has them for the other beat-'em-ups to take up.
 - **Final Fight**: every instruction of cerroverb's MAME traces ([ffight-disasm](https://github.com/cerroverb/ffight-disasm))
   now runs translated (1,186 more), and the game's addresses are named from that disassembly.
+- **Capcom Sports Club in widescreen**: the rays behind WINNING TEAM after the tournament reach the picture's edges,
+  and the results after a soccer match no longer show specks of the match at their sides.
 - **Online play on the same network, no internet needed** (#751): a host's game says what it hosts on its network while
   it waits, and the launcher's Online page lists those matches under **On this network**, joined straight at the host's
   address; nothing goes through the online service. The host's waiting screen shows its address on the network, and

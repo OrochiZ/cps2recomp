@@ -858,8 +858,10 @@ std::filesystem::path App::Slot::program() const {
     return program_path(exe);
 }
 
+std::chrono::steady_clock::time_point App::Slot::program_now{};
+
 bool App::Slot::has_program() const {
-    const auto now = std::chrono::steady_clock::now();
+    const auto now = program_now != std::chrono::steady_clock::time_point{} ? program_now : std::chrono::steady_clock::now();
     if (program_looked == std::chrono::steady_clock::time_point{} || now - program_looked > std::chrono::seconds(2)) {
         std::error_code error;
         program_here = std::filesystem::exists(program(), error);
@@ -937,63 +939,130 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
     }
     // (a mod is in the series of the game it is a mod of: its row is under that game's)
     for (auto& slot : slots_) {
-        for (const auto& game : slots_) {
-            if (!slot->mod_of.empty() && game->id == slot->mod_of) {
+        if (slot->mod_of.empty()) {
+            continue;
+        }
+        for (size_t j = 0; j < slots_.size(); j++) {
+            const auto& game = slots_[j];
+            if (game->id == slot->mod_of) {
                 slot->series = game->series;
                 slot->genre = game->genre;
+                if (game->mod_of.empty() && slot->base_index == std::string::npos) {
+                    slot->base_index = j;
+                }
             }
         }
     }
     load_order();
-    // (each game's list of features from its program, all at once: one program after another took a second.
-    // Each program is asked once, however many games, versions and mods share it: on Android the program is a
-    // library opened in the launcher's own process, and two threads setting up the same library at once broke its
-    // lists and stopped the launcher)
-    if (waiting) {
-        waiting();  // (Loading games… in the window before the programs are started, which takes a moment itself)
-    }
+    // Load startup caches: feature lists (keyed by binary size+mtime) and ROM check results (keyed by file/folder stamp).
+    feature_cache_.load(folder_ / "features-cache.txt");
     {
-        std::vector<std::thread> listing;
-        std::atomic<size_t> done{0};
-        std::vector<size_t> asked_for;  // by slot: the slot whose program's answer it takes
+#ifdef LAUNCHER_VERSION
+        const std::string cache_version = LAUNCHER_VERSION;
+#else
+        const std::string cache_version;
+#endif
+        rom_cache_.load(folder_ / "rom-cache.txt", cache_version);
+    }
+    // Each game's list of features from its program: served from features-cache.txt on warm launches; uncached
+    // binaries are probed in a bounded worker pool (asynchronously after the window opens when interactive, or
+    // synchronously for --screenshot). Each unique binary is asked once.
+    std::vector<bool> features_pending(slots_.size(), false);
+    {
+        struct FeatureJob {
+            std::filesystem::path program;
+            std::vector<size_t> slots;
+        };
+        std::vector<FeatureJob> jobs;
+        std::map<std::filesystem::path, size_t> job_by_program;
         feature_lists_.assign(slots_.size(), std::string());
-        asked_for.assign(slots_.size(), slots_.size());
         for (size_t which = 0; which < slots_.size(); which++) {
             if (!slots_[which]->has_program()) {
                 continue;
             }
-            for (size_t earlier = 0; earlier < which && asked_for[which] == slots_.size(); earlier++) {
-                if (asked_for[earlier] == earlier && slots_[earlier]->program() == slots_[which]->program()) {
-                    asked_for[which] = earlier;
+            const std::filesystem::path program = slots_[which]->program();
+            std::string cached;
+            if (feature_cache_.find(program, cached)) {
+                feature_lists_[which] = std::move(cached);
+                continue;
+            }
+            auto it = job_by_program.find(program);
+            if (it == job_by_program.end()) {
+                job_by_program[program] = jobs.size();
+                jobs.push_back({program, {which}});
+            } else {
+                jobs[it->second].slots.push_back(which);
+            }
+            features_pending[which] = true;
+        }
+        if (!jobs.empty()) {
+            const size_t workers = std::min<size_t>(jobs.size(), std::clamp(std::thread::hardware_concurrency(), 2u, 8u));
+            if (!waiting) {
+                // Non-interactive (--screenshot): probe synchronously so all features are present on frame 1.
+                std::atomic<size_t> next{0};
+                std::vector<std::string> outputs(jobs.size());
+                std::vector<std::thread> pool;
+                pool.reserve(workers);
+                for (size_t w = 0; w < workers; w++) {
+                    pool.emplace_back([&] {
+                        for (;;) {
+                            const size_t idx = next.fetch_add(1);
+                            if (idx >= jobs.size()) {
+                                break;
+                            }
+                            outputs[idx] = GameProcess::output_of(jobs[idx].program, {"--list-features"});
+                        }
+                    });
                 }
-            }
-            if (asked_for[which] == slots_.size()) {
-                asked_for[which] = which;
-                listing.emplace_back([this, which, &done] {
-                    feature_lists_[which] = GameProcess::output_of(slots_[which]->program(), {"--list-features"});
-                    done++;
+                for (std::thread& t : pool) {
+                    t.join();
+                }
+                for (size_t i = 0; i < jobs.size(); i++) {
+                    feature_cache_.put(jobs[i].program, outputs[i]);
+                    for (size_t which : jobs[i].slots) {
+                        feature_lists_[which] = outputs[i];
+                        features_pending[which] = false;
+                    }
+                }
+                feature_cache_.save(folder_ / "features-cache.txt");
+            } else {
+                // Interactive: open the window right away and probe uncached binaries in the background.
+                features_loading_ = true;
+                features_save_pending_ = true;
+                features_thread_ = std::thread([this, jobs = std::move(jobs), workers] {
+                    std::atomic<size_t> next{0};
+                    std::vector<std::thread> pool;
+                    pool.reserve(workers);
+                    for (size_t w = 0; w < workers; w++) {
+                        pool.emplace_back([&] {
+                            for (;;) {
+                                if (stopping_) {
+                                    break;
+                                }
+                                const size_t idx = next.fetch_add(1);
+                                if (idx >= jobs.size()) {
+                                    break;
+                                }
+                                std::string out = GameProcess::output_of(jobs[idx].program, {"--list-features"});
+                                {
+                                    std::lock_guard<std::mutex> lock(mutex_);
+                                    features_ready_.push_back({jobs[idx].slots, jobs[idx].program, std::move(out)});
+                                }
+                                wake();
+                            }
+                        });
+                    }
+                    for (std::thread& t : pool) {
+                        t.join();
+                    }
+                    features_loading_ = false;
+                    wake();
                 });
-            }
-        }
-        // (the window drawn meanwhile, the main thread's: it shows at once, and a system that marks a window that
-        // stops answering (Windows' "Not responding") finds it answering)
-        while (waiting && done.load() < listing.size()) {
-            waiting();
-        }
-        for (std::thread& one : listing) {
-            one.join();
-        }
-        for (size_t which = 0; which < slots_.size(); which++) {
-            if (asked_for[which] < slots_.size() && asked_for[which] != which) {
-                feature_lists_[which] = feature_lists_[asked_for[which]];
             }
         }
     }
     start_checks_ = static_cast<int>(std::clamp(std::thread::hardware_concurrency(), 2u, 8u));
     for (size_t which = 0; which < slots_.size(); which++) {
-        if (waiting) {
-            waiting();  // (Loading games… still drawn: a collection's dozens of games take a moment here too)
-        }
         Slot& one = *slots_[which];
         one.settings.load();
         // A collection's game that had a launcher of its own: where its file was and its Display switches, from
@@ -1027,10 +1096,17 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
                 prefs_.save();
             }
         }
-        load_features(one);
+        if (!features_pending[which]) {
+            load_features(one);
+        }
         std::string remembered = one.about->game_page ? read_file(prefs_.get(one.file_section, one.about->file_key)) : std::string();
         if (!remembered.empty()) {
-            use_game_file(which, remembered, true);  // (behind the window: the launcher shows at once)
+            FileCheck cached;
+            if (rom_cache_.find(rom_cache_key(one), remembered, cached)) {
+                use_game_file(which, remembered, true, &cached);
+            } else {
+                use_game_file(which, remembered, true);  // (behind the window: games appear as checks finish)
+            }
         }
         // (a file the port knows of near the program, or in the folder the download was unpacked to, is looked for
         // once the check of a remembered one is done: frame(), which knows whether it turned out usable)
@@ -1099,10 +1175,18 @@ App::~App() {
         }
     }
     stopping_ = true;  // (a look in the folder the download was unpacked to ends after the game it is on)
+    start_free_.notify_all();
+    if (features_thread_.joinable()) {
+        features_thread_.join();
+    }
     for (auto& one : slots_) {
         if (one->checker.joinable()) {
             one->checker.join();
         }
+    }
+    rom_cache_step(true);
+    if (features_save_pending_) {
+        features_step();
     }
     if (finder_.joinable()) {
         finder_.join();
@@ -1142,14 +1226,14 @@ bool App::busy() const {
 #endif
     // (not a game that is running: the launcher behind it draws only when something happens, as when idle, so it takes
     // nothing from the game; the game's end wakes it, game_process.cpp)
-    return finding_ || beside_running_;
+    return finding_ || beside_running_ || features_loading_;
 }
 
 bool App::ready_for_keys() const {
     if (!collection_) {
         return !busy() && !any_running();
     }
-    return !finding_ && !beside_running_ &&
+    return !finding_ && !beside_running_ && !features_loading_ &&
            std::none_of(slots_.begin(), slots_.end(), [](const auto& one) { return one->checking.load(); });
 }
 
@@ -1228,7 +1312,8 @@ void App::know_filters() const {
     const std::vector<std::string> ways = orientations();
     orientation_chosen_ = std::find(ways.begin(), ways.end(), stood) != ways.end() ? stood : std::string();
     filters_known_ = true;  // (the hardware first: titled() below asks on_hardware())
-    installed_only_ = collection_ && prefs_.get("games", "installed_only") == "1" && !titled().empty();
+    const bool any_checking = std::any_of(slots_.begin(), slots_.end(), [](const auto& one) { return one->checking.load(); });
+    installed_only_ = collection_ && prefs_.get("games", "installed_only") == "1" && (any_checking || !titled().empty());
 }
 
 std::string App::hardware_chosen() const {
@@ -1468,6 +1553,15 @@ void App::group_order() {
             if (parent(mod) == static_cast<long>(which)) {
                 order_.push_back(mod);
             }
+        }
+    }
+    for (auto& slot : slots_) {
+        slot->mod_children.clear();
+    }
+    for (size_t one : order_) {
+        const size_t base = slots_[one]->base_index;
+        if (base != std::string::npos) {
+            slots_[base]->mod_children.push_back(one);
         }
     }
 }
@@ -2020,20 +2114,35 @@ void App::use_game_file(size_t which, const std::string& path, bool starting, co
         prefs_.save();
     }
     if (checked) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        one.file = *checked;
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            one.file = *checked;
+        }
+        if (!starting && rom_cache_.put(rom_cache_key(one), path, *checked)) {
+            rom_cache_dirty_ = true;
+            rom_cache_save_at_ = SDL_GetTicks();
+        }
         return;
     }
     if (!one.about->check_on_thread && !starting) {
         one.file = one.about->check(path);
+        if (rom_cache_.put(rom_cache_key(one), path, one.file)) {
+            rom_cache_dirty_ = true;
+            rom_cache_save_at_ = SDL_GetTicks();
+        }
         return;
     }
     one.checking = true;
-    one.checker = std::thread([this, &one, path, starting] {
-        // (the launcher's start: every game's set checked behind the window, a few at once, "Loading games…" meanwhile)
+    const std::string cache_key = rom_cache_key(one);
+    one.checker = std::thread([this, &one, path, starting, cache_key] {
+        // (the launcher's start: every game's set checked behind the window, a few at once, while games appear as they finish)
         if (starting) {
             std::unique_lock<std::mutex> lock(start_gate_);
-            start_free_.wait(lock, [this] { return start_checks_ > 0; });
+            start_free_.wait(lock, [this] { return start_checks_ > 0 || stopping_; });
+            if (stopping_) {
+                one.checking = false;
+                return;
+            }
             start_checks_--;
         }
         FileCheck result = one.about->check(path);
@@ -2047,6 +2156,7 @@ void App::use_game_file(size_t which, const std::string& path, bool starting, co
         {
             std::lock_guard<std::mutex> lock(mutex_);
             one.file = result;
+            rom_cache_pending_.push_back({cache_key, path, result});
         }
         one.checking = false;
         wake();
@@ -2069,6 +2179,10 @@ void App::clear_game_file(size_t which) {
         one.file_path.clear();
         one.file = FileCheck{};
     }
+    if (rom_cache_.erase(rom_cache_key(one))) {
+        rom_cache_dirty_ = true;
+        rom_cache_save_at_ = SDL_GetTicks();
+    }
     prefs_.set(one.file_section, one.about->file_key, "");
     set_file_version(one, "");
     prefs_.save();
@@ -2089,6 +2203,10 @@ void App::adopt_file(size_t which, const std::string& path, const launcher::File
         }
         one.file_path = path;
         one.file = file;
+    }
+    if (rom_cache_.put(rom_cache_key(one), path, file)) {
+        rom_cache_dirty_ = true;
+        rom_cache_save_at_ = SDL_GetTicks();
     }
     set_file_version(one, "");
     // Remember where it is; the file itself is only ever read.
@@ -2395,7 +2513,57 @@ std::vector<bool> App::hidden_choices(const Slot& one, size_t feature) {
     return any ? hidden : std::vector<bool>{};
 }
 
-void App::load_features(Slot& one) {
+std::string App::rom_cache_key(const Slot& one) const {
+    return one.id.empty() ? std::string(one.about->file_key) : one.id;
+}
+
+void App::rom_cache_step(bool force) {
+    std::vector<RomCacheUpdate> updates;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        updates.swap(rom_cache_pending_);
+    }
+    if (!updates.empty()) {
+        for (const RomCacheUpdate& u : updates) {
+            if (rom_cache_.put(u.key, u.path, u.file)) {
+                rom_cache_dirty_ = true;
+                rom_cache_save_at_ = SDL_GetTicks();
+            }
+        }
+    }
+    if (!rom_cache_dirty_) {
+        return;
+    }
+    const bool any_checking = !force && std::any_of(slots_.begin(), slots_.end(), [](const auto& one) { return one->checking.load(); });
+    if (force || (!any_checking && SDL_GetTicks() - rom_cache_save_at_ >= 500)) {
+        rom_cache_.save(folder_ / "rom-cache.txt");
+        rom_cache_dirty_ = false;
+    }
+}
+
+void App::features_step() {
+    std::vector<FeatureResult> ready;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        ready.swap(features_ready_);
+    }
+    if (!ready.empty()) {
+        for (const FeatureResult& item : ready) {
+            feature_cache_.put(item.program, item.output);
+            for (size_t which : item.slots) {
+                load_features(*slots_[which], &item.output);
+            }
+        }
+        find_shared();
+    }
+    if (features_save_pending_ && !features_loading_) {
+        features_save_pending_ = false;
+        feature_cache_.save(folder_ / "features-cache.txt");
+        give_shared();
+    }
+}
+
+void App::load_features(Slot& one, const std::string* preloaded) {
     one.features.clear();
     one.features_error.clear();
     one.program_note.clear();
@@ -2403,10 +2571,12 @@ void App::load_features(Slot& one) {
         one.features_error = "The game program wasn't found next to the launcher.";
         return;
     }
-    // (at the start, the list made for every game at once: App::App)
+    // (at the start, the list made for every game at once: App::App, or delivered asynchronously by features_step)
     const size_t which = static_cast<size_t>(std::find_if(slots_.begin(), slots_.end(), [&](const auto& s) { return s.get() == &one; }) - slots_.begin());
     std::string list;
-    if (which < feature_lists_.size() && !feature_lists_[which].empty()) {
+    if (preloaded) {
+        list = *preloaded;
+    } else if (which < feature_lists_.size() && !feature_lists_[which].empty()) {
         list = std::move(feature_lists_[which]);
         feature_lists_[which].clear();
     } else {
@@ -2696,6 +2866,10 @@ bool App::consume(const SDL_Event& event) {
 }
 
 void App::frame() {
+    Slot::program_now = std::chrono::steady_clock::now();
+    picture_loads_this_frame_ = 0;
+    features_step();
+    rom_cache_step(false);
     saved_step();
     tool_step();  // (a Tool's job for every game, whichever page shows: tools_card)
     covers_step();
@@ -8004,6 +8178,14 @@ void App::features_page(float width) {
                          {Tr(about_.original)});
     }
     layout::heading(about_.features_name, intro.c_str(), width);
+    if (features_loading_) {
+        ui::gap(8);
+        const ImVec2 at = ImGui::GetCursorScreenPos();
+        ui::spinner(at + ImVec2(px(8), px(8)), px(6.5f), p.accent);
+        ImGui::SetCursorScreenPos(at + ImVec2(px(24), 0));
+        ui::text(Tr("Loading game features…"), Font::Regular, ui::size::kDetail, p.secondary);
+        ui::gap(6);
+    }
     if (tabbed() && collection_) {
         // (whose these are: every game's, as the Library pane's EVERY GAME box says; a game's own are in its pane)
         int game_count = 0;
@@ -9502,6 +9684,16 @@ SDL_Texture* App::tile_picture(size_t which, int& w, int& h) {
         // (the same file shown another way, after Pictures changed: made again too)
         const bool whole = title || (cover_pictures() && !cover);
         if (best != picture.path || best_time != picture.time || whole != picture.whole || cover != picture.cover) {
+            if (!best.empty() && interactive_ && picture_loads_this_frame_ >= 4) {
+                picture.looked = 0;  // (budgeted: try again on the next frame so the grid stays smooth)
+                ui::request_frames(2);
+                w = picture.w;
+                h = picture.h;
+                return picture.texture;
+            }
+            if (!best.empty()) {
+                picture_loads_this_frame_++;
+            }
             if (picture.texture) {
                 SDL_DestroyTexture(picture.texture);
                 picture.texture = nullptr;
@@ -9613,19 +9805,13 @@ void App::library_links(float width) {
 
 // The game a mod is a mod of, whether or not that game is set up (mod_parent() is of the games that are); npos: not a mod
 size_t App::mod_base(size_t which) const {
-    const std::string& of = slots_[which]->mod_of;
-    for (size_t one = 0; !of.empty() && one < slots_.size(); one++) {
-        if (slots_[one]->id == of && slots_[one]->mod_of.empty()) {
-            return one;
-        }
-    }
-    return std::string::npos;
+    return slots_[which]->base_index;
 }
 
 std::vector<size_t> App::mods_in_library(size_t which) const {
     std::vector<size_t> list;
-    for (size_t one : order_) {
-        if (mod_base(one) == which && shown(one)) {
+    for (size_t one : slots_[which]->mod_children) {
+        if (shown(one)) {
             list.push_back(one);
         }
     }
@@ -10074,21 +10260,19 @@ void App::library_grid(float width) {
         }
         ImGui::SetCursorScreenPos(ImVec2(start.x, start.y + line_y + px(6)));
     }
-    // (the launcher's start: its games' sets still being checked, behind the window)
-    if (loading_games_) {
-        if (std::any_of(slots_.begin(), slots_.end(), [](const auto& one) { return one->checking.load(); })) {
-            ui::gap(40);
-            const ImVec2 at = ImGui::GetCursorScreenPos();
-            ui::spinner(at + ImVec2(px(10), px(10)), px(8), p.accent);
-            ImGui::SetCursorScreenPos(at + ImVec2(px(30), 0));
-            ui::text(Tr("Loading games…"), Font::Semibold, ui::size::kBody, p.secondary);
-            return;
-        }
-        loading_games_ = false;
+    // Games appear immediately while any uncached ROM sets finish checking in the background.
+    const bool any_checking = std::any_of(slots_.begin(), slots_.end(), [](const auto& one) { return one->checking.load(); });
+    if (any_checking) {
+        ui::gap(6);
+        const ImVec2 at = ImGui::GetCursorScreenPos();
+        ui::spinner(at + ImVec2(px(8), px(8)), px(6.5f), p.accent);
+        ImGui::SetCursorScreenPos(at + ImVec2(px(24), 0));
+        ui::text(Tr("Checking games…"), Font::Regular, ui::size::kDetail, p.secondary);
+        ui::gap(6);
     }
     // (no game set up yet: the way to find them, over every game the collection has, dimmed, so a new player sees
     // what is in it; each tile's pane has its own Choose ROM set…)
-    if (collection_ && titled().empty()) {
+    if (collection_ && !any_checking && titled().empty()) {
         ui::gap(8);
         find_card(std::min(width, px(kContentMaxWidth)));
         ui::gap(16);
@@ -10125,7 +10309,9 @@ void App::library_grid(float width) {
         }
     }
     if (games.empty()) {
-        find_card(width);
+        if (!any_checking) {
+            find_card(width);
+        }
         return;
     }
     // (the series, or Other, Has mods, and what is typed: the games that are all of them; a folded tile is kept for
@@ -10230,21 +10416,14 @@ void App::library_grid(float width) {
         const float name_size = tiny ? 14.0f : 18.0f;
         const float tile_h = picture_h + (tiny ? px(50) : px(78));
         const ImVec2 origin = ImGui::GetCursorScreenPos() + ImVec2(px(4), px(4));
+        const float grid_top = ImGui::GetWindowPos().y;
+        const float grid_bottom = grid_top + ImGui::GetWindowHeight();
         ImDrawList* draw = ImGui::GetWindowDrawList();
         for (size_t k = 0; k < games.size(); k++) {
             const size_t which = games[k];
-            // (`which` the tile's game; `chosen` what it plays: the game, or the version or mod chosen in its pane)
-            const size_t chosen = fold ? tile_choice(which) : which;
-            const Slot& game = *slots_[which];
-            Slot& one = *slots_[chosen];
             const int col = static_cast<int>(k) % columns, row_at = static_cast<int>(k) / columns;
             const ImVec2 at = origin + ImVec2(col * (tile_w + gap), row_at * (tile_h + gap));
-            FileCheck file;
-            {
-                std::lock_guard<std::mutex> lock(mutex_);
-                file = one.file;
-            }
-            const bool usable = !one.checking && !one.file_path.empty() && file.usable();
+            const bool visible = at.y + tile_h >= grid_top && at.y <= grid_bottom;
             ImGui::SetCursorScreenPos(at);
             ImGui::PushID(static_cast<int>(which));
             ImGui::PushStyleColor(ImGuiCol_NavCursor, IM_COL32(0, 0, 0, 0));  // (the one ring is ours, drawn below)
@@ -10265,14 +10444,34 @@ void App::library_grid(float width) {
             if (by_nav) {
                 picked_game_ = which;  // (a gamepad's A, or Enter: into the pane, onto Play, for the game's switches too)
                 focus_pane_ = true;
-            } else if (pressed) {
+            }
+            if (!visible) {
+                ImGui::PopID();
+                // Preload covers one row outside the viewport without emitting clipped geometry.
+                if (at.y + tile_h >= grid_top - tile_h && at.y <= grid_bottom + tile_h) {
+                    int pw = 0, ph = 0;
+                    tile_picture(fold ? tile_choice(which) : which, pw, ph);
+                }
+                continue;
+            }
+            // (`which` the tile's game; `chosen` what it plays: the game, or the version or mod chosen in its pane)
+            const size_t chosen = fold ? tile_choice(which) : which;
+            const Slot& game = *slots_[which];
+            Slot& one = *slots_[chosen];
+            FileCheck file;
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                file = one.file;
+            }
+            const bool usable = !one.checking && !one.file_path.empty() && file.usable();
+            if (pressed && !by_nav) {
                 if (picked_game_ == which && usable && !one.game.running()) {
                     play(chosen);  // (a second press on the one chosen plays it)
                 } else {
                     picked_game_ = which;
                 }
             }
-            if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && usable && !one.game.running()) {
+            if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && usable && !one.game.running()) {
                 play(chosen);
             }
             // (the star at the picture's top right: a press makes the game a favourite, or no longer one; the mouse's

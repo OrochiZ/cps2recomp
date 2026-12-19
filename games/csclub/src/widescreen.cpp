@@ -197,10 +197,30 @@ namespace {
 
     // A background going at its own pace (a court's city, half or a quarter of the camera's) is painted a little past
     // what the board shows at the camera's ends, not as far as the wide picture's edge there: past its art (blank), its
-    // columns are its last ones mirrored, round its edge.
+    // columns are its last ones mirrored, round its edge. So are the rays behind WINNING TEAM after the
+    // tournament (scroll 2, its tiles 3450-34EF at its edges), painted only as wide as the board's picture: the
+    // field's grass showed at its sides.
     bool g_paced[2] = {}; // (scroll 1, scroll 2: at their own pace, this frame)
+    constexpr uint16_t kRaysFirst = 0x3450, kRaysLast = 0x34EF;
+    // Off soccer's pitch, scroll 2's map past the board's columns keeps what the match before left there, which the
+    // game clears only as far as the board shows (specks of the pitch and its stands at the results' sides): a row
+    // blank at the board's edge is blank past it too. A pattern that goes on past the edge (the menus') is not blank
+    // there, and is kept. (Not in basketball: its courts' fences go on past a row's blank edge as the camera turns)
+    bool g_offPitch = false; // (soccer's, this frame)
+    bool LeftBehind(int column, int row, int at) {
+        int step; // (columns of the map from this tile to the board's edge tile)
+        if (at + 16 <= kSide) {
+            step = (kSide - at + 15) / 16;
+        } else if (at >= kSide + Video::kWidth) {
+            step = -((at - kSide - Video::kWidth) / 16 + 1);
+        } else {
+            return false;
+        }
+        uint16_t edge, edgeAttributes;
+        return MapEntry(1, column + step, row, edge, edgeAttributes) && edge == kScroll2Blank;
+    }
     bool PacedSides(int which, int column, int row, int at, uint16_t &code, uint16_t &attributes) {
-        if (which > 1 || !g_paced[which]) {
+        if (which > 1 || (!g_paced[which] && which != 1)) {
             return false;
         }
         const uint16_t blank = which == 0 ? kScroll1Blank : kScroll2Blank;
@@ -219,7 +239,15 @@ namespace {
             return true;
         };
         uint16_t its, itsAttributes;
-        if (!entry(column, its, itsAttributes) || its != blank) {
+        if (!entry(column, its, itsAttributes)) {
+            return false;
+        }
+        if (its != blank) {
+            if (which == 1 && g_offPitch && !g_paced[1] && LeftBehind(column, row, at)) {
+                code = kScroll2Blank;
+                attributes = itsAttributes;
+                return true;
+            }
             return false;
         }
         const int step = at < kSide ? 1 : -1; // (towards the board's picture)
@@ -230,7 +258,8 @@ namespace {
             if (its == blank) {
                 continue;
             }
-            if (!entry(column + step * (2 * k - 1), its, itsAttributes) || its == blank) {
+            if (!entry(column + step * (2 * k - 1), its, itsAttributes) || its == blank ||
+                (!g_paced[which] && (its < kRaysFirst || its > kRaysLast))) {
                 return false;
             }
             code = its;
@@ -521,6 +550,7 @@ void WidescreenBeforeFrame(Machine &machine) {
         g_mem.court = static_cast<int16_t>(Ram16(kScroll3XValue)); // (the camera ran last frame)
     }
     const bool pitch = PitchShown();
+    g_offPitch = !pitch && Ram8(kSport) == kSportSoccer;
     g_mem.sinceCamera = std::min(g_mem.sinceCamera + 1, kPitchFrames);
     Video::Wide &wide = machine.video.wide;
     wide = {};
