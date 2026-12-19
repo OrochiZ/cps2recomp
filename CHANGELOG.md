@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Split and merged ROM sets of four games**: Super Puzzle Fighter II Turbo USA (`spf2tu`), Street Fighter Zero 2 Alpha
+  Japan (`sfz2alj`), X-Men Vs. Street Fighter Japan 960910 (`xmvsfjr3`) and 1941 USA (`1941u`) did not look in their
+  parent's zip, so a split set was refused ("the set has no pzf.04") with the parent beside it, and a merged one was not
+  found by its name. They do now, and CI checks that every game names its set's parent.
 - **Arcade sticks: the lever on the Controls pages**: a stick in its PC or analog mode sends its lever as the left
   stick, and in 2.7.0 neither the in-game menu's new Controls tab nor the launcher's Controllers page heard it pushed
   for Up, Down, Left or Right, so the directions "wouldn't set". Pushed the way the direction goes, the lever now ends
