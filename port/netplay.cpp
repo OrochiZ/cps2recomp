@@ -578,13 +578,25 @@ void RelaySocket::Permit(const NetAddress &peer) {
 }
 
 bool RelaySocket::HeardThrough(const NetAddress &peer) const {
-    // (and not straight since: a match that found the direct way is off the relay)
-    return client.Ready() && Among(relayed, peer) && !Among(direct, peer);
+    return client.Ready() && OnRelay(peer);
+}
+
+bool RelaySocket::OnRelay(const NetAddress &peer) const {
+    // (and not straight since: a match that found the direct way is off the relay. Unless that way is only heard, Keep)
+    return Among(relayed, peer) && (!Among(direct, peer) || Among(kept, peer));
+}
+
+void RelaySocket::Keep(const NetAddress &peer, bool onRelay) {
+    if (!onRelay) {
+        std::erase(kept, peer);
+    } else if (!Among(kept, peer) && kept.size() < 64) {
+        kept.push_back(peer);
+    }
 }
 
 void RelaySocket::SendDirect(const NetAddress &to, const uint8_t *data, size_t size) {
     if (only && client.Ready()) return;
-    raw.Send(to, data, size);
+    SendRaw(to, data, size);
 }
 
 bool RelaySocket::HeardDirectly(const NetAddress &peer) const {
@@ -598,7 +610,7 @@ bool RelaySocket::Through(const NetAddress &peer) const {
     uint32_t ip = 0;
     int port = 0;
     if (!client.Ready() || peer == server || !AsFour(peer, ip, port) || !client.Reaches(ip)) return false;
-    return only || (Among(relayed, peer) && !Among(direct, peer));
+    return only || OnRelay(peer);
 }
 
 void RelaySocket::Tick() {
@@ -638,7 +650,7 @@ void RelaySocket::Send(const NetAddress &to, const uint8_t *data, size_t size) {
         AsFour(to, i, p);
         fprintf(stderr, "relay: to %s directly (ready %d, failed %d)\n", FourText(i, p).c_str(), client.Ready(), client.Failed());
     }
-    raw.Send(to, data, size);
+    SendRaw(to, data, size);
 }
 
 void RelaySocket::SendRelayed(const NetAddress &to, const uint8_t *data, size_t size) {
@@ -650,11 +662,50 @@ void RelaySocket::SendRelayed(const NetAddress &to, const uint8_t *data, size_t 
     toServer.Send(server, wrapped.data(), wrapped.size());
 }
 
+// Tests: CPS2RECOMP_NET_WAYS="DIRECT RELAY", the ms that what comes to each socket is read late, so that the relay's way can
+// be the faster one, as it is between some networks; and " nat" after them, this side's router let nothing straight in
+// but from the addresses this side has sent to, as a home router does
+struct Ways {
+    uint64_t direct = 0, relay = 0;
+    bool nat = false;
+};
+static const Ways &TestWays() {
+    static const Ways ways = [] {
+        Ways made;
+        if (const char *text = getenv("CPS2RECOMP_NET_WAYS")) {
+            char *end = nullptr;
+            made.direct = strtoull(text, &end, 10);
+            made.relay = strtoull(end, &end, 10);
+            made.nat = strstr(end, "nat") != nullptr;
+        }
+        return made;
+    }();
+    return ways;
+}
+
+void RelaySocket::SendRaw(const NetAddress &to, const uint8_t *data, size_t size) {
+    if (TestWays().nat && !Among(sentTo, to)) sentTo.push_back(to);
+    raw.Send(to, data, size);
+}
+
+int RelaySocket::Late(UdpSocket &socket, std::deque<Slow> &slow, uint64_t ms, uint8_t *data, size_t size, NetAddress &from) {
+    if (!ms) return socket.Receive(data, size, from);
+    for (int got; (got = socket.Receive(data, size, from)) >= 0;) {
+        slow.push_back({NowMs() + ms, from, std::vector<uint8_t>(data, data + got)});
+    }
+    if (slow.empty() || slow.front().due > NowMs()) return -1;
+    from = slow.front().from;
+    const int got = static_cast<int>(slow.front().data.size());
+    memcpy(data, slow.front().data.data(), slow.front().data.size());
+    slow.pop_front();
+    return got;
+}
+
 int RelaySocket::Receive(uint8_t *data, size_t size, NetAddress &from) {
     Tick();
     // (the relay's socket first: the TURN server's answers, and the peers' packets it passes on)
     while (client.Started()) {
-        const int got = toServer.Receive(data, size, from);
+        const int got = Late(toServer, slowRelay, TestWays().relay, data, size, from);
         if (got < 0) break;
         if (!(from == server)) continue; // (only the TURN server sends to it)
         std::vector<uint8_t> payload;
@@ -669,11 +720,13 @@ int RelaySocket::Receive(uint8_t *data, size_t size, NetAddress &from) {
         from = FromFour(ip, port);
         if (getenv("CPS2RECOMP_NET_DEBUG") && ++dataSaid <= 40) fprintf(stderr, "relay: from %s through the relay (%zu bytes)\n", FourText(ip, port).c_str(), payload.size());
         if (!Among(relayed, from) && relayed.size() < 64) relayed.push_back(from);
+        cameRelayed = true;
         return static_cast<int>(payload.size());
     }
     for (;;) {
-        const int got = raw.Receive(data, size, from);
+        const int got = Late(raw, slowDirect, TestWays().direct, data, size, from);
         if (got < 0) return got;
+        if (TestWays().nat && !Among(sentTo, from)) continue;
         turn::Parsed stun;
         if (only && client.Ready() && !turn::Parse(data, static_cast<size_t>(got), stun)) {
             continue; // (--net-relay only: a peer's packet that came directly is not taken)
@@ -688,6 +741,7 @@ int RelaySocket::Receive(uint8_t *data, size_t size, NetAddress &from) {
             continue;
         }
         if (!Among(direct, from) && direct.size() < 64) direct.push_back(from);
+        cameRelayed = false;
         return got;
     }
 }
@@ -718,6 +772,14 @@ void Netplay::SendAll(const std::vector<uint8_t> &packet, const Link *except) {
     }
 }
 
+void Netplay::Reply(const NetAddress &from, const std::vector<uint8_t> &packet) {
+    if (socket.CameRelayed()) {
+        socket.SendRelayed(from, packet.data(), packet.size());
+    } else {
+        socket.SendDirect(from, packet.data(), packet.size());
+    }
+}
+
 Netplay::Link *Netplay::LinkFrom(const NetAddress &from) {
     for (Link &link : links) {
         if (link.address == from) {
@@ -725,6 +787,51 @@ Netplay::Link *Netplay::LinkFrom(const NetAddress &from) {
         }
     }
     return nullptr;
+}
+
+void Netplay::Belongs(const NetAddress &address, uint32_t ticket) {
+    if (!ticket) {
+        return;
+    }
+    for (auto &[known, owner] : owners) {
+        if (known == address) {
+            owner = ticket;
+            return;
+        }
+    }
+    if (owners.size() < 64) {
+        owners.push_back({address, ticket});
+    }
+}
+
+const char *Netplay::WayOf(const NetAddress &from) const {
+    return socket.HeardThrough(from) ? "through this side's relay" : "on the game's own socket";
+}
+
+Netplay::Link *Netplay::LinkMoved(const NetAddress &from) {
+    Link *link = nullptr;
+    if (!settings.hosting) {
+        if (links.size() == 1 && Among(candidates, from)) {
+            link = &links[0]; // (all of them are the host's)
+        }
+    } else {
+        for (const auto &[known, owner] : owners) {
+            if (known == from) {
+                const auto it = std::find_if(links.begin(), links.end(), [&, ticket = owner](const Link &l) { return l.ticket == ticket; });
+                link = it == links.end() ? nullptr : &*it;
+                break;
+            }
+        }
+    }
+    if (link && !(link->address == from)) {
+        if (!link->moved) {
+            link->moved = true; // (said once: the ways may take turns for a moment)
+            fprintf(stderr, "online: %s is heard from another of its addresses now (%s): going on there\n",
+                    settings.hosting ? "the other player" : "the host", WayOf(from));
+        }
+        link->address = from;
+    }
+    return link;
 }
 
 namespace {
@@ -1548,14 +1655,21 @@ bool Netplay::Introduce(uint64_t now, std::string &error) {
                 for (const std::string &line : joined) {
                     size_t at = line.find(' ');
                     const uint32_t number = static_cast<uint32_t>(strtoul(line.c_str(), nullptr, 10));
-                    if (number && !tickets.count(number)) {
+                    const bool fresh = number && !tickets.count(number);
+                    if (fresh) {
                         tickets[number] = now; // (its hello waited for)
                     }
                     while (at != std::string::npos) {
                         const size_t next = line.find(' ', at + 1);
                         const std::string text = line.substr(at + 1, next == std::string::npos ? std::string::npos : next - at - 1);
                         NetAddress to;
-                        if (!text.empty() && std::find(told.begin(), told.end(), text) == told.end() && address(text, to)) {
+                        const bool known = std::find(told.begin(), told.end(), text) != told.end();
+                        // (known already: one who came back, under another ticket)
+                        if (known && fresh && address(text, to)) {
+                            Belongs(to, number);
+                        }
+                        if (!text.empty() && !known && address(text, to)) {
+                            Belongs(to, number);
                             told.push_back(text);
                             candidates.push_back(to);
                             candidatesAt = now;
@@ -1579,6 +1693,7 @@ bool Netplay::Introduce(uint64_t now, std::string &error) {
                     settings.renewCode = code.substr(0, 3) + code.substr(4);
                     settings.renewSecret = secret;
                     tickets.clear();
+                    owners.clear();
                     gone.clear();
                     polledGone.clear();
                     intro = Intro::Stun;
@@ -1592,6 +1707,7 @@ bool Netplay::Introduce(uint64_t now, std::string &error) {
                 // The renewed match allocates tickets anew; old removals must not remove its new arrivals.
                 gone.clear();
                 tickets.clear();
+                owners.clear();
                 for (Link &link : links) {
                     link.ticket = 0;
                 }
@@ -1607,6 +1723,7 @@ bool Netplay::Introduce(uint64_t now, std::string &error) {
             settings.renewCode = code.substr(0, 3) + code.substr(4);
             settings.renewSecret = secret;
             tickets.clear();
+            owners.clear();
             gone.clear();
             polledGone.clear();
             intro = Intro::Stun;
@@ -1661,6 +1778,9 @@ int Netplay::Waiting(Port &port, std::string &error) {
             }
             Reader in(packet, static_cast<size_t>(got));
             Link *link = LinkFrom(from);
+            if (!link && (packet[4] == kPieceAck || packet[4] == kBye)) {
+                link = LinkMoved(from);
+            }
             if (packet[4] == kHello) {
                 const uint16_t protocol = in.U16();
                 const std::string game = in.Text();
@@ -1687,7 +1807,16 @@ int Netplay::Waiting(Port &port, std::string &error) {
                     continue;
                 } else if (!link && theirTicket &&
                            std::any_of(links.begin(), links.end(), [&](const Link &l) { return l.ticket == theirTicket; })) {
-                    continue; // (one who came already, by another of their addresses: their LAN's, the internet's, the relay's)
+                    // (one who came already, by another of their addresses: their LAN's, the internet's, the relay's. Until
+                    // they say the welcome came, it goes back each way they are heard)
+                    Belongs(from, theirTicket);
+                    for (Link &l : links) {
+                        if (l.ticket == theirTicket && !l.answered) {
+                            l.lastHeard = now;
+                            Reply(from, greeting);
+                        }
+                    }
+                    continue;
                 } else if (!link && Wanted() == 0) {
                     why = needed > 2 ? "That match is full." : "Someone has joined that match already.";
                 } else if (!link && bringing > Wanted()) {
@@ -1728,6 +1857,7 @@ int Netplay::Waiting(Port &port, std::string &error) {
                     link->name = name;
                     link->people = bringing;
                     link->ticket = theirTicket;
+                    Belongs(from, theirTicket);
                     if (theirTicket) {
                         tickets[theirTicket] = kCame;
                     }
@@ -1735,7 +1865,7 @@ int Netplay::Waiting(Port &port, std::string &error) {
                         fprintf(stderr, "online: %s is here (%d of %d players)\n", name.empty() ? "a player" : Printable(name, kNameMost).c_str(),
                                 needed - Wanted(), needed);
                     } else {
-                        fprintf(stderr, "online: the other player is here\n");
+                        fprintf(stderr, "online: the other player is here (heard %s)\n", WayOf(from));
                     }
                     SayWaiting();
                 }
@@ -1747,12 +1877,16 @@ int Netplay::Waiting(Port &port, std::string &error) {
                 link->side = (theirFlags >> 3) & 3;
                 if (link->side > 2) link->side = 0;
                 if (link->chunksHad == 0) {
-                    SendTo(link->address, greeting);
+                    Reply(from, greeting);
                     link->greeted = now;
                 }
             } else if (link && packet[4] == kPieceAck) {
                 link->chunksHad = std::max(link->chunksHad, in.U32());
                 link->lastHeard = now;
+                link->answered = true;
+                // (it answers the welcome that reached it, by the way it came: the state goes that way too, whatever
+                // else is heard from it)
+                socket.Keep(from, socket.CameRelayed());
             } else if (link && packet[4] == kBye) {
                 // (they left before it began)
                 fprintf(stderr, "online: %s left before the match began\n", link->name.empty() ? "a player" : Printable(link->name, kNameMost).c_str());
@@ -1768,8 +1902,10 @@ int Netplay::Waiting(Port &port, std::string &error) {
         // when nobody is left)
         for (auto it = links.begin(); it != links.end();) {
             if (now - it->lastHeard > 5000) {
-                fprintf(stderr, "online: %s went quiet before the match began\n",
-                        needed > 2 ? (it->name.empty() ? "a player" : Printable(it->name, kNameMost).c_str()) : "the other player");
+                fprintf(stderr, "online: %s went quiet before the match began (heard %s %llu ms ago, %s the welcome, %u of %u pieces)\n",
+                        needed > 2 ? (it->name.empty() ? "a player" : Printable(it->name, kNameMost).c_str()) : "the other player",
+                        WayOf(it->address), static_cast<unsigned long long>(now - it->lastHeard), it->answered ? "had" : "never had",
+                        it->chunksHad, chunks);
                 if (it->ticket) {
                     gone.push_back(it->ticket);
                     tickets[it->ticket] = kWent;
@@ -1815,6 +1951,12 @@ int Netplay::Waiting(Port &port, std::string &error) {
         for (Link &link : links) {
             if (link.chunksHad == 0 && now - link.greeted > 250) {
                 SendTo(link.address, greeting);
+                // (no answer yet: at each address of theirs, as they may not hear the one they are heard from)
+                for (const auto &[address, owner] : owners) {
+                    if (!link.answered && owner == link.ticket && !(address == link.address)) {
+                        SendTo(address, greeting);
+                    }
+                }
                 link.greeted = now;
             }
         }
@@ -1864,6 +2006,7 @@ int Netplay::Waiting(Port &port, std::string &error) {
         return -1;
     }
     if (welcomed && now - links[0].lastHeard > 10000) {
+        fprintf(stderr, "online: nothing from the host for 10 seconds (welcomed %s, %u of %u pieces)\n", WayOf(links[0].address), chunksHad, chunks);
         error = "Lost the connection to the host.";
         return -1;
     }
@@ -1901,7 +2044,8 @@ int Netplay::Waiting(Port &port, std::string &error) {
             error = in.Text();
             return -1;
         }
-        if (welcomed && from == links[0].address) {
+        // (a welcome again is another copy of the first, by another way: not where the host's packets now come from)
+        if (welcomed && packet[4] != kWelcome && (from == links[0].address || LinkMoved(from))) {
             links[0].lastHeard = now;
             if (packet[4] == kPiece && !stateHad) {
                 const uint32_t n = in.U32();
@@ -2104,6 +2248,7 @@ int Netplay::Waiting(Port &port, std::string &error) {
         chunks = static_cast<uint32_t>((state.size() + kChunk - 1) / kChunk);
         had.assign(chunks, false);
         welcomed = true;
+        fprintf(stderr, "online: the host answered (heard %s)\n", WayOf(from));
         sent = 0; // (the first ack at once)
     }
     return 0;
@@ -2621,6 +2766,15 @@ bool Netplay::Ready(uint64_t frame) {
             continue;
         }
         Link *link = LinkFrom(from);
+        // (a match's packet straight from one kept on the relay: it has heard this side straight, so off the relay. Not
+        // by a punch, which says only that it can be heard)
+        if (link && packet[4] != kPunch && packet[4] != kPieceAck && !socket.CameRelayed()) {
+            socket.Keep(from, false);
+        }
+        // (the same machine by another of its addresses: as in the handshake. Not by a punch, which is sent every way)
+        if (!link && packet[4] != kPunch && packet[4] != kHello && packet[4] != kWelcome) {
+            link = LinkMoved(from);
+        }
         // (a relayed match's other side, straight from one of the addresses it told: the direct way found, the link moved
         // there. Only with one other machine, whose told addresses are all its own)
         if (!link && links.size() == 1 && settings.relay != 1 && LinkRelayed(links[0], now) && socket.HeardDirectly(from) &&

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Online: "I see them come in and they drop"**: joining often failed just after the two found each other ("Lost the
+  connection to the host", or the host back to waiting), and worked after some tries or with the other player hosting.
+  With both a direct way and the relay open, the two could each settle on another way in the first moment, the relay
+  being the faster one for some pairs, and then not know each other's packets. Now each knows the other by any of its
+  addresses, answers the way it was heard, and stays on the way the other confirmed; a player who can be heard
+  straight but can't hear straight is reached through the relay. The log says which way each was heard, and how far a
+  player who went quiet had come. A joining player who gives up tells the host at once.
 - **Arcade sticks: the lever on the Controls pages**: a stick in its PC or analog mode sends its lever as the left
   stick, and in 2.7.0 neither the in-game menu's new Controls tab nor the launcher's Controllers page heard it pushed
   for Up, Down, Left or Right, so the directions "wouldn't set". Pushed the way the direction goes, the lever now ends
