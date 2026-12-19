@@ -106,6 +106,10 @@ public:
     bool HeardDirectly(const NetAddress &peer) const; // (whether any packet from its IP came straight to this socket)
     // A packet straight to it, never through the relay (nothing in `only`): a try at a direct way during a relayed match
     void SendDirect(const NetAddress &to, const uint8_t *data, size_t size);
+    // Whether the packet last received came through the relay; and a peer heard both ways kept on the relay, or not: the
+    // way it answers by is one that reaches it, which a packet heard from it straight doesn't say
+    bool CameRelayed() const { return cameRelayed; }
+    void Keep(const NetAddress &peer, bool onRelay);
 
 private:
     UdpSocket raw;
@@ -118,8 +122,20 @@ private:
     std::string user, password;
     bool only = false, saidFailed = false;
     int wrapsSaid = 0, dataSaid = 0, directSaid = 0; // (CPS2RECOMP_NET_DEBUG: the first packets through the relay, said)
-    std::vector<NetAddress> direct, relayed; // (peers heard directly, and only through the relay)
+    std::vector<NetAddress> direct, relayed; // (peers heard directly, and through the relay)
+    std::vector<NetAddress> kept; // (those kept on the relay though heard directly too: Keep)
+    bool cameRelayed = false;
+    bool OnRelay(const NetAddress &peer) const;
     void Tick();
+    struct Slow {
+        uint64_t due;
+        NetAddress from;
+        std::vector<uint8_t> data;
+    };
+    std::vector<NetAddress> sentTo;
+    void SendRaw(const NetAddress &to, const uint8_t *data, size_t size);
+    std::deque<Slow> slowDirect, slowRelay; // (CPS2RECOMP_NET_WAYS, tests)
+    static int Late(UdpSocket &socket, std::deque<Slow> &slow, uint64_t ms, uint8_t *data, size_t size, NetAddress &from);
 };
 
 class Netplay {
@@ -636,6 +652,7 @@ private:
         int oneLess = -1;          // (... and its One frame less)
         int side = 0;              // (... and the side its player wants: Settings::side)
         uint64_t lastHeard = 0, greeted = 0;
+        bool answered = false;   // (hosting: it has said it has the welcome, before the match begins)
         uint32_t chunksHad = 0;  // (hosting: the pieces of the state it has)
         int setTarget = 0;
         std::array<int, 2> setScore{};
@@ -652,6 +669,7 @@ private:
         uint64_t madeAt = 0; // (when its first packet made the link: the connection report)
         uint64_t triedDirect = 0, offRelayAt = 0; // (the last try at a direct way, and when one was found: Netplay::TryDirect)
         bool wasRelayed = false;
+        bool moved = false;      // (LinkMoved, said)
         double jitter = 0;       // (how far its times there and back differ from `ping`, on average)
         int farthest = 0;        // (from the host) the longest ping of the other joining machines to it, ms
         // (the chat to it: the lines it hasn't said it has, and when they were last sent; and the lines from it, all
@@ -663,6 +681,14 @@ private:
     bool LinkRelayed(const Link &link, uint64_t now) const; // (its packets go, or come, through a relay)
     std::vector<Link> links;
     Link *LinkFrom(const NetAddress &from);
+    // One machine is heard from several addresses: its own, and the relay's (the same packet sent each way, and the way
+    // back changes once a direct one is heard). So a packet from an address that isn't a link's own may still be that
+    // link's: hosting, from any address of the same ticket (as the service told them, or as a hello with it came from);
+    // joining, from any of the host's. The link is moved there, as that is the way its packets now come. Null: nobody's
+    Link *LinkMoved(const NetAddress &from);
+    void Belongs(const NetAddress &address, uint32_t ticket); // (hosting: the address is that ticket's, the last said)
+    std::vector<std::pair<NetAddress, uint32_t>> owners;
+    const char *WayOf(const NetAddress &from) const; // (through this side's relay or not: for the log)
     int LinkPing(const Link &link) const;
     // (hosting: those still waited for: how many more players)
     int Wanted() const;
@@ -715,6 +741,8 @@ private:
     std::vector<std::pair<int, std::string>> eventNotices;
 
     void SendTo(const NetAddress &to, const std::vector<uint8_t> &packet);
+    // (... an answer to the packet last received, the way it came: through this side's relay, or straight)
+    void Reply(const NetAddress &from, const std::vector<uint8_t> &packet);
     void SendAll(const std::vector<uint8_t> &packet, const Link *except = nullptr);
     void SendInputs(uint64_t now);
     void SendInputs(Link &link);

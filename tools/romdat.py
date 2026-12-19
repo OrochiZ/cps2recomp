@@ -10,8 +10,10 @@
 # (merge), as MAME's list does, so split, merged and non-merged sets all check.
 # It also writes machine/romsizes.h from it: the size of each graphics and samples file, which machine/romset.cpp checks in
 # a file it takes by its name (one whose checksum is another dump's).
-#   tools/romdat.py [--roms FOLDER]   write dat/cps2recomp.dat (FOLDER: where the patched sets are, ../cps2-roms)
-#   tools/romdat.py --check           only say whether it is as the games list their sets, needing no MAME and no set (CI)
+#   tools/romdat.py [--roms FOLDER]             write dat/cps2recomp.dat (FOLDER: where the patched sets are, ../cps2-roms)
+#   tools/romdat.py --out PATH [--version VER]  write the dat for VER (default: VERSION) to PATH, needing no MAME or ROMs
+#   tools/romdat.py --check                     only say whether it is as the games list their sets, needing no MAME and no set (CI)
+# Each stops when a game.cfg's rom_parent is not its set's parent.
 import glob
 import hashlib
 import os
@@ -156,7 +158,12 @@ def esc(text):
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
-def build(check, roms):
+def default_version():
+    with open(os.path.join(ROOT, "VERSION"), encoding="utf-8") as f:
+        return f.read().strip()
+
+
+def build(check, roms, version):
     found = sets()
     listed = {} if check else mame(set(found) | {s["parent"] for s in found.values() if s["parent"]})
     # (and the parents MAME names that game.cfg does not)
@@ -222,6 +229,7 @@ def build(check, roms):
              "<!-- Made by tools/romdat.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->",
              "<datafile>", "\t<header>", "\t\t<name>CPS-2 Recomp</name>",
              "\t\t<description>CPS-2 Recomp: the ROM sets its games play, and the files it reads of each</description>",
+             "\t\t<version>%s</version>" % esc(version),
              "\t\t<author>tmcleroy</author>",
              "\t\t<homepage>%s</homepage>" % HOME, "\t\t<url>%s</url>" % HOME, "\t</header>"]
     for name in sorted(found):
@@ -277,13 +285,39 @@ def sizes(dat):
     return "\n".join(lines + ["};", "", "} // namespace cps2recomp"]) + "\n"
 
 
+def check_parents(dat):
+    """Each game.cfg whose set is a clone names its parent (rom_parent): the port and the launcher look in that zip for the
+    files a split set leaves out, and for the whole game in a merged collection"""
+    parents = {game.get("name"): game.get("cloneof", "") for game in ET.fromstring(dat.encode("utf-8")).iter("game")}
+    wrong = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "games", "*", "game.cfg"))):
+        game = os.path.basename(os.path.dirname(path))
+        cfg = gamecfg.load(game)
+        parent = parents.get(cfg["rom_set"], "")
+        if parent and cfg.get("rom_parent", "") != parent:
+            wrong.append("games/%s/game.cfg: rom_parent is \"%s\", and %s's parent is %s" %
+                         (game, cfg.get("rom_parent", ""), cfg["rom_set"], parent))
+    if wrong:
+        sys.exit("romdat.py: " + "\n".join(wrong))
+
+
 def main():
     args = sys.argv[1:]
     check = "--check" in args
     roms = os.path.join(ROOT, "..", "cps2-roms")
     if "--roms" in args:
         roms = args[args.index("--roms") + 1]
-    text, count = build(check, roms)
+    out = args[args.index("--out") + 1] if "--out" in args else None
+    version = args[args.index("--version") + 1] if "--version" in args else default_version()
+    text, count = build(check or bool(out), roms, version)
+    check_parents(text)
+    if out:
+        parent = os.path.dirname(os.path.abspath(out))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(text)
+        return
     if check:
         try:
             with open(OUT, encoding="utf-8") as f:

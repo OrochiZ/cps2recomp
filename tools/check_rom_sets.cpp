@@ -63,6 +63,13 @@ int main(int argc, char **argv) {
     Same("split: Japan's chosen, the game's own wanted", Read(in + "/split/gamej.zip", list, "game"), "game:E");
     Same("split: Japan wanted", Read(in + "/split/game.zip", list, "gamej"), "gamej:J");
     Same("split: Asia wanted and not there", Read(in + "/split/game.zip", list, "gamea"), "game:E");
+    // A clone that is a game of its own (game.cfg's rom_parent): the file it shares is in its parent's zip, split or merged
+    {
+        const std::string clone = std::string("japan.03:") + argv[3] + " both.04";
+        const RomList child = ParseRomList(clone.c_str(), "", "", "", "", "gamej", "game", "cps1-classic");
+        Same("clone: split, its parent beside it", Read(in + "/split/gamej.zip", child, ""), "gamej:J");
+        Same("clone: the parent's merged zip", Read(in + "/merged/game.zip", child, ""), "gamej:J");
+    }
     // A folder a region, side by side
     Same("folders: there", There(in + "/folders/game", list), "game gamej");
     Same("folders: none wanted", Read(in + "/folders/game", list, ""), "game:E");

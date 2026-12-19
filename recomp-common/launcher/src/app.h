@@ -34,6 +34,7 @@
 #include "own_shaders.h"
 #include "clips.h"
 #include "preview.h"
+#include "start_cache.h"
 #include "scene_page.h"
 #include "pad_setup.h"
 #include "settings.h"
@@ -184,6 +185,8 @@ private:
         std::string orientation;         // (launcher::CollectionGame's: "Tate", "Yoko" or "", for the screen choice)
         std::string mod_of;              // the id of the game it is a mod or a version of (launcher::CollectionGame::mod_of,
                                          // version_of), or ""
+        size_t base_index = std::string::npos;  // cached index of mod_of's base game (npos: not a mod)
+        std::vector<size_t> mod_children;       // slots whose base_index is this slot, in order_ order
         bool version = false;            // mod_of names the game it is a version of (version_of), not a mod's
         std::string mod_author, mod_url; // (launcher::CollectionGame's: a mod's maker and page, or "")
         std::string exe;                 // its program, beside the launcher
@@ -224,6 +227,7 @@ private:
         bool has_program() const;
         mutable bool program_here = false;
         mutable std::chrono::steady_clock::time_point program_looked{};
+        static std::chrono::steady_clock::time_point program_now;
     };
     // A feature more than one of a collection's games has, set for all of them at once
     struct Shared {
@@ -382,13 +386,36 @@ private:
     void migrate_global_display();
 
     // Features (settings.h: the rules the game follows too).
-    void load_features(Slot& slot);
+    void load_features(Slot& slot, const std::string* preloaded = nullptr);
     std::vector<std::string> feature_lists_;  // (each game's --list-features output, made at once at the start)
-    // (the start's checks: this many at once; Loading games… until all are done)
+    // Startup caches (features-cache.txt, rom-cache.txt) and background --list-features probe for uncached binaries
+    launcher::FeatureCache feature_cache_;
+    launcher::RomCache rom_cache_;
+    struct RomCacheUpdate {
+        std::string key;
+        std::string path;
+        launcher::FileCheck file;
+    };
+    std::vector<RomCacheUpdate> rom_cache_pending_;  // (under mutex_)
+    bool rom_cache_dirty_ = false;
+    Uint64 rom_cache_save_at_ = 0;
+    struct FeatureResult {
+        std::vector<size_t> slots;
+        std::filesystem::path program;
+        std::string output;
+    };
+    std::atomic<bool> features_loading_{false};
+    bool features_save_pending_ = false;
+    std::thread features_thread_;
+    std::vector<FeatureResult> features_ready_;  // (under mutex_)
+    void features_step();
+    void rom_cache_step(bool force = false);
+    std::string rom_cache_key(const Slot& one) const;
+    int picture_loads_this_frame_ = 0;
+    // (the start's checks: this many at once, behind the window while games appear as they finish)
     std::mutex start_gate_;
     std::condition_variable start_free_;
     int start_checks_ = 4;
-    bool loading_games_ = true;
     void find_shared();
     void give_shared();  // (a game new to the collection: what the others have of a shared feature)
     void set_preset(const std::string& preset);
