@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Right stick click** (the launcher's Controllers page): a click of a gamepad's right stick pauses the game, or opens
+  the chat online, which a click by accident did too. Set to Nothing, it does neither. As it was unless changed.
 - **Split and merged ROM sets of four games**: Super Puzzle Fighter II Turbo USA (`spf2tu`), Street Fighter Zero 2 Alpha
   Japan (`sfz2alj`), X-Men Vs. Street Fighter Japan 960910 (`xmvsfjr3`) and 1941 USA (`1941u`) did not look in their
   parent's zip, so a split set was refused ("the set has no pzf.04") with the parent beside it, and a merged one was not
