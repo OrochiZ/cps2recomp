@@ -28,6 +28,7 @@
 #include "../runtime/guest.h"
 #include "port.h"
 #include "controls.h"
+#include "state_file.h"
 #include "../recomp-common/arcade_screen.h"
 #include "../recomp-common/borderless.h"
 #include "../recomp-common/folders.h"
@@ -4050,7 +4051,8 @@ bool Port::SaveState(const std::string &path, std::string &error) {
     if (TheGame().state) {
         TheGame().state(ar);
     }
-    if (!WriteFile(path, data.data(), data.size())) {
+    std::vector<uint8_t> packed;
+    if (!PackState(data, packed) || !WriteFile(path, packed.data(), packed.size())) {
         error = "cannot write " + path;
         return false;
     }
@@ -4125,6 +4127,10 @@ bool Port::LoadState(const std::string &path, std::string &error) {
     std::vector<uint8_t> data;
     if (!ReadFile(path, data)) {
         error = "cannot read " + path;
+        return false;
+    }
+    if (!UnpackState(data)) {
+        error = path + " is not a state this build wrote";
         return false;
     }
     Archive ar(data, false);
