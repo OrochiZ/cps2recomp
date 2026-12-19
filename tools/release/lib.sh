@@ -146,6 +146,7 @@ add_notices() {
     mkdir -p "$1/licenses"
     cp "$ROOT/LICENSE" "$1/LICENSE.txt"
     cp "$ROOT/THIRD_PARTY_NOTICES.md" "$ROOT/README.md" "$ROOT/CHANGELOG.md" "$1/"
+    python3 "$ROOT/tools/romdat.py" --version "$VERSION" --out "$1/cps2recomp.dat"
     cp "$DEPS/SDL3-$SDL_VERSION/LICENSE.txt" "$1/licenses/SDL3.txt"
     cp "$2/_deps/imgui-src/LICENSE.txt" "$1/licenses/DearImGui.txt"
     cp "$(find "$2/_deps/inter-src" -iname 'LICENSE*' | head -1)" "$1/licenses/Inter-OFL.txt"
