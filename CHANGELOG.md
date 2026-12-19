@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Capcom Sports Club: soccer co-op's switching, simpler**: a pass by one player hands its receiver to the other
+  the moment it is kicked, and Switch (the fourth button) takes the teammate nearest the ball; the defending
+  auto-switch is gone. By Chanh Allaux.
 - **Online: "I see them come in and they drop"**: joining often failed just after the two found each other ("Lost the
   connection to the host", or the host back to waiting), and worked after some tries or with the other player hosting.
   With both a direct way and the relay open, the two could each settle on another way in the first moment, the relay
