@@ -158,6 +158,15 @@ namespace {
         return true;
     }
 
+    // What the sources keep from one frame to the next, with the machine's state: which of the variables in RAM hold the
+    // player's choices, and the board's own to put back for the test menu. Without them a state loaded in a program
+    // started afresh would have its test menu save the choices as the board's.
+    void State(Archive &ar) {
+        ModesState(ar);
+        ar.Bytes(g_board, sizeof g_board);
+        ar.Pod(g_chosen);
+    }
+
     void Frame(Machine &machine) {
         // The test menu shows and saves the variables: the board's own go back while its switch is held, and the choices
         // come back when the board starts again
@@ -192,7 +201,7 @@ void RegisterGame() {
     AddHook(kStageTimeCount, "StageTimeCounts", StageTimeCounts);
     game.beforeFrame = ModesBeforeFrame;
     game.frame = Frame;
-    game.state = ModesState;
+    game.state = State;
 }
 
 } // namespace cps2recomp

@@ -10,6 +10,7 @@
 // The characters' files come between the demonstrations, in the same parts: they are not a show of their own.
 #include "beat.h"
 #include "ddsom.h"
+#include "state.h"
 
 namespace cps2recomp {
 
@@ -86,6 +87,8 @@ void ModesFrame(Machine &machine) {
 
 void ModesState(Archive &ar) {
     beat::State(ar);
+    ar.Pod(g_demoSound);
+    ar.Pod(g_demoSoundSet);
 }
 
 void RegisterModes() {
