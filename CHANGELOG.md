@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Dungeons & Dragons: Tower of Doom** (early; `games/ddtod`, set `ddtod`, Europe 940412): Capcom's 1993 fantasy
+  beat-'em-up for up to four players at one machine or online, with the Fighter, the Cleric, the Elf and the Dwarf, who
+  level up, shop and choose their way across the map. Free play (the board's own, which its test menu hides), straight to
+  the title, cheats (infinite health, infinite time: the stage's hidden clock that ends a game with TIME OVER, and
+  infinite silver), score attack, attract mode (all of it, or only the story, the demonstrations or the characters'
+  files), the custom soundtrack, the ranking kept from one play to the next, and the board's settings on the Board page
+  (players and chutes, difficulty, continue, demo sound and its five languages).
+- **Four players with four buttons each** (`board = cps2 four_buttons` in a game.cfg): Capcom's four-player cabinet
+  (MAME's `cps2_4p4b`) has each player's fourth button on the top line of its byte, players 1 and 2 at 804000 and 3
+  and 4 at 804010; the machine read players 3 and 4 there with three buttons, and nobody's fourth.
 - **The King of Dragons** (early; `games/kod`, set `kod`, World 910805, and `kodj`, Japan 910805): Capcom's 1991
   fantasy beat-'em-up on the classic CPS-1, for up to three players at one machine or online, or four with the port's own
   fourth player (the Board page's Players: its panel among four of 12 columns, the title's four chutes), with the Elf,
