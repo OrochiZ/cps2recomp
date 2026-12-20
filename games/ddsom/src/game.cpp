@@ -116,11 +116,13 @@ namespace {
     // board_free_play) and the board's start makes of it the flag and the coin word (ddsom.h); as the menu's Free play is
     // switched while the game runs, those are put as the start would have put them, at once, and off puts back a new
     // board's (coin mode 0, one coin a credit). The test menu has its own say meanwhile, and saves what it is left with.
+    // The menu's modes take it out while they run (in RAM only: the settings memory keeps it): score attack puts in a
+    // credit and presses Start until the game takes it, which it never does with free play on.
     void FreePlay(Machine &machine) {
         if (machine.testSwitch) {
             return;
         }
-        const bool on = FeatureOn("free_play");
+        const bool on = FeatureOn("free_play") && !ChoicesLeftOut();
         if (on == (Ram8(kSetCoin) == kSetCoinFreePlay) && on == (Ram8(kFreePlay) != 0)) {
             return;
         }
@@ -180,9 +182,9 @@ namespace {
             g_chosen = false;
         }
         ModesFrame(machine);
+        FreePlay(machine); // (free play and the cheats are not the board's own game: out while a mode runs)
         if (!ChoicesLeftOut()) {
-            FreePlay(machine);
-            Cheats(); // (free play and the cheats are not the board's own game)
+            Cheats();
         }
         TitleFrame(machine);
     }
