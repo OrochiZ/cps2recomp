@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Show side art folder**: a row on Display > Bezels and side art that opens the folder your own left.png,
+  right.png and split.png go in; a picture put there shows at once, without starting the game again.
 - **The King of Dragons** (early; `games/kod`, set `kod`, World 910805, and `kodj`, Japan 910805): Capcom's 1991
   fantasy beat-'em-up on the classic CPS-1, for up to three players at one machine or online, or four with the port's own
   fourth player (the Board page's Players: its panel among four of 12 columns, the title's four chutes), with the Elf,

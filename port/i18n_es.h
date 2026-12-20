@@ -797,6 +797,8 @@ inline constexpr recomp::i18n::Entry kSpanish[] = {
     {"SIDE ART: MAKE IT ON THE LAUNCHER, TOOLS > MAKE SIDE ART", "ARTE LATERAL: CRÉALO EN EL LANZADOR, TOOLS > CREAR ARTE LATERAL"},
     {"Show stages folder", "Mostrar carpeta de escenarios"},
     {"Opens exports/stages beside your saves, where Save whole stage writes, in your file manager.", "Abre exports/stages junto a tus partidas guardadas, donde escribe Guardar escenario entero, en tu gestor de archivos."},
+    {"Show side art folder", "Mostrar carpeta de arte lateral"},
+    {"Opens side-art beside your saves in your file manager. Put your own left.png, right.png or split.png there to show it in place of the cover or the game's pictures: it shows as soon as it is there.", "Abre side-art junto a tus partidas guardadas en tu gestor de archivos. Pon ahí tu propio left.png, right.png o split.png para mostrarlo en lugar de la portada o de las imágenes del juego: se muestra en cuanto está ahí."},
     {"Show scenes folder", "Mostrar carpeta de escenas"},
     {"Opens exports/scenes beside your saves, where Save scene and Record clip write, in your file manager.", "Abre exports/scenes junto a tus partidas guardadas, donde escriben Guardar escena y Grabar clip, en tu gestor de archivos."},
     {"Stop recording", "Parar la grabación"},
