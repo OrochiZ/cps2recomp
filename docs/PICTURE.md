@@ -12,7 +12,7 @@ the players can go to the wide picture's edges.
 
 Warriors of Fate's rounds too, its three or four players fighting in the wide picture; Captain Commando's stages are
 shown wider, and played as on the board. Capcom Sports Club is wide all through, its menus and its matches, played as on the
-board.
+board. Muscle Bomber Duo is wide all through, its wrestlers going to the wide picture's edges in a match.
 
 **Invisible walls**, on the Display page, keeps the 16:9 picture and plays the game exactly as the board does: the
 players are stopped where the board's picture ends, by walls that aren't seen.

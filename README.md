@@ -79,7 +79,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | [**Captain Commando**](games/captcomm/README.md) (1991, CPS-1) | `captcomm` (World 911202) | Beat-'em-up: four players, widescreen, a stage to start at, score attack, stage viewer |
 | [**The King of Dragons**](games/kod/README.md) (1991, CPS-1, early) | `kod` (World 910805) | Fantasy beat-'em-up: three players, or four with the port's own, five characters who level up, a stage to start at, score attack, stage viewer |
 | [**Saturday Night Slam Masters**](games/slammast/README.md) (1993, CPS-1, early) | `slammastu` (USA 930713) | Wrestling: up to four players, free play, cheats |
-| [**Muscle Bomber Duo**](games/mbombrd/README.md) (1993, CPS-1, early) | `mbombrd` (World 931206) | Wrestling, two against two: up to four players, free play, cheats |
+| [**Muscle Bomber Duo**](games/mbombrd/README.md) (1993, CPS-1, early) | `mbombrd` (World 931206) | Wrestling, two against two: up to four players, widescreen, free play, cheats |
 | [**Ring of Destruction**](games/ringdest/README.md) (1994, CPS-2, early) | `ringdest` (Europe 940902) | Fighting: free play, cheats |
 | [**Capcom Sports Club**](games/csclub/README.md) (1997, CPS-2, early) | `csclub` (Europe 971017) | Soccer, basketball and tennis, or one alone (Kick Stars, Smash Stars, Dunk Stars); soccer co-op and golden goal, extra and secret teams; widescreen, cheats |
 | [**Giga Wing**](games/gigawing/README.md) (1999) | `gigawing` (USA 990222) | Shoot-'em-up: training mode, true hit boxes, score attack, caravan, boss rush |
@@ -201,8 +201,8 @@ Linux, the Steam Deck and Windows can play each other.
 - **A PC that only plays**: the launcher can open with the computer, full screen, straight into a game, and restart or
   shut the computer down from the game's menu, so a stick is all it needs (the launcher's Start up card).
   Each game also starts by itself from a command or a frontend ([more](docs/CABINET.md)).
-- **Widescreen** in the fighting games, Warriors of Fate and Captain Commando: 16:9, with more of the stage on each
-  side ([more](docs/PICTURE.md#widescreen)).
+- **Widescreen** in the fighting games, Warriors of Fate, Captain Commando and Muscle Bomber Duo: 16:9, with more of
+  the stage on each side ([more](docs/PICTURE.md#widescreen)).
 - **Other games' stages**: Vampire Savior Definitive, the other Vampire Savior games, the Alpha games and the Street
   Fighter II games can fight on every other fighting game's stages in the collection, as those games show them, their
   music too, the classic CPS-1 Street Fighter IIs' among them. Each needs that game's ROM set.
