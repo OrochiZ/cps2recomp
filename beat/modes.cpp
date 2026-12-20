@@ -367,7 +367,7 @@ void EndModes() {
 void BeforeFrame(Machine &machine) {
     if (g.mode == Mode::Attract) {
         // (Start or a coin ends it, and is the game's: a game can begin from the show)
-        if ((machine.players[0] | machine.players[1] | machine.players[2]) & (kStart | kCoin)) {
+        if ((machine.players[0] | machine.players[1] | machine.players[2] | machine.players[3]) & (kStart | kCoin)) {
             End();
             return;
         }

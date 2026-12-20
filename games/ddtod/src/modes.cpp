@@ -10,6 +10,7 @@
 // which 1235DA reads for every sound the show asks for).
 #include "beat.h"
 #include "ddtod.h"
+#include "state.h"
 
 namespace cps2recomp {
 
@@ -88,6 +89,8 @@ void ModesFrame(Machine &machine) {
 
 void ModesState(Archive &ar) {
     beat::State(ar);
+    ar.Pod(g_demoSound);
+    ar.Pod(g_demoSoundSet);
 }
 
 void RegisterModes() {
