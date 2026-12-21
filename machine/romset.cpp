@@ -400,6 +400,9 @@ RomList ParseRomList(const char *program, const char *graphics, const char *soun
             if (word == "output_mirror") {
                 list.board.outputMirror = true;
             }
+            if (word == "four_buttons") {
+                list.board.fourButtons = true;
+            }
             // (hex register offsets, commas between: Board::multiply and players34)
             auto offsets = [&word](const char *key, uint8_t *to, int count) {
                 const size_t length = strlen(key);

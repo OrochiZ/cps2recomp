@@ -15,6 +15,8 @@ no name for yet by number.
 - [Cyberbots: Fullmetal Madness](#cyberbots-fullmetal-madness) (32)
 - [Darkstalkers](#darkstalkers) (22)
 - [Dimahoo](#dimahoo) (16)
+- [Dungeons & Dragons: Shadow over Mystara](#dungeons--dragons-shadow-over-mystara) (13)
+- [Dungeons & Dragons: Tower of Doom](#dungeons--dragons-tower-of-doom) (20)
 - [Final Fight](#final-fight) (19)
 - [Giga Wing](#giga-wing) (16)
 - [Hyper Street Fighter II](#hyper-street-fighter-ii) (43)
@@ -252,6 +254,49 @@ no name for yet by number.
 | `stage_clear` | `CD` | A stage cleared (played once) |
 | `ending` | `CE` | The ending |
 | `staff` | `CF` | The staff roll |
+
+## Dungeons & Dragons: Shadow over Mystara
+
+| File name | Number | What it is |
+|---|---|---|
+| `opening` | `06` | The show's opening: the dragon's hoard |
+| `player_select` | `02` | Player select |
+| `stage_title` | `2A` | A stage's title and its first words (Stage 1: Descent from the Broken Lands) |
+| `broken_lands` | `08` | Stage 1: the Broken Lands |
+| `boss_beaten` | `03` | A boss beaten, the stage's end |
+| `village` | `0E` | The village |
+| `continue` | `05` | Continue? |
+| `village_night` | `20` | The village at night, after a stage |
+| `the_captain` | `04` | The captain's words, after the village |
+| `on_the_road` | `2B` | Before the next stage (after the captain's words) |
+| `dark_warrior` | `0D` | The cliff road, and the Dark Warrior |
+| `stage_23` | `23` | A later stage (heard after the cliff road) |
+| `fanfare_3a` | `3A` | A piece the board plays once (where is not known yet) (played once) |
+
+## Dungeons & Dragons: Tower of Doom
+
+| File name | Number | What it is |
+|---|---|---|
+| `opening` | `25` | The show's opening, under the warning and the notices (played once) |
+| `player_select` | `01` | Player select |
+| `inn` | `02` | The names, and the night at the inn before the journey |
+| `forest_road` | `0A` | The first stage: the road through the forest |
+| `boss` | `0F` | A boss fight (the first stage's, and the forest's) |
+| `after_the_stage` | `1D` | After a stage: the words with those who were saved |
+| `caves` | `08` | The caves (and the third demonstration) |
+| `boss_2` | `11` | A boss fight (in the caves, and in two demonstrations) |
+| `canyon` | `14` | The red canyon |
+| `results` | `04` | A stage's results: the bonus for the time it took |
+| `shop_door` | `1B` | Into the shop (played once) |
+| `shop` | `06` | The shop |
+| `forest` | `0B` | The deep forest |
+| `demonstration_1` | `0C` | A later stage (the first demonstration) |
+| `demonstration_1_later` | `10` | Further on in the first demonstration |
+| `demonstration_2` | `12` | A later stage (the second demonstration) |
+| `demonstration_4` | `0E` | A later stage (the fourth demonstration) |
+| `continue` | `03` | Continue? |
+| `game_over` | `05` | Game over (played once) |
+| `fanfare_1c` | `1C` | A short piece the board plays once (where is not known yet) (played once) |
 
 ## Final Fight
 
