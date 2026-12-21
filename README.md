@@ -97,21 +97,11 @@ Each game's page has all it does, with pictures.
 
 ## Four players in the three-player beat-'em-ups
 
-Alien vs. Predator, Armored Warriors, Cadillacs and Dinosaurs, Warriors of Fate and The King of Dragons were made for
-three players; the port adds a fourth. Choose "Four, one chute" or "Four, a chute each" in the Board page's **Players**
-setting. The enemies come as for three, and online the match has as many as the host's Players seats. What the fourth
-has in each:
-
-- [Alien vs. Predator](games/avsp/README.md#four-players): a fourth panel at the top of the screen, a "4P" cursor at
-  the character select, its own credits and place in the high scores.
-- [Armored Warriors](games/armwar/README.md#four-players): the program has a fourth player that none of the board's
-  settings switch on; the port switches it on, with every panel laid out for four.
-- [Cadillacs and Dinosaurs](games/dino/README.md#four-players) (`dino`): the fourth's panel among the others', its own
-  cursor and box at the character select, the team attack with any of the others.
-- [Warriors of Fate](games/wof/README.md#four-players): four panels along the top, the fourth's own "4P" cursor at the
-  select, its column in the round's tally, a seat at the eating contest.
-- [The King of Dragons](games/kod/README.md#four-players): four panels along the bottom, a "4P" token at the character
-  select, its own character who levels up, and its score, continues and name among the best scores.
+[Alien vs. Predator](games/avsp/README.md#four-players), [Armored Warriors](games/armwar/README.md#four-players),
+[Cadillacs and Dinosaurs](games/dino/README.md#four-players), [Warriors of Fate](games/wof/README.md#four-players) and
+[The King of Dragons](games/kod/README.md#four-players) were made for three players; the port adds a fourth. Choose
+"Four, one chute" or "Four, a chute each" in the Board page's **Players** setting: the fourth has its own panel and
+"4P" cursor, credits and place in the high scores, and the enemies come as for three.
 
 ## Training mode
 
