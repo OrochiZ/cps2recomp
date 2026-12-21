@@ -63,6 +63,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | [**Alien vs. Predator**](games/avsp/README.md) (1994) | `avspu` (USA 940520) | Beat-'em-up: three players, a stage to start at, score attack |
 | [**Armored Warriors**](games/armwar/README.md) (1994) | `armwar` (Europe 941024) | Mech beat-'em-up: three players, a stage to start at, score attack, stage and model viewers, free play, cheats |
 | [**Dungeons & Dragons: Tower of Doom**](games/ddtod/README.md) (1993, early) | `ddtod` (Europe 940412) | Fantasy beat-'em-up: four players with four buttons each, four characters who level up, the shops and the map's choices, five languages, score attack, free play, cheats |
+| [**Dungeons & Dragons: Shadow over Mystara**](games/ddsom/README.md) (1996, early) | `ddsomu` (USA 960619) | Fantasy beat-'em-up: four players with four buttons each, six characters who level up and cast spells, score attack, free play, cheats |
 | [**Street Fighter II: The World Warrior**](games/sf2/README.md) (1991, CPS-1) | `sf2` (World 910522) | The first, eight characters to choose; on the classic CPS-1 |
 | [**Street Fighter II: Champion Edition**](games/sf2ce/README.md) (1992, CPS-1) | `sf2ce` (World 920513) | The bosses playable, mirror matches; on the classic CPS-1 |
 | [**Street Fighter II: Champion Edition (Japan)**](games/sf2cej/README.md) (1992, CPS-1) | `sf2cejb` (Japan 920513), [`sf2cejc`](games/sf2cejc/README.md) (Japan 920803) | The Japanese board's own program: Japanese names and quotes, versus on 1 credit |

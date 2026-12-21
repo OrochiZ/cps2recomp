@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Dungeons & Dragons: Shadow over Mystara** (early; `games/ddsom`, set `ddsomu`, USA 960619, and `ddsomj` and
+  `ddsoma`, Japan and Asia 960619): Capcom's 1996 fantasy beat-'em-up for up to four players at one machine or online
+  (four on one chute in Enhanced), with the Fighter, the Cleric, the Elf, the Dwarf, the Thief and the Magic-User. Free
+  play (the board's own, kept in its settings memory), straight to the title, cheats (infinite health, infinite time:
+  the stage's clock and its HURRY UP stand still, and infinite silver), score attack, attract mode (all of it, or only
+  the story or the demonstrations), the custom soundtrack, the ranking kept from one play to the next, and the board's
+  settings on the Board page (players and chutes, difficulty, continue, demo sound).
 - **Dungeons & Dragons: Tower of Doom** (early; `games/ddtod`, set `ddtod`, Europe 940412): Capcom's 1993 fantasy
   beat-'em-up for up to four players at one machine or online, with the Fighter, the Cleric, the Elf and the Dwarf, who
   level up, shop and choose their way across the map. Free play (the board's own, which its test menu hides), straight to

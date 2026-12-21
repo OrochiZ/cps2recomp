@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 134 of Capcom's, 1 community game, 54 patched ones, and 2 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 137 of Capcom's, 1 community game, 54 patched ones, and 2 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -53,6 +53,7 @@ regions: they run on the same program, and play as the board plays in that regio
 
 | Game | Made from | Also plays |
 | --- | --- | --- |
+| [Dungeons & Dragons: Shadow over Mystara](../games/ddsom/README.md) | `ddsomu` (USA 960619) | `ddsomj` (Japan 960619), `ddsoma` (Asia 960619) |
 | [Dungeons & Dragons: Tower of Doom](../games/ddtod/README.md) | `ddtod` (Europe 940412) | – |
 
 ### Marvel

@@ -15,6 +15,7 @@ no name for yet by number.
 - [Cyberbots: Fullmetal Madness](#cyberbots-fullmetal-madness) (32)
 - [Darkstalkers](#darkstalkers) (22)
 - [Dimahoo](#dimahoo) (16)
+- [Dungeons & Dragons: Shadow over Mystara](#dungeons--dragons-shadow-over-mystara) (13)
 - [Dungeons & Dragons: Tower of Doom](#dungeons--dragons-tower-of-doom) (20)
 - [Final Fight](#final-fight) (19)
 - [Giga Wing](#giga-wing) (16)
@@ -253,6 +254,24 @@ no name for yet by number.
 | `stage_clear` | `CD` | A stage cleared (played once) |
 | `ending` | `CE` | The ending |
 | `staff` | `CF` | The staff roll |
+
+## Dungeons & Dragons: Shadow over Mystara
+
+| File name | Number | What it is |
+|---|---|---|
+| `opening` | `06` | The show's opening: the dragon's hoard |
+| `player_select` | `02` | Player select |
+| `stage_title` | `2A` | A stage's title and its first words (Stage 1: Descent from the Broken Lands) |
+| `broken_lands` | `08` | Stage 1: the Broken Lands |
+| `boss_beaten` | `03` | A boss beaten, the stage's end |
+| `village` | `0E` | The village |
+| `continue` | `05` | Continue? |
+| `village_night` | `20` | The village at night, after a stage |
+| `the_captain` | `04` | The captain's words, after the village |
+| `on_the_road` | `2B` | Before the next stage (after the captain's words) |
+| `dark_warrior` | `0D` | The cliff road, and the Dark Warrior |
+| `stage_23` | `23` | A later stage (heard after the cliff road) |
+| `fanfare_3a` | `3A` | A piece the board plays once (where is not known yet) (played once) |
 
 ## Dungeons & Dragons: Tower of Doom
 
