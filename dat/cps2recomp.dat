@@ -996,7 +996,7 @@
 		<rom name="ff_37.12f" merge="ff_37.12f" size="131072" crc="e1033784" sha1="38f44434c8befd623953ae23d6e5ff4e201d6627"/>
 		<rom name="ffe_43.12h" merge="ffe_43.12h" size="131072" crc="995e968a" sha1="de16873d1639ac1738be0937270b108a9914f263"/>
 		<rom name="ff-32m.8h" merge="ff-32m.8h" size="524288" crc="c747696e" sha1="d3362dadded31ccb7eaf71ef282d698d18edd722"/>
-		<rom name="sf2-p.bin" size="524288" crc="b61a3f44" sha1="4f08eed9107d5ddfa1093507605163114e1a79bd"/>
+		<rom name="sf2-p.bin" size="524288" crc="3d43dcf9" sha1="e4521c6f8181c00121ad66b8ac9817fdade393fe"/>
 		<rom name="ff-5m.7a" merge="ff-5m.7a" size="524288" crc="9c284108" sha1="7868f5801347340867720255f8380548ad1a65a7"/>
 		<rom name="ff-7m.9a" merge="ff-7m.9a" size="524288" crc="a7584dfb" sha1="f7b00a3ca8cb85264ab293089f9f540a8292b49c"/>
 		<rom name="ff-1m.3a" merge="ff-1m.3a" size="524288" crc="0b605e44" sha1="5ce16af72858a57aefbf6efed820c2c51935882a"/>
@@ -1016,7 +1016,7 @@
 		<rom name="ff_37.12f" merge="ff_37.12f" size="131072" crc="e1033784" sha1="38f44434c8befd623953ae23d6e5ff4e201d6627"/>
 		<rom name="ffe_43.12h" merge="ffe_43.12h" size="131072" crc="995e968a" sha1="de16873d1639ac1738be0937270b108a9914f263"/>
 		<rom name="ff-32m.8h" merge="ff-32m.8h" size="524288" crc="c747696e" sha1="d3362dadded31ccb7eaf71ef282d698d18edd722"/>
-		<rom name="sf2-p.bin" size="524288" crc="fd8700cc" sha1="be6af5eb65695bd21c90dbf6e5a0b4fe567f2bec"/>
+		<rom name="sf2-p.bin" size="524288" crc="3da81570" sha1="b917fa12fe6dd2efbd47034d3c7cc441d40e69dd"/>
 		<rom name="ff-5m.7a" merge="ff-5m.7a" size="524288" crc="9c284108" sha1="7868f5801347340867720255f8380548ad1a65a7"/>
 		<rom name="ff-7m.9a" merge="ff-7m.9a" size="524288" crc="a7584dfb" sha1="f7b00a3ca8cb85264ab293089f9f540a8292b49c"/>
 		<rom name="ff-1m.3a" merge="ff-1m.3a" size="524288" crc="0b605e44" sha1="5ce16af72858a57aefbf6efed820c2c51935882a"/>
@@ -1037,7 +1037,7 @@
 		<rom name="ff_37.12f" merge="ff_37.12f" size="131072" crc="e1033784" sha1="38f44434c8befd623953ae23d6e5ff4e201d6627"/>
 		<rom name="ffe_43.12h" merge="ffe_43.12h" size="131072" crc="995e968a" sha1="de16873d1639ac1738be0937270b108a9914f263"/>
 		<rom name="ff-32m.8h" merge="ff-32m.8h" size="524288" crc="c747696e" sha1="d3362dadded31ccb7eaf71ef282d698d18edd722"/>
-		<rom name="sf2-p.bin" size="524288" crc="b2b34360" sha1="f85ae192ff0dde6563516adc0de05df697eeb652"/>
+		<rom name="sf2-p.bin" size="524288" crc="18ade81b" sha1="471c8c624072e78794481b5e111e93bc2a55f8e1"/>
 		<rom name="ff-5m.7a" merge="ff-5m.7a" size="524288" crc="9c284108" sha1="7868f5801347340867720255f8380548ad1a65a7"/>
 		<rom name="ff-7m.9a" merge="ff-7m.9a" size="524288" crc="a7584dfb" sha1="f7b00a3ca8cb85264ab293089f9f540a8292b49c"/>
 		<rom name="ff-1m.3a" merge="ff-1m.3a" size="524288" crc="0b605e44" sha1="5ce16af72858a57aefbf6efed820c2c51935882a"/>
