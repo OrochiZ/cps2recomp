@@ -8,6 +8,9 @@
   Long and Dee Jay, Shin M. Bison's intro against Rose, the life bars' colours and Evil Ryu's ending. In the USA sets,
   Survival shows English ordinals and CUSTOM COMBO FINISH is in English.
   MAX also takes HBMAME's zip, as Upper and Double Upper already did.
+- **Saves and settings from before are back**: a launcher update in December kept each game's things in a new folder and
+  began with an empty one, leaving the old folder unused. The old folder is now moved in, and where the game has been
+  played since, the two are joined: nothing is written over, and a file both have is kept in `earlier/`.
 - **Super Street Fighter II Turbo: Akuma on the character screen** (Hidden characters, Game page: **Beside the grid**). He has
   his own place with his face, right of M. Bison: move there and press any button, no code. The three punches for Akuma
   and two buttons for an old version still work, and are what the choice **Buttons** (On, before) gives alone. In the
