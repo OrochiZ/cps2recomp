@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Muscle Bomber Duo in widescreen** (Display page, off unless switched on): the whole game in 16:9. In a match more of
+  the ring and the crowd on each side, in all eight of the ladder's rings, and the wrestlers go to the wide picture's
+  edges (the camera waits as long before it follows them); the front corner posts and their ropes are drawn wherever the
+  wide picture shows them, and so are the wrestlers and everyone else who comes in from the sides. The entrances show
+  the arena right to its ends, their lasers and spotlights across the whole picture. The title, the select, the versus
+  screen, the results and the ratings have their backgrounds carried on to the sides, and the ending's bars, text box
+  and credits pages reach the picture's edges.
+- Added **Korean** to the launcher and in-game menus. Expanded Brazilian Portuguese and Spanish coverage
+  for the library, filters, game setup, controller help, online play and replays. The original arcade text is unchanged.
+
+- **Show side art folder**: a row on Display > Bezels and side art that opens the folder your own left.png,
+  right.png and split.png go in; a picture put there shows at once, without starting the game again.
 - **The King of Dragons** (early; `games/kod`, set `kod`, World 910805, and `kodj`, Japan 910805): Capcom's 1991
   fantasy beat-'em-up on the classic CPS-1, for up to three players at one machine or online, or four with the port's own
   fourth player (the Board page's Players: its panel among four of 12 columns, the title's four chutes), with the Elf,

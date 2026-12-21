@@ -994,30 +994,36 @@ void RegisterPortFeatures() {
                                       "fills the side, cut where it is larger.",
                                       0, {"Fit", "Fill"}});
         static const std::string about =
-            std::string(art ? "Which pictures: Title and opening (the game's title on the left and a picture from its opening on the "
-                              "right; Split: the title); " : "Which pictures: ") +
-            (fighters ? "Follow the fighters: in a match, each player's fighter's portrait on their side (from character select), the "
+            std::string(recomp::Tr(art ? "Which pictures: Title and opening (the game's title on the left and a picture from its opening on the "
+                              "right; Split: the title); " : "Which pictures: ")) +
+            recomp::Tr(fighters ? "Follow the fighters: in a match, each player's fighter's portrait on their side (from character select), the "
                         "game's own between matches; " : "") +
-            (art ? "one of them for both sides; " : "") +
-            "Cover: the cover the launcher shows for the game, on both sides; or Two covers: its next cover on the right, where it has "
-            "more than one.";
+            recomp::Tr(art ? "one of them for both sides; " : "") +
+            recomp::Tr("Cover: the cover the launcher shows for the game, on both sides; or Two covers: its next cover on the right, where it has "
+            "more than one.");
         TheGame().features.push_back({"side_art_picture", kBesidePage, "Side art picture", about.c_str(), 0, pictures, ids});
+        // (its folder, where the player's own left.png, right.png and split.png go: Port::SideArtFolder)
+        TheGame().commands.push_back({"side_art_show_folder", kBesidePage, "Show side art folder",
+                                      "Opens side-art beside your saves in your file manager. Put your own left.png, right.png "
+                                      "or split.png there to show it in place of the cover or the game's pictures: it shows as "
+                                      "soon as it is there.",
+                                      nullptr});
     }
 #endif
     // (display_shader: Port::ShaderPreset, shading.h; the presets are in shaders/ beside the program, kShaderPresets.
     // librashader is in each release, tools/librashader.sh; on Android the presets are unpacked by GameActivity.java)
     // (a build from source without tools/librashader.sh's library beside it says so here: make collection puts it there)
     static const std::string shaderDescription =
-        std::string("The picture drawn through one of RetroArch's shaders. CRT Geom: a curved arcade monitor. CRT "
+        std::string(recomp::Tr("The picture drawn through one of RetroArch's shaders. CRT Geom: a curved arcade monitor. CRT "
                                   "Lottes and CRT Guest: flat monitors, sharp and bright. CRT Royale: the closest to a real "
                                   "monitor's glass and the slowest. CRT Light: lines and a faint mask, for a slow computer. "
                                   "Scanlines: the lines alone, light, strong, as an OSSC draws them, or dark (a black line "
                                   "between each two, best with Whole pixels). xBRZ and ScaleFX: the pixels' edges made smooth "
                                   "lines and curves. Your own: the first .slangp preset in the shaders folder beside the "
                                   "game's settings. The launcher chooses which of these the menu goes through. The picture's "
-                                  "shape and size stay as set; the shader draws its pixels in place of Scaling.") +
-        (Shading::Beside() ? "" : " Not in this build: there is no librashader beside the game, so no shader draws "
-                                  "(tools/librashader.sh makes it; docs/BUILDING.md).");
+                                  "shape and size stay as set; the shader draws its pixels in place of Scaling.")) +
+        (Shading::Beside() ? "" : recomp::Tr(" Not in this build: there is no librashader beside the game, so no shader draws "
+                                  "(tools/librashader.sh makes it; docs/BUILDING.md)."));
     TheGame().features.push_back({"display_shader", "Display", "Shader", shaderDescription.c_str(),
                                   kFeatureMenuChoices,
                                   {"Off", "CRT Geom", "CRT Lottes", "CRT Royale", "CRT Guest", "CRT Light", "Scanlines: light",
@@ -2079,6 +2085,15 @@ void Port::RunCommand(size_t index) {
         OpenFolder(folder);
         return;
     }
+    if (index < commands.size() && !strcmp(commands[index].name, "side_art_show_folder")) {
+        const std::string folder = SideArtFolder();
+        std::error_code error;
+        std::filesystem::create_directories(std::filesystem::path(std::u8string(folder.begin(), folder.end())), error);
+        OpenFolder(folder);
+        sideArtWatch = true;
+        sideArtOwnStamp = OwnSideArtStamp(folder);
+        return;
+    }
     if (index < commands.size() && !strcmp(commands[index].name, "scene_show_folder")) {
         const std::string folder = PlayerFolder() + "exports/scenes";
         std::error_code error;
@@ -2653,17 +2668,17 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     if (told) {
         char text[64];
         if (unseen) {
-            snprintf(text, sizeof(text), "STARTING..."); // (online, the game run unseen: OnlineUnseen)
+            snprintf(text, sizeof(text), "%s", recomp::Tr("STARTING...")); // (online, the game run unseen: OnlineUnseen)
         } else if (paused) {
-            snprintf(text, sizeof(text), "STOPPED  frame %llu", static_cast<unsigned long long>(frame));
+            snprintf(text, sizeof(text), "%s", recomp::i18n::TrFormat("STOPPED  frame {}", {std::to_string(static_cast<unsigned long long>(frame))}).c_str());
         } else if (hurried) {
-            snprintf(text, sizeof(text), "FAST FORWARD x%d", kHurry);
+            snprintf(text, sizeof(text), "%s", recomp::i18n::TrFormat("FAST FORWARD x{}", {std::to_string(kHurry)}).c_str());
         } else {
             const Menu::Rate rate = menu.GameRate();
             if (rate.frames < rate.ticks) {
-                snprintf(text, sizeof(text), "SPEED %d/%d", rate.frames, rate.ticks);
+                snprintf(text, sizeof(text), "%s", recomp::i18n::TrFormat("SPEED {}/{}", {std::to_string(rate.frames), std::to_string(rate.ticks)}).c_str());
             } else {
-                snprintf(text, sizeof(text), "SPEED x%g", static_cast<double>(rate.frames) / rate.ticks);
+                snprintf(text, sizeof(text), recomp::Tr("SPEED x%g"), static_cast<double>(rate.frames) / rate.ticks);
             }
         }
         status(text, 0);
@@ -2677,9 +2692,9 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     // (hosting from the in-game menu, the game the player's own meanwhile: the match's code; or why it stopped)
     if (waitingHost) {
         const std::string code = waitingHost->code;
-        said += status(code.empty() ? "HOSTING" : ("HOSTING  CODE " + code + (waitingHost->Listed() ? "  IN THE LOBBY" : "")).c_str(), said, OverlayOpacity(), true);
+        said += status(code.empty() ? recomp::Tr("HOSTING") : recomp::i18n::TrFormat(waitingHost->Listed() ? "HOSTING  CODE {}  IN THE LOBBY" : "HOSTING  CODE {}", {code}).c_str(), said, OverlayOpacity(), true);
         if (!waitingHost->lan.empty() && waitingHost->Invited().empty()) {
-            said += status(("ON THIS NETWORK " + waitingHost->lan).c_str(), said, OverlayOpacity(), true);
+            said += status(recomp::i18n::TrFormat("ON THIS NETWORK {}", {waitingHost->lan}).c_str(), said, OverlayOpacity(), true);
         }
     } else if (tick < hostNoteUntil) {
         said += status(hostNote.c_str(), said, OverlayOpacity(), true);
@@ -2687,10 +2702,10 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     if (net && !connecting) {
         char text[64] = "";
         if (waiting) {
-            snprintf(text, sizeof(text), net->Machines() > 2 ? "WAITING FOR THE OTHER PLAYERS" : "WAITING FOR THE OTHER PLAYER");
+            snprintf(text, sizeof(text), "%s", recomp::Tr(net->Machines() > 2 ? "WAITING FOR THE OTHER PLAYERS" : "WAITING FOR THE OTHER PLAYER"));
         } else if (net->Watching()) {
             // (a spectator: no ping or delay of its own to care about; the label, dim, where they would be)
-            said += status("SPECTATING", said, kSpectatingOpacity, true);
+            said += status(recomp::Tr("SPECTATING"), said, kSpectatingOpacity, true);
         } else {
             // (the delay: this machine's, and the others' after it where any is not the same: "DELAY 0 (2)")
             std::string delays = "DELAY " + std::to_string(net->Delay());
@@ -2733,7 +2748,7 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
             said += status(routes.c_str(), said, onlineOpacity, true);
         }
         if (!cameIn) {
-            said += status("PRESS START TO JOIN", said, OverlayOpacity(), true);
+            said += status(recomp::Tr("PRESS START TO JOIN"), said, OverlayOpacity(), true);
         }
         if (tick < menuAskUntil) {
             said += status(recomp::Tr("PRESS AGAIN FOR THE MENU"), said, HudOpacity{220, 255});
@@ -2751,10 +2766,10 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     // (--net-arcade: the host playing while it waits; the wait, and the match's code to give, at the bottom)
     if (net && connecting && net->Arcade()) {
         if (net->Found()) {
-            said += status("A CHALLENGER IS COMING", said, OverlayOpacity(), true);
+            said += status(recomp::Tr("A CHALLENGER IS COMING"), said, OverlayOpacity(), true);
         } else {
             static const char *const kDots[] = {"   ", ".  ", ".. ", "..."};
-            const std::string waiting = std::string("WAITING FOR A CHALLENGER") + kDots[(tick / 30) % 4];
+            const std::string waiting = std::string(recomp::Tr("WAITING FOR A CHALLENGER")) + kDots[(tick / 30) % 4];
             said += status(waiting.c_str(), said, OverlayOpacity(), true);
             if (!net->code.empty()) {
                 const std::string code = "MATCH CODE " + net->code + (net->Listed() ? "   IN THE LOBBY" : "");
@@ -3085,10 +3100,11 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                      {"Back (B, Backspace, Esc): stay", {255, 255, 255, 255}}};
         float y = H / 2.0f - 30;
         for (const auto &line : lines) {
-            const float width = recomp::text::TextWidth(line.text, 1);
+            const char *translated = recomp::Tr(line.text);
+            const float width = recomp::text::TextWidth(translated, 1);
             const float x = (W - width) / 2;
             canvas.Fill(x - 6, y - 4, width + 12, 16, {20, 22, 30, 235});
-            canvas.Text(x, y, 1, 0, line.colour, line.text);
+            canvas.Text(x, y, 1, 0, line.colour, translated);
             if (panels) {
                 panels->push_back({static_cast<int>(x) - 6, static_cast<int>(y) - 4, static_cast<int>(width) + 13, 16});
             }
@@ -3463,7 +3479,7 @@ bool Port::Screenshot() {
     const std::string path = folder + name + ".png";
     if (!WritePng(path.c_str(), shown.data(), static_cast<uint32_t>(ShownWidth()), Video::kHeight)) {
         fprintf(stderr, "screenshot: could not write %s\n", path.c_str());
-        shotSaid = "SCREENSHOT NOT SAVED";
+        shotSaid = recomp::Tr("SCREENSHOT NOT SAVED");
         shotTicks = kSpeedTicks;
         return false;
     }

@@ -12,6 +12,7 @@
 #pragma once
 
 #include "bindings.h"
+#include "../recomp-common/i18n.h"
 #include "../recomp-common/settings.h"
 
 #include <string>
@@ -34,8 +35,8 @@ public:
     }
     // An action's row: "Up: W · D-pad up"
     std::string Row(int player, int action) const {
-        return std::string(ActionTitle(action)) + ": " + KeyLabel(m_bindings.key[player][action]) + "  ·  " +
-               PadLabel(m_bindings.pad[player][action]);
+        return std::string(recomp::Tr(ActionTitle(action))) + ": " + KeyLabel(m_bindings.key[player][action]) + "  ·  " +
+               recomp::Tr(PadLabel(m_bindings.pad[player][action]));
     }
 
     // What an event did while a row listens (player, action)
@@ -83,8 +84,8 @@ public:
             // recomp-common's bindings.h. Before, a lever pushed here was not heard at all.)
             const int stick = recomp::LeftStickAnswer(event.gaxis, m_table.table, action);
             if (stick > 0) {
-                said = "The left stick moves " + std::string(ActionTitle(action)) +
-                       " already. To make a lever the d-pad: the launcher's Controllers, Set up buttons.";
+                said = recomp::i18n::TrFormat("The left stick moves {} already. To make a lever the d-pad: the launcher's Controllers, Set up buttons.",
+                                              {recomp::Tr(ActionTitle(action))});
                 return Heard::Already;
             }
             if (stick < 0) {
@@ -124,7 +125,7 @@ public:
 
     static std::string KeyLabel(SDL_Scancode key) {
         const char *name = key == SDL_SCANCODE_UNKNOWN ? "" : SDL_GetScancodeName(key);
-        return name && *name ? name : "no key";
+        return name && *name ? name : recomp::Tr("no key");
     }
     static std::string PadLabel(PadInput input) {
         if (input.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER) {
