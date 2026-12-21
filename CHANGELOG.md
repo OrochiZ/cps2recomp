@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Street Fighter Alpha 3 MAX rc4 and Upper rc7** (strygo's 2026-12-20 releases; `sfa3max` and `sfz3dup`, `sfa3up` and
+  `sfz3up`) are the versions supported. The sets made with the earlier kits (MAX and Double Upper rc2, Upper rc5) still play,
+  so remake them only if you want the new release. Fixes in both include the jump-turn animation of T. Hawk, Guile, Fei
+  Long and Dee Jay, Shin M. Bison's intro against Rose, the life bars' colours and Evil Ryu's ending. In the USA sets,
+  Survival shows English ordinals and CUSTOM COMBO FINISH is in English.
+  MAX also takes HBMAME's zip, as Upper and Double Upper already did.
 - **Super Street Fighter II Turbo: Akuma on the character screen** (Hidden characters, Game page: **Beside the grid**). He has
   his own place with his face, right of M. Bison: move there and press any button, no code. The three punches for Akuma
   and two buttons for an old version still work, and are what the choice **Buttons** (On, before) gives alone. In the
