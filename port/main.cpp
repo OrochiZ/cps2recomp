@@ -994,13 +994,13 @@ void RegisterPortFeatures() {
                                       "fills the side, cut where it is larger.",
                                       0, {"Fit", "Fill"}});
         static const std::string about =
-            std::string(art ? "Which pictures: Title and opening (the game's title on the left and a picture from its opening on the "
-                              "right; Split: the title); " : "Which pictures: ") +
-            (fighters ? "Follow the fighters: in a match, each player's fighter's portrait on their side (from character select), the "
+            std::string(recomp::Tr(art ? "Which pictures: Title and opening (the game's title on the left and a picture from its opening on the "
+                              "right; Split: the title); " : "Which pictures: ")) +
+            recomp::Tr(fighters ? "Follow the fighters: in a match, each player's fighter's portrait on their side (from character select), the "
                         "game's own between matches; " : "") +
-            (art ? "one of them for both sides; " : "") +
-            "Cover: the cover the launcher shows for the game, on both sides; or Two covers: its next cover on the right, where it has "
-            "more than one.";
+            recomp::Tr(art ? "one of them for both sides; " : "") +
+            recomp::Tr("Cover: the cover the launcher shows for the game, on both sides; or Two covers: its next cover on the right, where it has "
+            "more than one.");
         TheGame().features.push_back({"side_art_picture", kBesidePage, "Side art picture", about.c_str(), 0, pictures, ids});
         // (its folder, where the player's own left.png, right.png and split.png go: Port::SideArtFolder)
         TheGame().commands.push_back({"side_art_show_folder", kBesidePage, "Show side art folder",
@@ -1014,16 +1014,16 @@ void RegisterPortFeatures() {
     // librashader is in each release, tools/librashader.sh; on Android the presets are unpacked by GameActivity.java)
     // (a build from source without tools/librashader.sh's library beside it says so here: make collection puts it there)
     static const std::string shaderDescription =
-        std::string("The picture drawn through one of RetroArch's shaders. CRT Geom: a curved arcade monitor. CRT "
+        std::string(recomp::Tr("The picture drawn through one of RetroArch's shaders. CRT Geom: a curved arcade monitor. CRT "
                                   "Lottes and CRT Guest: flat monitors, sharp and bright. CRT Royale: the closest to a real "
                                   "monitor's glass and the slowest. CRT Light: lines and a faint mask, for a slow computer. "
                                   "Scanlines: the lines alone, light, strong, as an OSSC draws them, or dark (a black line "
                                   "between each two, best with Whole pixels). xBRZ and ScaleFX: the pixels' edges made smooth "
                                   "lines and curves. Your own: the first .slangp preset in the shaders folder beside the "
                                   "game's settings. The launcher chooses which of these the menu goes through. The picture's "
-                                  "shape and size stay as set; the shader draws its pixels in place of Scaling.") +
-        (Shading::Beside() ? "" : " Not in this build: there is no librashader beside the game, so no shader draws "
-                                  "(tools/librashader.sh makes it; docs/BUILDING.md).");
+                                  "shape and size stay as set; the shader draws its pixels in place of Scaling.")) +
+        (Shading::Beside() ? "" : recomp::Tr(" Not in this build: there is no librashader beside the game, so no shader draws "
+                                  "(tools/librashader.sh makes it; docs/BUILDING.md)."));
     TheGame().features.push_back({"display_shader", "Display", "Shader", shaderDescription.c_str(),
                                   kFeatureMenuChoices,
                                   {"Off", "CRT Geom", "CRT Lottes", "CRT Royale", "CRT Guest", "CRT Light", "Scanlines: light",

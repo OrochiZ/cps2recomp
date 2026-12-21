@@ -62,9 +62,11 @@ int main() {
         compare(ko, other);
         compare(other, ko);
     }
-    read(recomp::i18n::kKorean, "ko");
-    read(recomp::i18n::kPortuguese, "pt-BR");
-    read(recomp::i18n::kSpanish, "es");
+    const auto shared = read(recomp::i18n::kKorean, "ko");
+    for (const auto &other : {read(recomp::i18n::kPortuguese, "pt-BR"), read(recomp::i18n::kSpanish, "es")}) {
+        compare(shared, other);
+        compare(other, shared);
+    }
     recomp::i18n::SetLanguage("ko-KR");
     if (recomp::Tr(std::string("Save state")) != "상태 저장" || recomp::Tr(std::string("Frame data")) != "프레임 정보") {
         std::fprintf(stderr, "Expected both shared and game translations in Korean\n");
