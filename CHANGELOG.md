@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added **Korean** to the launcher and in-game menus. Expanded Brazilian Portuguese and Spanish coverage
+  for the library, filters, game setup, controller help, online play and replays. The original arcade text is unchanged.
+
 - **Show side art folder**: a row on Display > Bezels and side art that opens the folder your own left.png,
   right.png and split.png go in; a picture put there shows at once, without starting the game again.
 - **The King of Dragons** (early; `games/kod`, set `kod`, World 910805, and `kodj`, Japan 910805): Capcom's 1991
