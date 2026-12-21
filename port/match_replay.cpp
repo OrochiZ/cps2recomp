@@ -187,7 +187,7 @@ bool MatchReplay::Write(const std::string &path, const Data &data) {
 bool MatchReplay::Read(const std::string &path, Data &data, bool headOnly, std::string &error) {
     std::vector<uint8_t> bytes;
     if (!ReadAll(path, bytes, headOnly ? kReplayHeadMost : SIZE_MAX)) {
-        error = "Can't read " + path;
+        error = recomp::i18n::TrFormat("Can't read {}", {path});
         return false;
     }
     ReplayIn in(bytes);
@@ -257,7 +257,7 @@ std::vector<MatchReplay::Entry> MatchReplay::List(const std::string &folder) {
         entry.title = ReplayTitle(data);
         entry.playable = data.game == PlayedId() && data.version == BuildVersion() && data.stateVersion == Port::StateVersion();
         if (!entry.playable) {
-            entry.detail = "Kept by version " + data.version + ": only the version that kept a match can play it again.";
+            entry.detail = recomp::i18n::TrFormat("Kept by version {}: only the version that kept a match can play it again.", {data.version});
         } else {
             entry.detail = "Watch it, step through it and play on from it. The bar at the bottom shows the controls.";
         }
@@ -629,7 +629,7 @@ bool Port::MatchPlay(const std::string &path, std::string &error) {
         return false;
     }
     if (data.game != PlayedId() || data.version != BuildVersion() || data.stateVersion != StateVersion()) {
-        error = "Kept by version " + data.version + ": only the version that kept a match can play it again.";
+        error = recomp::i18n::TrFormat("Kept by version {}: only the version that kept a match can play it again.", {data.version});
         return false;
     }
     MatchEnd();
@@ -1196,13 +1196,13 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
     const bool high = FeatureValue("frame_meter") || FeatureValue("frame_data");
     const float noteY = high ? (big ? 96.0f : 86.0f) : 28;
     if (tick < r.noteUntil && !r.note.empty()) {
-        const float wn = recomp::text::TextWidth(r.note.c_str(), 1);
+        const float wn = recomp::text::TextWidth(recomp::Tr(r.note.c_str()), 1);
         c.Fill((width - wn) / 2 - 3, noteY, wn + 6, 12, kPanel);
-        c.Text((width - wn) / 2, noteY + 2, 1, 0, kLit, r.note.c_str());
+        c.Text((width - wn) / 2, noteY + 2, 1, 0, kLit, recomp::Tr(r.note.c_str()));
     }
     // (a row of them, centred, each to click)
     const auto hints = [&](float y, const std::vector<Hint> &row, float gap) {
-        const auto widthOf = [&](const Hint &hint) { return letters.Width(hint.key + ": " + hint.what); };
+        const auto widthOf = [&](const Hint &hint) { return letters.Width(hint.key + ": " + recomp::Tr(hint.what)); };
         float total = -gap;
         for (const Hint &hint : row) {
             total += widthOf(hint) + gap;
@@ -1212,16 +1212,16 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
             const float w = widthOf(hint);
             MatchZone(px, W, H, x - gap / 2 + 1, y - 2, w + gap - 2, big ? 12.0f : 9.0f, hint.click);
             letters.Draw(x, y, kKeyInk, hint.key);
-            letters.Draw(x + letters.Width(hint.key), y, hint.lit ? kLit : big ? kWhite : kDim, ": " + hint.what);
+            letters.Draw(x + letters.Width(hint.key), y, hint.lit ? kLit : big ? kWhite : kDim, ": " + recomp::Tr(hint.what));
             x += w + gap;
         }
     };
     if (r.anyTaken()) {
         // Playing on from the replay: who, and how to stop
         std::string line = r.Taken(0) && r.Taken(1) ? "PLAYING BOTH SIDES" : r.Taken(0) ? "PLAYING AS P1" : "PLAYING AS P2";
-        line += "   FROM " + MatchReplay::Length(r.takenAt);
+        line = recomp::Tr(line) + "   " + recomp::i18n::TrFormat("FROM {}", {MatchReplay::Length(r.takenAt)});
         if (r.retries) {
-            line += "   RESETS " + std::to_string(r.retries);
+            line += "   " + recomp::i18n::TrFormat("RESETS {}", {std::to_string(r.retries)});
         }
         // (the button that stops it: Start for the pad's own side, Coin for the other)
         const int side = r.Taken(0) ? 0 : 1;
@@ -1250,11 +1250,12 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
     c.Fill(0, top, width, tall, kPanel);
     const bool stopped = paused || r.over;
     std::string state = r.skip > 0 ? "SEEKING" : r.over ? "END" : paused ? "STOPPED" : r.rewindHeld ? "REWIND" : r.fastHeld ? "FAST x4" : "PLAYING";
+    state = recomp::Tr(state);
     if (r.slow > 1 && !stopped) {
         state += r.slow == 2 ? " 1/2" : " 1/4";
     }
     if (r.outOfStep) {
-        state = big ? "OUT OF STEP" : state + "  OUT OF STEP";
+        state = big ? recomp::Tr("OUT OF STEP") : state + "  " + recomp::Tr("OUT OF STEP");
     }
     const std::string where = MatchReplay::Length(r.at) + (big ? "/" : " / ") + MatchReplay::Length(r.play.frames);
     const float stateW = recomp::text::TextWidth(state.c_str(), 1), whereW = recomp::text::TextWidth(where.c_str(), 1);
@@ -1296,7 +1297,7 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
     c.Text(sideEdge, wordsY, 1, 0, kWhite, where.c_str());
     c.Text(width - sideEdge - stateW, wordsY, 1, 0, r.over || r.outOfStep ? kLit : kWhite, state.c_str());
     if (!big) {
-        c.SmallText(sideEdge, rowY + 10, 1, kDim, ("FRAME " + std::to_string(r.at)).c_str());
+        c.SmallText(sideEdge, rowY + 10, 1, kDim, recomp::i18n::TrFormat("FRAME {}", {std::to_string(r.at)}).c_str());
         const std::string label = Upper(r.play.label);
         c.SmallText(width - sideEdge - recomp::text::SmallTextWidth(label.c_str(), 1), rowY + 10, 1, kDim, label.c_str());
     }
@@ -1319,7 +1320,7 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
         {Icon::Play, "LOOP", fight::ButtonName(2), r.loopFrom >= 0, Click::Loop},
     };
     const float scale = big ? 2.0f : 1.0f;
-    const auto faceOf = [&](const Button &b) { return b.word ? letters.Width(b.word) : IconWidth(b.icon) * scale; };
+    const auto faceOf = [&](const Button &b) { return b.word ? letters.Width(recomp::Tr(b.word)) : IconWidth(b.icon) * scale; };
     const auto cellOf = [&](const Button &b) {
         return big ? std::max(40.0f, letters.Width(b.key) + 4 + faceOf(b) + 8) : b.word ? std::max(24.0f, faceOf(b) + 10) : 24.0f;
     };
@@ -1334,7 +1335,7 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
         const Color ink = b.lit ? kLit : kWhite, keyInk = b.lit ? kLit : kKeyInk;
         const float faceX = std::round(big ? x + (cell - key - 4 - face) / 2 + key + 4 : x + (cell - face) / 2);
         if (b.word) {
-            letters.Draw(faceX, rowY + (big ? 3.0f : 1.0f), ink, b.word);
+            letters.Draw(faceX, rowY + (big ? 3.0f : 1.0f), ink, recomp::Tr(b.word));
         } else {
             DrawIcon(c, faceX, rowY, scale, b.icon, ink);
         }
@@ -1466,7 +1467,7 @@ void Port::MatchMenuRows() {
             name = (now ? "> " : "") + entry.title + " (" + std::to_string(more) + ")";
         }
         names.insert(name);
-        menu.replayPages.push_back({name, now ? "Playing now. " + entry.detail : entry.detail});
+        menu.replayPages.push_back({name, now ? recomp::i18n::TrFormat("Playing now. {}", {recomp::Tr(entry.detail)}) : entry.detail});
         const auto add = [&](const std::string &title, const std::string &detail, MenuDo what) {
             menu.replays.push_back({title, detail, name, Code(n, what)});
         };

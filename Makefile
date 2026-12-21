@@ -76,7 +76,12 @@ check-fighter-sets:
 audit:
 	@tools/audit.sh
 
-check-common:
+example/build/check_i18n: tools/check_i18n.cpp $(wildcard port/i18n*.h recomp-common/i18n*.h)
+	@mkdir -p example/build
+	@$(CXX) -std=c++17 $< -o $@
+
+check-common: example/build/check_i18n
+	@example/build/check_i18n
 	@tools/sync-common.sh --check
 
 example:
