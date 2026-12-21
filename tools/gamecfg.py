@@ -44,6 +44,14 @@ def load_guest(guest):
     return name, next(dict(one, rom_parent="") for one, _ in patched(game) if one["rom_set"] == name)
 
 
+def guest_sets(cfg, guest, its):
+    """The other sets a guest's board can be: its game's other regions, and those only a guest can be (the host's guest_sets:
+    GUEST: set | name | program | key), as no program is translated for one"""
+    lines = [] if its.get("mod_author") else [its.get("other_set", "")]
+    lines += [line.split(":", 1)[1].strip() for line in cfg.get("guest_sets", "").split(" || ") if line.split(":")[0].strip() == guest]
+    return " || ".join(line for line in lines if line)
+
+
 def older_release(name):
     """Whether a patched set's config file is one of its set's older releases, kept so that a set made with that kit still
     plays when the kit's page offers only the latest (games/<id>/patched/<set>-rc5.cfg beside <set>.cfg)"""
@@ -79,7 +87,7 @@ def other_sets(game):
     """other_set as the game's program is told it: the other regions' sets, then the patched ones (RomList::Other)"""
     lines = [load(game).get("other_set", "")]
     for one, own in patched(game):
-        lines.append(" | ".join([one["rom_set"], one["rom_name"], one["program"], one["key"], own["graphics"], own["sound_program"],
+        lines.append(" | ".join([one["rom_set"], one["rom_name"], one["program"], one.get("key", ""), own["graphics"], own["sound_program"],
                                  own["samples"]] + ([own["board"]] if own["board"] else [])))
     return " || ".join(line for line in lines if line)
 
@@ -116,8 +124,8 @@ def main():
             cfg.setdefault("id", game)
             rows.append(dict(cfg, exe=game))
             # (its patched sets, each a mod's row with its own settings, played by the game's own program; a version's are in
-            # the tile of the game it is a version of, as the version is)
-            rows += [dict(one, id=one["rom_set"], exe=game, mod_of=cfg.get("version_of") or game, version_of="", multi="")
+            # the tile of the game it is a version of, as the version is; a mod's, under the game that is a mod of)
+            rows += [dict(one, id=one["rom_set"], exe=game, mod_of=cfg.get("version_of") or cfg.get("mod_of") or game, version_of="", multi="")
                      for one, _ in patched(game)]
         for row in rows: # (the launcher knows them by their rows' ids)
             row["guests"] = " ".join(guest.split("/")[-1] for guest in row.get("guests", "").split())
@@ -157,7 +165,7 @@ def main():
                                                                     g.get("program", ""), g.get("graphics", ""), g.get("sound_program", ""),
                                                                     g.get("samples", ""), g.get("key", ""), g.get("rom_parent", ""),
                                                                     g.get("board", ""), g.get("cps_b", ""), g.get("gfx_map", ""),
-                                                                    g.get("dip", ""), g.get("cpu_clock", ""))) + "}")
+                                                                    g.get("dip", ""), g.get("cpu_clock", ""), guest_sets(cfg, guest, g))) + "}")
             lines.append("#define GAME_GUEST_TABLE {" + ", ".join(entries) + "}")
             # (each guest's instructions that write the video's registers, for its board's own records: video/lifts.cpp;
             # its palette commit's two moves to the registers watched too, as the guest's board has no rewrites)

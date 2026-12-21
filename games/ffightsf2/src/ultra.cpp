@@ -1627,12 +1627,18 @@ namespace {
         return Rom32(Rom32(BarArt() + 4) + 4 * part);
     }
 
+    // Not everybody has one: the earlier games' fighters are as they are there
+    bool HasSuper(uint32_t player) {
+        const uint32_t fighter = Fighter(player);
+        return fighter && (Rom32(MoveOf(fighter, kSuper)) || Rom32(MoveOf(fighter, kSuper + 1)) || Rom32(MoveOf(fighter, kDemonSlot)));
+    }
+
     // Each player's super gauge, SF2's own where SF2 has it. What it shows goes one a frame to what is in it (USF2, 010CC4)
     void SuperGauges() {
         constexpr uint32_t kColumns = 10, kLines = 4, kAcross = 38, kTop = 26; // (player 2's so many columns further right)
         for (int n = 0; n < 2; n++) {
             const uint32_t own = Ours(Player(n));
-            const bool shown = Ram8(kInGame) && !Ram8(kDemo) && Playing(Player(n));
+            const bool shown = Ram8(kInGame) && !Ram8(kDemo) && Playing(Player(n)) && HasSuper(Player(n));
             if (!shown && !Ram8(own + kGaugeShown)) {
                 continue;
             }
@@ -1821,7 +1827,7 @@ namespace {
     // The character select: USF2's squares and portraits, in Final Fight's own screen (its frame, letters, tune, time and joining:
     // the task at 05C330, whose places for the three are hooked). A fighter first, then his colours, as USF2 has it.
     enum SelectPart : uint32_t { kSquares, kPortraits, kStands, kInfos, kFaces, kCursors, kMarks, kChooseSound, kChooseSoundLength };
-    constexpr int kSquareCount = 20, kAcrossSquares = 10, kColourCount = 8;
+    constexpr int kColourCount = 8;
     constexpr uint32_t kSelectTask = 0xFF1514, kTaskLeft = 0x00, kTaskIn = 0x0C, kTaskTime = 0x0A;
     constexpr uint32_t kChoosing = kOurs + 0x7C;    // byte: the screen is on
     constexpr uint32_t kSoundFrame = kOurs + 0x7A;  // word: SF2's sound of a choice, from 1 (0: silent)
@@ -1839,15 +1845,44 @@ namespace {
     uint8_t SquareFighter(uint32_t square) {
         return static_cast<uint8_t>(RomS16(SelectArt(kSquares) + 2 * square));
     }
+    // How many squares there are, in two rows, and where they begin. The last is a random one: a square with no fighter. So can the
+    // first row's last be: an odd one is not the end
+    int SquareCount() {
+        uint32_t count = 1;
+        while (SquareFighter(count - 1) || count % 2) {
+            count++;
+        }
+        return static_cast<int>(count);
+    }
+    // The fighter so many squares on, over and over, by the squares that have one
+    uint8_t AnyFighter(uint32_t number) {
+        const auto count = static_cast<uint32_t>(SquareCount());
+        uint32_t fighters = 0;
+        for (uint32_t at = 0; at < count; at++) {
+            fighters += SquareFighter(at) != 0;
+        }
+        number %= fighters;
+        uint32_t square = 0;
+        while (!SquareFighter(square) || number--) {
+            square++;
+        }
+        return SquareFighter(square);
+    }
+    int AcrossSquares() {
+        return SquareCount() / 2;
+    }
+    int SquaresX() {
+        return (384 - 32 * AcrossSquares()) / 2;
+    }
     uint8_t Akuma(uint16_t held, uint8_t who) { // (Shin Akuma: Akuma chosen with Start held)
         constexpr uint8_t kAkuma = 17, kShinAkuma = 20;
-        return who == kAkuma && (held & kStart) ? kShinAkuma : who;
+        return who == kAkuma && (held & kStart) && Rom32(kTables + 4) >= kShinAkuma ? kShinAkuma : who; // (not in every version)
     }
     void StartPicking(int n) {
         const uint32_t own = Ours(Player(n));
         const uint8_t was = Ram8(own + kChoice) ? Ram8(own + kChoice) : DefaultChoice(n);
-        uint32_t square = n ? 11 : 1;
-        for (uint32_t at = 0; at < kSquareCount; at++) {
+        uint32_t square = 0;
+        for (uint32_t at = 0; at < static_cast<uint32_t>(SquareCount()); at++) {
             square = SquareFighter(at) == was ? at : square;
         }
         SetRam8(own + kSquare, static_cast<uint8_t>(square));
@@ -1877,8 +1912,7 @@ namespace {
         uint8_t who = Akuma(held, SquareFighter(Ram8(own + kSquare))), shade = 0;
         const bool random = !who;
         if (random) {
-            const uint32_t square = Random(n) % (kSquareCount - 1u);
-            who = SquareFighter(square);
+            who = AnyFighter(Random(n));
             shade = static_cast<uint8_t>(Random(n) / 19 % kColourCount);
         }
         if (Worn(n, who, shade)) { // (the next set is all but the same)
@@ -1898,9 +1932,9 @@ namespace {
         const int across = (pads & 1) - (pads >> 1 & 1), down = (pads >> 2 & 1) - (pads >> 3 & 1);
         if (Ram8(own + kPick) == kPickFighter) {
             const int at = Ram8(own + kSquare);
-            const int column = (at % kAcrossSquares + across + kAcrossSquares) % kAcrossSquares, row = (at / kAcrossSquares + down + 2) % 2;
+            const int wide = AcrossSquares(), column = (at % wide + across + wide) % wide, row = (at / wide + down + 2) % 2;
             if (across || down) {
-                SetRam8(own + kSquare, static_cast<uint8_t>(row * kAcrossSquares + column));
+                SetRam8(own + kSquare, static_cast<uint8_t>(row * wide + column));
                 Run(c, kMoveSound, [] {});
             }
             if (button) {
@@ -1930,7 +1964,7 @@ namespace {
 
     // --- its screen ---
     constexpr int kFrameColumn[2] = {9, 41}, kFrameRow = 5, kFrameWide = 14, kFrameTall = 17; // (of scroll 1, as Cell)
-    constexpr int kSquaresX = 32, kSquaresY = 160;
+    constexpr int kSquaresY = 160;
 
     void Letter(int column, int row, uint16_t tile, uint16_t attributes) {
         const uint32_t at = Cell(static_cast<uint32_t>(column), static_cast<uint32_t>(row));
@@ -2026,7 +2060,7 @@ namespace {
             return Ram8(own + kPick) ? Ram8(own + kChoice) : 0;
         }
         const uint8_t who = SquareFighter(Ram8(own + kSquare));
-        return who ? Akuma(Ram16(own + kHeld), who) : SquareFighter(Ram16(kFrameCount) / 4u % (kSquareCount - 1u)); // (random: one after another)
+        return who ? Akuma(Ram16(own + kHeld), who) : AnyFighter(Ram16(kFrameCount) / 4u); // (random: one after another)
     }
     void PaintPlayer(int n) {
         const uint32_t own = Ours(Player(n));
@@ -2084,6 +2118,7 @@ namespace {
         const uint32_t in = Ram8(kSelectTask + kTaskIn);
         SpriteList list;
         uint32_t row = 0;
+        const int wide = AcrossSquares(), squaresX = SquaresX();
         const uint32_t cursors = SelectArt(kCursors), marks = SelectArt(kMarks);
         const uint32_t frame = Ram16(kFrameCount);
         SelectRow(0, row, cursors + 16);
@@ -2103,7 +2138,7 @@ namespace {
                 SelectRow(2, 16u * static_cast<uint32_t>(n) + at, portrait + 2 + 32 * at);
             }
             const int square = Ram8(own + kSquare);
-            list.Put(kSquaresX + 32 * (square % kAcrossSquares), kSquaresY + 32 * (square / kAcrossSquares) + RomS16(cursors + 8u * static_cast<uint32_t>(n)),
+            list.Put(squaresX + 32 * (square % wide), kSquaresY + 32 * (square / wide) + RomS16(cursors + 8u * static_cast<uint32_t>(n)),
                      cursors + 8u * static_cast<uint32_t>(n) + 2, row + (Ram8(own + kPick) == kPickFighter && (frame & 2) ? 1 : 0));
             if (Ram8(own + kPick) == kPickColour) { // (the fighter himself, as he stands in play)
                 const uint8_t who = Ram8(own + kChoice);
@@ -2129,7 +2164,7 @@ namespace {
         }
         // (player 1's cursor has its "1P" above the squares: a frame there, which is in front of it, makes room)
         const uint32_t first = Ours(Player(0)), at = Ram8(first + kSquare);
-        const auto room = static_cast<uint16_t>(Ram8(first + kPick) && at < kAcrossSquares ? at + 1 : 0);
+        const auto room = static_cast<uint16_t>(Ram8(first + kPick) && at < static_cast<uint32_t>(wide) ? at + 1 : 0);
         if (Ram16(first + kRoom) != room) {
             SetRam16(first + kRoom, room);
             for (int n = 0; n < 2; n++) {
@@ -2138,18 +2173,18 @@ namespace {
             }
         }
         if (room) {
-            ClearCells(8 + kSquaresX / 8 + 4 * static_cast<int>(at), kFrameRow + kFrameTall - 1, 4, 1);
+            ClearCells(8 + squaresX / 8 + 4 * static_cast<int>(at), kFrameRow + kFrameTall - 1, 4, 1);
         }
         for (uint32_t n = 0; n < 2; n++) {
             list.Put(n ? 352 : -2, 183, marks + 6 * n, row + 2);
         }
         row = 5;
-        for (uint32_t square = 0; square < kSquareCount; square++) {
+        for (uint32_t square = 0; square < static_cast<uint32_t>(2 * wide); square++) {
             const uint32_t face = Rom32(SelectArt(kFaces) + 4 * square);
             for (uint32_t part = 0; part < static_cast<uint32_t>(RomS16(face)); part++, row++) {
                 const uint32_t from = face + 2 + 32 + 40 * part;
                 SelectRow(0, row, from + 8);
-                list.Put(kSquaresX + 32 * static_cast<int>(square % kAcrossSquares), kSquaresY + 32 * static_cast<int>(square / kAcrossSquares) + RomS16(from), from + 2, row);
+                list.Put(squaresX + 32 * (static_cast<int>(square) % wide), kSquaresY + 32 * (static_cast<int>(square) / wide) + RomS16(from), from + 2, row);
             }
         }
         list.End();
@@ -2272,7 +2307,7 @@ namespace {
         const uint32_t own = Ours(Player(n));
         const uint8_t who = ShownFighter(n);
         const bool random = Ram8(own + kPick) == kPickFighter && !SquareFighter(Ram8(own + kSquare));
-        uint32_t square = random ? kSquareCount - 1u : Ram8(own + kSquare);
+        uint32_t square = random ? static_cast<uint32_t>(SquareCount() - 1) : Ram8(own + kSquare);
         const uint32_t face = Rom32(SelectArt(kFaces) + 4 * square);
         const bool two = RomS16(face) > 1;
         for (uint32_t at = 0; at < 16; at++) {
@@ -2376,9 +2411,16 @@ bool UltraMade() {
 int UltraEnding(int player) {
     // (by the set's own order, the Super Final Fighter ROM builder: Ryu, Ken, Chun-Li, Guile, E. Honda, Blanka, Zangief, Dhalsim, T. Hawk, Fei Long,
     // Cammy, Dee Jay, Balrog, Vega, Sagat, M. Bison, Akuma; Evil Ryu, Violent Ken and Shin Akuma have Ryu's, Ken's and Akuma's;
-    // Vega without his claw)
-    static constexpr int kEndings[] = {0, 4, 5, 3, 1, 2, 6, 7, 13, 14, 12, 15, 10, 11, 9, 8, 16, 0, 4, 16, 11};
-    const int who = Ram8(Ours(Player(player)) + kWho);
+    // Vega without his claw, last, has his own)
+    static constexpr int kEndings[] = {0, 4, 5, 3, 1, 2, 6, 7, 13, 14, 12, 15, 10, 11, 9, 8, 16, 0, 4, 16};
+    int who = Ram8(Ours(Player(player)) + kWho);
+    if (ClawArt() && who == RomS16(ClawArt() + 2)) {
+        who = RomS16(ClawArt()); // (with it)
+    }
+    constexpr int kAkuma = 17;
+    if (who == kAkuma && !PatchedSet().empty()) { // (only Ultra has one for him)
+        return -1;
+    }
     return who >= 1 && who <= static_cast<int>(std::size(kEndings)) ? kEndings[who - 1] : -1;
 }
 

@@ -8,12 +8,45 @@ Part of [CPS-2 Recomp](../../README.md); the original game's page is [Final Figh
 
 > **Work in progress.** The title screen still shows Final Fight's logo, and the game has been tested with scripted input only, not played through by hand.
 
-**No game files are included.** It is made from your own copies of two games: Final Fight (`ffight`) and the Ultra Street
-Fighter II backport (`usf2u`). This project is not affiliated with, endorsed by, or sponsored by Capcom.
+**No game files are included.** It is made from your own copies of two games: Final Fight (`ffight`) and a Street Fighter II
+(the Ultra backport, `usf2u`; or [Super Turbo or Super](#the-three-versions)). This project is not affiliated with, endorsed by, or sponsored by Capcom.
 
+- [The three versions](#the-three-versions)
 - [Choosing a fighter](#choosing-a-fighter) · [Secret fighters](#secret-fighters)
 - [Controls](#controls) · [How to read the move lists](#how-to-read-the-move-lists) · [What everyone can do](#what-everyone-can-do)
 - [Move lists](#move-lists) · [Endings](#endings)
+
+## The three versions
+
+Each has the cast of one Street Fighter II, as it is in that game. They are separate games in the launcher, each with a ROM set of
+its own.
+
+| Version | Set | Fighters and endings from | Who is in it |
+| --- | --- | --- | --- |
+| **Ultra Final Fighter** | `ffightsf2` | Ultra Street Fighter II (`usf2u`) | Seventeen fighters and three secret forms |
+| **Super Final Fighter Turbo** | `ffightst` | Super Street Fighter II Turbo (`ssf2t`) | The seventeen |
+| **Super Final Fighter** | `ffights2` | Super Street Fighter II (`ssf2`) | Sixteen: no Akuma |
+
+This page is Ultra's. The other two are the same, except for what their Street Fighter II doesn't have:
+
+**Super Final Fighter Turbo**
+
+- No Evil Ryu, Violent Ken or Shin Akuma.
+- Akuma has no super (no Raging Demon) and no super gauge. He has no ending there either: Final Fight's own plays.
+
+**Super Final Fighter**
+
+- No supers, and no super gauge.
+- These moves are not in Super Street Fighter II:
+
+| Fighter | Not there | Instead |
+| --- | --- | --- |
+| Ken, Guile | The third kick of the string | Three kicks: the last special follows the second |
+| Chun-Li | Tenshokyaku | Two kicks in the string |
+| Zangief | Banishing Flat | |
+| Fei Long | Chicken Wing | |
+| Dee Jay | Jackknife Maximum | Three kicks in the string; the crowd move is the Double Rolling Sobat |
+| Vega | Scarlet Terror | Three kicks in the string; the crowd move is the Rolling Crystal Flash |
 
 ## Choosing a fighter
 
@@ -379,9 +412,11 @@ endings play, one after the other, or once if they are the same. Evil Ryu, Viole
 
 Chun-Li's asks a question: **Left** takes the first answer, **Up** the second.
 
-The endings are played from your `usf2u` set. Without it you see Final Fight's own ending.
+The endings are played from the set the fighters are from (`usf2u`, `ssf2t` or `ssf2`), beside the game's own. Without it you see
+Final Fight's own ending.
 
 ## The ROM set
 
-`ffightsf2.zip` is made from your own ROMs by the [Super Final Fighter](https://github.com/TimeLincoln/super-final-fighter) ROM builder, a project of its own: put `ffight.zip` and
-`usf2u.zip` beside its `build.py` and run it. If you have no `usf2u.zip` yet, it runs strygo's kit for you.
+The sets are made from your own ROMs by the [Super Final Fighter](https://github.com/TimeLincoln/super-final-fighter) ROM builder, a project of its own:
+put `ffight.zip` and any of `usf2u.zip`, `ssf2t.zip` and `ssf2.zip` beside its `build.py` and run it. It makes the version of each one it finds. If you
+have no `usf2u.zip` yet, it runs strygo's kit for you.

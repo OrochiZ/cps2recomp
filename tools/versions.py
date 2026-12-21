@@ -130,6 +130,9 @@ def page():
         link = "[%s](../games/%s/README.md)" % (one(keys, "name"), game)
         if one(keys, "mod_of"):
             mods.append([link, "`%s`" % one(keys, "rom_set")])
+            for path in gamecfg.patched_files(os.path.join(ROOT, "games", game, "patched")):  # (the same game with another set)
+                other = read(path)[0]
+                mods.append(["[%s](../games/%s/README.md)" % (one(other, "name"), game), "`%s`" % one(other, "rom_set")])
             continue
         own = "`%s` (%s)" % (one(keys, "rom_set"), region(one(keys, "rom_name")))
         if one(keys, "extra_set"):

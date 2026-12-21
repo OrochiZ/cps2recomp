@@ -5,9 +5,10 @@
 // the last boss Final Fight's ending is held at its first scene, the other game's board (runtime/guest.h) shows the
 // ending of whoever is still in play, one player after the other, and Final Fight goes on with its staff and its game over.
 //
-// The other board plays no match: it is started, a player put in, and its game sent to its ending with the fighter's
-// number (as its own ladder leaves them once the last fight is won). That start is made once, on a thread of its own, from
-// the board's reset: the same every time, whenever it is made (an ending waits for it if it must).
+// An ending comes after the last fight, and some begin over it: so the other board has the fighter beat M. Bison first
+// (started, a player put in, and Bison's health taken from him, two rounds) with no one after him on its ladder, and it goes to
+// the ending by itself. That is made on a thread of its own while Final Fight is played, once a fighter, from the board's reset: the
+// same every time, whenever it is made (an ending waits for it if it must).
 #include "ffight.h"
 #include "ultra.h"
 
@@ -21,6 +22,7 @@
 #include <algorithm>
 #include <condition_variable>
 #include <cstring>
+#include <map>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -29,17 +31,32 @@ namespace cps2recomp {
 using namespace ffight;
 
 namespace {
-    constexpr const char *kGuest = "usf2u";
-    // Ultra Street Fighter II's (USA, rc9): its mode words (in a game: 2; the ending: 6; within it the staff roll: 6), the
-    // credits, and whose ending it shows (0172CE)
-    constexpr uint32_t kTheirStep = 0xFF8000, kTheirMode = 0xFF8004, kTheirScene = 0xFF8008, kTheirCredits = 0xFF82E9, kTheirWinner = 0xFF8C6C,
-                       kTheirPlayer = 0xFF844E;
+    // The Street Fighter II the set's fighters are from
+    const char *TheGuest() {
+        return PatchedSet() == "ffightst" ? "ssf2t" : PatchedSet() == "ffights2" ? "ssf2" : "usf2u";
+    }
+    // Ultra Street Fighter II's (USA, rc9), Super Street Fighter II's and its Turbo's: the mode words (in a game: 2; the ending: 6; within
+    // it the staff roll: 6) and the credits
+    constexpr uint32_t kTheirStep = 0xFF8000, kTheirMode = 0xFF8004, kTheirScene = 0xFF8008, kTheirCredits = 0xFF82E9;
+    // (the modes of a fight and an ending; a fight's scenes: set up, up to 6, and the round on. A player's health and
+    // who he is; the ladder's end: 003988, 00D990. Then: whose ending it shows (0172CE), the players' records, the stage by whose it
+    // is, the ladder's stages)
+    constexpr uint16_t kTheirMatch = 4, kTheirEnding = 6, kTheirSetUp = 6, kTheirRound = 0xA, kTheirBison = 8, kTheirLast = 0x20;
+    constexpr uint32_t kTheirHealth = 0x2A, kTheirCharacter = 0x391, kTheirScore = 0x39A;
+    // (what is not in one place in all of them: Super Street Fighter II's 00C40C, 012624, 003776)
+    struct Theirs {
+        uint32_t winner, player, other, stage, ladder;
+    };
+    const Theirs &Their() {
+        static constexpr Theirs kTurbos{0xFF8C6C, 0xFF844E, 0xFF884E, 0xFF8C4E, 0xFFE18A}, kSupers{0xFF8BEC, 0xFF83CE, 0xFF87CE, 0xFF8BCE, 0xFFE08A};
+        return PatchedSet() == "ffights2" ? kSupers : kTurbos;
+    }
     // Final Fight's: its ending's scenes (018272's table), where the first after the fade is, and the staff with their faces
     constexpr uint32_t kFirstScene = 0x018310, kNoObjects = 0x009634, kNoObjects2 = 0x009842, kDrawList = 0x0165BC, kPlayTune = 0x0009E4;
     constexpr uint16_t kStaffScene = 0x0E, kStaffTune = 0x54;
 
     struct State {
-        uint8_t on = 0;        // 0 not begun, 1 an ending shown, 2 all shown
+        uint8_t on = 0;        // 0 not begun, 1 an ending shown, 2 all shown, 3 none to show: Final Fight's own
         uint8_t left = 0;      // the players whose endings are still to come (bits)
         uint8_t player = 0;    // whose is shown
         uint8_t shown = 0;     // frames of it so far, up to kClears
@@ -60,28 +77,50 @@ namespace {
         m.Serialize(ar);
     }
 
-    struct Started {
+    // The board as each fighter has just won, made as they are asked for, one after the other
+    struct Starts {
         std::mutex lock;
         std::condition_variable made;
-        bool begun = false, done = false;
-        std::vector<uint8_t> state;
+        bool making = false;
+        std::vector<int> wanted;
+        std::map<int, std::vector<uint8_t>> states;
     };
-    Started &TheStart() {
-        static auto &start = *new Started; // (its thread may outlast the game)
-        return start;
+    Starts &TheStarts() {
+        static auto &starts = *new Starts; // (its thread may outlast the game)
+        return starts;
     }
-    void Make() {
-        Machine &m = *GuestSpare(kGuest);
+    std::vector<uint8_t> Make(int ending) {
+        Machine &m = *GuestSpare(TheGuest());
         m.drawing = false;
         m.Reset();
-        constexpr int kMostFrames = 3000, kSettle = 100;
-        int in = 0;
-        for (int n = 0; n < kMostFrames && in < kSettle; n++) {
+        constexpr int kMostFrames = 6000;
+        const auto who = static_cast<uint8_t>(ending < 16 ? ending : 0); // (Akuma is Ryu with a mark of his own)
+        int rounds = 0;
+        bool on = false;
+        for (int n = 0; n < kMostFrames; n++) {
             memset(m.players, 0, sizeof(m.players));
-            in = Read(m, kTheirStep) == 2 ? in + 1 : 0;
+            const uint16_t mode = Read(m, kTheirMode), scene = Read(m, kTheirScene);
+            const bool in = Read(m, kTheirStep) == 2, match = in && mode == kTheirMatch, round = match && scene == kTheirRound;
             if (!in && n > 300) {
                 m.ram[kTheirCredits & 0xFFFF] = 2;
                 m.players[0] = n / 8 % 2 ? kStart : 0;
+            } else if (in && !match) {
+                m.players[0] = n / 8 % 2 ? kPunch1 : 0;
+            }
+            if (in && !rounds && (!match || scene < kTheirSetUp)) {
+                Write(m, Their().stage, kTheirBison);
+                m.ram[(Their().player + kTheirCharacter) & 0xFFFF] = who;
+                m.ram[(Their().other + kTheirCharacter) & 0xFFFF] = kTheirBison;
+            }
+            rounds += round && !on ? 1 : 0;
+            on = round;
+            if (round) {
+                Write(m, Their().other + kTheirHealth, 0xFFFF);
+                for (uint32_t at = 0; at < 16; at++) {
+                    Write(m, Their().ladder + 2 * at, kTheirLast);
+                }
+            } else if (rounds && in && mode == kTheirEnding) {
+                break;
             }
             m.RunFrame();
             m.audio.clear();
@@ -89,18 +128,32 @@ namespace {
         std::vector<uint8_t> state;
         Archive ar(state, true);
         m.Serialize(ar);
-        Started &start = TheStart();
-        std::lock_guard<std::mutex> hold(start.lock);
-        start.state = std::move(state);
-        start.done = true;
-        start.made.notify_all();
+        return state;
     }
-    void Begin() {
-        Started &start = TheStart();
-        if (!start.begun) {
-            start.begun = true;
-            std::thread(Make).detach();
+    void Begin(int ending) {
+        Starts &starts = TheStarts();
+        std::lock_guard<std::mutex> hold(starts.lock);
+        if (ending < 0 || starts.states.count(ending) || std::count(starts.wanted.begin(), starts.wanted.end(), ending)) {
+            return;
         }
+        starts.wanted.push_back(ending);
+        if (starts.making) {
+            return;
+        }
+        starts.making = true;
+        std::thread([&starts] {
+            std::unique_lock<std::mutex> held(starts.lock);
+            while (!starts.wanted.empty()) {
+                const int next = starts.wanted.front();
+                held.unlock();
+                std::vector<uint8_t> state = Make(next);
+                held.lock();
+                starts.states[next] = std::move(state);
+                starts.wanted.erase(starts.wanted.begin());
+                starts.made.notify_all();
+            }
+            starts.making = false;
+        }).detach();
     }
 
     // The next player's ending put on the other board; false: none left
@@ -115,20 +168,24 @@ namespace {
             if (g.left && UltraEnding(1) == ending) { // (both players' the same: once)
                 g.left = 0;
             }
-            Begin();
-            Started &start = TheStart();
+            Begin(ending);
+            Starts &starts = TheStarts();
+            std::vector<uint8_t> start;
             {
-                std::unique_lock<std::mutex> hold(start.lock);
-                start.made.wait(hold, [&] { return start.done; });
+                std::unique_lock<std::mutex> hold(starts.lock);
+                starts.made.wait(hold, [&] { return starts.states.count(ending) != 0; });
+                start = starts.states[ending];
             }
-            Machine &board = *Guest(kGuest);
-            Load(board, start.state);
-            Write(board, kTheirMode, 6);
+            Machine &board = *Guest(TheGuest());
+            Load(board, std::move(start));
+            Write(board, kTheirMode, kTheirEnding);
             for (uint32_t at = kTheirScene; at < kTheirScene + 0xC; at += 2) {
                 Write(board, at, 0);
             }
-            Write(board, kTheirPlayer, 0x0101);
-            board.ram[kTheirWinner & 0xFFFF] = static_cast<uint8_t>(ending);
+            Write(board, Their().player, 0x0101);
+            Write(board, Their().player + kTheirScore, 0); // (one among the best is asked its initials over the ending)
+            Write(board, Their().player + kTheirScore + 2, 0);
+            board.ram[Their().winner & 0xFFFF] = static_cast<uint8_t>(ending);
             g.wait = 1;
             g.shown = 0;
             return true;
@@ -138,12 +195,15 @@ namespace {
 
     // Final Fight's ending's first scene, every frame of it
     bool FirstScene(M68K &c) {
-        if (!UltraMade() || !Guest(kGuest)) {
+        if (!UltraMade() || !Guest(TheGuest())) {
             return false;
         }
         if (g.on == 0) {
             g.left = static_cast<uint8_t>((Ram8(Player(0) + kInPlay) ? 1 : 0) | (Ram8(Player(1) + kInPlay) ? 2 : 0));
-            g.on = NextEnding() ? 1 : 2;
+            g.on = NextEnding() ? 1 : 3;
+        }
+        if (g.on == 3) {
+            return false;
         }
         if (g.on == 2) {
             g = State();
@@ -166,11 +226,15 @@ void EndingsBeforeFrame(Machine &machine) {
 
 // After the game's frame: the other board's, seen and heard in its place
 void EndingsFrame(Machine &machine) {
-    if (!UltraMade() || !Guest(kGuest)) {
+    if (!UltraMade() || !Guest(TheGuest())) {
         return;
     }
     if (Ram16(kStep) == 6) {
-        Begin(); // (made ready long before it is wanted)
+        for (int n = 0; n < 2; n++) { // (made ready long before they are wanted)
+            if (Ram8(Player(n) + kInPlay)) {
+                Begin(UltraEnding(n));
+            }
+        }
     }
     if (Ram16(kStep) != 0xC) {
         g = State(); // (the board started again, or another state loaded)
@@ -179,7 +243,7 @@ void EndingsFrame(Machine &machine) {
     if (g.on != 1) {
         return;
     }
-    Machine &board = *Guest(kGuest);
+    Machine &board = *Guest(TheGuest());
     // (his controls, for an ending that asks something: Chun-Li's. Not Start: it would begin a game)
     const uint16_t held = machine.players[g.player] & static_cast<uint16_t>(~kStart);
     memset(board.players, 0, sizeof(board.players));
@@ -225,7 +289,7 @@ void EndingsState(Archive &ar) {
     }
     ar.Pod(g);
     std::vector<uint8_t> state;
-    Machine *board = g.on == 1 ? Guest(kGuest) : nullptr;
+    Machine *board = g.on == 1 ? Guest(TheGuest()) : nullptr;
     if (ar.Saving() && board) {
         Archive inner(state, true);
         board->Serialize(inner);
