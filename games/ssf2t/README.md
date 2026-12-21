@@ -72,8 +72,8 @@ the same program ([how it was made](PROGRESS.md)).
   in-game menu), each as the board is set unless you choose; or the game's own test menu from the in-game menu.
 - Cheats: no damage (each player), one-hit knockouts, infinite time.
 - **Hidden characters** (launcher, Game section): Akuma and each character's old version (as in Super Street Fighter II) with no
-  code. Press the three punches at once as you choose a character for Akuma, or any two buttons at once for its old
-  version.
+  code. **Buttons**: press the three punches at once as you choose a character for Akuma, or any two buttons at once for its old
+  version. Or **Beside the grid**: that, and Akuma has a place of his own on the character screen, right of M. Bison.
 - **The board's speed**: the processor runs as on the arcade board, so the game plays at the board's speed and
   slows down where and as much as the board does; **Slowdown → None** (launcher, Game section) gives it every clock instead.
   [More →](../../docs/TIMING.md)

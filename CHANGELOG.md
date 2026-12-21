@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Super Street Fighter II Turbo: Akuma on the character screen** (Hidden characters, Game page: **Beside the grid**). He has
+  his own place with his face, right of M. Bison: move there and press any button, no code. The three punches for Akuma
+  and two buttons for an old version still work, and are what the choice **Buttons** (On, before) gives alone. In the
+  Japanese and the USA and World sets.
 - **Muscle Bomber Duo in widescreen** (Display page, off unless switched on): the whole game in 16:9. In a match more of
   the ring and the crowd on each side, in all eight of the ladder's rings, and the wrestlers go to the wide picture's
   edges (the camera waits as long before it follows them); the front corner posts and their ropes are drawn wherever the

@@ -34,9 +34,13 @@ inline constexpr Place kPlaceList[] = {
     {0x008FFC, 0x008FFC}, // an instruction, 10 on alike
     {0x00D69C, 0x00D69C}, // the same entry of a jump table, 9 on alike
     {0x00D714, 0x00D714}, // the same entry of a jump table, 2 on alike
+    {0x00E2F0, 0x00E2F0}, // the same code there by hand
     {0x00E316, 0x00E316}, // the same entry of a jump table, 24 on alike
+    {0x00E76E, 0x00E76E}, // the same code there by hand
+    {0x00E7A2, 0x00E7A2}, // the same code there by hand
     {0x00E93A, 0x00E93A}, // an instruction, 2 on alike
     {0x00EA5C, 0x00EA5C}, // an instruction, 7 on alike
+    {0x00ED50, 0x00ED50}, // the same code there by hand
     {0x00FCE2, 0x00FCE2}, // an instruction, 24 on alike
     {0x00FCE6, 0x00FCE6}, // an instruction, 24 on alike
     {0x00FD62, 0x00FD62}, // an instruction, 24 on alike
@@ -46,6 +50,7 @@ inline constexpr Place kPlaceList[] = {
     {0x00FE74, 0x00FE74}, // an instruction, 11 on alike
     {0x0102F2, 0x0102F2}, // an instruction, 24 on alike
     {0x0104B2, 0x0104B2}, // an instruction, 24 on alike
+    {0x030674, 0x030674}, // the same code there by hand
     {0x078030, 0x078030}, // an instruction, 6 on alike
     {0x07804A, 0x07804A}, // an instruction, 4 on alike
     {0x078052, 0x078052}, // an instruction, 2 on alike

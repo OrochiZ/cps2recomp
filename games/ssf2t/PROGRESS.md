@@ -72,6 +72,11 @@ this set (peon2/fbneo-training-mode, `games/ssf2t`) named some of them first; ea
   21 the computer's Akuma); its list is 0x34 into it; frames are 0x18 bytes (002ED0 sets one, 002EE2 steps it).
 - **Hidden characters**: Akuma's code ends at 00E942 (the three punches), the old version's at 015788; the choosing
   is 00E9B8 (a button at 00EA5C, made final at 00E93A).
+- **Akuma's place beside the grid** (`hidden_characters` = 2, src/choosing.cpp): the select's grid is the places at 00ED5C
+  (a character's) and 00ED6C (a place's character), moved by D3 at 00ED50; a cursor on Akuma's is character 0 with colours 0A,
+  by which 03C100 shows his picture (black: its palette, 036C48, is zeros). His face is that picture (03E98A, tiles BFF8 on,
+  fully drawn in pens 8-14) made small as the graphics load, into scroll 3's empty tile 3FF4 with palette 18.
+  `tools/check_st_akuma.py` checks both ways of choosing him, on ssf2t and (with `--program`, `--rom`) ssf2tur1.
 - **Music**: the table at 0x9006 of `sfx.01`, 0x1FF entries, 68 of them music. Named from the soundtrack log over a
   fight on each stage, the ladder, a two-player game and attract mode.
 - **Random number** FF82D0 (a shift register: 002E96).
