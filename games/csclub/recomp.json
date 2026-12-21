@@ -5,7 +5,7 @@
   "type": "recomp",
   "original": {"region": "Europe", "revision": "971017"},
   "project": "Capcom Sports Club Recomp",
-  "status": "beta",
+  "status": "playable",
   "targets": ["Windows", "Linux", "macOS", "Steam Deck"],
   "toolchain": "cps2recomp",
   "approach": "Static recompilation of the CPS-2 board's 68000 and Z80 programs to C++, on its own CPS-2 machine with no emulator",
