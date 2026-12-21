@@ -149,8 +149,8 @@ Linux, the Steam Deck and Windows can play each other.
   timer, rounds); cheats are off.
 - **Four players**: in the tag-team games, with Tag team at 2 vs 2 on the host, a match is four people, each on their
   own machine or two at a machine (**People at this machine** on the Online page), all joining with the one code. The
-  beat-'em-ups with three or four players play online with all of them too (**Players in the match**, on the host's
-  Online page) ([more](docs/ONLINE.md)).
+  games with three or four players play online with all of them too (**Players in the match**, on the host's Online
+  page) ([more](docs/ONLINE.md)).
 - **Ball battle and tag team online**: in two-person matches, the host starts either from its page in the in-game menu
   (Esc), at once for both, with the host's options. The other player changes their own fighter from their menu (the
   game pauses for both meanwhile), and the mode starts again with it.
