@@ -240,7 +240,7 @@ Linux, the Steam Deck and Windows can play each other.
   game (Game, Display, Sound, Online, Training, Modes, Stage, Cheats, Capture), rewind and a practice point, speed and
   pause, frame advance; for a keyboard, a gamepad (LB/RB change tab, X puts an option back) or the mouse. On an arcade
   monitor it is drawn at the board's own resolution, sharp on a 15 kHz CRT.
-- **English, Brazilian Portuguese or Spanish** in the launcher and every game's menu: chosen once in the launcher (or
+- **English, Brazilian Portuguese, Spanish or Korean** in the launcher and every game's menu: chosen once in the launcher (or
   the system's language). The games' own words are left as they are.
 - **The board's speed**: the processor runs as on the real board, so every game plays at the board's speed and
   slows down where and as much as the board does: matched to real CPS-1 and CPS-2 boards' measured timing
