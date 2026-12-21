@@ -46,12 +46,20 @@ namespace {
     enum HeldFlag : uint8_t { kUpside = 1, kBehind = 2, kLying = 4, kFlight = 8 };
     constexpr uint32_t kArtWeapon = 10, kArtX = 20, kArtY = 22; // (kFrameX on: the hand, the weapon, the weapon's middle)
 
+    // (a save state of an earlier set has that one's addresses, where this one can have anything: outside the program all is 0)
+    const uint8_t *Rom(uint32_t at) {
+        static constexpr uint8_t kNone[4] = {};
+        return InProgram(at + 3) ? Program(at) : kNone;
+    }
+    uint8_t Rom8(uint32_t at) {
+        return *Rom(at);
+    }
     uint32_t Rom32(uint32_t at) {
-        const uint8_t *p = Program(at);
+        const uint8_t *p = Rom(at);
         return static_cast<uint32_t>(p[0]) << 24 | p[1] << 16 | p[2] << 8 | p[3];
     }
     int RomS16(uint32_t at) {
-        const uint8_t *p = Program(at);
+        const uint8_t *p = Rom(at);
         return static_cast<int16_t>(p[0] << 8 | p[1]);
     }
     bool Made() {
@@ -207,11 +215,11 @@ namespace {
     }
     // What a move puts in the meter: at once, or when it hits
     void Expect(uint32_t own, uint32_t move) {
-        const uint8_t gain = *Program(move + kMoveGain);
-        if (*Program(move + kMoveGainsAnyway)) {
+        const uint8_t gain = Rom8(move + kMoveGain);
+        if (Rom8(move + kMoveGainsAnyway)) {
             Gain(own, gain);
         }
-        SetRam8(own + kGain, *Program(move + kMoveGainsAnyway) ? 0 : gain);
+        SetRam8(own + kGain, Rom8(move + kMoveGainsAnyway) ? 0 : gain);
     }
 
     // How much further than in the second game he has to go to be at the screen's edge on the wall's frame
@@ -243,10 +251,10 @@ namespace {
         SetRam32(own + kThrows, Rom32(move + kMoveBall));
         SetRam32(own + kGrab, Rom32(move + kMoveGrab));
         SetRam32(own + kScreen, Rom32(move + kMoveScreen));
-        SetRam8(own + kFlags, *Program(move + kMoveFlags));
-        SetRam8(own + kBurn, *Program(move + kMoveBurn));
+        SetRam8(own + kFlags, Rom8(move + kMoveFlags));
+        SetRam8(own + kBurn, Rom8(move + kMoveBurn));
         SetRam16(own + kWallAt, static_cast<uint16_t>(RomS16(move + kMoveWall)));
-        SetRam16(own + kScale, static_cast<uint16_t>(*Program(move + kMoveFlags) & kWall ? WallScale(player, Rom32(move + kMovePath), RomS16(move + kMoveWall)) : 0x100));
+        SetRam16(own + kScale, static_cast<uint16_t>(Rom8(move + kMoveFlags) & kWall ? WallScale(player, Rom32(move + kMovePath), RomS16(move + kMoveWall)) : 0x100));
         SetRam8(player + kLanded, 0);
         Expect(own, move);
         Begin(c, player, Rom32(move));
@@ -284,7 +292,7 @@ namespace {
     void ReadMotions(uint32_t own) {
         const uint16_t held = Ram16(own + kHeld), pressed = Ram16(own + kPressed);
         const uint32_t fighter = FighterNumber(Ram8(own + kWho));
-        const int chargeFrames = fighter ? *Program(fighter + kChargeTime) : 60;
+        const int chargeFrames = fighter ? Rom8(fighter + kChargeTime) : 60;
         const int way = held & 0xF;
         const int mirrored = (way & (kDown | kUp)) | (way & kRight ? kLeft : 0) | (way & kLeft ? kRight : 0);
         uint32_t at = own + kReader;
@@ -358,7 +366,7 @@ namespace {
             }
         }
         const uint32_t fighter = FighterNumber(Ram8(own + kWho));
-        const int way = Ram16(own + kHeld) & 0xF, chargeFrames = fighter ? *Program(fighter + kChargeTime) : 60;
+        const int way = Ram16(own + kHeld) & 0xF, chargeFrames = fighter ? Rom8(fighter + kChargeTime) : 60;
         for (int side = 0; side < 2; side++) {
             if (Ram8(own + kCharge + static_cast<uint32_t>(side)) > chargeFrames && way == (side ? kLeft : kRight) && each(kCharges, side)) {
                 return true;
@@ -399,7 +407,7 @@ namespace {
     }
     // A fighter's own place in the game's tables: the damages, the boxes, the difficulty's place in them
     void Take(M68K &c, uint32_t player, uint32_t fighter) {
-        SetRam8(player + kCharacter, *Program(fighter + kKind));
+        SetRam8(player + kCharacter, Rom8(fighter + kKind));
         SetRam32(player + 0x5C, Rom32(fighter + kDamages));
         SetRam32(player + kBoxTable, Rom32(fighter + kBoxes));
         Run(c, 0x00A294, [&] { c.a[4] = player | 0xFF000000; });
@@ -587,8 +595,8 @@ namespace {
             return;
         }
         // Its hits are boxes in a row in the table: two by turns, so that the next is another one, and the last
-        const int hits = *Program(data + kBallHits), taken = Ram8(ball + kBallTaken);
-        const uint8_t box = *Program((Ram32(ball + kAnimFrame) & 0xFFFFFF) + 5);
+        const int hits = Rom8(data + kBallHits), taken = Ram8(ball + kBallTaken);
+        const uint8_t box = Rom8((Ram32(ball + kAnimFrame) & 0xFFFFFF) + 5);
         SetRam8(ball + kAttackBox, static_cast<uint8_t>(!box || taken >= hits ? 0 : hits == 1 ? box : taken == hits - 1 ? box + 2 : box + (taken & 1)));
         Run(c, kBoxesUpdate, [&] { c.a[6] = ball | 0xFF000000; });
         if (!Ram8(ball + kHitPause) && Ram32(ball + kAttackRect)) {
@@ -603,7 +611,7 @@ namespace {
             }
             if (Ram8(ball + kHitPause) || Ram8(ball + kLanded)) {
                 SetRam8(ball + kBallTaken, static_cast<uint8_t>(taken + 1));
-                SetRam8(ball + kHitPause, *Program(data + kBallHold));
+                SetRam8(ball + kHitPause, Rom8(data + kBallHold));
                 Burn(Ram8(ball + kBallBurn));
                 if (taken + 1 >= hits && !life) {
                     SetRam8(ball + kActive, 0);
@@ -647,7 +655,7 @@ namespace {
         if (!fighter || row < RomS16(fighter + kOurRows)) { // (the first row of the table's that is ours)
             return false;
         }
-        const int damage = *Program((Ram32(by + 0x5C) & 0xFFFFFF) + row);
+        const int damage = Rom8((Ram32(by + 0x5C) & 0xFFFFFF) + row);
         c.d[0] = static_cast<uint32_t>(damage < 6 ? 0x3 : damage < 10 ? 0xB : damage < 14 ? 0xD : damage < 20 ? 0xF : 0x10) + (c.d[6] & 0xFF);
         Run(c, 0x002852, [] {});
         Return(c);
@@ -841,7 +849,7 @@ namespace {
         }
         const bool kick = !Ram8(kDemo) && (Ram16(own + kPressed) & kKickButton);
         const uint32_t steps = own + (kick ? kKickStep : kPunchStep);
-        const int last = *Program(fighter + (kick ? kKickCount : kPunchCount)) - 1, hits = Ram8(own + kHits) + 1;
+        const int last = Rom8(fighter + (kick ? kKickCount : kPunchCount)) - 1, hits = Ram8(own + kHits) + 1;
         const int step = hits >= kMostHits ? last : std::min<int>(Ram8(steps), last);
         SetRam8(steps, static_cast<uint8_t>(step + 1));
         SetRam8(own + kHits, static_cast<uint8_t>(hits));
@@ -1039,7 +1047,7 @@ namespace {
                 SetRam8(at + 0xA9, 1);
                 SetRam8(at + kLanded, 0);
                 SetRam32(own + kThrows, Rom32(thrown + kMoveBall));
-                SetRam8(own + kBurn, *Program(thrown + kMoveBurn));
+                SetRam8(own + kBurn, Rom8(thrown + kMoveBurn));
                 SetRam8(own + kAirThrow, static_cast<uint8_t>(std::max(RomS16(Rom32(thrown + kMoveBall) + kBallAt), 1)));
                 Expect(own, thrown);
                 Begin(c, at, Rom32(thrown));
@@ -1076,7 +1084,7 @@ namespace {
         if (!Blocking(at)) {
             return taken();
         }
-        const uint8_t whose = Ram8(by + kClass), kind = *Program(box + 0xB) & 0x7F;
+        const uint8_t whose = Ram8(by + kClass), kind = Rom8(box + 0xB) & 0x7F;
         if ((whose != 2 && whose != 4 && whose != 6) || kind == 8) { // (fire and what the stage does go through)
             return false;
         }
@@ -1086,7 +1094,7 @@ namespace {
         }
         const uint32_t own = Ours(at), damages = Ram32(by + 0x5C) & 0xFFFFFF, row = static_cast<uint16_t>(RomS16(box + kBoxDamage));
         const bool heavy = kind != 0;
-        const int damage = InProgram(damages + row) ? *Program(damages + row) : 0, chip = heavy ? std::max(damage / 8, 1) : 0;
+        const int damage = InProgram(damages + row) ? Rom8(damages + row) : 0, chip = heavy ? std::max(damage / 8, 1) : 0;
         const int health = static_cast<int16_t>(Ram16(at + kHealth));
         if (chip > health) {
             return false; // it finishes him: as any hit does
@@ -1170,7 +1178,7 @@ namespace {
         const uint32_t length = Rom32(fighter + kStepLength), gone = Ram32(at + 0xAA);
         if (gone > length) {
             SetRam32(at + 0xAA, gone - length);
-            const uint8_t way = *Program(0x00BFE8 + Ram8(at + 0x36));
+            const uint8_t way = Rom8(0x00BFE8 + Ram8(at + 0x36));
             const bool forward = way & 0x80 || way == Ram8(at + kFacing);
             const int step = static_cast<int16_t>(Ram16(at + 0xAE)) + (forward ? 1 : -1);
             SetRam16(at + 0xAE, static_cast<uint16_t>(step > 11 ? 0 : step < 0 ? 11 : step));
@@ -1185,7 +1193,7 @@ namespace {
         const uint32_t enemy = c.a[6] & 0xFFFFFF, holder = 0xFF0000 | Ram16(enemy + 0x44);
         const uint32_t frame = IsPlayer(holder) && Fighter(holder) && Ram8(holder + 0x43) ? OurFrame(holder) : 0;
         const uint32_t held = frame ? Rom32(frame + kFrameHeld) : 0;
-        if (!held || (*Program(held + kHeldFlags) & kFlight)) {
+        if (!held || (Rom8(held + kHeldFlags) & kFlight)) {
             return false;
         }
         const bool left = Ram8(holder + kFacing);
@@ -1194,9 +1202,9 @@ namespace {
         SetRam32(enemy + kZ, Ram32(holder + kZ));
         SetRam16(enemy + kX, static_cast<uint16_t>(Ram16(enemy + kX) + (left ? -1 : 1) * RomS16(held + kHeldX)));
         SetRam16(enemy + kY, static_cast<uint16_t>(Ram16(enemy + kY) + RomS16(held + kHeldY)));
-        SetRam8(enemy + kFacing, static_cast<uint8_t>(Ram8(holder + kFacing) ^ 1 ^ *Program(held + kHeldTurned)));
-        SetRam8(enemy + 0x43, *Program(held + kHeldPose));
-        SetRam8(holder + 0x41, *Program(held + kHeldFlags) & kBehind ? 0 : 0xFF);
+        SetRam8(enemy + kFacing, static_cast<uint8_t>(Ram8(holder + kFacing) ^ 1 ^ Rom8(held + kHeldTurned)));
+        SetRam8(enemy + 0x43, Rom8(held + kHeldPose));
+        SetRam8(holder + 0x41, Rom8(held + kHeldFlags) & kBehind ? 0 : 0xFF);
         const bool go = Ram8(holder + 0x43) & 0x80;
         c.a[1] = holder | 0xFF000000;
         c.d[0] = go ? 0xFF : 0;
@@ -1220,7 +1228,7 @@ namespace {
         inside = true;
         Call(c, 0x00440C);
         inside = false;
-        const bool flight = held && (*Program(held + kHeldFlags) & kFlight);
+        const bool flight = held && (Rom8(held + kHeldFlags) & kFlight);
         if (flight || art) {
             const int x = flight ? RomS16(held + kHeldX) : RomS16(art + kArtX), y = flight ? RomS16(held + kHeldY) : RomS16(art + kArtY);
             SetRam16(weapon + kX, static_cast<uint16_t>(Ram16(holder + kX) + (Ram8(holder + kFacing) ? -x : x)));
@@ -1252,7 +1260,7 @@ namespace {
         const uint32_t at = c.a[6] & 0xFFFFFF, fighter = IsPlayer(at) ? Fighter(at) : 0;
         if (fighter) {
             SetRam8(Ours(at) + kThrew, 1);
-            if (*Program(fighter + kFighterFlags) & kThrowsForward) {
+            if (Rom8(fighter + kFighterFlags) & kThrowsForward) {
                 SetRam8(at + 0x98, !Ram8(at + 0x98));
             }
         }
@@ -1262,7 +1270,7 @@ namespace {
     // An attack in a jump with an enemy in his hands (00D9F0): the Spinning Piledriver, for the one who has it
     bool HeldJumpAttack(M68K &c) {
         const uint32_t at = c.a[6] & 0xFFFFFF, fighter = IsPlayer(at) ? Fighter(at) : 0;
-        if (!fighter || !(*Program(fighter + kFighterFlags) & kNoDrop)) {
+        if (!fighter || !(Rom8(fighter + kFighterFlags) & kNoDrop)) {
             return false;
         }
         Return(c);
@@ -1419,7 +1427,7 @@ namespace {
         if (Ram8(object + 0x40) & 0x80) {
             const uint32_t by = 0xFF0000 | Ram16(object + 0x44);
             const uint32_t frame = IsPlayer(by) && Fighter(by) ? OurFrame(by) : 0, held = frame ? Rom32(frame + kFrameHeld) : 0;
-            const uint8_t flags = held ? *Program(held + kHeldFlags) : 0;
+            const uint8_t flags = held ? Rom8(held + kHeldFlags) : 0;
             if ((flags & (kUpside | kLying)) && !(flags & kFlight)) {
                 inside = true;
                 DrawTurned(c, object, flags);
