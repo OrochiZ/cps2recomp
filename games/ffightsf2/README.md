@@ -6,7 +6,7 @@ specials and supers. One or two players.
 
 Part of [CPS-2 Recomp](../../README.md); the original game's page is [Final Fight](../ffight/README.md).
 
-> **Work in progress.** The title screen still shows Final Fight's logo, and the game has been tested with scripted input only, not played through by hand.
+> **Work in progress.** The title screen still shows Final Fight's logo.
 
 **No game files are included.** It is made from your own copies of two games: Final Fight (`ffight`) and a Street Fighter II
 (the Ultra backport, `usf2u`; or [Super Turbo or Super](#the-three-versions)). This project is not affiliated with, endorsed by, or sponsored by Capcom.

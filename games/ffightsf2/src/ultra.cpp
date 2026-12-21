@@ -1557,6 +1557,23 @@ namespace {
         }
     }
 
+    // The player whose bar an enemy's place shows (05B2F0: the bar's object, A6, has at +3C who was struck: another player, when they hit
+    // each other), and his fighter's face and name there: Final Fight has only its own three's. False: an enemy's
+    bool BarPlayer(uint32_t bar, bool second, bool named) {
+        const uint32_t struck = 0xFF0000 | Ram16(bar + 0x3C);
+        const uint32_t fighter = struck == Player(0) || struck == Player(1) ? Fighter(struck) : 0;
+        if (!fighter) {
+            return false;
+        }
+        const uint32_t from = Rom32(fighter + kBar) + (struck == Player(1) ? 20 : 0); // (in his own colours)
+        PutFace(second ? kFace2 : kFace1, 5, from + 2, static_cast<uint16_t>(RomS16(from)), !second);
+        for (uint32_t n = 0; named && n < 10; n++) {
+            const uint32_t column = second ? kFace2 - 10 + n : kName1 + n, letter = second ? n - 6 : n;
+            Put(column, 5, letter < 4 ? static_cast<uint16_t>(RomS16(from + 12 + 2 * letter)) : kBlankTile, static_cast<uint16_t>(RomS16(from + 10)));
+        }
+        return true;
+    }
+
     // 001D78: A0 a face and a name for the health bar, A4 whose, D0 other attributes: his own
     bool BarFace(M68K &c) {
         const uint32_t player = c.a[4] & 0xFFFFFF;
@@ -1681,7 +1698,12 @@ namespace {
 
     // 001D00: A0 an enemy's face and name (attributes, four tiles; attributes, ten letters), A1 whose side
     bool BarEnemy(M68K &c) {
-        if (!Made() || (c.a[1] & 0xFFFFFF) != kEnemyBar2) {
+        const uint32_t side = c.a[1] & 0xFFFFFF;
+        if (Made() && (side == kEnemyBar1 || side == kEnemyBar2) && BarPlayer(c.a[6] & 0xFFFFFF, side == kEnemyBar2, true)) {
+            Return(c);
+            return true;
+        }
+        if (!Made() || side != kEnemyBar2) {
             return false;
         }
         const uint32_t from = c.a[0], letters = from + 12;
@@ -1705,7 +1727,13 @@ namespace {
 
     // 05B508: A0 an enemy's face alone, (A6)+90 whose side
     bool BarEnemyFace(M68K &c) {
-        if (!Made() || (Ram32((c.a[6] & 0xFFFFFF) + 0x90) & 0xFFFFFF) != kEnemyBar2) {
+        const uint32_t bar = c.a[6] & 0xFFFFFF, side = Ram32(bar + 0x90) & 0xFFFFFF;
+        // (his face goes and comes as an enemy's does when he is down: gone, it is the game's empty one)
+        if (Made() && (side == kEnemyBar1 || side == kEnemyBar2) && c.a[0] == Ram32(bar + 0x94) && BarPlayer(bar, side == kEnemyBar2, false)) {
+            Return(c);
+            return true;
+        }
+        if (!Made() || side != kEnemyBar2) {
             return false;
         }
         PutFace(kFace2, 5, c.a[0] + 2, static_cast<uint16_t>(RomS16(c.a[0])));

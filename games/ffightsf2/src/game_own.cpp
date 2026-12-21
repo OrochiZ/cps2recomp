@@ -15,7 +15,7 @@ void RegisterUltra();
 void EndingsBeforeFrame(Machine &machine); // endings.cpp
 void EndingsFrame(Machine &machine);
 void EndingsState(Archive &ar);
-void RegisterEndings();
+void RegisterEndings(Game &game);
 
 } // namespace cps2recomp
 
@@ -23,7 +23,7 @@ namespace cps2recomp::ffight::family {
 
 void RegisterOwnSources(Game &game) {
     RegisterUltra();
-    RegisterEndings();
+    RegisterEndings(game);
 
     static const auto beforeFrame = game.beforeFrame;
     static const auto frame = game.frame;

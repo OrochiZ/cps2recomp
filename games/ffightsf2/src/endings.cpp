@@ -55,6 +55,9 @@ namespace {
     constexpr uint32_t kFirstScene = 0x018310, kNoObjects = 0x009634, kNoObjects2 = 0x009842, kDrawList = 0x0165BC, kPlayTune = 0x0009E4;
     constexpr uint16_t kStaffScene = 0x0E, kStaffTune = 0x54;
 
+    // Final Fight's own ending, whatever is here (Game::withoutGuest)
+    constexpr const char *kWithout = "final_fight_ending";
+
     struct State {
         uint8_t on = 0;        // 0 not begun, 1 an ending shown, 2 all shown, 3 none to show: Final Fight's own
         uint8_t left = 0;      // the players whose endings are still to come (bits)
@@ -195,6 +198,11 @@ namespace {
 
     // Final Fight's ending's first scene, every frame of it
     bool FirstScene(M68K &c) {
+        if (FeatureOn(kWithout)) { // (an online match where somebody has not the other game's set)
+            g = State();
+            g.on = 3;
+            return false;
+        }
         if (!UltraMade() || !Guest(TheGuest())) {
             return false;
         }
@@ -300,7 +308,10 @@ void EndingsState(Archive &ar) {
     }
 }
 
-void RegisterEndings() {
+void RegisterEndings(Game &game) {
+    game.features.push_back({kWithout, "Game", "Final Fight's ending", "The story's own ending in place of the fighters'.", kFeatureHidden | kFeatureMatch});
+    game.withoutGuest = kWithout;
+    game.guestReady = [] { return Guest(TheGuest()) != nullptr; };
     AddHook(kFirstScene, "UltraEndings", FirstScene);
 }
 
