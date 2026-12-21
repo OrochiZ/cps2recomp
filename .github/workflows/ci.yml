@@ -40,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: tools/audit.sh
-      - run: tools/sync-common.sh --check
+      - run: make check-common
       - run: tools/versions.py --check # (docs/VERSIONS.md lists the sets the games' files do)
       - run: tools/romdat.py --check # (and dat/cps2recomp.dat, for ROM managers)
       - uses: actions/setup-node@v4

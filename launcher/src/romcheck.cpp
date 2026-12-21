@@ -6,6 +6,7 @@
 // parent and its other regions beside it; the region read is the one the zip is named for, else the set's own,
 // else the first other region whose files are all there. Files of a zip that no region of its game uses are
 // reported as extras (the game ignores them); nothing is ever removed or rewritten. The folder is only read.
+#include "../../recomp-common/i18n.h"
 #include "romcheck.h"
 
 #include "archive.h"
@@ -488,11 +489,11 @@ std::string explain(const std::filesystem::path& set, const Game& game, const st
         for (const Game& other : all) {
             for (const Region& region : other.regions) {
                 if (other.id != game.id && AllThere(region.files, Part::Program, have)) {
-                    return "It is another game's set: " + other.name + " (" + region.id + "), not " + game.name + ".";
+                    return recomp::i18n::TrFormat("It is another game's set: {} ({}), not {}.", {other.name, region.id, game.name});
                 }
             }
         }
-        return "None of its files belong to " + game.name + ": it is another game's set, or not a ROM set.";
+        return recomp::i18n::TrFormat("None of its files belong to {}: it is another game's set, or not a ROM set.", {game.name});
     }
     // (what is not there of the region meant: missing altogether, or there by its name with another checksum)
     std::vector<std::string> missing;
@@ -521,28 +522,25 @@ std::string explain(const std::filesystem::path& set, const Game& game, const st
                            return false;
                        });
     if (split) {
-        return "It is a split set: the files it shares are in its parent set, " + parent +
-               ".zip, which must be in the same folder (or use a non-merged set, which has every file).";
+        return recomp::i18n::TrFormat("It is a split set: the files it shares are in its parent set, {}.zip, which must be in the same folder (or use a non-merged set, which has every file).", {parent});
     }
     if (program) {
-        return "Its program files are not this port's (" + std::to_string(bestFound) + " of " + std::to_string(bestTotal) +
-               " match): it is another version of the game (another revision or region), a hack of it or a bad dump. "
-               "The game is translated from one exact program, so only the versions named here run.";
+        return recomp::i18n::TrFormat("Its program files are not this port's ({} of {} match): it is another version of the game (another revision or region), a hack of it or a bad dump. The game is translated from one exact program, so only the versions named here run.", {std::to_string(bestFound), std::to_string(bestTotal)});
     }
     if (key && missing.size() == 1) {
         const std::string& name = missing.front();
-        return have.keyFile ? "Its key file is another set's: " + name + " is the one " + best->id + " needs."
-                            : "It has no key file (" + name + "): it is an old set, from a MAME version that left "
-                              "the CPS-2 keys out. A newer " + best->id + " set has it.";
+        return have.keyFile
+                   ? recomp::i18n::TrFormat("Its key file is another set's: {} is the one {} needs.", {name, best->id})
+                   : recomp::i18n::TrFormat("It has no key file ({}): it is an old set, from a MAME version that left the CPS-2 keys out. A newer {} set has it.", {name, best->id});
     }
     std::string list;
     for (size_t n = 0; n < missing.size() && n < 3; n++) {
         list += (n ? ", " : "") + missing[n];
     }
     if (missing.size() > 3) {
-        list += " and " + std::to_string(missing.size() - 3) + " more";
+        list += recomp::i18n::TrFormat(" and {} more", {std::to_string(missing.size() - 3)});
     }
-    return "Some of its files are missing or differ (" + list + "): the set is incomplete or a bad dump.";
+    return recomp::i18n::TrFormat("Some of its files are missing or differ ({}): the set is incomplete or a bad dump.", {list});
 }
 
 Report scan(const std::filesystem::path& folder, const std::vector<Game>& games) {
