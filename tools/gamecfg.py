@@ -44,12 +44,10 @@ def load_guest(guest):
     return name, next(dict(one, rom_parent="") for one, _ in patched(game) if one["rom_set"] == name)
 
 
-def guest_sets(cfg, guest, its):
-    """The other sets a guest's board can be: its game's other regions, and those only a guest can be (the host's guest_sets:
-    GUEST: set | name | program | key), as no program is translated for one"""
-    lines = [] if its.get("mod_author") else [its.get("other_set", "")]
-    lines += [line.split(":", 1)[1].strip() for line in cfg.get("guest_sets", "").split(" || ") if line.split(":")[0].strip() == guest]
-    return " || ".join(line for line in lines if line)
+def guest_sets(cfg, guest):
+    """The other sets a guest's board can be, when the host names any (its guest_sets: GUEST: set | name | program | key), as no
+    program is translated for one"""
+    return " || ".join(line.split(":", 1)[1].strip() for line in cfg.get("guest_sets", "").split(" || ") if line.split(":")[0].strip() == guest)
 
 
 def older_release(name):
@@ -165,7 +163,7 @@ def main():
                                                                     g.get("program", ""), g.get("graphics", ""), g.get("sound_program", ""),
                                                                     g.get("samples", ""), g.get("key", ""), g.get("rom_parent", ""),
                                                                     g.get("board", ""), g.get("cps_b", ""), g.get("gfx_map", ""),
-                                                                    g.get("dip", ""), g.get("cpu_clock", ""), guest_sets(cfg, guest, g))) + "}")
+                                                                    g.get("dip", ""), g.get("cpu_clock", ""), guest_sets(cfg, guest))) + "}")
             lines.append("#define GAME_GUEST_TABLE {" + ", ".join(entries) + "}")
             # (each guest's instructions that write the video's registers, for its board's own records: video/lifts.cpp;
             # its palette commit's two moves to the registers watched too, as the guest's board has no rewrites)
