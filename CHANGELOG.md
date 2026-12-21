@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **CPS+ 2.0 soundtracks**. Choose a recording and its volume on the Sound page. The board still plays the effects.
+- Corrected the QSound output level, which was about 6 dB too high even without a soundtrack pack.
+
 - **Super Street Fighter II Turbo: Akuma on the character screen** (Hidden characters, Game page: **Beside the grid**). He has
   his own place with his face, right of M. Bison: move there and press any button, no code. The three punches for Akuma
   and two buttons for an old version still work, and are what the choice **Buttons** (On, before) gives alone. In the

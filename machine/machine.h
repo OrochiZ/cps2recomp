@@ -19,6 +19,7 @@
 #include "../sound/z80.h"
 #include "../video/video.h"
 #include "cps1_sound.h"
+#include "../third_party/cpsplus2_audio.h"
 #include "eeprom.h"
 #include "m68k.h"
 #include "romset.h"
@@ -164,6 +165,23 @@ public:
     std::FILE *ramLog = nullptr; // (--ram-log) work RAM written at the start of every vertical blank
     // The game's music from the player's files (machine/soundtrack.h): sees the game's sound requests
     Soundtrack soundtrack;
+    // The port owns the session. The board forwards mailbox and device accesses and renders the recording
+    // alongside its own audio. A rejected recording leaves the native sound path intact.
+    static constexpr int kMusicRate = 48000;
+    cpsplus2::Session *cpsplus = nullptr;
+    // The device answers at 680000 and the FF0000 detector when the launcher has a namespace, also with no slot
+    // admitted (D11). nullptr detaches.
+    void AttachCpsPlus(cpsplus2::Session *session);
+    bool HasPackMusic() const {
+        return cpsplus && !cpsplus->host.slots.empty();
+    }
+    int CpsPlusFamily() const {
+        return !m_cps1 ? cpsplus2::CPS2 : m_classic ? cpsplus2::CPS1 : cpsplus2::CPS15;
+    }
+    // The recording made with the board's sound now in `audio` (left and right at kMusicRate, as floats), taken
+    // out: the caller then takes `audio`. The recording made for sound taken back (audio resized: run-ahead,
+    // a frame run again) goes with it.
+    void TakeMusic(std::vector<float> &out);
     // A request left for the sound side as the game leaves one (sixteen bytes, the last written last), not seen by
     // the soundtrack: for the music switched over by the player. Only when the last request has been taken (the
     // sixteenth byte back to FF); false when not yet, to be tried again
@@ -329,6 +347,18 @@ private:
     uint64_t m_sampleAt = 0;         // the Z80's cycle count at which the next is due
     uint16_t m_checkFactors[2] = {}; // temporary block-check trial state, never game/save state
     Eeprom m_checkEeprom;            // (the same)
+    // (CPS+ 2.0) the recording at kMusicRate, and where it stood as `audio` reached each size (the board's lines)
+    std::vector<int16_t> m_music;
+    std::vector<std::pair<size_t, size_t>> m_musicMarks;
+    uint64_t m_cpsplusLines = 0; // (the board's lines since reset: the recording's time, kept in save states)
+    bool m_cpsplusDevice = false;
+    // What the session injects into the mailbox while it decides on one of the game's writes lands after the game's
+    // own store, as it would on the board: CpsPlusGameWrite holds it, CpsPlusInject gives it to the session's poke
+    bool m_cpsplusDeciding = false;
+    std::vector<std::pair<uint32_t, uint8_t>> m_cpsplusHeld;
+    bool CpsPlusGameWrite(uint32_t address, uint8_t value);
+    void CpsPlusInject();
+    void CpsPlusLine();
     // The classic CPS-1's sound side (none on other boards): its chips, the Z80's own memory, the two latches the
     // 68000 writes requests to, and what is left over in turning the 8 MHz of a line into the Z80's 3.579545 MHz
     std::unique_ptr<Cps1Sound> m_classic;
