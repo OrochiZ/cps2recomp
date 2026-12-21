@@ -4,6 +4,7 @@
 // Final Fight: the menu's "Alternative modes" (beat/beat.h): attract mode with selectable shows, score attack,
 // stage viewer, and model viewer.
 #include "beat.h"
+#include "family.h"
 #include "ffight.h"
 #include "machine.h"
 
@@ -151,6 +152,7 @@ void RegisterModes() {
     };
     d.score = [] { return FromBcd(Ram32(Player(0) + kScore)); };
     d.hitBoxes = HitBoxes;
+    d.drawnBoxes = ffight::family::kDrawnBoxes;
     beat::Register(d);
 }
 
