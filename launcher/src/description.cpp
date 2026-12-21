@@ -758,8 +758,9 @@ const launcher::Collection& launcher::describe_collection() {
         c.find_detail = "Finds each game's ROM set in a folder of them, and in the folders inside it, by the set's name (sfa2u.zip, sfa2u.7z or sfa2u.rar, say).";
 #endif
         for (const GameInfo& game : kGames) {
-            c.games.push_back({game.id, game.name, game.exe, "", describe_game(game), *game.series ? game.series : nullptr, nullptr, nullptr,
-                               nullptr, *game.mod_of ? game.mod_of : nullptr});
+            c.games.push_back({game.id, game.name, game.exe, "", describe_game(game), *game.series ? game.series : nullptr});
+            // (the rest by name: recomp-common puts new fields among them)
+            c.games.back().mod_of = *game.mod_of ? game.mod_of : nullptr;
             c.games.back().genre = *game.genre ? game.genre : nullptr;
             c.games.back().released = released_of(game);
             c.games.back().mod_author = *game.mod_author ? game.mod_author : nullptr;
