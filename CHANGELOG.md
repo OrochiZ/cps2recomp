@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Ultra Final Fighter** (early; `games/ffightsf2`, set `ffightsf2`, a mod of Final Fight): Final Fight with the cast of
+  Ultra Street Fighter II's backport, seventeen fighters and three secret forms, for one or two players. Their own strings,
+  specials and supers, a block, a character select with eight palettes each, and their own Street Fighter II endings,
+  played from the player's own `usf2u` set. Two more versions, each with the cast and moves its game has: **Super Final
+  Fighter Turbo** (`ffightst`, from `ssf2t`) and **Super Final Fighter** (`ffights2`, from `ssf2`). The sets are made from
+  the player's own ROMs by the [Super Final Fighter](https://github.com/TimeLincoln/super-final-fighter) builder.
+- **For ports of mods** (the toolkit): a CPS-1 set with more object tiles than 16 bits can number (`gfx_map` past 0x1FFFF
+  only); a beat-'em-up's own bars over the picture (`drawnBoxes`); a button panel with a place left empty; the other sets a
+  guest's board can be (`guest_sets`), a patched set as a guest (`GAME/SET`), and a mod's own patched sets as rows.
 - **Super Street Fighter II Turbo: Akuma on the character screen** (Hidden characters, Game page: **Beside the grid**). He has
   his own place with his face, right of M. Bison: move there and press any button, no code. The three punches for Akuma
   and two buttons for an old version still work, and are what the choice **Buttons** (On, before) gives alone. In the

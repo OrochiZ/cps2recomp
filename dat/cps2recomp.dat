@@ -988,6 +988,66 @@
 		<rom name="ffj_30.bin" merge="ff_18.11c" size="131072" crc="375c66e7" sha1="36189e23209ce4ae5d9cbabd1574540d0591e7b3"/>
 		<rom name="ffj_31.bin" merge="ff_19.12c" size="131072" crc="1ef137f9" sha1="974b5e72aa28b87ebfa7438efbdfeda769dedf5e"/>
 	</game>
+	<game name="ffights2" cloneof="ffight" romof="ffight">
+		<description>Super Final Fighter</description>
+		<rom name="ff_36.11f" merge="ff_36.11f" size="131072" crc="f9a5ce83" sha1="0756ae576a1f6d5b8b22f8630dca40ef38567ea6"/>
+		<rom name="ff_42.11h" merge="ff_42.11h" size="131072" crc="65f11215" sha1="5045a467f3e228c02b4a355b52f58263ffa90113"/>
+		<rom name="ff_37.12f" merge="ff_37.12f" size="131072" crc="e1033784" sha1="38f44434c8befd623953ae23d6e5ff4e201d6627"/>
+		<rom name="ffe_43.12h" merge="ffe_43.12h" size="131072" crc="995e968a" sha1="de16873d1639ac1738be0937270b108a9914f263"/>
+		<rom name="ff-32m.8h" merge="ff-32m.8h" size="524288" crc="c747696e" sha1="d3362dadded31ccb7eaf71ef282d698d18edd722"/>
+		<rom name="sf2-p.bin" size="524288" crc="7f81f214" sha1="7330309dd5917264d727a1e4eebab1bf4a207878"/>
+		<rom name="ff-5m.7a" merge="ff-5m.7a" size="524288" crc="9c284108" sha1="7868f5801347340867720255f8380548ad1a65a7"/>
+		<rom name="ff-7m.9a" merge="ff-7m.9a" size="524288" crc="a7584dfb" sha1="f7b00a3ca8cb85264ab293089f9f540a8292b49c"/>
+		<rom name="ff-1m.3a" merge="ff-1m.3a" size="524288" crc="0b605e44" sha1="5ce16af72858a57aefbf6efed820c2c51935882a"/>
+		<rom name="ff-3m.5a" merge="ff-3m.5a" size="524288" crc="52291cd2" sha1="df5f3d3aa96a7a33ff22f2a31382942c4c4f1111"/>
+		<rom name="sf2-1.bin" size="2621440" crc="b832da71" sha1="fa2c91c56a1cac4e2d793ea2fee343a6c22a0108"/>
+		<rom name="sf2-2.bin" size="2621440" crc="17336d1b" sha1="2c0e268a9ec62a2f672494c9ce501a3271a4a401"/>
+		<rom name="sf2-3.bin" size="2621440" crc="a94e040c" sha1="f0342c3e0b9ab5bb7912f58c6771810c0947e3c8"/>
+		<rom name="sf2-4.bin" size="2621440" crc="4b118abd" sha1="4b7a75821f7c0790d454f6e4df4142b3ab5a331a"/>
+		<rom name="ff_09.12b" merge="ff_09.12b" size="65536" crc="b8367eb5" sha1="ec3db29fdd6200e9a8f4f8073a7e34aef731354f"/>
+		<rom name="ff_18.11c" merge="ff_18.11c" size="131072" crc="375c66e7" sha1="36189e23209ce4ae5d9cbabd1574540d0591e7b3"/>
+		<rom name="ff_19.12c" merge="ff_19.12c" size="131072" crc="1ef137f9" sha1="974b5e72aa28b87ebfa7438efbdfeda769dedf5e"/>
+	</game>
+	<game name="ffightsf2" cloneof="ffight" romof="ffight">
+		<description>Ultra Final Fighter</description>
+		<rom name="ff_36.11f" merge="ff_36.11f" size="131072" crc="f9a5ce83" sha1="0756ae576a1f6d5b8b22f8630dca40ef38567ea6"/>
+		<rom name="ff_42.11h" merge="ff_42.11h" size="131072" crc="65f11215" sha1="5045a467f3e228c02b4a355b52f58263ffa90113"/>
+		<rom name="ff_37.12f" merge="ff_37.12f" size="131072" crc="e1033784" sha1="38f44434c8befd623953ae23d6e5ff4e201d6627"/>
+		<rom name="ffe_43.12h" merge="ffe_43.12h" size="131072" crc="995e968a" sha1="de16873d1639ac1738be0937270b108a9914f263"/>
+		<rom name="ff-32m.8h" merge="ff-32m.8h" size="524288" crc="c747696e" sha1="d3362dadded31ccb7eaf71ef282d698d18edd722"/>
+		<rom name="sf2-p.bin" size="524288" crc="14b8141d" sha1="bdc6ed8e7d8f04e087a89d8acff01bd625aa16e0"/>
+		<rom name="ff-5m.7a" merge="ff-5m.7a" size="524288" crc="9c284108" sha1="7868f5801347340867720255f8380548ad1a65a7"/>
+		<rom name="ff-7m.9a" merge="ff-7m.9a" size="524288" crc="a7584dfb" sha1="f7b00a3ca8cb85264ab293089f9f540a8292b49c"/>
+		<rom name="ff-1m.3a" merge="ff-1m.3a" size="524288" crc="0b605e44" sha1="5ce16af72858a57aefbf6efed820c2c51935882a"/>
+		<rom name="ff-3m.5a" merge="ff-3m.5a" size="524288" crc="52291cd2" sha1="df5f3d3aa96a7a33ff22f2a31382942c4c4f1111"/>
+		<rom name="sf2-1.bin" size="2621440" crc="f62e95aa" sha1="e216c628336137448fe6e803d2127cccca472f79"/>
+		<rom name="sf2-2.bin" size="2621440" crc="dbe1fdec" sha1="a8eae0da233f3e1a62cf43af29f7ed6bf20a9827"/>
+		<rom name="sf2-3.bin" size="2621440" crc="7ee38114" sha1="fc6db9cd331ecc9e9c5f27f0123961f1d9f3b23d"/>
+		<rom name="sf2-4.bin" size="2621440" crc="f16a30b4" sha1="c3cafb773b4a54f4ee79298b678430156572d19a"/>
+		<rom name="ff_09.12b" merge="ff_09.12b" size="65536" crc="b8367eb5" sha1="ec3db29fdd6200e9a8f4f8073a7e34aef731354f"/>
+		<rom name="ff_18.11c" merge="ff_18.11c" size="131072" crc="375c66e7" sha1="36189e23209ce4ae5d9cbabd1574540d0591e7b3"/>
+		<rom name="ff_19.12c" merge="ff_19.12c" size="131072" crc="1ef137f9" sha1="974b5e72aa28b87ebfa7438efbdfeda769dedf5e"/>
+	</game>
+	<game name="ffightst" cloneof="ffight" romof="ffight">
+		<description>Super Final Fighter Turbo</description>
+		<rom name="ff_36.11f" merge="ff_36.11f" size="131072" crc="f9a5ce83" sha1="0756ae576a1f6d5b8b22f8630dca40ef38567ea6"/>
+		<rom name="ff_42.11h" merge="ff_42.11h" size="131072" crc="65f11215" sha1="5045a467f3e228c02b4a355b52f58263ffa90113"/>
+		<rom name="ff_37.12f" merge="ff_37.12f" size="131072" crc="e1033784" sha1="38f44434c8befd623953ae23d6e5ff4e201d6627"/>
+		<rom name="ffe_43.12h" merge="ffe_43.12h" size="131072" crc="995e968a" sha1="de16873d1639ac1738be0937270b108a9914f263"/>
+		<rom name="ff-32m.8h" merge="ff-32m.8h" size="524288" crc="c747696e" sha1="d3362dadded31ccb7eaf71ef282d698d18edd722"/>
+		<rom name="sf2-p.bin" size="524288" crc="1c894c4c" sha1="c57cac40cc691e61cfd84922e18ab545b4aa7263"/>
+		<rom name="ff-5m.7a" merge="ff-5m.7a" size="524288" crc="9c284108" sha1="7868f5801347340867720255f8380548ad1a65a7"/>
+		<rom name="ff-7m.9a" merge="ff-7m.9a" size="524288" crc="a7584dfb" sha1="f7b00a3ca8cb85264ab293089f9f540a8292b49c"/>
+		<rom name="ff-1m.3a" merge="ff-1m.3a" size="524288" crc="0b605e44" sha1="5ce16af72858a57aefbf6efed820c2c51935882a"/>
+		<rom name="ff-3m.5a" merge="ff-3m.5a" size="524288" crc="52291cd2" sha1="df5f3d3aa96a7a33ff22f2a31382942c4c4f1111"/>
+		<rom name="sf2-1.bin" size="2621440" crc="4f9c4f52" sha1="035df69a38c1b5e762348350036a1e0d1ec75199"/>
+		<rom name="sf2-2.bin" size="2621440" crc="3068b77c" sha1="65c988d2c9048f90455fdc3a4e46a26026fdcf0e"/>
+		<rom name="sf2-3.bin" size="2621440" crc="2df41395" sha1="8d7d172d122b576beade8dd53301ebc334769b86"/>
+		<rom name="sf2-4.bin" size="2621440" crc="916f6603" sha1="4ad65d49e28b4ceca14866aebe9fb978de978adb"/>
+		<rom name="ff_09.12b" merge="ff_09.12b" size="65536" crc="b8367eb5" sha1="ec3db29fdd6200e9a8f4f8073a7e34aef731354f"/>
+		<rom name="ff_18.11c" merge="ff_18.11c" size="131072" crc="375c66e7" sha1="36189e23209ce4ae5d9cbabd1574540d0591e7b3"/>
+		<rom name="ff_19.12c" merge="ff_19.12c" size="131072" crc="1ef137f9" sha1="974b5e72aa28b87ebfa7438efbdfeda769dedf5e"/>
+	</game>
 	<game name="ghouls">
 		<description>Ghouls'n Ghosts (World)</description>
 		<year>1988</year>
