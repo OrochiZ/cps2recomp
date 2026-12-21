@@ -579,6 +579,123 @@
 		<rom name="dam_08.10a" size="524288" crc="ee2acc1e" sha1="4628a9b2447266349d97132003992a21e2bb423a"/>
 		<rom name="dam_09.12a" size="131072" crc="0656ff53" sha1="063a8124dbe73d014b11f72007f1b877afd1a661"/>
 	</game>
+	<game name="ddsom">
+		<description>Dungeons &amp; Dragons: Shadow over Mystara (Europe 960619)</description>
+		<year>1996</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="dd2.13m" size="4194304" crc="a46b4e6e" sha1="fb90f42868c581c481b4ceff9f692753fb186b30"/>
+		<rom name="dd2.15m" size="4194304" crc="d5fc50fc" sha1="bc692f17b18bb47a724cd5152377cd5ccd6e184a"/>
+		<rom name="dd2.17m" size="4194304" crc="837c0867" sha1="3d6db290a8f76299a23543f0ccf6a7905e1088ac"/>
+		<rom name="dd2.19m" size="4194304" crc="bb0ec21c" sha1="e43ccc1cf63ccd2b504cc9fd701af849a7321914"/>
+		<rom name="dd2.14m" size="2097152" crc="6d824ce2" sha1="0ccfe6c8a944937718e28a1a373b5822c7b7001b"/>
+		<rom name="dd2.16m" size="2097152" crc="79682ae5" sha1="ee84f4791c29ce9e2bae06ba3ec47ff4d2cd7054"/>
+		<rom name="dd2.18m" size="2097152" crc="acddd149" sha1="7f50de9b2d1cc733594c642be1804190519caffa"/>
+		<rom name="dd2.20m" size="2097152" crc="117fb0c0" sha1="15c01fa1a71b6469b0e1bde0ce5835c5ff9d938c"/>
+		<rom name="dd2.01" size="131072" crc="99d657e5" sha1="1528dd6b07a0e79951a35c0457c8a9c9770e9c78"/>
+		<rom name="dd2.02" size="131072" crc="117a3824" sha1="14f3a12170b601c5466c93af9d2f24e0b386b4e4"/>
+		<rom name="dd2.11m" size="2097152" crc="98d0c325" sha1="7406e8d943d77c468eb418c4113261f4ab973bbf"/>
+		<rom name="dd2.12m" size="2097152" crc="5ea2e7fa" sha1="0e6a9fd007f637adcb2226c902394f07de45e803"/>
+	</game>
+	<game name="ddsoma" cloneof="ddsom" romof="ddsom">
+		<description>Dungeons &amp; Dragons: Shadow over Mystara (Asia 960619)</description>
+		<year>1996</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="dd2a.03g" size="524288" crc="0b4fec22" sha1="4dd69637898e0bc64d1b1dc34561ce1807da314b"/>
+		<rom name="dd2a.04g" size="524288" crc="055b7019" sha1="5dab39552fee20bd6f94c992c1c3a995595fdf94"/>
+		<rom name="dd2.05g" size="524288" crc="5eb1991c" sha1="429a60b5396ff4192904867fbe0524268f0edbcb"/>
+		<rom name="dd2.06g" size="524288" crc="c26b5e55" sha1="9590206f30459941880ff4b56c7f276cc78e3a22"/>
+		<rom name="dd2.07" size="524288" crc="909a0b8b" sha1="58bda17c36063a79df8b5031755c7909a9bda221"/>
+		<rom name="dd2.08" size="524288" crc="e53c4d01" sha1="bad872e4e793a39f68bc0e580772e982714b5876"/>
+		<rom name="dd2.09" size="524288" crc="5f86279f" sha1="c2a454e5f821b1cdd49f2cf0602e9bfb7ba63340"/>
+		<rom name="dd2.10" size="524288" crc="ad954c26" sha1="468c01735dbdb1114b37060546a660678290a97f"/>
+		<rom name="dd2.13m" merge="dd2.13m" size="4194304" crc="a46b4e6e" sha1="fb90f42868c581c481b4ceff9f692753fb186b30"/>
+		<rom name="dd2.15m" merge="dd2.15m" size="4194304" crc="d5fc50fc" sha1="bc692f17b18bb47a724cd5152377cd5ccd6e184a"/>
+		<rom name="dd2.17m" merge="dd2.17m" size="4194304" crc="837c0867" sha1="3d6db290a8f76299a23543f0ccf6a7905e1088ac"/>
+		<rom name="dd2.19m" merge="dd2.19m" size="4194304" crc="bb0ec21c" sha1="e43ccc1cf63ccd2b504cc9fd701af849a7321914"/>
+		<rom name="dd2.14m" merge="dd2.14m" size="2097152" crc="6d824ce2" sha1="0ccfe6c8a944937718e28a1a373b5822c7b7001b"/>
+		<rom name="dd2.16m" merge="dd2.16m" size="2097152" crc="79682ae5" sha1="ee84f4791c29ce9e2bae06ba3ec47ff4d2cd7054"/>
+		<rom name="dd2.18m" merge="dd2.18m" size="2097152" crc="acddd149" sha1="7f50de9b2d1cc733594c642be1804190519caffa"/>
+		<rom name="dd2.20m" merge="dd2.20m" size="2097152" crc="117fb0c0" sha1="15c01fa1a71b6469b0e1bde0ce5835c5ff9d938c"/>
+		<rom name="dd2.01" merge="dd2.01" size="131072" crc="99d657e5" sha1="1528dd6b07a0e79951a35c0457c8a9c9770e9c78"/>
+		<rom name="dd2.02" merge="dd2.02" size="131072" crc="117a3824" sha1="14f3a12170b601c5466c93af9d2f24e0b386b4e4"/>
+		<rom name="dd2.11m" merge="dd2.11m" size="2097152" crc="98d0c325" sha1="7406e8d943d77c468eb418c4113261f4ab973bbf"/>
+		<rom name="dd2.12m" merge="dd2.12m" size="2097152" crc="5ea2e7fa" sha1="0e6a9fd007f637adcb2226c902394f07de45e803"/>
+		<rom name="ddsoma.key" size="20" crc="8c3cc560" sha1="ad19e78b938a67c9f5ed0dcd5c68b383e6ce0575"/>
+	</game>
+	<game name="ddsomj" cloneof="ddsom" romof="ddsom">
+		<description>Dungeons &amp; Dragons: Shadow over Mystara (Japan 960619)</description>
+		<year>1996</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="dd2j.03g" size="524288" crc="e6c8c985" sha1="0736a84d7d9d37d51826eac6826a7728260bc625"/>
+		<rom name="dd2j.04g" size="524288" crc="8386c0bd" sha1="59bfc71914ec2bb7d1b9f327b25d2399181d4bb2"/>
+		<rom name="dd2.05g" size="524288" crc="5eb1991c" sha1="429a60b5396ff4192904867fbe0524268f0edbcb"/>
+		<rom name="dd2.06g" size="524288" crc="c26b5e55" sha1="9590206f30459941880ff4b56c7f276cc78e3a22"/>
+		<rom name="dd2.07" size="524288" crc="909a0b8b" sha1="58bda17c36063a79df8b5031755c7909a9bda221"/>
+		<rom name="dd2.08" size="524288" crc="e53c4d01" sha1="bad872e4e793a39f68bc0e580772e982714b5876"/>
+		<rom name="dd2.09" size="524288" crc="5f86279f" sha1="c2a454e5f821b1cdd49f2cf0602e9bfb7ba63340"/>
+		<rom name="dd2.10" size="524288" crc="ad954c26" sha1="468c01735dbdb1114b37060546a660678290a97f"/>
+		<rom name="dd2.13m" merge="dd2.13m" size="4194304" crc="a46b4e6e" sha1="fb90f42868c581c481b4ceff9f692753fb186b30"/>
+		<rom name="dd2.15m" merge="dd2.15m" size="4194304" crc="d5fc50fc" sha1="bc692f17b18bb47a724cd5152377cd5ccd6e184a"/>
+		<rom name="dd2.17m" merge="dd2.17m" size="4194304" crc="837c0867" sha1="3d6db290a8f76299a23543f0ccf6a7905e1088ac"/>
+		<rom name="dd2.19m" merge="dd2.19m" size="4194304" crc="bb0ec21c" sha1="e43ccc1cf63ccd2b504cc9fd701af849a7321914"/>
+		<rom name="dd2.14m" merge="dd2.14m" size="2097152" crc="6d824ce2" sha1="0ccfe6c8a944937718e28a1a373b5822c7b7001b"/>
+		<rom name="dd2.16m" merge="dd2.16m" size="2097152" crc="79682ae5" sha1="ee84f4791c29ce9e2bae06ba3ec47ff4d2cd7054"/>
+		<rom name="dd2.18m" merge="dd2.18m" size="2097152" crc="acddd149" sha1="7f50de9b2d1cc733594c642be1804190519caffa"/>
+		<rom name="dd2.20m" merge="dd2.20m" size="2097152" crc="117fb0c0" sha1="15c01fa1a71b6469b0e1bde0ce5835c5ff9d938c"/>
+		<rom name="dd2.01" merge="dd2.01" size="131072" crc="99d657e5" sha1="1528dd6b07a0e79951a35c0457c8a9c9770e9c78"/>
+		<rom name="dd2.02" merge="dd2.02" size="131072" crc="117a3824" sha1="14f3a12170b601c5466c93af9d2f24e0b386b4e4"/>
+		<rom name="dd2.11m" merge="dd2.11m" size="2097152" crc="98d0c325" sha1="7406e8d943d77c468eb418c4113261f4ab973bbf"/>
+		<rom name="dd2.12m" merge="dd2.12m" size="2097152" crc="5ea2e7fa" sha1="0e6a9fd007f637adcb2226c902394f07de45e803"/>
+		<rom name="ddsomj.key" size="20" crc="d8dadb22" sha1="e07b50ae464c35439333dd983e2acac48a1ce529"/>
+	</game>
+	<game name="ddsomu" cloneof="ddsom" romof="ddsom">
+		<description>Dungeons &amp; Dragons: Shadow over Mystara (USA 960619)</description>
+		<year>1996</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="dd2u.03g" size="524288" crc="fb089b39" sha1="2d00ad87d5e862745d730a84a8b9b9a8c9423282"/>
+		<rom name="dd2u.04g" size="524288" crc="cd432b73" sha1="7c5ddad66f9f08fef79efb01ccf230a9eae366c6"/>
+		<rom name="dd2.05g" size="524288" crc="5eb1991c" sha1="429a60b5396ff4192904867fbe0524268f0edbcb"/>
+		<rom name="dd2.06g" size="524288" crc="c26b5e55" sha1="9590206f30459941880ff4b56c7f276cc78e3a22"/>
+		<rom name="dd2.07" size="524288" crc="909a0b8b" sha1="58bda17c36063a79df8b5031755c7909a9bda221"/>
+		<rom name="dd2.08" size="524288" crc="e53c4d01" sha1="bad872e4e793a39f68bc0e580772e982714b5876"/>
+		<rom name="dd2.09" size="524288" crc="5f86279f" sha1="c2a454e5f821b1cdd49f2cf0602e9bfb7ba63340"/>
+		<rom name="dd2.10" size="524288" crc="ad954c26" sha1="468c01735dbdb1114b37060546a660678290a97f"/>
+		<rom name="dd2.13m" merge="dd2.13m" size="4194304" crc="a46b4e6e" sha1="fb90f42868c581c481b4ceff9f692753fb186b30"/>
+		<rom name="dd2.15m" merge="dd2.15m" size="4194304" crc="d5fc50fc" sha1="bc692f17b18bb47a724cd5152377cd5ccd6e184a"/>
+		<rom name="dd2.17m" merge="dd2.17m" size="4194304" crc="837c0867" sha1="3d6db290a8f76299a23543f0ccf6a7905e1088ac"/>
+		<rom name="dd2.19m" merge="dd2.19m" size="4194304" crc="bb0ec21c" sha1="e43ccc1cf63ccd2b504cc9fd701af849a7321914"/>
+		<rom name="dd2.14m" merge="dd2.14m" size="2097152" crc="6d824ce2" sha1="0ccfe6c8a944937718e28a1a373b5822c7b7001b"/>
+		<rom name="dd2.16m" merge="dd2.16m" size="2097152" crc="79682ae5" sha1="ee84f4791c29ce9e2bae06ba3ec47ff4d2cd7054"/>
+		<rom name="dd2.18m" merge="dd2.18m" size="2097152" crc="acddd149" sha1="7f50de9b2d1cc733594c642be1804190519caffa"/>
+		<rom name="dd2.20m" merge="dd2.20m" size="2097152" crc="117fb0c0" sha1="15c01fa1a71b6469b0e1bde0ce5835c5ff9d938c"/>
+		<rom name="dd2.01" merge="dd2.01" size="131072" crc="99d657e5" sha1="1528dd6b07a0e79951a35c0457c8a9c9770e9c78"/>
+		<rom name="dd2.02" merge="dd2.02" size="131072" crc="117a3824" sha1="14f3a12170b601c5466c93af9d2f24e0b386b4e4"/>
+		<rom name="dd2.11m" merge="dd2.11m" size="2097152" crc="98d0c325" sha1="7406e8d943d77c468eb418c4113261f4ab973bbf"/>
+		<rom name="dd2.12m" merge="dd2.12m" size="2097152" crc="5ea2e7fa" sha1="0e6a9fd007f637adcb2226c902394f07de45e803"/>
+		<rom name="ddsomu.key" size="20" crc="09ae0f7c" sha1="c8c4e8298c8a6c37b91f9ae95474a15dfad3e986"/>
+	</game>
+	<game name="ddtod">
+		<description>Dungeons &amp; Dragons: Tower of Doom (Europe 940412)</description>
+		<year>1993</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="dade.03c" size="524288" crc="8e73533d" sha1="6eece222e562dd0c453d8dec188c9553c46dfe3c"/>
+		<rom name="dade.04c" size="524288" crc="00c2e82e" sha1="fad4dcdac8d6ef04b71e987936bf27e3d93809fc"/>
+		<rom name="dade.05c" size="524288" crc="ea996008" sha1="9f41679531e971e62483415c07ef4ee7489ff779"/>
+		<rom name="dad.06a" size="524288" crc="6225495a" sha1="a9a02abb072e3482ac92d7aed8ce9a5bcf636bc0"/>
+		<rom name="dad.07a" size="524288" crc="b3480ec3" sha1="a66f8dba67101fd71c2af4f3c3d71e55778a9f2c"/>
+		<rom name="dad.13m" size="2097152" crc="da3cb7d6" sha1="d59bb53d5f32889eb6eb7f8b1c8781948c97283d"/>
+		<rom name="dad.15m" size="2097152" crc="92b63172" sha1="9bed7dbbb17729f2ad3d318396f5335c0bd39937"/>
+		<rom name="dad.17m" size="2097152" crc="b98757f5" sha1="3eead22e097906bf0e1e151cd0a9c75abc5a32d4"/>
+		<rom name="dad.19m" size="2097152" crc="8121ce46" sha1="40c4dc969318d38f0c6d5401c9c64371f51aa12c"/>
+		<rom name="dad.14m" size="1048576" crc="837e6f3f" sha1="c060183474fba0e82d765b9f282b84838550dff6"/>
+		<rom name="dad.16m" size="1048576" crc="f0916bdb" sha1="9354d258dd26cbbf12c78ecfc277c357cbdb360e"/>
+		<rom name="dad.18m" size="1048576" crc="cef393ef" sha1="830b33c86cc24776d17ad65fa89a3b16c40446a1"/>
+		<rom name="dad.20m" size="1048576" crc="8953fe9e" sha1="f4795beb006335d13e3934aa9760e775eb0bb950"/>
+		<rom name="dad.01" size="131072" crc="3f5e2424" sha1="4aa744576bc6752c43a90a27a816ebd90076b248"/>
+		<rom name="dad.11m" size="2097152" crc="0c499b67" sha1="a8ebd8a1cd6dece8344b7cb0439d85843fb97616"/>
+		<rom name="dad.12m" size="2097152" crc="2f0b5a4e" sha1="8d1ebbb811aa469b0f0d29d719d2b9af28fb63a2"/>
+		<rom name="ddtod.key" size="20" crc="41dfca41" sha1="d5fb970d54dff0ab085778530bae32791cb0f38e"/>
+	</game>
 	<game name="dimahoo">
 		<description>Dimahoo (Europe 000121)</description>
 		<year>2000</year>

@@ -74,6 +74,8 @@ the in-game menu.
 | Darkstalkers | `dstlk` |
 | Darkstalkers Japan | `vampj` |
 | Dimahoo | `dimahoo` |
+| Dungeons & Dragons: Shadow over Mystara | `ddsom` |
+| Dungeons & Dragons: Tower of Doom | `ddtod` |
 | Final Fight | `ffight` |
 | Final Fight Anniversary Edition | `ffightae` |
 | Ghouls n Ghosts | `ghouls` |

@@ -55,6 +55,10 @@ struct Board {
     // maps them, for a program that writes them there (game.cfg's `board = cps2 output_mirror`: Final Fight AE).
     // Capcom's own games write 400000, and work RAM there is theirs, so only a game that says so has it.
     bool outputMirror = false;
+    // (a CPS-2) four players with four buttons each, as Capcom wired its four-player cabinets of 1993-96 (MAME's
+    // cps2_4p4b: Dungeons & Dragons): each player's fourth button is the top line of its byte (804000 for players 1
+    // and 2, 804010 for 3 and 4), where a six-button game has its kicks elsewhere (game.cfg's `board = cps2 four_buttons`)
+    bool fourButtons = false;
     // The CPS-B-21's multiplier: the registers of its two factors, then of the product's low and high words (byte
     // offsets: `board = cps1-classic mult=06,04,02,00`; the defaults are the chip's as it comes)
     uint8_t multiply[4] = {0x00, 0x02, 0x04, 0x06};

@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 133 of Capcom's, 1 community game, 54 patched ones, and 2 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 137 of Capcom's, 1 community game, 54 patched ones, and 2 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -48,6 +48,13 @@ regions: they run on the same program, and play as the board plays in that regio
 | [Vampire Savior USA](../games/vsavu/README.md) | `vsavu` (USA 970519) | `vsav` (Europe 970519), `vsava` (Asia 970519), `vsavh` (Hispanic 970519), `vsavb` (Brazil 970519) |
 | [Vampire Savior 2](../games/vsav2/README.md) | `vsav2` (Japan 970913) | – |
 | [Vampire Savior Definitive](../games/vsav_definitive/README.md) | `vsavj` (Japan 970519), with `vsav2` | – |
+
+### Dungeons & Dragons
+
+| Game | Made from | Also plays |
+| --- | --- | --- |
+| [Dungeons & Dragons: Shadow over Mystara](../games/ddsom/README.md) | `ddsomu` (USA 960619) | `ddsomj` (Japan 960619), `ddsoma` (Asia 960619) |
+| [Dungeons & Dragons: Tower of Doom](../games/ddtod/README.md) | `ddtod` (Europe 940412) | – |
 
 ### Marvel
 
