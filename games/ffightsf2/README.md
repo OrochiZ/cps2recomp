@@ -56,7 +56,7 @@ button takes one. The **?** square picks a fighter and palette at random. Two pl
 in the same palette. When the time is up, whoever is shown is taken.
 
 To join a game in progress, or continue with another fighter, press Start and choose in the same way in your health bar's
-place: fighter first, then palette.
+place: fighter first, then palette. You have 12 seconds for each.
 
 ## Secret fighters
 

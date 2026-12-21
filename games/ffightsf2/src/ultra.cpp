@@ -41,7 +41,7 @@ namespace {
     enum BallField : uint32_t { kBallAt = 0, kBallX = 2, kBallY = 4, kBallSpeed = 6, kBallHits = 8, kBallHold = 9, kBallLife = 10, kBallScript = 12, kBallColours = 16, kBallEverywhere = 20, kBallFall = 22 };
     enum GrabField : uint32_t { kGrabFirst = 0, kGrabLast = 2, kGrabScript = 4, kGrabPath = 8, kGrabFrames = 12, kGrabRelease = 14, kGrabFlags = 16, kGrabEvents = 18, kGrabEvent = 20 };
     // A frame of ours: the game's own (14 bytes), then the tile's 17th bit, the weapon in his hand and whom he holds
-    enum FrameField : uint32_t { kFrameX = 6, kFrameY = 8, kFrameAttributes = 10, kFrameTile = 12, kFrameMore = 14, kFrameArts = 16, kFrameHeld = 20 };
+    enum FrameField : uint32_t { kFrameX = 6, kFrameY = 8, kFrameAttributes = 10, kFrameTile = 12, kFrameMore = 14, kFrameArts = 16, kFrameHeld = 20, kFrameBlaze = 24 };
     enum HeldField : uint32_t { kHeldX = 0, kHeldY = 2, kHeldTurned = 4, kHeldPose = 5, kHeldFlags = 6 };
     enum HeldFlag : uint8_t { kUpside = 1, kBehind = 2, kLying = 4, kFlight = 8 };
     constexpr uint32_t kArtWeapon = 10, kArtX = 20, kArtY = 22; // (kFrameX on: the hand, the weapon, the weapon's middle)
@@ -108,6 +108,7 @@ namespace {
         kStandFrame = 0x68, // word: how long he has been standing there
         kRoom = 0x6A,       // word (the first player's): the square his cursor stands out over, from 1
         kAirThrow = 0x6C,   // byte: frames until what he throws in the air leaves his hands
+        kRowColours = 0x70, // long: the colours his row was last given
         kDark = 0x7D,     // byte (the first player's): the colours are put aside for it
         kBurning = 0x7E,  // byte (the first player's): what burns now
     };
@@ -132,7 +133,7 @@ namespace {
     // The frame an object shows, if it is one of ours
     uint32_t OurFrame(uint32_t object) {
         const uint32_t frame = Ram32(object + kAnimFrame) & 0xFFFFFF;
-        return frame >= kTables && InProgram(frame + 24) ? frame : 0;
+        return frame >= kTables && InProgram(frame + 28) ? frame : 0;
     }
 
     // What a player has thrown: an object of our own, one a player, that strikes as he does (his boxes, damages and score)
@@ -1295,6 +1296,10 @@ namespace {
 
     constexpr uint32_t kSpritesLeft = 0xFF8092, kSpritesDrawn = 0xFF8090, kShapes = 0x0646A2;
     constexpr int kPlayerRow[2] = {1, 0}, kBallRow = 2, kWeaponRow = 3, kBurnRow = 28;
+    constexpr uint32_t kBlazeColours = 10; // (behind its sprite)
+    // The hands in the train's straps are in the first player's colours, Cody's: the stage's own nearest to them
+    constexpr uint32_t kStraps[2] = {0x01EE00, 0x01EF16};
+    constexpr uint8_t kStrapRow = 17;
 
     // One sprite of ours (ten bytes: x, y, attributes, tile, its 17th bit) about an object, as the game draws a block (01694E)
     void Sprite(M68K &c, uint32_t object, uint32_t sprite, int row, bool straight = false) {
@@ -1383,11 +1388,23 @@ namespace {
                     Sprite(c, object, art + kArtWeapon, kWeaponRow);
                 }
             }
+            if (const uint32_t blaze = Rom32(frame + kFrameBlaze)) { // (about him, in the colours of what he throws)
+                Sprite(c, object, blaze, kBallRow);
+            }
             Sprite(c, object, frame + kFrameX, row);
             if (const uint8_t step = Ram8(Claw(object) + kClawStep); !ball && step) { // (his claw, behind him)
                 const uint32_t picture = step == kLies ? 8 : Ram16(Claw(object) + kClawFrame) / 2u % 8;
                 Sprite(c, Claw(object), ClawArt() + 4 + 10 * picture, kPlayerRow[object == Player(1)]);
             }
+            Return(c);
+            return true;
+        }
+        if (const uint32_t picture = Ram32(object + kAnimFrame) & 0xFFFFFF; picture >= kStraps[0] && picture < kStraps[1] && !Ram8(object + 0x2F)) {
+            SetRam8(object + 0x2F, kStrapRow);
+            inside = true;
+            Call(c, 0x0168CC);
+            inside = false;
+            SetRam8(object + 0x2F, 0);
             Return(c);
             return true;
         }
@@ -1421,20 +1438,22 @@ namespace {
     };
     constexpr uint32_t kPalettes = 0x914000, kStagePalettes = 0x0C0000, kStagePaletteStep = 0x400;
 
-    // A row of the sprites' colours: ours wherever the stage's own are, at the brightness they are at
-    template <typename Colour>
-    void Row(int row, Colour colour) {
+    // A player's row of the sprites' colours: his fighter's wherever the stage's own are, or those of whom he was before he went on
+    // with another (kept: the colours it was given), at the brightness they are at
+    void PlayerRow(int row, uint32_t colours, uint32_t own) {
         const uint32_t at = kPalettes + 32u * static_cast<uint32_t>(row);
-        for (uint32_t set = 0; set < 10; set++) {
-            const uint32_t own = kStagePalettes + set * kStagePaletteStep + 32u * static_cast<uint32_t>(row);
+        const uint32_t last = Ram32(own + kRowColours), before = last != colours ? last : 0;
+        for (uint32_t set = before ? 0 : 1; set <= 10; set++) {
+            const uint32_t is = set ? kStagePalettes + (set - 1) * kStagePaletteStep + 32u * static_cast<uint32_t>(row) : before;
             bool same = true;
             for (uint32_t n = 0; same && n < 15; n++) {
-                same = ((Ram16(at + 2 * n) ^ RomS16(own + 2 * n)) & 0xFFF) == 0;
+                same = ((Ram16(at + 2 * n) ^ RomS16(is + 2 * n)) & 0xFFF) == 0;
             }
             if (same) {
                 for (uint32_t n = 0; n < 16; n++) {
-                    SetRam16(at + 2 * n, static_cast<uint16_t>((Ram16(at + 2 * n) & 0xF000) | (colour(n) & 0xFFF)));
+                    SetRam16(at + 2 * n, static_cast<uint16_t>((Ram16(at + 2 * n) & 0xF000) | (RomS16(colours + 2 * n) & 0xFFF)));
                 }
+                SetRam32(own + kRowColours, colours);
                 return;
             }
         }
@@ -1498,9 +1517,12 @@ namespace {
                     SetRam16(kPalettes + kPage + 32 * (n ? 0x14 : 0x10) + 2 * pen, static_cast<uint16_t>(RomS16(Rom32(fighter + kBar) + 40 + 2 * pen)));
                 }
                 const uint32_t from = Rom32(fighter + kColours) + 32u * Ram8(own + kColour);
-                Row(kPlayerRow[n], [&](uint32_t pen) { return static_cast<uint16_t>(RomS16(from + 2 * pen)); });
+                PlayerRow(kPlayerRow[n], from, own);
             }
-            if (Ram8(Ball(player) + kActive) && Ram32(Ball(player) + kBallData)) {
+            const uint32_t frame = Fighter(player) && Ram8(player + kActive) ? OurFrame(player) : 0, blaze = frame ? Rom32(frame + kFrameBlaze) : 0;
+            if (blaze) {
+                ChangingRow(kBallRow, [&](uint32_t pen) { return static_cast<uint16_t>(RomS16(blaze + kBlazeColours + 2 * pen)); });
+            } else if (Ram8(Ball(player) + kActive) && Ram32(Ball(player) + kBallData)) {
                 const uint32_t from = Rom32(Ram32(Ball(player) + kBallData) + kBallColours);
                 ChangingRow(kBallRow, [&](uint32_t pen) { return static_cast<uint16_t>(RomS16(from + 2 * pen)); });
             }
@@ -2300,7 +2322,8 @@ namespace {
     }
 
     // --- choosing in the health bar: joining, or going on, while the game runs (0154DA and 015D4E, the players' tasks; A4, A6) ---
-    constexpr uint32_t kBarTime = 0x0A;
+    constexpr uint32_t kBarTime = 0x0A, kBigDigits = 0x01570A;
+    constexpr uint8_t kBarSeconds = 11; // (to 0: twice the game's own six, for so many more to choose from)
     constexpr int kBarColumn[2] = {21, 48}, kBarTop = 3;
     int BarPlayer(const M68K &c) {
         return (c.a[4] & 0xFFFFFF) == Player(1) ? 1 : 0;
@@ -2310,6 +2333,28 @@ namespace {
             StartPicking(BarPlayer(c));
         }
         return false;
+    }
+    bool BarPickTime(M68K &c) { // (the game has just set its own)
+        if (Made()) {
+            SetRam8((c.a[6] & 0xFFFFFF) + kBarTime, kBarSeconds);
+        }
+        return false;
+    }
+    bool BarPickDigit(M68K &c) { // (it has room for one: BarPickDraw has both)
+        if (!Made()) {
+            return false;
+        }
+        Return(c);
+        return true;
+    }
+    // The seconds left, beside the box, in the game's large figures: `left` below 0: none
+    void BarPickSeconds(int n, int left) {
+        for (uint32_t at = 0; at < 8; at++) {
+            const int digit = at < 4 ? left / 10 : left % 10;
+            const bool shown = left >= (at < 4 ? 10 : 0);
+            Put(static_cast<uint32_t>(kBarColumn[n]) - 4 + at / 4 * 2 + at % 2, kBarTop + 4 + at % 4 / 2,
+                shown ? static_cast<uint16_t>(RomS16(kBigDigits + 8 * static_cast<uint32_t>(digit) + 2 * (at % 4))) : kBlankTile, shown ? 0x180 : 0);
+        }
     }
     bool BarPickMove(M68K &c) {
         if (!Made()) {
@@ -2321,7 +2366,7 @@ namespace {
         if (Choose(c, n)) {
             SetRam16((c.a[6] & 0xFFFFFF) + 4, 4); // (its next step: he comes in)
         } else if (Ram8(own + kPick) != was) {
-            SetRam8((c.a[6] & 0xFFFFFF) + kBarTime, 5);
+            SetRam8((c.a[6] & 0xFFFFFF) + kBarTime, kBarSeconds);
             SetRam8((c.a[6] & 0xFFFFFF) + kBarTime + 1, 0x3B);
         }
         Return(c);
@@ -2358,6 +2403,7 @@ namespace {
                 Put(static_cast<uint32_t>(kBarColumn[n]) + at, kBarTop + 4 + line, shown ? static_cast<uint16_t>(0x4400 + text[line][at - first]) : kBlankTile, 0x180);
             }
         }
+        BarPickSeconds(n, Ram8((c.a[6] & 0xFFFFFF) + kBarTime));
         Return(c);
         return true;
     }
@@ -2369,6 +2415,7 @@ namespace {
         for (uint32_t at = 0; at < 48; at++) {
             Put(static_cast<uint32_t>(kBarColumn[n]) + at % 8, kBarTop + at / 8, kBlankTile, 0);
         }
+        BarPickSeconds(n, -1);
         Return(c);
         return true;
     }
@@ -2507,6 +2554,10 @@ void RegisterUltra() {
     AddHook(0x05C8B8, "UltraSelectGone", SelectGone);
     AddHook(0x015A20, "UltraBarPickBegins1", BarPickBegins);
     AddHook(0x01628E, "UltraBarPickBegins2", BarPickBegins);
+    AddHook(0x015A48, "UltraBarPickTime1", BarPickTime);
+    AddHook(0x0162B6, "UltraBarPickTime2", BarPickTime);
+    AddHook(0x015C4E, "UltraBarPickDigit1", BarPickDigit);
+    AddHook(0x0164BC, "UltraBarPickDigit2", BarPickDigit);
     AddHook(0x015A62, "UltraBarPickEnds1", BarPickEnds);
     AddHook(0x0162D0, "UltraBarPickEnds2", BarPickEnds);
     AddHook(0x015AA8, "UltraBarPickMove1", BarPickMove);
