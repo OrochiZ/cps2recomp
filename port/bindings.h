@@ -80,7 +80,8 @@ struct BoundTable {
 // 5 a coin. Players 2 to 4 have no keys until some are chosen. A gamepad is laid out like a six-button panel:
 // punches on the top row (West, North, right shoulder), kicks below (South, East, right trigger); Start; Back puts
 // a coin in. Quit to launcher has no key or button until one is chosen (recomp-common's kQuitAction). A game that names its buttons has them (on its own) as a beat-'em-up's pad has them: the first on
-// West, the second on South (jump, say), the third on East, then North and the shoulder and trigger. The punches
+// West, the second on South (jump, say), the third on East, then North and the shoulder and trigger; one that leaves
+// a name empty ("Punch | Block | | Kick | Jump") means the panel's places, and has the panel's pad. The punches
 // and kicks together have no key or button until they are given one.
 inline const BoundTable &MakeBoundTable(int players, const std::string &buttons, bool shared) {
     static constexpr SDL_Scancode kKeys[kBoundActionCount] = {
@@ -123,6 +124,7 @@ inline const BoundTable &MakeBoundTable(int players, const std::string &buttons,
         }
         from = bar + 1;
     }
+    const bool places = std::any_of(names.begin(), names.end(), [](const std::string &name) { return name.empty(); });
     made.emplace_back(key, BoundTable{});
     BoundTable &t = made.back().second;
     int count = 0;
@@ -138,7 +140,7 @@ inline const BoundTable &MakeBoundTable(int players, const std::string &buttons,
             titles.push_back(shared ? std::string(title) + " \u00b7 " + names[button] : names[button]);
             title = titles.back().c_str();
         }
-        const PadInput pad = !shared && named ? kNamedPad[button] : kPad[action];
+        const PadInput pad = !shared && named && !places ? kNamedPad[button] : kPad[action];
         recomp::BindAction &a = t.actions[count];
         a.name = kBoundActions[action].name;
         a.title = title;

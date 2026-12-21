@@ -321,10 +321,11 @@ void Video::LatchObjectsCps1(int register_, const uint8_t *kept) {
 void Video::DrawObjectsCps1(int rasterLine, uint16_t *pens, const uint8_t *high, uint16_t *drawn) {
     const int width = Width();
     uint8_t claimed[kMaxWidth] = {};
+    const bool more = MoreObjectTiles(m_src.board);
     for (int i = 0; i <= m_lastObject; i += 4) {
         const int x = m_objects[i], y = m_objects[i + 1];
-        const uint32_t code = m_objects[i + 2];
         const uint16_t attr = m_objects[i + 3];
+        const uint32_t code = more ? MoreObjectTile(m_objects[i + 2], m_objects[i + 1], attr) : m_objects[i + 2];
         if (hideObject && hideObject(code, attr)) {
             continue;
         }
