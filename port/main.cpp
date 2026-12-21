@@ -6584,6 +6584,9 @@ std::string MenuTextList() {
     };
     const Game &game = TheGame();
     for (const Feature &f : game.features) {
+        if (f.flags & kFeatureHidden) {
+            continue;
+        }
         add(f.category);
         add(f.title);
         add(f.description);
@@ -6619,8 +6622,8 @@ std::string LauncherFeatureList() {
     }
     RegisterPortFeatures();
     std::vector<recomp::FeatureInfo> list = FeatureList();
-    // (nor are the ones whose switch is on the launcher's first page: game.h, kFeatureFirstPage)
-    list.erase(std::remove_if(list.begin(), list.end(), [](const recomp::FeatureInfo &f) { return f.flags & kFeatureFirstPage; }), list.end());
+    // (nor are the ones whose switch is on the launcher's first page: game.h, kFeatureFirstPage; nor what is nobody's to choose, kFeatureHidden)
+    list.erase(std::remove_if(list.begin(), list.end(), [](const recomp::FeatureInfo &f) { return f.flags & (kFeatureFirstPage | kFeatureHidden); }), list.end());
     // (what the launcher shows, all else being the in-game menu's alone: what has to be set before the game starts,
     // recomp-common settings.h's kFeatureLauncher. The board's own settings are its own card on the game's page, and
     // Keyboard only is on the Controllers page: launcher/src/description.cpp)
