@@ -750,7 +750,11 @@ void M68K::RunChecked(uint64_t until) {
             depth = 0;
             bus.BeginCheck();
             check::side = true;
+            // (a hook that has the game's code go on can have used the time up, calling the game's own routines: the block
+            // is done all the same, as in Mode::Native, which looks at the time before the hook)
+            budget = std::max(until, cycles + 1);
             fn(*this);
+            budget = until;
             check::side = false;
             bus.EndCheck();
             native = save();
