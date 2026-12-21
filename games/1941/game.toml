@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "1941"
+title = "1941 Counter Attack"
+series = ["194X"]
+released = "1990-02"
+developer = ["Capcom"]
+board = "cps2"
+genre = "shmup"
+subgenre = ["vertical"]
+players = { max = 2, simultaneous = true, coop = true, versus = false }
+orientation = "vertical"
+controls = { stick = "8-way", buttons = 2 }
+status = "complete"
