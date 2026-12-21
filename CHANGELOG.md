@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Super Street Fighter II Turbo: Akuma on the character screen** (Hidden characters, Game page: **Beside the grid**). He has
+  his own place with his face, right of M. Bison: move there and press any button, no code. The three punches for Akuma
+  and two buttons for an old version still work, and are what the choice **Buttons** (On, before) gives alone. In the
+  Japanese and the USA and World sets.
 - **Dungeons & Dragons: Shadow over Mystara** (early; `games/ddsom`, set `ddsomu`, USA 960619, and `ddsomj` and
   `ddsoma`, Japan and Asia 960619): Capcom's 1996 fantasy beat-'em-up for up to four players at one machine or online
   (four on one chute in Enhanced), with the Fighter, the Cleric, the Elf, the Dwarf, the Thief and the Magic-User. Free
