@@ -95,7 +95,7 @@ Each game's page has all it does, with pictures.
 | --- | --- | --- |
 | [![Street Fighter Alpha 2: training mode](docs/screenshots/sfa2/training.png)](games/sfa2/README.md) | [![Vampire Savior: training mode](docs/screenshots/vampire_savior/training.png)](games/vampire_savior/README.md) | [![Cadillacs and Dinosaurs: three players](docs/screenshots/dino/three-players.png)](games/dino/README.md) |
 
-## Four players in the three-player beat-'em-ups
+## Four players in the three-player games
 
 [Alien vs. Predator](games/avsp/README.md#four-players), [Armored Warriors](games/armwar/README.md#four-players),
 [Cadillacs and Dinosaurs](games/dino/README.md#four-players) (`dino`), [Warriors of
