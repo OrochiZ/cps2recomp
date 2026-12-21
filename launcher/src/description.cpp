@@ -151,7 +151,7 @@ std::string sets_named(const GameInfo& game) {
         }
     }
     for (size_t n = 0; n < ids.size(); n++) {
-        text += (n == 0 ? " or another region's: " : n + 1 == ids.size() ? " or " : ", ") + ids[n];
+        text += (n == 0 ? recomp::Tr(" or another region's: ") : n + 1 == ids.size() ? recomp::Tr(" or ") : ", ") + ids[n];
     }
     return text;
 }
@@ -188,7 +188,7 @@ launcher::FileCheck check_rom_set(const GameInfo& game, const std::string& path)
     // (the path is UTF-8, as every one the launcher keeps: by its wide name on Windows, where a folder with an accent
     // in it is not in the system's code page, #223)
     if (path.empty() || !std::filesystem::exists(std::filesystem::u8path(path), error)) {
-        check.message = "It isn't there any more.";
+        check.message = recomp::Tr("It isn't there any more.");
         return check;
     }
     // (the same reading the game does: its files by checksum, from the zip, its parent's or the folder)
@@ -223,11 +223,10 @@ launcher::FileCheck check_rom_set(const GameInfo& game, const std::string& path)
                 files += (n ? ", " : "") + set.differing[n];
             }
             if (set.differing.size() > 3) {
-                files += " and " + std::to_string(set.differing.size() - 3) + " more";
+                files += recomp::i18n::TrFormat(" and {} more", {std::to_string(set.differing.size() - 3)});
             }
             check.result = launcher::FileCheck::Result::Usable;
-            check.message += "; it runs, but some graphics or sound files are not the original ones (" + files +
-                             "), so the picture or sound may be wrong";
+            check.message += recomp::i18n::TrFormat("; it runs, but some graphics or sound files are not the original ones ({}), so the picture or sound may be wrong", {files});
         }
         if (!extra_set_beside(game, path)) {
             const std::string extra = game.extra_set;
@@ -235,12 +234,12 @@ launcher::FileCheck check_rom_set(const GameInfo& game, const std::string& path)
             // (a collection's player may have chosen that set on the page of the game it is, and the launcher gives
             // it to this one then: say it, but let it run)
             check.result = launcher::FileCheck::Result::Usable;
-            check.message += "; it also needs " + extra + " (.zip, .7z or .rar) beside it, or chosen on its page.";
+            check.message += recomp::i18n::TrFormat("; it also needs {} (.zip, .7z or .rar) beside it, or chosen on its page.", {extra});
 #else
             // (this launcher starts the game with this set alone, and the game looks for the other beside it: it
             // would stop on Play)
             check.result = launcher::FileCheck::Result::NotUsable;
-            check.message = "Not usable: it also needs " + extra + " (.zip, .7z or .rar) beside it.";
+            check.message = recomp::i18n::TrFormat("Not usable: it also needs {} (.zip, .7z or .rar) beside it.", {extra});
 #endif
         }
     } else {
@@ -255,7 +254,7 @@ launcher::FileCheck check_rom_set(const GameInfo& game, const std::string& path)
         const auto when = [&unknown](const std::filesystem::path& one) {
             return std::to_string(static_cast<long long>(std::filesystem::last_write_time(one, unknown).time_since_epoch().count()));
         };
-        const std::string key = std::string(game.id) + "\n" + path + "\n" + when(at) + "\n" + when(at.parent_path());
+        const std::string key = recomp::i18n::Current() + "\n" + game.id + "\n" + path + "\n" + when(at) + "\n" + when(at.parent_path());
         std::string why;
         {
             std::lock_guard<std::mutex> hold(lock);
@@ -272,8 +271,10 @@ launcher::FileCheck check_rom_set(const GameInfo& game, const std::string& path)
                 explained[key] = why;
             }
         }
-        check.message = (why.empty() ? "Not usable: " + message + "." : "Not usable. " + why) + " This port needs the set " + sets_named(game) +
-                        (*game.key ? ", with its key file" : "") + ". Other versions of the game will not work.";
+        check.message = why.empty() ? recomp::i18n::TrFormat("Not usable: {}.", {message}) : recomp::i18n::TrFormat("Not usable. {}", {why});
+        check.message += *game.key
+                             ? recomp::i18n::TrFormat(" This port needs the set {}, with its key file. Other versions of the game will not work.", {sets_named(game)})
+                             : recomp::i18n::TrFormat(" This port needs the set {}. Other versions of the game will not work.", {sets_named(game)});
     }
     return check;
 }
@@ -461,7 +462,6 @@ launcher::Description describe_game(const GameInfo& game) {
     port::AddTranslations();  // (the toolkit's words in the player's language, beside recomp-common's)
     migrate_mvc_settings(game);
     launcher::Description d;
-    const std::string set = sets_named(game);
     d.original = "in the arcade";
     d.file_heading = "ROM SET";
     // (the launcher shows only what is set before a game starts: port/main.cpp's LauncherFeatureList marks them; the
@@ -482,43 +482,50 @@ launcher::Description describe_game(const GameInfo& game) {
 #else
     const bool forAll = fighting;
 #endif
+    d.file_intro_text = [game, fighting]() {
+        using recomp::Tr;
+        using recomp::i18n::TrFormat;
+        std::string intro = TrFormat(*game.key ? "Choose the arcade ROM set {} with its key file." : "Choose the arcade ROM set {}.",
+                                     {sets_named(game)});
+        intro += " ";
+        intro += Tr(*game.other_set ? "Only these versions work." : "Only this version works.");
 #ifdef __ANDROID__
-    // (Android: the set is copied into the app's folder; the screen's controls have a Menu button, and Back opens it)
-    d.file_intro = keep("Choose your own copy of the game: the arcade ROM set " + set + (*game.key ? ", with its key file" : "") +
-                        (*game.other_set ? ". Only these versions work" : ". Only this version works") +
-                        ". It is copied into the app's folder.\n\nWhile playing, Back or the screen's Menu button, or the left "
-                        "stick's click (or Start and Select together) on a gamepad, opens the in-game menu: " +
+        intro += " ";
+        intro += Tr("The set is copied into the app's folder.");
+        intro += "\n\n";
+        intro += Tr("Open the menu with Back, the Menu button on screen, the left stick button or Start and Select together.");
 #else
-    d.file_intro = keep("Choose your own copy of the game: the arcade ROM set " + set + (*game.key ? ", with its key file" : "") +
-                        (*game.other_set ? ". Only these versions work" : ". Only this version works") +
-                        ". It stays where it is: the launcher only reads it.\n\nWhile playing, Esc or F1 on "
-                        "the keyboard, or the left stick's click (or Start and Select together) on a gamepad, opens the in-game menu: " +
+        intro += " ";
+        intro += Tr("The launcher reads the files without moving them.");
+        intro += "\n\n";
+        intro += Tr("Open the menu with Esc, F1, the left stick button or Start and Select together.");
 #endif
-                        (fighting ? "training mode and the other modes" : "the game's options") + ", save states, speed, and every feature.");
+        intro += " ";
+        intro += Tr(fighting ? "It includes training, other modes, save states, speed and all game options."
+                             : "It includes save states, speed and all game options.");
 #ifdef LAUNCHER_COLLECTION
-    if (const GameInfo* other = game.extra_set && *game.extra_set ? game_of_set(game.extra_set) : nullptr) {
-        d.file_intro = keep(std::string(d.file_intro) + "\n\nIt takes things from " + other->name + " too: choose that game's ROM set (" +
-                            other->rom_set + ") on its own page as well.");
-    }
-    {
+        if (const GameInfo* other = game.extra_set && *game.extra_set ? game_of_set(game.extra_set) : nullptr) {
+            intro += "\n\n" + TrFormat("Also choose the ROM set for {} ({}) on its own page.", {other->name, other->rom_set});
+        }
         std::string others;
-        const std::vector<std::string> ids = ids_in(game.guests);
-        for (size_t n = 0; n < ids.size(); n++) {
-            if (const GameInfo* other = game_of_id(ids[n])) {
-                others += std::string(others.empty() ? "" : n + 1 == ids.size() ? " or " : ", ") + other->name + "'s (" + other->rom_set + ")";
+        for (const auto& id : ids_in(game.guests)) {
+            if (const GameInfo* other = game_of_id(id)) {
+                others += std::string(others.empty() ? "" : ", ") + other->name + " (" + other->rom_set + ")";
             }
         }
         if (!others.empty()) {
-            d.file_intro = keep(std::string(d.file_intro) + "\n\nWith " + others +
-                                " ROM set chosen on its own page too, it can show that game's stages.");
+            intro += "\n\n" + TrFormat("For extra stages, choose any of these games' ROM sets on their pages: {}.", {others});
         }
-    }
 #endif
+        return intro;
+    };
+    d.file_empty_text = [game]() {
 #ifdef __ANDROID__
-    d.file_empty = keep("None chosen. Choose " + std::string(game.rom_set) + ".zip, .7z or .rar.");
+        return recomp::i18n::TrFormat("None chosen. Choose {}.zip, .7z or .rar.", {game.rom_set});
 #else
-    d.file_empty = keep("None chosen. Drop " + std::string(game.rom_set) + ".zip, .7z or .rar, or its folder, here, or choose the set.");
+        return recomp::i18n::TrFormat("None chosen. Drop {}.zip, .7z or .rar, or its folder, here, or choose the set.", {game.rom_set});
 #endif
+    };
     d.file_not_set_up = "The game isn't set up yet. Open the launcher (without --play) once to choose your ROM set.";
     d.file_filter = {"ROM set (zip, 7z or rar)", "zip;7z;rar"};
     d.file_key = "rom";
@@ -616,7 +623,12 @@ launcher::Description describe_game(const GameInfo& game) {
     // layout of its own on the Controllers page)
     d.bindings = port::MakeBoundTable(*game.players ? atoi(game.players) : 2, game.buttons, false).table;
     d.controls_heading = "WHILE PLAYING";
-    d.controls = {{"Keys", keep(std::string("Esc, F1, the left stick's click, or Start and Select together: the in-game menu (") + (forAll ? "training mode and the other modes" : "the game's options") + ", save states, coin, cheats, quit)   P / O: stop, one frame on   - / =: speed   " + (forAll ? "Backspace: start over (training)   " : "") + "F3: reset the game (online: for both players)   F5 / F9: save and load a state   F6 / F7: slot   F2: operator's test switch   F11: full screen. On a gamepad: right stick's click stops the game and starts it again, left trigger goes on a frame while it is stopped, left shoulder starts over. (A key or button given to the game above does only that.)")}};
+    d.controls = {{"Keys", "Esc, F1, left stick button or Start + Select: open menu. P: pause. O: advance one frame. - / =: speed. "
+                            "F3: reset for all players. F5 / F9: save / load state. F6 / F7: change slot. F2: test switch. F11: full screen."},
+                  {"Gamepad", "Right stick button: pause or resume. Left trigger: advance one frame while paused. A button assigned to the game only performs its game action."}};
+    if (forAll) {
+        d.controls.push_back({"Training", "Backspace or left shoulder: restart training."});
+    }
     return d;
 }
 

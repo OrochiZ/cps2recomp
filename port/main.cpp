@@ -2668,17 +2668,17 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     if (told) {
         char text[64];
         if (unseen) {
-            snprintf(text, sizeof(text), "STARTING..."); // (online, the game run unseen: OnlineUnseen)
+            snprintf(text, sizeof(text), "%s", recomp::Tr("STARTING...")); // (online, the game run unseen: OnlineUnseen)
         } else if (paused) {
-            snprintf(text, sizeof(text), "STOPPED  frame %llu", static_cast<unsigned long long>(frame));
+            snprintf(text, sizeof(text), "%s", recomp::i18n::TrFormat("STOPPED  frame {}", {std::to_string(static_cast<unsigned long long>(frame))}).c_str());
         } else if (hurried) {
-            snprintf(text, sizeof(text), "FAST FORWARD x%d", kHurry);
+            snprintf(text, sizeof(text), "%s", recomp::i18n::TrFormat("FAST FORWARD x{}", {std::to_string(kHurry)}).c_str());
         } else {
             const Menu::Rate rate = menu.GameRate();
             if (rate.frames < rate.ticks) {
-                snprintf(text, sizeof(text), "SPEED %d/%d", rate.frames, rate.ticks);
+                snprintf(text, sizeof(text), "%s", recomp::i18n::TrFormat("SPEED {}/{}", {std::to_string(rate.frames), std::to_string(rate.ticks)}).c_str());
             } else {
-                snprintf(text, sizeof(text), "SPEED x%g", static_cast<double>(rate.frames) / rate.ticks);
+                snprintf(text, sizeof(text), recomp::Tr("SPEED x%g"), static_cast<double>(rate.frames) / rate.ticks);
             }
         }
         status(text, 0);
@@ -2692,9 +2692,9 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     // (hosting from the in-game menu, the game the player's own meanwhile: the match's code; or why it stopped)
     if (waitingHost) {
         const std::string code = waitingHost->code;
-        said += status(code.empty() ? "HOSTING" : ("HOSTING  CODE " + code + (waitingHost->Listed() ? "  IN THE LOBBY" : "")).c_str(), said, OverlayOpacity(), true);
+        said += status(code.empty() ? recomp::Tr("HOSTING") : recomp::i18n::TrFormat(waitingHost->Listed() ? "HOSTING  CODE {}  IN THE LOBBY" : "HOSTING  CODE {}", {code}).c_str(), said, OverlayOpacity(), true);
         if (!waitingHost->lan.empty() && waitingHost->Invited().empty()) {
-            said += status(("ON THIS NETWORK " + waitingHost->lan).c_str(), said, OverlayOpacity(), true);
+            said += status(recomp::i18n::TrFormat("ON THIS NETWORK {}", {waitingHost->lan}).c_str(), said, OverlayOpacity(), true);
         }
     } else if (tick < hostNoteUntil) {
         said += status(hostNote.c_str(), said, OverlayOpacity(), true);
@@ -2702,10 +2702,10 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     if (net && !connecting) {
         char text[64] = "";
         if (waiting) {
-            snprintf(text, sizeof(text), net->Machines() > 2 ? "WAITING FOR THE OTHER PLAYERS" : "WAITING FOR THE OTHER PLAYER");
+            snprintf(text, sizeof(text), "%s", recomp::Tr(net->Machines() > 2 ? "WAITING FOR THE OTHER PLAYERS" : "WAITING FOR THE OTHER PLAYER"));
         } else if (net->Watching()) {
             // (a spectator: no ping or delay of its own to care about; the label, dim, where they would be)
-            said += status("SPECTATING", said, kSpectatingOpacity, true);
+            said += status(recomp::Tr("SPECTATING"), said, kSpectatingOpacity, true);
         } else {
             // (the delay: this machine's, and the others' after it where any is not the same: "DELAY 0 (2)")
             std::string delays = "DELAY " + std::to_string(net->Delay());
@@ -2748,7 +2748,7 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
             said += status(routes.c_str(), said, onlineOpacity, true);
         }
         if (!cameIn) {
-            said += status("PRESS START TO JOIN", said, OverlayOpacity(), true);
+            said += status(recomp::Tr("PRESS START TO JOIN"), said, OverlayOpacity(), true);
         }
         if (tick < menuAskUntil) {
             said += status(recomp::Tr("PRESS AGAIN FOR THE MENU"), said, HudOpacity{220, 255});
@@ -2766,10 +2766,10 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     // (--net-arcade: the host playing while it waits; the wait, and the match's code to give, at the bottom)
     if (net && connecting && net->Arcade()) {
         if (net->Found()) {
-            said += status("A CHALLENGER IS COMING", said, OverlayOpacity(), true);
+            said += status(recomp::Tr("A CHALLENGER IS COMING"), said, OverlayOpacity(), true);
         } else {
             static const char *const kDots[] = {"   ", ".  ", ".. ", "..."};
-            const std::string waiting = std::string("WAITING FOR A CHALLENGER") + kDots[(tick / 30) % 4];
+            const std::string waiting = std::string(recomp::Tr("WAITING FOR A CHALLENGER")) + kDots[(tick / 30) % 4];
             said += status(waiting.c_str(), said, OverlayOpacity(), true);
             if (!net->code.empty()) {
                 const std::string code = "MATCH CODE " + net->code + (net->Listed() ? "   IN THE LOBBY" : "");
@@ -3100,10 +3100,11 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                      {"Back (B, Backspace, Esc): stay", {255, 255, 255, 255}}};
         float y = H / 2.0f - 30;
         for (const auto &line : lines) {
-            const float width = recomp::text::TextWidth(line.text, 1);
+            const char *translated = recomp::Tr(line.text);
+            const float width = recomp::text::TextWidth(translated, 1);
             const float x = (W - width) / 2;
             canvas.Fill(x - 6, y - 4, width + 12, 16, {20, 22, 30, 235});
-            canvas.Text(x, y, 1, 0, line.colour, line.text);
+            canvas.Text(x, y, 1, 0, line.colour, translated);
             if (panels) {
                 panels->push_back({static_cast<int>(x) - 6, static_cast<int>(y) - 4, static_cast<int>(width) + 13, 16});
             }
@@ -3478,7 +3479,7 @@ bool Port::Screenshot() {
     const std::string path = folder + name + ".png";
     if (!WritePng(path.c_str(), shown.data(), static_cast<uint32_t>(ShownWidth()), Video::kHeight)) {
         fprintf(stderr, "screenshot: could not write %s\n", path.c_str());
-        shotSaid = "SCREENSHOT NOT SAVED";
+        shotSaid = recomp::Tr("SCREENSHOT NOT SAVED");
         shotTicks = kSpeedTicks;
         return false;
     }
