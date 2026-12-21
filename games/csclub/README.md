@@ -10,9 +10,9 @@ or any one of them alone as a game of its own: Kick Stars (soccer, with two play
 more teams to choose and golden goal), Smash Stars (tennis) or Dunk Stars (basketball); widescreen, free play and
 cheats.
 
-> **Early.** The game plays its three sports, and Kick Stars has been played through (the tournament, the bonus
-> match, the ending) in made-up play and by a test bot, its code checked instruction by instruction, but it has had
-> little play by hand, and its sound has not been listened to closely. Expect rough edges, and please
+> **Beta.** All three sports have been played to their endings by hand, and so has Kick Stars' co-op soccer (two
+> players on one team against the computer), and its code is checked instruction by instruction, but it has been
+> played on few machines and controllers yet. Expect rough edges, and please
 > [report what you find](#feedback-and-contributing).
 
 **No game files are included.** You need your own copy of the game: the arcade ROM set `csclub` (Europe, 971017),
