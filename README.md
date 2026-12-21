@@ -69,7 +69,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | [**Street Fighter II: Hyper Fighting CSL Edition**](games/sf2hf_csl/README.md) (CPS-1 mod) | `sf2hf_csl` (Corner Store Legends Edition) | Hyper Fighting mod: ~20 colours per fighter, 2P stage select, stun/reversal callouts, cleaned-up stages |
 | [**Street Fighter II: Hyper Fighting CSL Remix Edition**](games/sf2hf_cslr/README.md) (CPS-1 mod) | `sf2hf_cslr` (CSL Remix Edition) | Hyper Fighting balance mod, the first CSL mod: more even characters, Super Turbo dizzy, the CSL extras |
 | [**Ghouls'n Ghosts**](games/ghouls/README.md) (1988, CPS-1) | `ghouls` (World), [`daimakair`](games/daimakair/README.md) (Japan, resale) | Platform game; classic CPS-1 with YM2151 and OKI sound |
-| [**Cadillacs and Dinosaurs**](games/dino/README.md) (1993, CPS-1) | `dino` (World 930201), [`dinoj`](games/dinoj/README.md) (Japan 930201) | Beat-'em-up: three players, or four with the port's own, a stage to start at, score attack |
+| [**Cadillacs and Dinosaurs**](games/dino/README.md) (1993, CPS-1) | `dino` (World 930201), [`dinoj`](games/dinoj/README.md) (Japan 930201) | Beat-'em-up: three players, or four with the port's own in `dino`, a stage to start at, score attack |
 | [**The Punisher**](games/punisher/README.md) (1993, CPS-1) | `punisheru` (USA 930422), [`punisherj`](games/punisherj/README.md) (Japan 930422) | Beat-'em-up: two players, a stage to start at, score attack |
 | [**Warriors of Fate**](games/wof/README.md) (1992, CPS-1) | `wof` (World 921031) | Beat-'em-up: three players, or four with the port's own, widescreen, a round to start at, score attack, stage viewer |
 | [**Final Fight**](games/ffight/README.md) (1989, CPS-1) | `ffight` (World, set 1) | Beat-'em-up: two players, a stage to start at, score attack, stage viewer |
@@ -98,10 +98,11 @@ Each game's page has all it does, with pictures.
 ## Four players in the three-player beat-'em-ups
 
 [Alien vs. Predator](games/avsp/README.md#four-players), [Armored Warriors](games/armwar/README.md#four-players),
-[Cadillacs and Dinosaurs](games/dino/README.md#four-players), [Warriors of Fate](games/wof/README.md#four-players) and
-[The King of Dragons](games/kod/README.md#four-players) were made for three players; the port adds a fourth. Choose
-"Four, one chute" or "Four, a chute each" in the Board page's **Players** setting: the fourth has its own panel and
-"4P" cursor, credits and place in the high scores, and the enemies come as for three.
+[Cadillacs and Dinosaurs](games/dino/README.md#four-players) (`dino`), [Warriors of
+Fate](games/wof/README.md#four-players) and [The King of Dragons](games/kod/README.md#four-players) were made for three
+players; the port adds a fourth. Choose "Four, one chute" or "Four, a chute each" in the Board page's **Players**
+setting: the fourth has its own panel and "4P" cursor, credits and place in the high scores, and the enemies come as for
+three.
 
 ## Training mode
 
