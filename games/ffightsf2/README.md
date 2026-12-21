@@ -380,3 +380,8 @@ endings play, one after the other, or once if they are the same. Evil Ryu, Viole
 Chun-Li's asks a question: **Left** takes the first answer, **Up** the second.
 
 The endings are played from your `usf2u` set. Without it you see Final Fight's own ending.
+
+## The ROM set
+
+`ffightsf2.zip` is made from your own ROMs by the [Super Final Fighter](https://github.com/TimeLincoln/super-final-fighter) ROM builder, a project of its own: put `ffight.zip` and
+`usf2u.zip` beside its `build.py` and run it. If you have no `usf2u.zip` yet, it runs strygo's kit for you.

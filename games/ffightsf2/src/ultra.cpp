@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Tommy McLeroy
 //
 // Ultra Final Fighter: what Street Fighter II's fighters do that Final Fight's own three do not. Its set is the
-// one tools/ffight_sf2.py makes, with its tables behind the program ("UFF2").
+// one the Super Final Fighter ROM builder makes, with its tables behind the program ("UFF2").
 //
 // The game's own player code plays it all, for a fighter as Cody or, for the two big ones, as Haggar: each script it starts
 // for a state of its own is changed for the fighter's (00 3AE2), and a move is a script in the game's state for a hit of a
@@ -31,7 +31,7 @@ namespace {
 
     // --- the tables ---
     constexpr uint32_t kTables = 0x100000, kMade = 0x55464632;
-    // The fighters, in the order the set has them (work order of tools/ffight_sf2.py's packs)
+    // The fighters, in the order the set has them (work order of the Super Final Fighter ROM builder's packs)
     enum Slot { kPunches = 0, kKicks = 8, kMotions = 16, kCharges = 20, kRapid = 22, kCrowd = 24, kAirPunch = 25, kAirKick = 27, kDownPunch = 29, kDownKick = 31, kGuard = 33, kDizzy = 34, kSuper = 35, kDemonSlot = 37, kDive = 38, kDiveLanded = 39, kAirBall = 40 };
     enum FighterField : uint32_t { kPunchCount = 0, kKickCount = 1, kKind = 2, kFighterFlags = 3, kStay = 4, kBoxes = 8, kDamages = 12, kColours = 16, kScripts = 20, kOurRows = 24, kChargeTime = 26, kStepLength = 28, kBar = 32, kMovesAt = 48 };
     enum FighterFlag : uint8_t { kThrowsForward = 1, kNoDrop = 2 };
@@ -1621,7 +1621,7 @@ namespace {
         return true;
     }
 
-    // What SF2's super gauge is made of (tools/ffight_sf2.py, gauge)
+    // What SF2's super gauge is made of (the Super Final Fighter ROM builder, gauge)
     enum GaugeArt : uint32_t { kGaugeCells, kGaugeTiles, kGaugeColours, kLetterRows, kLetterWays, kShakes, kShines };
     uint32_t GaugePart(GaugeArt part) {
         return Rom32(Rom32(BarArt() + 4) + 4 * part);
@@ -2374,7 +2374,7 @@ bool UltraMade() {
     return Made();
 }
 int UltraEnding(int player) {
-    // (by the set's own order, tools/ffight_sf2.py: Ryu, Ken, Chun-Li, Guile, E. Honda, Blanka, Zangief, Dhalsim, T. Hawk, Fei Long,
+    // (by the set's own order, the Super Final Fighter ROM builder: Ryu, Ken, Chun-Li, Guile, E. Honda, Blanka, Zangief, Dhalsim, T. Hawk, Fei Long,
     // Cammy, Dee Jay, Balrog, Vega, Sagat, M. Bison, Akuma; Evil Ryu, Violent Ken and Shin Akuma have Ryu's, Ken's and Akuma's;
     // Vega without his claw)
     static constexpr int kEndings[] = {0, 4, 5, 3, 1, 2, 6, 7, 13, 14, 12, 15, 10, 11, 9, 8, 16, 0, 4, 16, 11};
