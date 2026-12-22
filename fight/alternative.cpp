@@ -254,8 +254,7 @@ namespace {
             g_otherSound.assign(kSoundAhead * 2, 0);
             g_otherMusic.assign(kSoundAhead * 4, 0);
         } else {
-            Archive ar(g_other, false);
-            machine.Serialize(ar);
+            RestoreSpare(machine, g_other);
         }
         g_wanted.stage = g.next;
         machine.video.hideObject = d.notTheStage;

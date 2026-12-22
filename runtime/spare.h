@@ -47,6 +47,9 @@ struct SpareKeeping {
 };
 void SetSpareKeeping(const SpareKeeping &keeping);
 
+// Restore another machine's frame with the soundtrack the player has chosen since it was saved.
+void RestoreSpare(Machine &machine, std::vector<uint8_t> &state);
+
 // Runs the spare for a frame in the port's machine, which is left as it was (its picture, controls and video's
 // switches too). `before` is called with the spare loaded, before its frame; `made`, if given, gets the frame's
 // picture and sound; `after`, if given, is called after the frame with the spare still loaded.

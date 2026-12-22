@@ -52,6 +52,17 @@ bool PictureMade() {
     return g_spareRan || g_pictureMade;
 }
 
+void RestoreSpare(Machine &machine, std::vector<uint8_t> &state) {
+    // The stage keeps its own song and position. Only the choice of recording follows the main machine.
+    auto *player = machine.cpsplus;
+    const int choice = machine.HasPackMusic() && !player->automatic() ? player->shown_key() : -1;
+    Archive ar(state, false);
+    machine.Serialize(ar);
+    if (choice >= 0 && player->shown_key() != choice) {
+        player->select(choice);
+    }
+}
+
 void RunSpare(Machine &machine, Spare &spare, const std::function<void(Machine &)> &before, Made *made,
               const std::function<void(Machine &)> &after) {
     g_spareRan = true;
@@ -89,8 +100,7 @@ void RunSpare(Machine &machine, Spare &spare, const std::function<void(Machine &
         spare.ready = false;
         spare.frames = 0;
     } else {
-        Archive ar(spare.state, false);
-        machine.Serialize(ar);
+        RestoreSpare(machine, spare.state);
     }
     memset(machine.players, 0, sizeof(machine.players));
     machine.video.hideObject = nullptr;
@@ -140,8 +150,7 @@ void RunSpare(Machine &machine, Spare &spare, const std::function<void(Machine &
 
 void Promote(Machine &machine, Spare &spare) {
     if (!spare.state.empty()) {
-        Archive ar(spare.state, false);
-        machine.Serialize(ar);
+        RestoreSpare(machine, spare.state);
     }
     spare.Clear();
 }
