@@ -62,7 +62,7 @@ namespace {
         static const char *const kOrder[] = {
             "free_play", "run_ahead", "early_frame", "one_frame_less", "rewind", "rewind_countdown", "practice_point", "rapid_fire",                                   // Game
             "display_shader", "display_shape", "display_scaling", "overlay_opacity", "custom_colours", "widescreen_walls", "input_lag", "fps_counter", "speedrun_timer", // Display
-            "cpsplus_soundtrack", "cpsplus_volume", "custom_soundtrack", "sound_filter",                                                                  // Sound
+            "cpsplus_soundtrack", "cpsplus_volume", "custom_soundtrack", "custom_soundtrack_volume", "sound_filter",                                                                  // Sound
             "hit_boxes", "frame_data", "frame_meter", "input_display", "damage_readout", "health_refill", "gauge_refill",
             "restart_at", "frame_log",                                                                            // Training
         };
@@ -268,7 +268,7 @@ void Menu::Configure(bool withStates) {
                                                         "for both), and can't be changed here.");
         }
         config.features.push_back({feature.category, feature.title, description, {feature.choices.begin(), feature.choices.end()},
-                                   (feature.flags & cps2recomp::kFeatureFavourites) != 0});
+                                   (feature.flags & cps2recomp::kFeatureFavourites) != 0, (feature.flags & recomp::kFeatureSlider) != 0});
     }
     // (the Shader settings page's rows, after the game's: `config.value` and the rest take a row from `base + of->size()` on
     // for one of them, and a row that is none of the game's features is no feature of it)

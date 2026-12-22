@@ -96,6 +96,8 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"The board's music, or an installed CPS+ soundtrack pack in its place. The sound effects and voices are the board's. A game with its own music menu can change it too.", "기판의 음악, 또는 그 대신 설치된 CPS+ 사운드트랙 팩. 효과음과 음성은 기판의 것입니다. 자체 음악 메뉴가 있는 게임에서도 바꿀 수 있습니다."},
     {"How loud a CPS+ soundtrack pack plays beside the board's sound.", "기판의 소리와 함께 재생되는 CPS+ 사운드트랙 팩의 음량."},
     {"Custom soundtrack", "사용자 지정 사운드트랙"},
+    {"Custom music volume", "사용자 지정 음악 음량"},
+    {"How loud your own music plays beside the game's sound effects and voices, on top of any volume in soundtrack.ini.", "게임의 효과음과 음성에 비해 내 음악이 재생되는 음량. soundtrack.ini의 음량에 더해 적용됩니다."},
     {"Damage gauges", "피해 게이지"},
     {"Damage level", "피해 레벨"},
     {"Darkstalkers' stages", "다크스태커스 스테이지"},
