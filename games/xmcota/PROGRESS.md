@@ -83,7 +83,13 @@ animation table, the frame routine); each was confirmed here, and many were not 
 - **Damage**: 00D36C and 00D8AE (`sub.w d5,0x190(a6)`); 00E28A takes what a move costs its own player.
 - **Choosing**: the cursors FF4900 (player 1) and FF4902 (player 2), places in the table at 050AF0 (ten the cursor
   reaches, then Juggernaut, Magneto and Akuma); FF4912 a bit per player still to choose. A button (or Start) takes the
-  character at 05064E (the hidden characters' hook).
+  character at 05064E (the hidden characters' hook). The cursor moves at 0506A2 by tables of ten places a direction
+  (050FA6 on), and is put at its place by the table at 050B0A (0, 0 for the last three). "Beside the grid" gives the three
+  a row under places 6, 7 and 8, where the screen has VS (tiles 618C on, second scroll screen). The ROMs have Juggernaut's
+  and Magneto's faces (tiles 67E8, 67EA; colour sets 1A and 19, which the screen loads), pictures (050B3E) and names
+  (0507CC, 0508A8), and only blanks for Akuma: `choosing.cpp` makes his as the graphics load, from his standing fighter
+  (objects 2ED48 and 2ED3F, twice the size) and the other names' letters, in tiles FB60 on, which are empty.
+  `tools/check_xmcota_hidden.py` tries both ways.
 - **Stage**: FF488F. Stage n is character n's own (tables at 00461E and 00462C; Akuma's 0F); a one-player game fights
   each opponent on its stage (0045CC), a two-player one stops a roulette on one (00468A). Twelve stages (0-0B).
 - **Camera**: the record FF4980 on stages 0 and 0B, FF4A00 elsewhere (the hitbox script's stage bases): place +0C/+10,
