@@ -100,6 +100,12 @@ sooner). The shoot-'em-ups have their own Slowdown row, the same choice with Non
   here reads them; a test ROM does. From simulating Coin-Op Collection's netlist of the chip
   ([DL-0921](https://github.com/Coin-OpCollection/Development-Modules/tree/develop/asic/capcom_dl0921), CC BY-NC 4.0), made from its
   die; no code of it is here.
+- **When a raster interrupt is let in** (`Machine::RunLine`). A 68000 takes an interrupt after the instruction it is on.
+  Translated code takes one only between blocks, and a rewrite's time is charged all at once, so one could wait up to about
+  800 clocks. Cammy's stage in Super Turbo has under 250 to spare: its handler (002208) leaves the picture's split out if
+  the line counter has moved on, and the lower background jumped sideways for a frame. So from the line before a raster
+  interrupt until it comes, the 68000 is run an instruction at a time, and what a rewrite takes past that clock is charged
+  after it. Over the same five made-up fights (18,168 frames) the split was left out 34 times before and never since.
 
 What the port's own code does in place of the game's (the readable rewrites, `runtime/lift.h`) takes the time its
 original takes without the board's waits; and a rewrite that calls into the game's code runs it to the end at once.

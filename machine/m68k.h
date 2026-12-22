@@ -190,6 +190,9 @@ public:
     uint64_t waitCycles = 0;
     uint32_t waitResume = 0, waitStack = 0, waitClears = 0;
     bool waitArmed = false;
+    // An interrupt to come at a clock of its own (Machine::RunLine, a raster interrupt): a rewrite, whose time is charged
+    // all at once, is charged up to `dueAt` (0: none) and the rest is `owed`, paid once the interrupt is in
+    uint64_t dueAt = 0, owed = 0;
     void FinishWait() {
         if (waitClears) {
             ram[waitClears & 0xFFFF] = 0;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Super Turbo, Cammy's stage**: the lower background no longer jumps sideways for a frame now and then. The port let the
+  game's mid-screen interrupt in late (docs/TIMING.md). Online, both players need this version.
 - **CPS+ 2.0 soundtracks** (by strygo, arcadepatches.com): put a game's `.cpk` packs in `soundtracks/` beside `settings.ini`, then
   choose the recording and its volume on the Sound page. The board still plays the effects.
 - **The QSound games are quieter, as the board is**: their sound came out about 6 dB too loud. A custom soundtrack is louder
