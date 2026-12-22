@@ -66,6 +66,7 @@ the in-game menu.
 | 19XX: The War Against Destiny | `x19xx` |
 | Alien vs. Predator | `avsp` |
 | Armored Warriors | `armwar` |
+| Battle Circuit | `batcir` |
 | Cadillacs and Dinosaurs | `dino` |
 | Cadillacs and Dinosaurs Japan | `dinoj` |
 | Captain Commando | `captcomm` |

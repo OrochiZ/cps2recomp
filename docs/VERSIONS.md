@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 137 of Capcom's, 1 community game, 54 patched ones, and 5 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 138 of Capcom's, 1 community game, 54 patched ones, and 5 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -112,6 +112,7 @@ regions: they run on the same program, and play as the board plays in that regio
 | [1944: The Loop Master](../games/1944/README.md) | `1944u` (USA 000620) | `1944` (Europe 000620), `1944j` (Japan 000620) |
 | [Alien vs. Predator](../games/avsp/README.md) | `avspu` (USA 940520) | `avsp` (Europe 940520), `avspj` (Japan 940520), `avspa` (Asia 940520), `avsph` (Hispanic 940520) |
 | [Armored Warriors](../games/armwar/README.md) | `armwar` (Europe 941024) | – |
+| [Battle Circuit](../games/batcir/README.md) | `batcir` (Europe 970319) | – |
 | [Cadillacs and Dinosaurs](../games/dino/README.md) | `dino` (World 930201) | – |
 | [Cadillacs and Dinosaurs Japan](../games/dinoj/README.md) | `dinoj` (Japan 930201) | – |
 | [Capcom Sports Club](../games/csclub/README.md) | `csclub` (Europe 971017) | – |
