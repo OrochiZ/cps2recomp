@@ -20,10 +20,10 @@
 - **The show**: a task of its own (021804), its part the word A5-27E0 (a step of four, the table at 021850), the part's
   own step A5-27DE; each part ends by stepping the part and clearing its step. Parts: 4 the ranking, 8 Capcom's notice,
   0C QSound's, 10 and 14 nothing on this set (they run only for A5-273C = 1, the region), 18 the story (the stolen disk
-  and the bounty hunters), 1C the title, 20 a hero's file, 24 a demonstration, 28 a file, 2C a demonstration, 30 the
-  ranking, 34 the title, 38 a file, 3C a demonstration, 40 a file, 44 a demonstration, 48 the title, 4C a file, 50 a
-  demonstration; after 54 the part is 0 for a frame and the show begins again at 4. Found with --trace over two loops,
-  pictures of most parts, and for 34 and 48 the title's music they ask for (1B).
+  and the bounty hunters), which ends on the title (0CEEB8 draws it, the logo by the region at 003DC4, held 210 frames);
+  then demonstrations and the heroes' files: 1C, 24, 2C, 34, 3C, 44, 48 and 50 demonstrations, 20, 28, 38, 40 and 4C
+  files, 30 the ranking again; after 54 the part is 0 for a frame and the show begins again at 4. Found with --trace over
+  two loops, pictures of the parts, and the music each asks for (34 and 48 ask for 1C's, 1B).
 - **Coins**: four chutes, a record of 0x10 bytes each from A5-2828 (+3 the coins counted towards a credit, +6 the coins a
   credit takes, +7 the credits they give); the credits are words of their own from A5-279E (one a chute, at most 9:
   00D9A4).

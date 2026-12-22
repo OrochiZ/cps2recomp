@@ -16,6 +16,10 @@ its key file, from a board you own. This project cannot help you get one.
 
 This project is not affiliated with, endorsed by, or sponsored by Capcom.
 
+![The title](../../docs/screenshots/batcir/title.png)
+
+![Cyber Blue on the first stage](../../docs/screenshots/batcir/play.png)
+
 ## What it is
 
 The game's 68000 program is translated ahead of time into C++ and compiled into the port, and so is its sound
@@ -38,7 +42,7 @@ program; what the program expects of the board is code written for this project,
   - **Score attack**: one player and one credit from the start, no continue and no cheats, for the best score, which is
     kept.
 - **Custom soundtrack**: your own music files in place of the board's music ([how](../../docs/SOUNDTRACK.md)); the
-  game names its pieces in `songs.txt` (the first two stages, the shop, player select, the title, the story).
+  game names its pieces in `songs.txt` (the first two stages, the shop, player select, the story).
 - **Rapid fire**: a button held down is pressed again and again, for the first button (Attack) or for both.
 - **Cheats**: infinite health, and infinite time (the stage's LIMIT TIME stands still), for every player.
 - The board's operator settings on the Board page (players and coin chutes, difficulty 1-8, lives, extra lives,
@@ -50,6 +54,8 @@ program; what the program expects of the board is code written for this project,
   the window's size. Run-ahead takes a frame or two of input lag away.
 - Your ROM set is only ever read. Settings, save states and the board's settings memory go in your own user folder, or
   beside the launcher in [portable mode](../../docs/LAUNCHER.md#portable-mode).
+
+![Four players: Cyber Blue, Pink Ostrich, Alien Green and Yellow Iris on the second stage](../../docs/screenshots/batcir/four-players.png)
 
 ## What you need
 

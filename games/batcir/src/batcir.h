@@ -22,9 +22,10 @@ constexpr uint16_t kShowFirst = 0x04, kShowEnd = 0x54, kShowStep = 4;
 enum class ShowPart { Other, Story, Title, Demonstrations, Scores, Notices };
 constexpr ShowPart Part(uint16_t part) {
     switch (part) {
-    case 0x18: return ShowPart::Story;                                // the stolen disk and the bounty hunters (10, 14 lead to it)
-    case 0x1C: case 0x34: case 0x48: return ShowPart::Title;          // the title (its music, 1B), then a demonstration
-    case 0x24: case 0x2C: case 0x3C: case 0x44: case 0x50:            // demonstration fights,
+    case 0x18: return ShowPart::Story;                                // the stolen disk and the bounty hunters, ending on the
+                                                                      // title (10 and 14 lead to it)
+    case 0x1C: case 0x24: case 0x2C: case 0x34: case 0x3C:            // demonstration fights,
+    case 0x44: case 0x48: case 0x50:
     case 0x20: case 0x28: case 0x38: case 0x40: case 0x4C:            // and the heroes' files between them
         return ShowPart::Demonstrations;
     case 0x04: case 0x30: return ShowPart::Scores;                    // the ranking
@@ -32,7 +33,9 @@ constexpr ShowPart Part(uint16_t part) {
     default: return ShowPart::Other;
     }
 }
-constexpr uint16_t kShowTitle = 0x1C;
+// The title: the story's last scene (0CEEB8 draws it, the logo by the region: 003DC4), held for 210 frames before the
+// part ends (from about frame 4350 to 4573 of the show)
+constexpr uint32_t kTitleDrawn = 0x0CEEB8;
 
 // --- The game: A5-26C7 (FF5939) is the part a game is in: 0 none (the show, its demonstrations too), 4 and 8 the choice of
 // heroes, 0C playing (found as the byte that is 0 all through the show and steps as Start begins a game)

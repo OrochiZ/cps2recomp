@@ -6,8 +6,8 @@
 // the ranking, Capcom's and QSound's notices and the story. Nothing of the game is changed, only not shown.
 //
 // The show's part (batcir.h, kShowPart) is 0 through the board's start (to about frame 460), then 4 the ranking, 8 and
-// 0C the notices, 10 to 18 the story and 1C the title (from about frame 4575). A credit, a game begun or a part past
-// the title ends the skipping too.
+// 0C the notices and 18 the story, which ends on the title (kTitleDrawn, about frame 4350). A credit, a game begun or a
+// part past the story ends the skipping too.
 #include "batcir.h"
 #include "beat.h"
 
@@ -18,6 +18,7 @@ namespace {
 
     constexpr int kSkipMost = 6000; // frames after which the skipping is given up
     bool g_skipping = false, g_fast = false;
+    bool g_titleDrawn = false; // (this frame: set by the hook, taken by TitleFrame)
     int g_frames = 0;
 
     void Fast(bool on) {
@@ -39,14 +40,22 @@ void TitleFrame(Machine &machine) {
         g_frames = 0;
     }
     if (g_skipping) {
-        if (Ram16(kShowPart) >= kShowTitle || Ram16(kCredits) != 0 || Ram8(kPhase) != 0 || ++g_frames > kSkipMost) {
+        if (g_titleDrawn || Ram16(kShowPart) > 0x18 || Ram16(kCredits) != 0 || Ram8(kPhase) != 0 || ++g_frames > kSkipMost) {
             g_skipping = false;
         }
     }
+    g_titleDrawn = false;
     Fast(g_skipping);
 }
 
+// 0CEEB8: the story draws the title
+static bool TitleDrawn(M68K &) {
+    g_titleDrawn = true;
+    return false;
+}
+
 void RegisterTitle() {
+    AddHook(kTitleDrawn, "TitleDrawn", TitleDrawn);
     TheGame().features.push_back({"skip_intro", "Game", "Straight to the title", "Goes straight to the title when the game starts or resets.", 0});
 }
 

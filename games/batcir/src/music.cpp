@@ -17,7 +17,7 @@ void RegisterMusic() {
         {0x21, "ranking", "The ranking"},
         {0x2E, "notices", "Capcom's and QSound's notices"},
         {0x1A, "story", "The story: the stolen disk and the bounty hunters"},
-        {0x1B, "title", "The title"},
+        {0x1B, "demonstration_1b", "The show's first demonstration fight, after the title"},
         {0x1C, "player_select", "Player select"},
         {0x25, "stage_1_opening", "Stage 1's opening: the ship"},
         {0x0C, "stage_1", "Stage 1"},
