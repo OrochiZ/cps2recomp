@@ -129,3 +129,4 @@ the in-game menu.
 | X-Men vs. Street Fighter Japan | `xmvsfj` |
 | X-Men vs. Street Fighter Japan 960910 | `xmvsfjr3` |
 | X-Men: Children of the Atom | `xmcota` |
+| X-Men: Children of the Atom Japan | `xmcotaj` |

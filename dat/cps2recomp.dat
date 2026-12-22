@@ -316,6 +316,8 @@
 	</game>
 	<game name="batcir">
 		<description>Battle Circuit (Europe 970319)</description>
+		<year>1997</year>
+		<manufacturer>Capcom</manufacturer>
 		<rom name="btce.03" size="524288" crc="bc60484b" sha1="9b4e46d0f3d96edcd1c3707409507a5027c69039"/>
 		<rom name="btce.04" size="524288" crc="457d55f6" sha1="19a39ec30166d4b797babe9d70328ac572d1f916"/>
 		<rom name="btce.05" size="524288" crc="e86560d7" sha1="a978a7f5e0069cd78c8588c2d91b825796c723a5"/>
@@ -4628,6 +4630,32 @@
 		<rom name="xmn.12m" size="2097152" crc="729c188f" sha1="3279774ad8aebbcf0fc779cdfcbe21044dd192ad"/>
 		<rom name="xmcota.key" size="20" crc="6665bbfb" sha1="beb8ac662ac901edf1a0e8a7999c24df64b8d219"/>
 	</game>
+	<game name="xmcotaa" cloneof="xmcota" romof="xmcota">
+		<description>X-Men: Children of the Atom (Asia 950105)</description>
+		<year>1994</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="xmna.03e" size="524288" crc="f1ade6e7" sha1="b212b6107a7ab01db3a60ccc7e1376fdba6f2e6a"/>
+		<rom name="xmna.04e" size="524288" crc="b5a8843d" sha1="e45381725a7356760dc71e027f3b7059e5919621"/>
+		<rom name="xmn.05a" size="524288" crc="ac0d7759" sha1="650d4474b13f16af7910a0f721fcda2ddb2414fd"/>
+		<rom name="xmn.06a" merge="xmn.06a" size="524288" crc="1b86a328" sha1="2469cd705139ee9f1142e6e379e68d0c9675b37e"/>
+		<rom name="xmn.07a" merge="xmn.07a" size="524288" crc="2c142a44" sha1="7624875f9c39b361fc83e52e87e0fd5e96279713"/>
+		<rom name="xmn.08a" merge="xmn.08a" size="524288" crc="f712d44f" sha1="0d18d4a4eacad94a66beca6ec509ac7f690c6882"/>
+		<rom name="xmn.09a" merge="xmn.09a" size="524288" crc="9241cae8" sha1="bb6980abf25aaf3eb14e230ca6942f3e2ab2c660"/>
+		<rom name="xmn.10a" size="524288" crc="53c0eab9" sha1="e3b1ec1fd517735f7801cfebb257c43185c6d3fb"/>
+		<rom name="xmn.13m" merge="xmn.13m" size="4194304" crc="bf4df073" sha1="4d2740c3a827f0ec2cf75ad99c65e393c6a11c23"/>
+		<rom name="xmn.15m" merge="xmn.15m" size="4194304" crc="4d7e4cef" sha1="50b8797b8099a8d76ad063ba1201a13dbb88ae3a"/>
+		<rom name="xmn.17m" merge="xmn.17m" size="4194304" crc="513eea17" sha1="a497477ad9ac13180911d8745ef6ee1955c0b877"/>
+		<rom name="xmn.19m" merge="xmn.19m" size="4194304" crc="d23897fc" sha1="1e31627999736652252164d32662779a1ac6ca29"/>
+		<rom name="xmn.14m" merge="xmn.14m" size="4194304" crc="778237b7" sha1="89a759ec383518ec52f5059d10ec342f2247aa20"/>
+		<rom name="xmn.16m" merge="xmn.16m" size="4194304" crc="67b36948" sha1="692fb6e4096b880aa22996d554b160f664bbd907"/>
+		<rom name="xmn.18m" merge="xmn.18m" size="4194304" crc="015a7c4c" sha1="cccc95dafd076a1a9fa004710006149c42d058ba"/>
+		<rom name="xmn.20m" merge="xmn.20m" size="4194304" crc="9dde2758" sha1="17ba259cad03c7b5d56c0a5eda9ab53521665729"/>
+		<rom name="xmn.01a" merge="xmn.01a" size="131072" crc="40f479ea" sha1="f29e15f537675305264ae2138a0a537fb9e2008b"/>
+		<rom name="xmn.02a" merge="xmn.02a" size="131072" crc="39d9b5ad" sha1="af502debfd36100d4fc971ed25fdf9d7121d6f18"/>
+		<rom name="xmn.11m" merge="xmn.11m" size="2097152" crc="c848a6bc" sha1="ac8ac564d3c43225822f8bc330eba9f35b24b0a4"/>
+		<rom name="xmn.12m" merge="xmn.12m" size="2097152" crc="729c188f" sha1="3279774ad8aebbcf0fc779cdfcbe21044dd192ad"/>
+		<rom name="xmcotaa.key" size="20" crc="3fdd2d42" sha1="effcfdf03e71d386356c32c2803c8c841871e24c"/>
+	</game>
 	<game name="xmcotab" cloneof="xmcota" romof="xmcota">
 		<description>X-Men: Children of the Atom (Brazil 950331)</description>
 		<year>1994</year>
@@ -4679,6 +4707,160 @@
 		<rom name="xmn.11m" merge="xmn.11m" size="2097152" crc="c848a6bc" sha1="ac8ac564d3c43225822f8bc330eba9f35b24b0a4"/>
 		<rom name="xmn.12m" merge="xmn.12m" size="2097152" crc="729c188f" sha1="3279774ad8aebbcf0fc779cdfcbe21044dd192ad"/>
 		<rom name="xmcotah.key" size="20" crc="c9a45a5a" sha1="6af21fe3c46133da9e0854375ff7ab2eaec64ce3"/>
+	</game>
+	<game name="xmcotahr1" cloneof="xmcota" romof="xmcota">
+		<description>X-Men: Children of the Atom (Hispanic 950105)</description>
+		<year>1994</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="xmnh.03d" size="524288" crc="63b0a84f" sha1="4a0d604ff11e68313a0711702803390cb0d2f234"/>
+		<rom name="xmnh.04d" size="524288" crc="b1b9b727" sha1="b04ae3b7aab88cbb1a55068343ff9a9806d331a4"/>
+		<rom name="xmn.05a" size="524288" crc="ac0d7759" sha1="650d4474b13f16af7910a0f721fcda2ddb2414fd"/>
+		<rom name="xmn.06a" merge="xmn.06a" size="524288" crc="1b86a328" sha1="2469cd705139ee9f1142e6e379e68d0c9675b37e"/>
+		<rom name="xmn.07a" merge="xmn.07a" size="524288" crc="2c142a44" sha1="7624875f9c39b361fc83e52e87e0fd5e96279713"/>
+		<rom name="xmn.08a" merge="xmn.08a" size="524288" crc="f712d44f" sha1="0d18d4a4eacad94a66beca6ec509ac7f690c6882"/>
+		<rom name="xmn.09a" merge="xmn.09a" size="524288" crc="9241cae8" sha1="bb6980abf25aaf3eb14e230ca6942f3e2ab2c660"/>
+		<rom name="xmn.10a" size="524288" crc="53c0eab9" sha1="e3b1ec1fd517735f7801cfebb257c43185c6d3fb"/>
+		<rom name="xmn.13m" merge="xmn.13m" size="4194304" crc="bf4df073" sha1="4d2740c3a827f0ec2cf75ad99c65e393c6a11c23"/>
+		<rom name="xmn.15m" merge="xmn.15m" size="4194304" crc="4d7e4cef" sha1="50b8797b8099a8d76ad063ba1201a13dbb88ae3a"/>
+		<rom name="xmn.17m" merge="xmn.17m" size="4194304" crc="513eea17" sha1="a497477ad9ac13180911d8745ef6ee1955c0b877"/>
+		<rom name="xmn.19m" merge="xmn.19m" size="4194304" crc="d23897fc" sha1="1e31627999736652252164d32662779a1ac6ca29"/>
+		<rom name="xmn.14m" merge="xmn.14m" size="4194304" crc="778237b7" sha1="89a759ec383518ec52f5059d10ec342f2247aa20"/>
+		<rom name="xmn.16m" merge="xmn.16m" size="4194304" crc="67b36948" sha1="692fb6e4096b880aa22996d554b160f664bbd907"/>
+		<rom name="xmn.18m" merge="xmn.18m" size="4194304" crc="015a7c4c" sha1="cccc95dafd076a1a9fa004710006149c42d058ba"/>
+		<rom name="xmn.20m" merge="xmn.20m" size="4194304" crc="9dde2758" sha1="17ba259cad03c7b5d56c0a5eda9ab53521665729"/>
+		<rom name="xmn.01a" merge="xmn.01a" size="131072" crc="40f479ea" sha1="f29e15f537675305264ae2138a0a537fb9e2008b"/>
+		<rom name="xmn.02a" merge="xmn.02a" size="131072" crc="39d9b5ad" sha1="af502debfd36100d4fc971ed25fdf9d7121d6f18"/>
+		<rom name="xmn.11m" merge="xmn.11m" size="2097152" crc="c848a6bc" sha1="ac8ac564d3c43225822f8bc330eba9f35b24b0a4"/>
+		<rom name="xmn.12m" merge="xmn.12m" size="2097152" crc="729c188f" sha1="3279774ad8aebbcf0fc779cdfcbe21044dd192ad"/>
+		<rom name="xmcotah.key" size="20" crc="c9a45a5a" sha1="6af21fe3c46133da9e0854375ff7ab2eaec64ce3"/>
+	</game>
+	<game name="xmcotaj" cloneof="xmcota" romof="xmcota">
+		<description>X-Men: Children of the Atom (Japan 950105)</description>
+		<year>1994</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="xmnj.03e" size="524288" crc="0df29f5f" sha1="83993ea90e7a602c3db137d08c008dcd9bee3055"/>
+		<rom name="xmnj.04e" size="524288" crc="4a65833b" sha1="cd899674ba6448fb3841247d3f434e82b19c5399"/>
+		<rom name="xmn.05a" size="524288" crc="ac0d7759" sha1="650d4474b13f16af7910a0f721fcda2ddb2414fd"/>
+		<rom name="xmn.06a" merge="xmn.06a" size="524288" crc="1b86a328" sha1="2469cd705139ee9f1142e6e379e68d0c9675b37e"/>
+		<rom name="xmn.07a" merge="xmn.07a" size="524288" crc="2c142a44" sha1="7624875f9c39b361fc83e52e87e0fd5e96279713"/>
+		<rom name="xmn.08a" merge="xmn.08a" size="524288" crc="f712d44f" sha1="0d18d4a4eacad94a66beca6ec509ac7f690c6882"/>
+		<rom name="xmn.09a" merge="xmn.09a" size="524288" crc="9241cae8" sha1="bb6980abf25aaf3eb14e230ca6942f3e2ab2c660"/>
+		<rom name="xmn.10a" size="524288" crc="53c0eab9" sha1="e3b1ec1fd517735f7801cfebb257c43185c6d3fb"/>
+		<rom name="xmn.13m" merge="xmn.13m" size="4194304" crc="bf4df073" sha1="4d2740c3a827f0ec2cf75ad99c65e393c6a11c23"/>
+		<rom name="xmn.15m" merge="xmn.15m" size="4194304" crc="4d7e4cef" sha1="50b8797b8099a8d76ad063ba1201a13dbb88ae3a"/>
+		<rom name="xmn.17m" merge="xmn.17m" size="4194304" crc="513eea17" sha1="a497477ad9ac13180911d8745ef6ee1955c0b877"/>
+		<rom name="xmn.19m" merge="xmn.19m" size="4194304" crc="d23897fc" sha1="1e31627999736652252164d32662779a1ac6ca29"/>
+		<rom name="xmn.14m" merge="xmn.14m" size="4194304" crc="778237b7" sha1="89a759ec383518ec52f5059d10ec342f2247aa20"/>
+		<rom name="xmn.16m" merge="xmn.16m" size="4194304" crc="67b36948" sha1="692fb6e4096b880aa22996d554b160f664bbd907"/>
+		<rom name="xmn.18m" merge="xmn.18m" size="4194304" crc="015a7c4c" sha1="cccc95dafd076a1a9fa004710006149c42d058ba"/>
+		<rom name="xmn.20m" merge="xmn.20m" size="4194304" crc="9dde2758" sha1="17ba259cad03c7b5d56c0a5eda9ab53521665729"/>
+		<rom name="xmn.01a" merge="xmn.01a" size="131072" crc="40f479ea" sha1="f29e15f537675305264ae2138a0a537fb9e2008b"/>
+		<rom name="xmn.02a" merge="xmn.02a" size="131072" crc="39d9b5ad" sha1="af502debfd36100d4fc971ed25fdf9d7121d6f18"/>
+		<rom name="xmn.11m" merge="xmn.11m" size="2097152" crc="c848a6bc" sha1="ac8ac564d3c43225822f8bc330eba9f35b24b0a4"/>
+		<rom name="xmn.12m" merge="xmn.12m" size="2097152" crc="729c188f" sha1="3279774ad8aebbcf0fc779cdfcbe21044dd192ad"/>
+		<rom name="xmcotaj.key" size="20" crc="d278b4ac" sha1="06d94e8a203172792f405c73f9cbb37f4738429f"/>
+	</game>
+	<game name="xmcotar1" cloneof="xmcota" romof="xmcota">
+		<description>X-Men: Children of the Atom (Europe 950105)</description>
+		<year>1994</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="xmne.03e" size="524288" crc="a9a09b09" sha1="e316f443d393139894592dbb1b676f3a2385ed14"/>
+		<rom name="xmne.04e" size="524288" crc="52fa2106" sha1="6904eef0fb11e44046e160a1c0ff6ea48337f630"/>
+		<rom name="xmn.05a" size="524288" crc="ac0d7759" sha1="650d4474b13f16af7910a0f721fcda2ddb2414fd"/>
+		<rom name="xmn.06a" merge="xmn.06a" size="524288" crc="1b86a328" sha1="2469cd705139ee9f1142e6e379e68d0c9675b37e"/>
+		<rom name="xmn.07a" merge="xmn.07a" size="524288" crc="2c142a44" sha1="7624875f9c39b361fc83e52e87e0fd5e96279713"/>
+		<rom name="xmn.08a" merge="xmn.08a" size="524288" crc="f712d44f" sha1="0d18d4a4eacad94a66beca6ec509ac7f690c6882"/>
+		<rom name="xmn.09a" merge="xmn.09a" size="524288" crc="9241cae8" sha1="bb6980abf25aaf3eb14e230ca6942f3e2ab2c660"/>
+		<rom name="xmn.10a" size="524288" crc="53c0eab9" sha1="e3b1ec1fd517735f7801cfebb257c43185c6d3fb"/>
+		<rom name="xmn.13m" merge="xmn.13m" size="4194304" crc="bf4df073" sha1="4d2740c3a827f0ec2cf75ad99c65e393c6a11c23"/>
+		<rom name="xmn.15m" merge="xmn.15m" size="4194304" crc="4d7e4cef" sha1="50b8797b8099a8d76ad063ba1201a13dbb88ae3a"/>
+		<rom name="xmn.17m" merge="xmn.17m" size="4194304" crc="513eea17" sha1="a497477ad9ac13180911d8745ef6ee1955c0b877"/>
+		<rom name="xmn.19m" merge="xmn.19m" size="4194304" crc="d23897fc" sha1="1e31627999736652252164d32662779a1ac6ca29"/>
+		<rom name="xmn.14m" merge="xmn.14m" size="4194304" crc="778237b7" sha1="89a759ec383518ec52f5059d10ec342f2247aa20"/>
+		<rom name="xmn.16m" merge="xmn.16m" size="4194304" crc="67b36948" sha1="692fb6e4096b880aa22996d554b160f664bbd907"/>
+		<rom name="xmn.18m" merge="xmn.18m" size="4194304" crc="015a7c4c" sha1="cccc95dafd076a1a9fa004710006149c42d058ba"/>
+		<rom name="xmn.20m" merge="xmn.20m" size="4194304" crc="9dde2758" sha1="17ba259cad03c7b5d56c0a5eda9ab53521665729"/>
+		<rom name="xmn.01a" merge="xmn.01a" size="131072" crc="40f479ea" sha1="f29e15f537675305264ae2138a0a537fb9e2008b"/>
+		<rom name="xmn.02a" merge="xmn.02a" size="131072" crc="39d9b5ad" sha1="af502debfd36100d4fc971ed25fdf9d7121d6f18"/>
+		<rom name="xmn.11m" merge="xmn.11m" size="2097152" crc="c848a6bc" sha1="ac8ac564d3c43225822f8bc330eba9f35b24b0a4"/>
+		<rom name="xmn.12m" merge="xmn.12m" size="2097152" crc="729c188f" sha1="3279774ad8aebbcf0fc779cdfcbe21044dd192ad"/>
+		<rom name="xmcota.key" merge="xmcota.key" size="20" crc="6665bbfb" sha1="beb8ac662ac901edf1a0e8a7999c24df64b8d219"/>
+	</game>
+	<game name="xmcotare" cloneof="xmcotaj" romof="xmcotaj">
+		<description>X-Men: Children of the Atom (USA 950105) [English Restoration rc1]</description>
+		<manufacturer>Steve Gordon (strygo)</manufacturer>
+		<rom name="xmnre.03e" size="524288" crc="714d38b6" sha1="57e3cc25760aeb4d044182402e29c4eccc732ab6"/>
+		<rom name="xmnre.04e" size="524288" crc="c56c8206" sha1="f5dad9e9d35fbeb598fab2841fa9799820ad5676"/>
+		<rom name="xmnre.05a" size="524288" crc="e637360b" sha1="c04545c678cefb2f77db5cbd23e631b069e4e725"/>
+		<rom name="xmn.06a" merge="xmn.06a" size="524288" crc="1b86a328" sha1="2469cd705139ee9f1142e6e379e68d0c9675b37e"/>
+		<rom name="xmn.07a" merge="xmn.07a" size="524288" crc="2c142a44" sha1="7624875f9c39b361fc83e52e87e0fd5e96279713"/>
+		<rom name="xmn.08a" merge="xmn.08a" size="524288" crc="f712d44f" sha1="0d18d4a4eacad94a66beca6ec509ac7f690c6882"/>
+		<rom name="xmn.09a" merge="xmn.09a" size="524288" crc="9241cae8" sha1="bb6980abf25aaf3eb14e230ca6942f3e2ab2c660"/>
+		<rom name="xmnre.10a" size="524288" crc="cb36b0a4" sha1="f21e3f2da405dfe43843ad32d381ea51f5d2fdd7"/>
+		<rom name="xmnre.13m" size="4194304" crc="da6dbdd4" sha1="010a8ab79f2a032331a9ce8ec4ee871cbee987ac"/>
+		<rom name="xmnre.15m" size="4194304" crc="715cba20" sha1="83a384db79bf5b5889dcbf92d7d9c20c5d07acfe"/>
+		<rom name="xmnre.17m" size="4194304" crc="fb382c01" sha1="357167c9bb4cadae4e8bad312e4290807a949bd7"/>
+		<rom name="xmnre.19m" size="4194304" crc="41cbfdf7" sha1="28d595f7a2110068c427f302b6e18a9601e0d08c"/>
+		<rom name="xmn.14m" merge="xmn.14m" size="4194304" crc="778237b7" sha1="89a759ec383518ec52f5059d10ec342f2247aa20"/>
+		<rom name="xmn.16m" merge="xmn.16m" size="4194304" crc="67b36948" sha1="692fb6e4096b880aa22996d554b160f664bbd907"/>
+		<rom name="xmn.18m" merge="xmn.18m" size="4194304" crc="015a7c4c" sha1="cccc95dafd076a1a9fa004710006149c42d058ba"/>
+		<rom name="xmn.20m" merge="xmn.20m" size="4194304" crc="9dde2758" sha1="17ba259cad03c7b5d56c0a5eda9ab53521665729"/>
+		<rom name="xmn.01a" merge="xmn.01a" size="131072" crc="40f479ea" sha1="f29e15f537675305264ae2138a0a537fb9e2008b"/>
+		<rom name="xmn.02a" merge="xmn.02a" size="131072" crc="39d9b5ad" sha1="af502debfd36100d4fc971ed25fdf9d7121d6f18"/>
+		<rom name="xmn.11m" merge="xmn.11m" size="2097152" crc="c848a6bc" sha1="ac8ac564d3c43225822f8bc330eba9f35b24b0a4"/>
+		<rom name="xmn.12m" merge="xmn.12m" size="2097152" crc="729c188f" sha1="3279774ad8aebbcf0fc779cdfcbe21044dd192ad"/>
+		<rom name="xmcotaj.key" merge="xmcotaj.key" size="20" crc="d278b4ac" sha1="06d94e8a203172792f405c73f9cbb37f4738429f"/>
+	</game>
+	<game name="xmcotarej" cloneof="xmcotaj" romof="xmcotaj">
+		<description>X-Men: Children of the Atom (Japan 950105) [Restoration rc1]</description>
+		<manufacturer>Steve Gordon (strygo)</manufacturer>
+		<rom name="xmnrej.03e" size="524288" crc="c53ecb4b" sha1="dc88812b3de3d9ddf85bdffe7f55b6491d910838"/>
+		<rom name="xmnrej.04e" size="524288" crc="6b63b8b1" sha1="d6a80a39d095b5fc90d0574d20f42f192a3b04f1"/>
+		<rom name="xmnrej.05a" size="524288" crc="1d0db29c" sha1="2fe0dcd297ddb4c2eeeee3d6c4aa5f662477299c"/>
+		<rom name="xmn.06a" merge="xmn.06a" size="524288" crc="1b86a328" sha1="2469cd705139ee9f1142e6e379e68d0c9675b37e"/>
+		<rom name="xmn.07a" merge="xmn.07a" size="524288" crc="2c142a44" sha1="7624875f9c39b361fc83e52e87e0fd5e96279713"/>
+		<rom name="xmn.08a" merge="xmn.08a" size="524288" crc="f712d44f" sha1="0d18d4a4eacad94a66beca6ec509ac7f690c6882"/>
+		<rom name="xmn.09a" merge="xmn.09a" size="524288" crc="9241cae8" sha1="bb6980abf25aaf3eb14e230ca6942f3e2ab2c660"/>
+		<rom name="xmnre.10a" size="524288" crc="cb36b0a4" sha1="f21e3f2da405dfe43843ad32d381ea51f5d2fdd7"/>
+		<rom name="xmnrej.13m" size="4194304" crc="42c01286" sha1="f397d6541e16f0c424670140c80b1222fc45dfbe"/>
+		<rom name="xmnrej.15m" size="4194304" crc="fe3aea57" sha1="fb66892064ba3212c63df6c4a150df344e55fd32"/>
+		<rom name="xmnrej.17m" size="4194304" crc="b991bb16" sha1="b7907c39644a3bec00aa3679f364739cd0c850de"/>
+		<rom name="xmnrej.19m" size="4194304" crc="6b3e7075" sha1="07d7dc68e5159b87b4c729dc385b01142a78ca50"/>
+		<rom name="xmn.14m" merge="xmn.14m" size="4194304" crc="778237b7" sha1="89a759ec383518ec52f5059d10ec342f2247aa20"/>
+		<rom name="xmn.16m" merge="xmn.16m" size="4194304" crc="67b36948" sha1="692fb6e4096b880aa22996d554b160f664bbd907"/>
+		<rom name="xmn.18m" merge="xmn.18m" size="4194304" crc="015a7c4c" sha1="cccc95dafd076a1a9fa004710006149c42d058ba"/>
+		<rom name="xmn.20m" merge="xmn.20m" size="4194304" crc="9dde2758" sha1="17ba259cad03c7b5d56c0a5eda9ab53521665729"/>
+		<rom name="xmn.01a" merge="xmn.01a" size="131072" crc="40f479ea" sha1="f29e15f537675305264ae2138a0a537fb9e2008b"/>
+		<rom name="xmn.02a" merge="xmn.02a" size="131072" crc="39d9b5ad" sha1="af502debfd36100d4fc971ed25fdf9d7121d6f18"/>
+		<rom name="xmn.11m" merge="xmn.11m" size="2097152" crc="c848a6bc" sha1="ac8ac564d3c43225822f8bc330eba9f35b24b0a4"/>
+		<rom name="xmn.12m" merge="xmn.12m" size="2097152" crc="729c188f" sha1="3279774ad8aebbcf0fc779cdfcbe21044dd192ad"/>
+		<rom name="xmcotaj.key" merge="xmcotaj.key" size="20" crc="d278b4ac" sha1="06d94e8a203172792f405c73f9cbb37f4738429f"/>
+	</game>
+	<game name="xmcotau" cloneof="xmcota" romof="xmcota">
+		<description>X-Men: Children of the Atom (USA 950105)</description>
+		<year>1994</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="xmnu.03e" size="524288" crc="0bafeb0e" sha1="170c819bd7ffafefb9b2a587509bdf2c0415474b"/>
+		<rom name="xmnu.04e" size="524288" crc="c29bdae3" sha1="c605a4fd90336459c7b24cd7b2b243eef10f6407"/>
+		<rom name="xmn.05a" size="524288" crc="ac0d7759" sha1="650d4474b13f16af7910a0f721fcda2ddb2414fd"/>
+		<rom name="xmn.06a" merge="xmn.06a" size="524288" crc="1b86a328" sha1="2469cd705139ee9f1142e6e379e68d0c9675b37e"/>
+		<rom name="xmn.07a" merge="xmn.07a" size="524288" crc="2c142a44" sha1="7624875f9c39b361fc83e52e87e0fd5e96279713"/>
+		<rom name="xmn.08a" merge="xmn.08a" size="524288" crc="f712d44f" sha1="0d18d4a4eacad94a66beca6ec509ac7f690c6882"/>
+		<rom name="xmn.09a" merge="xmn.09a" size="524288" crc="9241cae8" sha1="bb6980abf25aaf3eb14e230ca6942f3e2ab2c660"/>
+		<rom name="xmn.10a" size="524288" crc="53c0eab9" sha1="e3b1ec1fd517735f7801cfebb257c43185c6d3fb"/>
+		<rom name="xmn.13m" merge="xmn.13m" size="4194304" crc="bf4df073" sha1="4d2740c3a827f0ec2cf75ad99c65e393c6a11c23"/>
+		<rom name="xmn.15m" merge="xmn.15m" size="4194304" crc="4d7e4cef" sha1="50b8797b8099a8d76ad063ba1201a13dbb88ae3a"/>
+		<rom name="xmn.17m" merge="xmn.17m" size="4194304" crc="513eea17" sha1="a497477ad9ac13180911d8745ef6ee1955c0b877"/>
+		<rom name="xmn.19m" merge="xmn.19m" size="4194304" crc="d23897fc" sha1="1e31627999736652252164d32662779a1ac6ca29"/>
+		<rom name="xmn.14m" merge="xmn.14m" size="4194304" crc="778237b7" sha1="89a759ec383518ec52f5059d10ec342f2247aa20"/>
+		<rom name="xmn.16m" merge="xmn.16m" size="4194304" crc="67b36948" sha1="692fb6e4096b880aa22996d554b160f664bbd907"/>
+		<rom name="xmn.18m" merge="xmn.18m" size="4194304" crc="015a7c4c" sha1="cccc95dafd076a1a9fa004710006149c42d058ba"/>
+		<rom name="xmn.20m" merge="xmn.20m" size="4194304" crc="9dde2758" sha1="17ba259cad03c7b5d56c0a5eda9ab53521665729"/>
+		<rom name="xmn.01a" merge="xmn.01a" size="131072" crc="40f479ea" sha1="f29e15f537675305264ae2138a0a537fb9e2008b"/>
+		<rom name="xmn.02a" merge="xmn.02a" size="131072" crc="39d9b5ad" sha1="af502debfd36100d4fc971ed25fdf9d7121d6f18"/>
+		<rom name="xmn.11m" merge="xmn.11m" size="2097152" crc="c848a6bc" sha1="ac8ac564d3c43225822f8bc330eba9f35b24b0a4"/>
+		<rom name="xmn.12m" merge="xmn.12m" size="2097152" crc="729c188f" sha1="3279774ad8aebbcf0fc779cdfcbe21044dd192ad"/>
+		<rom name="xmcotau.key" size="20" crc="623d3357" sha1="27e8209e5a0917b127f0e65c53e95c28d78e7a0e"/>
 	</game>
 	<game name="xmvsf">
 		<description>X-Men Vs. Street Fighter (Europe 961004)</description>

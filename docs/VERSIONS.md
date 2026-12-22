@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 138 of Capcom's, 1 community game, 54 patched ones, and 5 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 143 of Capcom's, 1 community game, 56 patched ones, and 5 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -69,6 +69,7 @@ regions: they run on the same program, and play as the board plays in that regio
 | [X-Men vs. Street Fighter Japan](../games/xmvsfj/README.md) | `xmvsfj` (Japan 970113) | – |
 | [X-Men vs. Street Fighter Japan 960910](../games/xmvsfjr3/README.md) | `xmvsfjr3` (Japan 960910) | `xmvsfr1` (Europe 960910), `xmvsfur2` (USA 960910) |
 | [X-Men: Children of the Atom](../games/xmcota/README.md) | `xmcota` (Europe 950331) | `xmcotah` (Hispanic 950331), `xmcotab` (Brazil 950331) |
+| [X-Men: Children of the Atom Japan](../games/xmcotaj/README.md) | `xmcotaj` (Japan 950105) | `xmcotau` (USA 950105), `xmcotaa` (Asia 950105), `xmcotar1` (Europe 950105), `xmcotahr1` (Hispanic 950105) |
 
 ### Slam Masters
 
@@ -179,6 +180,8 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 | [X-Men vs. Street Fighter EX](https://arcadepatches.com/xmvsf-ex/) | `xmvsfex` | rc3 (rc2 too) | Apocalypse to play, more colours and Console mode, with the English Restoration | `xmvsfj` |
 | [X-Men vs. Street Fighter EX (Japan)](https://arcadepatches.com/xmvsf-ex/) | `xmvsfexj` | rc3 (rc2 too) | Apocalypse to play, more colours and Console mode, in Japanese | `xmvsfj` |
 | [X-Men vs. Street Fighter English Restoration](https://arcadepatches.com/xmvsf-restoration/) | `xmvsfre` | rc1 | The last Japanese release in English | `xmvsfj` |
+| [X-Men: Children of the Atom English Restoration](https://arcadepatches.com/xmcota-restoration/) | `xmcotare` | rc1 | The last Japanese release in English | `xmcotaj` |
+| [X-Men: Children of the Atom Restoration (Japan)](https://arcadepatches.com/xmcota-restoration/) | `xmcotarej` | rc1 | The last Japanese release with its fixes, in Japanese | `xmcotaj` |
 
 ### Street Fighter Alpha patches
 

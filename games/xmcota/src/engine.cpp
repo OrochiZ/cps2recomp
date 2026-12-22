@@ -118,7 +118,7 @@ void DescribeEngine() {
     e.palettes = kPalettesInSet;
     // (the animations: 0C14EA, a long a character, read where 009ED8 starts one; frames of 8 bytes, 001806: the picture,
     // a word, the time, its top bit saying the frame after is the long that follows)
-    e.animationLists = 0x0C14EA;
+    e.animationLists = At(0x0C14EA);
     e.frameBytes = 0x08;
     e.frameTimeAt = 0x06;
     e.framePictureAt = 0x00;

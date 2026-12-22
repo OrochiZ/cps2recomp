@@ -186,8 +186,9 @@ menu shows the board's own values.
 - The ROM set `xmcota` (*X-Men: Children of the Atom*, Euro 950331): `xmcota.zip` or a folder with the set's files,
   including `xmcota.key`. The launcher checks every file by checksum and tells you which is missing or different. The
   same release's other sets work too, each as the board plays in its region: `xmcotah` (Hispanic 950331) and `xmcotab`
-  (Brazil 950331). Other revisions (the USA, Japan and Asia sets are 950105 or older) are refused: the port is made from
-  this program, and its features use addresses found in it.
+  (Brazil 950331). The release before it (`xmcotaj`, Japan 950105, and the USA, Asia, European and Hispanic sets of that date)
+  plays too, as [a version of its own](../xmcotaj/README.md), and with it the English Restoration. Older revisions are
+  refused: the port is made from this program, and its features use addresses found in it.
 - One of: macOS 13 or later (Apple silicon or Intel); Linux x86_64 or SteamOS; Windows 10 or 11, 64-bit.
 - A gamepad or stick with six buttons is recommended (and one more for Start, for the hidden characters).
 
