@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Ultra Final Fighter** (early; `games/ffightsf2`, set `ffightsf2`, a mod of Final Fight): Final Fight with the cast of
+  Ultra Street Fighter II's backport, seventeen fighters and three secret forms, for one or two players. Their own strings,
+  specials and supers, a block, a character select with eight palettes each, and their own Street Fighter II endings,
+  played from the player's own `usf2u` set. Two more versions, each with the cast and moves its game has: **Super Final
+  Fighter Turbo** (`ffightst`, from `ssf2t`) and **Super Final Fighter** (`ffights2`, from `ssf2`). The sets are made from
+  the player's own ROMs by the [Super Final Fighter](https://github.com/TimeLincoln/super-final-fighter) builder.
+- **For ports of mods** (the toolkit): a CPS-1 set with more object tiles than 16 bits can number (`gfx_map` past 0x1FFFF
+  only); a beat-'em-up's own bars over the picture (`drawnBoxes`); a button panel with a place left empty; the other sets a
+  guest's board can be (`guest_sets`), a patched set as a guest (`GAME/SET`), and a mod's own patched sets as rows.
 - **Saves and settings from before are back**: a launcher update in December kept each game's things in a new folder and
   began with an empty one, leaving the old folder unused. The old folder is now moved in, and where the game has been
   played since, the two are joined: nothing is written over, and a file both have is kept in `earlier/`.

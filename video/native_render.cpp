@@ -72,10 +72,11 @@ void Raster::Objects(const ObjectList &list, const PictureOptions &options) {
     if (m_cps1) {
         // (a CPS-1's: the first entry in front; a block only when the attributes' high byte says, its tiles going on
         // within their row of sixteen whatever the flips)
+        const bool more = m_gfx && m_gfx->base[0][0x20000 / GfxTable::kStep] >= 0; // (MoreObjectTiles)
         for (int i = 0; i <= last; i += 4) {
             const int x = words[i], y = words[i + 1];
-            const uint32_t code = words[i + 2];
             const uint16_t attr = words[i + 3];
+            const uint32_t code = more ? MoreObjectTile(words[i + 2], words[i + 1], attr) : words[i + 2];
             const bool blocks = (attr & 0xFF00) != 0;
             const int across = blocks ? ((attr >> 8) & 0x0F) + 1 : 1, down = blocks ? ((attr >> 12) & 0x0F) + 1 : 1;
             const bool flipX = attr & 0x20, flipY = attr & 0x40;

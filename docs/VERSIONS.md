@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 137 of Capcom's, 1 community game, 54 patched ones, and 2 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 137 of Capcom's, 1 community game, 54 patched ones, and 5 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -229,3 +229,6 @@ Community editions of *Hyper Fighting*, each a ROM set of its own, under that ga
 | --- | --- |
 | [Street Fighter II Hyper Fighting CSL Edition](../games/sf2hf_csl/README.md) | `sf2hf_csl` |
 | [Street Fighter II Hyper Fighting CSL Remix Edition](../games/sf2hf_cslr/README.md) | `sf2hf_cslr` |
+| [Ultra Final Fighter](../games/ffightsf2/README.md) | `ffightsf2` |
+| [Super Final Fighter](../games/ffightsf2/README.md) | `ffights2` |
+| [Super Final Fighter Turbo](../games/ffightsf2/README.md) | `ffightst` |

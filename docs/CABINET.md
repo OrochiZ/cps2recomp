@@ -77,6 +77,7 @@ the in-game menu.
 | Dungeons & Dragons: Shadow over Mystara | `ddsom` |
 | Dungeons & Dragons: Tower of Doom | `ddtod` |
 | Final Fight | `ffight` |
+| Ultra Final Fighter | `ffightsf2` |
 | Final Fight Anniversary Edition | `ffightae` |
 | Ghouls n Ghosts | `ghouls` |
 | Ghouls n Ghosts Japan | `daimakair` |

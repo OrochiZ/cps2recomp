@@ -178,6 +178,10 @@ ID=PATH`, or beside `--rom`; the collection's launcher passes the one chosen on 
 runs on the interpreter with hooks of its own at its game's addresses (`AddGuestHook`); `GuestSpare` gives a second
 board for work done ahead, outside the game's state.
 
+A guest may also be a patched set of a game (`guests = ssf2t/usf2u`: its id is the set's name), and `guest_sets` names other sets
+that will do for one (`GUEST: set | name | program | key`), which only this game then takes. `guests_show = endings` says on the
+launcher's ROM page that they are for its endings, not for stages.
+
 `fight/guest_stages.h` uses them for other games' stages behind a fighting game's fighters: the game describes itself
 (its camera, when a stage is shown, its objects that are not its stage's, its stage tunes, which stage is wanted) and
 each guest is described once, in `games/<id>/guest.h`, by facts its own port found (its steps, credits, where it sets
@@ -363,6 +367,9 @@ Classic CPS-1 configuration additionally supports `cpu_clock = 10` or `12`, thre
 files joined with `+` (a group of byte-wide files side by side). A program's byte-wide pairs may be joined with `+` too,
 even bytes + odd bytes, anywhere in the list: for a board whose pairs and files of words are mixed (Captain Commando's:
 `program = cce_23f.8f:… cc_22f.7f:… cc_24f.9e:…+cc_28f.9f:…`). `pairs=N` still says the first N pairs the short way; use one or the other.
+A `gfx_map` whose objects go on past 0x1FFFF (a set made for this port: no board has as many tiles) gives each object entry a
+17th tile bit: bit 13 of its y, when bit 7 of its attributes is set (`MoreObjectTile`, `machine/romset.h`).
+
 Two more things a board may say after its name, as hexadecimal offsets from 800100, commas between:
 
 - `mult=06,04,02,00`: the CPS-B chip's multiplier, where the board has it elsewhere than the chip's own 00,02,04,06: its
