@@ -11,4 +11,5 @@ players = { max = 3, simultaneous = true, coop = true, versus = false }
 orientation = "horizontal"
 controls = { stick = "8-way", buttons = 2 }
 status = "complete"
+features = ["online", "rollback", "soundtrack", "side-art", "modes", "model-viewer", "stages", "crt", "save-states"]
 version_of = "dino"
