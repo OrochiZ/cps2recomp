@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Street Fighter Alpha 3 English Restoration rc8** (`sfa3ru`, `sfz3rj`) is the version supported: Guy's stage shows the US
+  Mega Man sign in English. Sets made with the rc7 kit still play.
 - **Street Fighter Alpha 3 MAX rc4 and Upper rc7** (strygo's 2026-12-20 releases; `sfa3max` and `sfz3dup`, `sfa3up` and
   `sfz3up`) are the versions supported. The sets made with the earlier kits (MAX and Double Upper rc2, Upper rc5) still play,
   so remake them only if you want the new release. Fixes in both include the jump-turn animation of T. Hawk, Guile, Fei

@@ -266,13 +266,17 @@ listing.
 
 ## The English Restoration (`patched/`)
 
-- `sfa3ru` and `sfz3rj` (rc7), of `sfz3j`: made from the Japanese set, whose code is this game's but for a few words.
+- `sfa3ru` and `sfz3rj` (rc8, and rc7 kept beside it as `-rc7.cfg`), of `sfz3j`: made from the Japanese set, whose code is this game's but for a few words.
 - The patch moves the tables from DD412 to E0xxx by 128E bytes and changes the instructions that name them. The computer
   player's rewrites (`computer.cpp`) and the model viewer (`model.cpp`) therefore read each table's address from its
   instruction (`TableNamedAt`); with the addresses written into the sources the computer's plan never ended, and the game
   froze with the widescreen (or anything else that needs the rewrites) on. No other change is in a rewritten routine.
 - Checked 2026-12-04: `--cpu native` and `--cpu blocks` the same over versus (12,000 frames) and the ladder (42,000);
   `--video check` over versus; online's rollback; every rewrite over its movies (`ROM=<set> sh games/sfa3/check_rewrites.sh`).
+- rc8 (2026-12-14): new `sz3j.03c` in both, and `sz3.08c` in `sfa3ru` (Guy's stage's US sign); the same tables, no
+  rewritten routine touched. `sfa3ru`'s list gains F9180-F918A, in rc7 too: the place MAX and Upper patch is translated
+  now, and the Restoration's data there is not `sfa3u`'s. Checked 2026-12-21: native = blocks over versus, the ladder
+  (40,000) and `--auto 7:1400` (20,000) on both rc8 sets, over versus on both rc7 ones; `--video check` over versus.
 
 ## Alpha 3 MAX, Double Upper and Upper (`patched/`)
 
