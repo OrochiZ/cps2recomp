@@ -69,8 +69,10 @@ is checked against an interpreter of the same program ([how it was made](PROGRES
   (launcher's Features, in-game menu), each as the board is set unless you choose; or the game's own test menu from
   the in-game menu.
 - Cheats: no damage (each player), one-hit knockouts, infinite time.
-- **Hidden characters** (launcher, Game section): the two bosses and the hidden fighter with no code. Hold Start as you choose any
-  character, and press light punch for Juggernaut, medium punch for Magneto or hard punch for Akuma.
+- **Hidden characters** (launcher, Game section): the two bosses and the hidden fighter with no code, two ways. **Hold
+  Start** as you choose any character, and press light punch for Juggernaut, medium punch for Magneto or hard punch for
+  Akuma. Or **Beside the grid**: the three have a row of their own under the grid, each with its face, picture and name
+  (the arcade shows none of them there), so move down to them and press any button.
 - **Anne-Marie Cortez** (Game page, on in Enhanced): the Acolyte only the first version (Japan 941208) has, back
   in the scene after Magneto is beaten. Later versions cut her, but her code and pictures stayed in the ROMs.
 - **The board's speed**: the processor runs as on the arcade board, so the game plays at the board's speed and

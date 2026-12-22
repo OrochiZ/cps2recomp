@@ -374,7 +374,7 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"The board's game types; B is the standard one, D one match only.", "보드의 게임 유형; B는 표준, D는 한 번만 가능."},
     {"The board's own restraint setting (自主規制).", "기판의 자체 검열 설정입니다."},
     {"The bombs at training mode's start.", "훈련 모드 시작 시 폭탄."},
-    {"No codes needed: hold Start as you choose a character and press light, medium or hard punch for Juggernaut, Magneto or Akuma.", "코드 없음: 캐릭터를 선택하면서 Start를 누르고, 제로, 중, 하드 파운드를 누르면 제르노, 매크로, 아쿠마를 선택합니다."},
+    {"No codes needed. Hold Start: hold Start as you choose a character and press light, medium or hard punch for Juggernaut, Magneto or Akuma. Beside the grid: the three get their own places under the grid.", "코드가 필요 없습니다. 스타트를 누르면: 캐릭터를 선택할 때 스타트를 누른 채 약, 중, 강 펀치를 누르면 저거너트, 매그니토, 고우키가 선택됩니다. 그리드 옆: 세 캐릭터가 그리드 아래에 자기 자리를 갖습니다."},
     {"The choice of fighter has a fifth, between Sinnosuke and Stuck, that the game never offers: a grey ship with a broad laser, left unfinished (no pilot, odd icons on the panel; the Dreamcast port finished it as Stranger).", "싱노스uke와 스틱 사이에 5번째 선택지가 있습니다. 게임이 제공하지 않는 선택지로, 넓은 레이저를 가진 회색 비행기로, 완성되지 않은 상태(비행사 없음, 패널에 이상한 아이콘; 드림캐스트 포트에서 이 비행기로 완성됨, '스트레이저')입니다."},
     {"The damage of a hit has no random part (the average of the game's own in its place), so the same combo always does the same damage. (On the board each hit's damage varies a little.)", "공격의 피해는 랜덤 요소를 가지지 않으며(게임 자체의 평균 피해로 대체됨), 동일한 콤보는 항상 동일한 피해를 줌. (보드에서 각 공격의 피해는 약간씩 달라짐)"},
     {"The fighter training mode is played with.", "연습 모드에서 사용할 캐릭터입니다."},
