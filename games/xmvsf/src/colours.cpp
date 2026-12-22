@@ -65,6 +65,10 @@ void RegisterColours() {
         d.characters.push_back({n, kCharacterNames[n], n == 14 ? "Vega" : n == 16 ? "Nash" : nullptr});
     }
     d.setNames = Ex() ? std::vector<const char *>{"P", "K", "HP", "HK"} : std::vector<const char *>{"P", "K"};
+    const bool fifth = Ex() && PlayedEx()->colourSets > 2;
+    if (fifth) {
+        d.setNames.push_back("MK");
+    }
     d.palettesInSet = kPalettesInSet;
     d.setAddress = SetAddress;
     d.ranges = Ranges;
@@ -83,6 +87,14 @@ void RegisterColours() {
                      "# colours; the character is drawn in the first line's, the others are its effects. The 16th colour of\n"
                      "# a line is never seen. A colour is #RRGGBB or #RGB, rounded to the board's 16 levels of each; - keeps\n"
                      "# the game's. Sets and lines that are left out keep the game's colours.\n";
+    if (fifth) {
+        d.originalHelp = "# To change them, copy this file to the palettes folder and change the colours there. Each set is\n"
+                         "# chosen by the button that chose the character ([P]: a punch, [K]: a kick, [HP]: the heavy punch,\n"
+                         "# [HK]: the heavy kick, [MK]: the medium kick, which only Storm and Rogue have) and has three lines\n"
+                         "# of 16 colours; the character is drawn in the first line's, the others are its effects. The 16th\n"
+                         "# colour of a line is never seen. A colour is #RRGGBB or #RGB, rounded to the board's 16 levels of\n"
+                         "# each; - keeps the game's. Sets and lines that are left out keep the game's colours.\n";
+    }
     d.showSet = ShowSet;
     d.startViewer = marvel::StartModelViewer;
     d.viewerOn = marvel::ModelViewer;

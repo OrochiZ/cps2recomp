@@ -44,7 +44,7 @@ Street Fighter, with everything this port adds. To have the console mode, open t
 menu) and set GAME MODE to CONSOLE on its EX page (under Configuration), then Save & Exit. Version rc3 is the one supported;
 sets made with the rc2 kit still play.
 
-- **Custom colours**: each fighter but Apocalypse has four sets (P, K, HP, HK).
+- **Custom colours**: each fighter but Apocalypse has four sets (P, K, HP, HK); Storm and Rogue have a fifth (MK) from rc3 on.
 - **Endless battle** and the other modes that choose for you never choose Apocalypse, who only fights on his own stage.
 
 ## X-Men vs. Street Fighter in English
