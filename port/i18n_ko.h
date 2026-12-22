@@ -1241,6 +1241,7 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"Open the menu with Esc, F1, the left stick button or Start and Select together.", "Esc, F1, 왼쪽 스틱 버튼 또는 Start와 Select 동시 입력으로 메뉴를 엽니다."},
     {"Also choose the ROM set for {} ({}) on its own page.", "{} 페이지에서 ROM 세트({})도 선택하세요."},
     {"For extra stages, choose any of these games' ROM sets on their pages: {}.", "추가 스테이지를 사용하려면 다음 게임 중 하나의 페이지에서 ROM 세트를 선택하세요. {}."},
+    {"For the endings, choose any of these games' ROM sets on their pages: {}.", "엔딩을 보려면 다음 게임 중 하나의 페이지에서 ROM 세트를 선택하세요. {}."},
     {"None chosen. Choose {}.zip, .7z or .rar.", "선택된 파일이 없습니다. {}.zip, .7z 또는 .rar을 선택하세요."},
     {"None chosen. Drop {}.zip, .7z or .rar, or its folder, here, or choose the set.", "{}.zip, .7z, .rar 파일이나 폴더를 여기에 놓거나 세트를 선택하세요."},
     {"ROM SET", "ROM 세트"},

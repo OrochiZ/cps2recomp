@@ -27,6 +27,11 @@ void Require(bool condition, const std::string &message) {
 namespace cps2recomp {
 Game &TheGame() { static Game game; return game; }
 int testTagMode = -1, testTeamOrder = 0;
+bool testWithoutGuest = false, testGuestReady = false;
+bool FeatureOn(const char *name) {
+    if (TheGame().withoutGuest && !strcmp(name, TheGame().withoutGuest)) return testWithoutGuest;
+    throw std::runtime_error("unexpected game feature lookup");
+}
 int FeatureValue(const char *name) {
     if (!strcmp(name, tag::kFeature) && testTagMode >= 0) return testTagMode;
     if (!strcmp(name, tag::kTeamOrder)) return testTeamOrder;
@@ -373,6 +378,25 @@ struct NetplayTest {
             Require(host.viewers.size() == 1, "matching-protocol viewer refused");
             host.viewers.clear();
         }
+
+        // A match that plays something of a guest's set (Game::withoutGuest off): only for a viewer that has the set too
+        TheGame().withoutGuest = "without_guest";
+        TheGame().guestReady = [] { return testGuestReady; };
+        for (const bool without : {false, true}) {
+            for (const bool ready : {false, true}) {
+                testWithoutGuest = without;
+                testGuestReady = ready;
+                Netplay other(options);
+                other.Hello();
+                host.WatchPacket(other.greeting.data(), other.greeting.size(), from);
+                Require(host.viewers.size() == (without || ready ? 1u : 0u), "a viewer's guest set was not asked for as the match needs it");
+                if (!without && !ready) {
+                    Require(Receive(socket, 1)[0][4] == kRefuse, "a viewer without the guest's set was not told so");
+                }
+                host.viewers.clear();
+            }
+        }
+        testWithoutGuest = testGuestReady = false;
 
         testTagMode = -1;
         TheGame() = previous;

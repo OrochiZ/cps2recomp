@@ -100,6 +100,8 @@ struct Description {
     // The boxes the game tests, as they are now, in the picture's places: kind kHudHurt (where it can be hit) or
     // kHudAttack, and its player (0, 1) when it is a player's; the colours are the toolkit's
     void (*hitBoxes)(std::vector<HudBox> &boxes) = nullptr;
+    // Bars and boxes of the game's own, shown whatever is chosen (nullptr: none)
+    void (*drawnBoxes)(std::vector<HudBox> &boxes) = nullptr;
     // 1: the board shows the object list made from the places of the frame before (as shmup.h's listLag)
     int listLag = 0;
     // Puts the character in the middle of the picture across (each frame of viewing until player 1 moves it: a
