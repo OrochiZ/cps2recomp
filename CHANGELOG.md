@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Custom music volume** (Sound): how loud a custom soundtrack plays beside the game's effects and voices, from 100% down to
+  off, changed as you play and kept for each game. It is on top of any `volume` in `soundtrack.ini`.
 - **X-Men: Children of the Atom: Juggernaut, Magneto and Akuma on the character screen** (Hidden characters, Game page:
   **Beside the grid**). They have a row of their own under the grid, with their faces, pictures and names: move down to
   it and press any button, no code. Start held with a punch still works, and is what the choice **Hold Start** (On, before)

@@ -1265,6 +1265,10 @@ void RegisterPortFeatures() {
                                       "those songs; a folder of any other music plays as a playlist, one file after another. The "
                                       "folder is chosen on the launcher's game page. Shuffled: the playlist in a random order.",
                                       kFeatureEnhanced, {"Off", "On", "On, shuffled"}});
+        TheGame().features.push_back({"custom_soundtrack_volume", "Sound", "Custom music volume",
+                                      "How loud your own music plays beside the game's sound effects and voices, on top of any volume in "
+                                      "soundtrack.ini.",
+                                      recomp::kFeatureSlider, {"100%", "90%", "80%", "70%", "60%", "50%", "40%", "30%", "20%", "10%", "Off"}});
     }
 }
 
@@ -1861,6 +1865,7 @@ std::string Port::SoundtrackFolder() const {
 }
 
 void Port::SoundtrackFollow() {
+    soundtrack.percent = TheGame().songCount ? 100 - 10 * std::clamp(FeatureValue("custom_soundtrack_volume"), 0, 10) : 100;
     const int value = TheGame().songCount && !PackChosen() ? FeatureValue("custom_soundtrack") : 0;
     const bool on = value > 0;
     if (value == soundtrackValue) {
