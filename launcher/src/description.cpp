@@ -83,6 +83,9 @@ struct GameInfo {
     // Its cover for the Library (game.cfg's cover: its flyer's file name in libretro's MAME thumbnails, Collection::covers_url; "":
     // none; launcher::CollectionGame::cover_name)
     const char* cover;
+    // Another name its zip has (a patched set's also_named: what a newer release of its kit calls it, where the set keeps the
+    // name its settings are under; "": none)
+    const char* also_named;
 };
 #ifdef LAUNCHER_COLLECTION
 const GameInfo* game_of_set(const char* set);
@@ -299,11 +302,11 @@ std::string rom_set_nearby(const GameInfo& game, const std::filesystem::path& pr
     return {};
 }
 
-// Where in a folder of ROM sets this game's may be: its zip or a folder of its files, by the set's name (and
+// Where in a folder of ROM sets this game's may be: its zip or a folder of its files, by the set's name or names (and
 // then the parent set's, which a merged collection names it by)
 std::vector<std::filesystem::path> rom_set_candidates(const GameInfo& game, const std::filesystem::path& folder) {
     std::vector<std::filesystem::path> list;
-    std::vector<std::string> names = {game.rom_set, game.rom_parent};
+    std::vector<std::string> names = {game.also_named ? game.also_named : "", game.rom_set, game.rom_parent};
     for (const cps2recomp::RomList::Other& other : cps2recomp::ParseRomList("", "", "", "", "", "", "", "", "", game.other_set).others) {
         names.push_back(other.set);
     }

@@ -16,6 +16,11 @@
   (infinite health, and infinite time: the stage's LIMIT TIME stands still), score attack, attract mode (all of it, or only
   the story or the demonstrations), the custom soundtrack, and the board's settings on the Board page (players and chutes,
   difficulty, lives, extra lives, continue, demo sound).
+- **Marvel Super Heroes EX rc3, Marvel Super Heroes vs. Street Fighter EX rc8 and X-Men vs. Street Fighter EX rc3**
+  (strygo's 2026-12-14 releases) are the versions supported. The colour editor has X-Men's fifth colour for Storm and Rogue
+  (medium kick). Sets made with the earlier kits (rc2, rc7, rc2) still play. The new kits call two of them `mshex.zip` (it
+  was `mshexu.zip`) and `mshvsfexj.zip` (it was `mshvsfej.zip`); in `dat/cps2recomp.dat` and the launcher both keep the
+  names they had.
 - **Street Fighter Alpha 3 English Restoration rc8** (`sfa3ru`, `sfz3rj`) is the version supported: Guy's stage shows the US
   Mega Man sign in English. Sets made with the rc7 kit still play.
 - **Street Fighter Alpha 3 MAX rc4 and Upper rc7** (strygo's 2026-12-20 releases; `sfa3max` and `sfz3dup`, `sfa3up` and

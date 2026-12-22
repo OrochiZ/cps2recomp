@@ -169,15 +169,15 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 
 | Patch | Set | Version | What it is | Made from your own |
 | --- | --- | --- | --- | --- |
-| [Marvel Super Heroes EX (Japan)](https://arcadepatches.com/msh-ex/) | `mshexj` | rc2 | Anita to play, more colours and Console mode, in Japanese | `mshj` |
-| [Marvel Super Heroes EX](https://arcadepatches.com/msh-ex/) | `mshexu` | rc2 | Anita to play, more colours and Console mode, with the English Restoration | `mshj` |
+| [Marvel Super Heroes EX (Japan)](https://arcadepatches.com/msh-ex/) | `mshexj` | rc3 (rc2 too) | Anita to play, more colours and Console mode, in Japanese | `mshj` |
+| [Marvel Super Heroes EX](https://arcadepatches.com/msh-ex/) | `mshexu` | rc3 (rc2 too) | Anita to play, more colours and Console mode, with the English Restoration | `mshj` |
 | [Marvel Super Heroes English Restoration](https://arcadepatches.com/msh-english-restoration/) | `mshrest` | rc1 | The last Japanese release in English | `mshj` |
-| [Marvel Super Heroes vs. Street Fighter EX (Japan)](https://arcadepatches.com/mshvsf-ex/) | `mshvsfej` | rc7 | The added fighters, colours and Console mode, in Japanese | `mshvsfj` |
-| [Marvel Super Heroes vs. Street Fighter EX](https://arcadepatches.com/mshvsf-ex/) | `mshvsfex` | rc7 | The added fighters, colours and Console mode, in a new English translation | `mshvsfj` |
+| [Marvel Super Heroes vs. Street Fighter EX (Japan)](https://arcadepatches.com/mshvsf-ex/) | `mshvsfej` | rc8 (rc7 too) | The added fighters, colours and Console mode, in Japanese | `mshvsfj` |
+| [Marvel Super Heroes vs. Street Fighter EX](https://arcadepatches.com/mshvsf-ex/) | `mshvsfex` | rc8 (rc7 too) | The added fighters, colours and Console mode, in a new English translation | `mshvsfj` |
 | [Marvel Super Heroes vs. Street Fighter Restoration (Japan)](https://arcadepatches.com/mshvsf-restoration/) | `mshvsfrj` | rc1 | The Japanese text, with its fixes | `mshvsfj` |
 | [Marvel Super Heroes vs. Street Fighter English Restoration](https://arcadepatches.com/mshvsf-restoration/) | `mshvsfru` | rc1 | The Japanese game in English | `mshvsfj` |
-| [X-Men vs. Street Fighter EX](https://arcadepatches.com/xmvsf-ex/) | `xmvsfex` | rc2 | Apocalypse to play, more colours and Console mode, with the English Restoration | `xmvsfj` |
-| [X-Men vs. Street Fighter EX (Japan)](https://arcadepatches.com/xmvsf-ex/) | `xmvsfexj` | rc2 | Apocalypse to play, more colours and Console mode, in Japanese | `xmvsfj` |
+| [X-Men vs. Street Fighter EX](https://arcadepatches.com/xmvsf-ex/) | `xmvsfex` | rc3 (rc2 too) | Apocalypse to play, more colours and Console mode, with the English Restoration | `xmvsfj` |
+| [X-Men vs. Street Fighter EX (Japan)](https://arcadepatches.com/xmvsf-ex/) | `xmvsfexj` | rc3 (rc2 too) | Apocalypse to play, more colours and Console mode, in Japanese | `xmvsfj` |
 | [X-Men vs. Street Fighter English Restoration](https://arcadepatches.com/xmvsf-restoration/) | `xmvsfre` | rc1 | The last Japanese release in English | `xmvsfj` |
 
 ### Street Fighter Alpha patches
