@@ -297,7 +297,7 @@ Say in the pull request which checks were run, with their numbers, and which wer
 
 - `games/<id>/README.md` (copy a fighting game's, such as `games/sfa2/README.md`: what it has, the Board table, what
   you need) and `games/<id>/PROGRESS.md` (where it stands, every address and how it was found, the checks with
-  their numbers, next steps). Games here also have a `recomp.json`: copy the nearest game's.
+  their numbers, next steps). Most games here also have a `recomp.json`: copy the nearest game's.
 - Two pictures made by the program in `docs/screenshots/<id>/` (the title and a fight). `tools/readme_shot.sh` puts a
   frame in the monitor's 4:3 shape.
 - The main `README.md`: the games table, the trademark line, "What you need", the zip names in "Playing" and the
