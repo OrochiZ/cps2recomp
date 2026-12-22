@@ -79,6 +79,11 @@ void RunSpare(Machine &machine, Spare &spare, const std::function<void(Machine &
         Archive ar(g_mine, true);
         machine.Serialize(ar);
     }
+    // (a soundtrack pack's recording: apart from the port's machine's, for `made`)
+    static std::vector<int16_t> unheard;
+    std::vector<int16_t> &music = made ? made->music : unheard;
+    music.clear();
+    machine.musicTo = &music;
     if (spare.state.empty()) {
         machine.Reset();
         spare.ready = false;
@@ -117,6 +122,7 @@ void RunSpare(Machine &machine, Spare &spare, const std::function<void(Machine &
         Archive ar(g_mine, false);
         machine.Serialize(ar);
     }
+    machine.musicTo = nullptr;
     memcpy(machine.Picture(), picture.data(), pixels * sizeof(uint32_t));
     memcpy(machine.players, held, sizeof(held));
     machine.video.hideObject = hide;

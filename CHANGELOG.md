@@ -2,8 +2,10 @@
 
 ## Unreleased
 
-- **CPS+ 2.0 soundtracks**. Choose a recording and its volume on the Sound page. The board still plays the effects.
-- Corrected the QSound output level, which was about 6 dB too high even without a soundtrack pack.
+- **CPS+ 2.0 soundtracks** (by strygo, arcadepatches.com): put a game's `.cpk` packs in `soundtracks/` beside `settings.ini`, then
+  choose the recording and its volume on the Sound page. The board still plays the effects.
+- **The QSound games are quieter, as the board is**: their sound came out about 6 dB too loud. A custom soundtrack is louder
+  beside the effects than it was: `volume` in `soundtrack.ini` turns it down.
 - **Street Fighter Alpha 3 English Restoration rc8** (`sfa3ru`, `sfz3rj`) is the version supported: Guy's stage shows the US
   Mega Man sign in English. Sets made with the rc7 kit still play.
 - **Street Fighter Alpha 3 MAX rc4 and Upper rc7** (strygo's 2026-12-20 releases; `sfa3max` and `sfz3dup`, `sfa3up` and

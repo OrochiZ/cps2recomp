@@ -182,6 +182,14 @@ public:
     // out: the caller then takes `audio`. The recording made for sound taken back (audio resized: run-ahead,
     // a frame run again) goes with it.
     void TakeMusic(std::vector<float> &out);
+    // While another machine runs in this one (runtime/spare.h, the infinite stage), its recording goes here, and what
+    // this one's has made stays (its board's sound may be taken out of `audio` meanwhile, and put back after)
+    std::vector<int16_t> *musicTo = nullptr;
+    // That recording put into the frame's: as much of `waiting` as the frame has, taken from its front, at `gain` of 256
+    // over the frame's own at `own`
+    void MixMusic(std::vector<int16_t> &waiting, int gain, int own = 256);
+    // ... and put in before the frame's (sound carried over from the machine that is now this one)
+    void MusicBefore(const std::vector<int16_t> &carried);
     // A request left for the sound side as the game leaves one (sixteen bytes, the last written last), not seen by
     // the soundtrack: for the music switched over by the player. Only when the last request has been taken (the
     // sixteenth byte back to FF); false when not yet, to be tried again
@@ -349,6 +357,7 @@ private:
     Eeprom m_checkEeprom;            // (the same)
     // (CPS+ 2.0) the recording at kMusicRate, and where it stood as `audio` reached each size (the board's lines)
     std::vector<int16_t> m_music;
+    size_t m_musicFrameAt = 0; // (where the frame's begins)
     std::vector<std::pair<size_t, size_t>> m_musicMarks;
     uint64_t m_cpsplusLines = 0; // (the board's lines since reset: the recording's time, kept in save states)
     bool m_cpsplusDevice = false;
@@ -359,6 +368,7 @@ private:
     bool CpsPlusGameWrite(uint32_t address, uint8_t value);
     void CpsPlusInject();
     void CpsPlusLine();
+    void TrimMusic(); // (the recording made for sound taken back since goes too)
     // The classic CPS-1's sound side (none on other boards): its chips, the Z80's own memory, the two latches the
     // 68000 writes requests to, and what is left over in turning the 8 MHz of a line into the Z80's 3.579545 MHz
     std::unique_ptr<Cps1Sound> m_classic;

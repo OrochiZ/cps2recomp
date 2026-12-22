@@ -165,7 +165,7 @@ namespace {
 } // namespace
 
 namespace {
-    constexpr uint32_t kStateVersion = 21; // (5: the 68000's wait kept; 6: the custom soundtrack's place; 7: the board timing's palette copy;
+    constexpr uint32_t kStateVersion = 22; // (5: the 68000's wait kept; 6: the custom soundtrack's place; 7: the board timing's palette copy;
                                           // 8: widescreen's camera a frame ago; 9: a guest board's, runtime/guest.h;
                                           // 10: classic CPS-1 sound, machine/cps1_sound.h; 11: live tag swaps (upstream),
                                           // or MVC starting order/Cross Fever clock (the four-player preview);
@@ -177,7 +177,8 @@ namespace {
                                           // 18: the layout of 17; a CPS-1's timing changed, so a match kept before plays otherwise;
                                           // 19: the Ball battle's own Widescreen, fight/court.cpp;
                                           // 20: the QSound board's bus on a CPS-1, machine/m68k.h, SoundBusWait;
-                                          // 21: a CPS-2's timing as a board's is measured: its QSound bus and its object RAM's walk)
+                                          // 21: a CPS-2's timing as a board's is measured: its QSound bus and its object RAM's walk;
+                                          // 22: a CPS+ soundtrack pack's player, machine/machine.cpp)
 
     // (a path is UTF-8 text: by its wide name on Windows, where a folder with an accent is not in the system's code page)
     FILE *OpenFile(const std::string &path, const wchar_t *wideMode, const char *mode) {
@@ -2001,21 +2002,38 @@ void Port::CpsPlusFollow() {
         cpsplusVolume = volume;
         cpsplus->pack_volume_step = volume >= 0 && volume < 4 ? static_cast<unsigned>(volume) : 0;
     }
-    // (a choice is made, and the game's own seen, on the frames that count: those run ahead are put back)
+    // (a choice is made on the frames that count: those run ahead are put back)
     if (cpsplus->automatic() || RunningAhead()) {
         return;
     }
-    const int count = static_cast<int>(cpsplusKeys.size());
     const int value = FeatureValue("cpsplus_soundtrack");
     if (value != cpsplusChoice) {
         // (the menu's or the settings' choice: applied at the frame's end, D8)
         cpsplusChoice = value;
-        cpsplus->select(value >= 0 && value < count ? cpsplusKeys[static_cast<size_t>(value)] : 0);
+        cpsplus->select(CpsPlusKey(value));
+    }
+    CpsPlusKeep();
+}
+
+int Port::CpsPlusKey(int choice) const {
+    return choice >= 0 && choice < static_cast<int>(cpsplusKeys.size()) ? cpsplusKeys[static_cast<size_t>(choice)] : 0;
+}
+
+// A state holds the choice it was made with. The player's own, made since, stays: a save state, rewind, a training
+// session's start over or another machine's state taken over is not a choice of soundtrack.
+void Port::CpsPlusKeep() {
+    if (PackMusic() && !cpsplus->automatic() && !RunningAhead() && cpsplusChoice >= 0 && cpsplus->shown_key() != CpsPlusKey(cpsplusChoice)) {
+        cpsplus->select(CpsPlusKey(cpsplusChoice));
+    }
+}
+
+void Port::CpsPlusSeen() {
+    if (!PackMusic() || cpsplus->automatic() || RunningAhead()) {
         return;
     }
-    // (the game's own choice through the device, or a save state's: the row shows it, for this run)
+    // (the game's own choice through the device, or a pack that failed: the row shows it, for this run)
     const int key = cpsplus->shown_key();
-    for (int i = 0; i < count; i++) {
+    for (int i = 0; i < static_cast<int>(cpsplusKeys.size()); i++) {
         if (cpsplusKeys[static_cast<size_t>(i)] == key && i != cpsplusChoice) {
             cpsplusChoice = i;
             SetFeatureForNow("cpsplus_soundtrack", i);
@@ -4547,7 +4565,9 @@ void Port::Step(const uint16_t *players) {
     if (scores.Any() && ScoresOn()) {
         scores.BeforeFrame(); // (the kept ranking in place of the one the game has just made: runtime/score_table.h)
     }
+    CpsPlusKeep();
     machine->RunFrame();
+    CpsPlusSeen();
     // (for tests, CPS2RECOMP_COURT_LOG=1: where the Ball battle is looked at through a frame (Port::Framed: the 4:3 picture of a
     // wider court), the picture it is made from, the one without the panel, must have the fighters in it: how many pixels it
     // differs in from the game's own picture, but for the panel's pixels; tools/check_online.sh)

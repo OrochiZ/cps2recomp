@@ -135,8 +135,11 @@ void Machine::Reset() {
         cpsplus->reset(); // (the host and the device start again; the player's choice stays)
     }
     m_cpsplusLines = 0;
-    m_music.clear();
-    m_musicMarks.clear();
+    if (!musicTo) {
+        m_music.clear();
+        m_musicMarks.clear();
+        m_musicFrameAt = 0;
+    }
     memset(cpsA, 0, sizeof(cpsA));
     memset(cpsB, 0, sizeof(cpsB));
     memset(objectRegs, 0, sizeof(objectRegs));
@@ -211,6 +214,10 @@ int (*Machine::objectBankShown)(Machine &) = nullptr;
 const uint8_t *(*Machine::objectListShown)(Machine &) = nullptr;
 
 void Machine::RunFrame() {
+    if (HasPackMusic() && !musicTo) {
+        TrimMusic();
+        m_musicFrameAt = m_music.size();
+    }
     // (the picture's width is the frame's: what is asked for while it runs is for the next)
     // (for tools: CPS2RECOMP_WIDE=n draws n more columns on each side whatever the game's sources ask, to see
     // what a game has beyond its picture's edges)
@@ -1505,32 +1512,61 @@ void Machine::CpsPlusInject() {
 // The recording for the board's lines: kMusicRate's share of each line's 64 microseconds (512 of the Z80's 8 MHz),
 // rendered after the line ran, so a request the line made is heard from that line's samples on
 void Machine::CpsPlusLine() {
-    const size_t made = audio.size();
-    while (!m_musicMarks.empty() && m_musicMarks.back().first > made) {
-        m_musicMarks.pop_back(); // (sound taken back since: its recording too)
-    }
-    m_music.resize(m_musicMarks.empty() ? 0 : std::min(m_music.size(), m_musicMarks.back().second));
     const uint64_t before = m_cpsplusLines * kMusicRate * kSoundCyclesPerLine / 8000000;
     m_cpsplusLines++;
     const int frames = static_cast<int>(m_cpsplusLines * kMusicRate * kSoundCyclesPerLine / 8000000 - before);
-    const size_t at = m_music.size();
-    m_music.resize(at + static_cast<size_t>(frames) * 2, 0);
-    cpsplus->render(m_music.data() + at, frames);
-    m_musicMarks.push_back({made, m_music.size()});
+    if (!musicTo) {
+        TrimMusic();
+    }
+    std::vector<int16_t> &to = musicTo ? *musicTo : m_music;
+    const size_t at = to.size();
+    to.resize(at + static_cast<size_t>(frames) * 2, 0);
+    cpsplus->render(to.data() + at, frames);
+    if (!musicTo) {
+        m_musicMarks.push_back({audio.size(), m_music.size()});
+    }
+}
+
+void Machine::TrimMusic() {
+    while (!m_musicMarks.empty() && m_musicMarks.back().first > audio.size()) {
+        m_musicMarks.pop_back();
+    }
+    m_music.resize(m_musicMarks.empty() ? 0 : std::min(m_music.size(), m_musicMarks.back().second));
+}
+
+void Machine::MixMusic(std::vector<int16_t> &waiting, int gain, int own) {
+    const size_t from = std::min(m_musicFrameAt, m_music.size()), count = m_music.size() - from;
+    if (waiting.size() < count) {
+        waiting.resize(count, 0);
+    }
+    for (size_t i = 0; i < count; i++) {
+        m_music[from + i] = static_cast<int16_t>(std::clamp((m_music[from + i] * own + waiting[i] * gain) / 256, -32768, 32767));
+    }
+    waiting.erase(waiting.begin(), waiting.begin() + static_cast<std::ptrdiff_t>(count));
+}
+
+void Machine::MusicBefore(const std::vector<int16_t> &carried) {
+    if (m_musicMarks.empty()) {
+        return;
+    }
+    const size_t from = std::min(m_musicFrameAt, m_music.size());
+    m_music.insert(m_music.begin() + static_cast<std::ptrdiff_t>(from), carried.begin(), carried.end());
+    for (auto &[sound, music] : m_musicMarks) {
+        music += music > from ? carried.size() : 0;
+    }
+    m_musicFrameAt = from + carried.size();
 }
 
 void Machine::TakeMusic(std::vector<float> &out) {
-    const size_t made = audio.size();
-    while (!m_musicMarks.empty() && m_musicMarks.back().first > made) {
-        m_musicMarks.pop_back();
-    }
-    const size_t n = m_musicMarks.empty() ? 0 : std::min(m_music.size(), m_musicMarks.back().second);
+    TrimMusic();
+    const size_t n = m_music.size();
     out.resize(n);
     for (size_t i = 0; i < n; i++) {
         out[i] = m_music[i] / 32768.0f;
     }
     m_music.clear();
     m_musicMarks.clear();
+    m_musicFrameAt = 0;
 }
 
 // (CPS2RECOMP_SOUND_GAPS, with --sound check) how long the Z80 took to come to each of its writes and how

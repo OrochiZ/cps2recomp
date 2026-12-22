@@ -18,6 +18,7 @@ namespace cps2recomp {
 struct Made {
     std::vector<uint32_t> picture;
     std::vector<int16_t> sound;
+    std::vector<int16_t> music; // (a spare's: the soundtrack pack's recording it made, Machine::MixMusic)
 };
 // The frame the machine has just run: its picture, and the sound made since `soundBefore` samples (which is taken
 // out of the machine's)

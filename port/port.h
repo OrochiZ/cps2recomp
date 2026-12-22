@@ -464,8 +464,11 @@ struct Port {
     int cpsplusChoice = -1, cpsplusVolume = -1;
     void CpsPlusOpen(const std::string &set);
     void CpsPlusFeatures();
-    void CpsPlusFollow(); // (before each frame: the menu's choice, or the game's own through the device shown there)
+    void CpsPlusFollow(); // (before each frame: the menu's choice)
+    void CpsPlusKeep();   // (right before the board runs: the choice again, where a state put back had another)
+    void CpsPlusSeen();   // (right after: the game's own choice through the device, shown in the menu)
     void CpsPlusOff(const char *why);
+    int CpsPlusKey(int choice) const; // (the menu's choice as the pack's slot)
     bool PackMusic() const {
         return machine && machine->HasPackMusic();
     }
