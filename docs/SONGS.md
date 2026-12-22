@@ -10,6 +10,7 @@ no name for yet by number.
 
 - [19XX: The War Against Destiny](#19xx-the-war-against-destiny) (18)
 - [Alien vs. Predator](#alien-vs-predator) (23)
+- [Battle Circuit](#battle-circuit) (14)
 - [Cadillacs and Dinosaurs](#cadillacs-and-dinosaurs) (28)
 - [Captain Commando](#captain-commando) (31)
 - [Cyberbots: Fullmetal Madness](#cyberbots-fullmetal-madness) (32)
@@ -100,6 +101,25 @@ no name for yet by number.
 | `capcom` | `20` | Capcom's notice (played once) |
 | `fanfare_1b` | `1B` | A long piece the board plays once (where is not known yet: an ending?) (played once) |
 | `fanfare_03` | `03` | A short fanfare (where it plays is not known yet) (played once) |
+
+## Battle Circuit
+
+| File name | Number | What it is |
+|---|---|---|
+| `ranking` | `21` | The ranking |
+| `notices` | `2E` | Capcom's and QSound's notices |
+| `story` | `1A` | The story: the stolen disk and the bounty hunters |
+| `demonstration_1b` | `1B` | The show's first demonstration fight, after the title |
+| `player_select` | `1C` | Player select |
+| `stage_1_opening` | `25` | Stage 1's opening: the ship |
+| `stage_1` | `0C` | Stage 1 |
+| `boss_beaten` | `1E` | A boss beaten, the stage's end |
+| `between_stages` | `15` | Between the stages: the office |
+| `shop` | `1F` | The shop: SELECT YOUR UPGRADE SOFT |
+| `stage_2` | `01` | Stage 2: the disco |
+| `demonstration_02` | `02` | A demonstration fight's (a later stage's, not heard in play yet) |
+| `demonstration_08` | `08` | A demonstration fight's (a later stage's, not heard in play yet) |
+| `demonstration_06` | `06` | A demonstration fight's (a later stage's, not heard in play yet) |
 
 ## Cadillacs and Dinosaurs
 

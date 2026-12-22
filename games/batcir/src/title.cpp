@@ -37,6 +37,7 @@ void TitleFrame(Machine &machine) {
     }
     if (machine.frame <= 1 && !g_skipping) {
         g_skipping = FeatureOn("skip_intro");
+        g_titleDrawn = false; // (a title drawn while a mode ran is not this start's)
         g_frames = 0;
     }
     if (g_skipping) {

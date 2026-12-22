@@ -26,8 +26,9 @@ The game's 68000 program is translated ahead of time into C++ and compiled into 
 program; what the program expects of the board is code written for this project, not an emulator.
 
 - **Four players at once**, each with a keyboard layout or a gamepad of their own: Cyber Blue, Captain Silver, Yellow
-  Iris, Alien Green and Pink Ostrich, bounty hunters who buy upgrades in the shop between stages. The board as it left the factory takes two; the Board page's **Players** setting lets four play (on in Enhanced), on
-  one coin chute, two or four.
+  Iris, Alien Green and Pink Ostrich, bounty hunters who buy upgrades in the shop between stages. The board as it left
+  the factory takes two; the Board page's **Players** setting lets four play (on in Enhanced), on one coin chute, two or
+  four.
 - Plays with a keyboard, a gamepad or an arcade stick; every key and button can be changed, for each player, in the
   launcher, where the buttons are called what the game calls them: **Attack** and **Jump**.
 - An in-game menu (Esc or `F1`; on a gamepad, the left stick's click or Start and Select together) with save states,

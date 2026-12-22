@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 137 of Capcom's, 1 community game, 54 patched ones, and 5 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 138 of Capcom's, 1 community game, 54 patched ones, and 5 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->

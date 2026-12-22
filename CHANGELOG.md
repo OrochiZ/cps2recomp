@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Battle Circuit** (early; `games/batcir`, set `batcir`, Europe 970319), by TimeLincoln: Capcom's 1997 beat-'em-up for up
+  to four players at one machine or online (four on one chute in Enhanced), with Cyber Blue, Captain Silver, Yellow Iris,
+  Alien Green and Pink Ostrich. Free play (the board's own, kept in its settings memory), straight to the title, cheats
+  (infinite health, and infinite time: the stage's LIMIT TIME stands still), score attack, attract mode (all of it, or only
+  the story or the demonstrations), the custom soundtrack, and the board's settings on the Board page (players and chutes,
+  difficulty, lives, extra lives, continue, demo sound).
 - **Street Fighter Alpha 3 English Restoration rc8** (`sfa3ru`, `sfz3rj`) is the version supported: Guy's stage shows the US
   Mega Man sign in English. Sets made with the rc7 kit still play.
 - **Street Fighter Alpha 3 MAX rc4 and Upper rc7** (strygo's 2026-12-20 releases; `sfa3max` and `sfz3dup`, `sfa3up` and
