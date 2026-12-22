@@ -42,6 +42,7 @@ for how split, merged and non-merged sets work and why files may be missing.
 | [**Street Fighter Alpha 3**](games/sfa3/README.md) (1998) | `sfa3u` (USA 980904), [`sfz3jr1`](games/sfz3jr1/README.md) (Japan 980727) | Team battle and tag; Balrog, Juni and Juli without codes; [Alpha 3 MAX](games/sfa3/README.md#street-fighter-alpha-3-max)'s ten more fighters, and Upper's six |
 | [**Super Gem Fighter Mini Mix**](games/pocket_fighter/README.md) (1997) | `sgemf` (USA 970904) | |
 | [**X-Men: Children of the Atom**](games/xmcota/README.md) (1994) | `xmcota` (Euro 950331) | Juggernaut, Magneto and Akuma without codes |
+| [**X-Men: Children of the Atom (Japan)**](games/xmcotaj/README.md) (1994) | `xmcotaj` (Japan 950105) | The release before it, and the [English Restoration](games/xmcotaj/README.md#x-men-children-of-the-atom-in-english) |
 | [**Marvel Super Heroes**](games/msh/README.md) (1995) | `msh` (Europe 951024) | Dr. Doom and Thanos without codes |
 | [**Marvel Super Heroes (Japan)**](games/mshj/README.md) (1995) | `mshj` (Japan 951117) | The last release, and the [EX](games/mshj/README.md#marvel-super-heroes-ex) patch: Anita to play, a console mode, four colours a fighter |
 | [**X-Men vs. Street Fighter**](games/xmvsf/README.md) (1996) | `xmvsf` (Europe 961004), [`xmvsfjr3`](games/xmvsfjr3/README.md) (Japan 960910) | Tag-team co-op, and 2 vs 2 for four players |

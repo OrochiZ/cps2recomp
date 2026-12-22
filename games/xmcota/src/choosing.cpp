@@ -80,7 +80,7 @@ namespace {
             return true;
         }
         SetRam8(cursor, static_cast<uint8_t>(to));
-        c.pc = 0x050720; // the cursor's sound, and the return
+        c.pc = At(0x050720); // the cursor's sound, and the return
         return true;
     }
 
@@ -98,10 +98,10 @@ namespace {
         return true;
     }
     bool Cursor1Shown(M68K &c) {
-        return CursorShown(c, 0x05076C);
+        return CursorShown(c, At(0x05076C));
     }
     bool Cursor2Shown(M68K &c) {
-        return CursorShown(c, 0x050848);
+        return CursorShown(c, At(0x050848));
     }
 
     // --- Akuma's face, picture and name ---
@@ -309,13 +309,13 @@ void ChoosingBeforeFrame(Machine &machine) {
 }
 
 void RegisterChoosing() {
-    AddHook(HookAt(0x05064E), "Chosen", Chosen);
-    AddHook(HookAt(0x0506A2), "CursorMoves", CursorMoves);
-    AddHook(HookAt(0x050758), "Cursor1Shown", Cursor1Shown);
-    AddHook(HookAt(0x050834), "Cursor2Shown", Cursor2Shown);
-    AddHook(HookAt(0x050142), "RowShown", RowShown);
-    AddHook(HookAt(0x0507B4), "Picture1Shown", Picture1Shown);
-    AddHook(HookAt(0x050890), "Picture2Shown", Picture2Shown);
+    AddHook(HookAt(At(0x05064E)), "Chosen", Chosen);
+    AddHook(HookAt(At(0x0506A2)), "CursorMoves", CursorMoves);
+    AddHook(HookAt(At(0x050758)), "Cursor1Shown", Cursor1Shown);
+    AddHook(HookAt(At(0x050834)), "Cursor2Shown", Cursor2Shown);
+    AddHook(HookAt(At(0x050142)), "RowShown", RowShown);
+    AddHook(HookAt(At(0x0507B4)), "Picture1Shown", Picture1Shown);
+    AddHook(HookAt(At(0x050890)), "Picture2Shown", Picture2Shown);
     TheGame().graphics = MakeAkuma;
     TheGame().features.push_back({"hidden_characters", "Game", "Hidden characters",
                                   "No codes needed. Hold Start: hold Start as you choose a character and press light, medium or "

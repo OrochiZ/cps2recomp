@@ -18,8 +18,8 @@ namespace cps2recomp {
 namespace {
     using namespace xmcota;
 
-    constexpr uint32_t kBringOn = 0x061300;  // the scene's people brought on, one after another (A6: the scene)
-    constexpr uint32_t kNewObject = 0x002A78; // an object made and linked after A6's, returned in A0
+    constexpr uint32_t kBringOn = At(0x061300);  // the scene's people brought on, one after another (A6: the scene)
+    constexpr uint32_t kNewObject = At(0x002A78); // an object made and linked after A6's, returned in A0
     // What the routine gives each (061300): the step +24, its kind +26 (an index into 0612F0's list), x +0C, y +10
     constexpr uint32_t kStep = 0x24, kKind = 0x26, kX = 0x0C, kY = 0x10;
     constexpr uint16_t kFirstStep = 0x190;
@@ -49,7 +49,7 @@ namespace {
     // the guards. 950331 moved the scene's people about (Magneto 0x60 to 0x20, in front of the guards), and she has
     // 0x30 still: behind Magneto, her hand on him hidden. 941208 has her in front of him (0x50 to his 0x60): 0x18 puts
     // her there again, and leaves everyone else as 950331 has them. (061398: where the step goes on after its jsr)
-    constexpr uint32_t kHerFirstStepDone = 0x061398;
+    constexpr uint32_t kHerFirstStepDone = At(0x061398);
     constexpr uint32_t kPlace = 0x44; // (from A6, which is the object's +4)
     constexpr uint16_t kInFrontOfMagneto = 0x18;
 

@@ -52,6 +52,12 @@ the same with and without the lines.
 - **Avalon** (Magneto's stage) waits for Magneto's entrance before a round begins; the game never puts anyone else
   there, but a mode's stage choice can. With nobody as Magneto, `modes.cpp` sets the byte his entrance sets
   (FF4854), as the game does itself when a challenger joins there (013120).
+- **A computer's player taken over in a round** (the fighting modes; `battle.cpp`, `ComputerStep`): the game makes one
+  ready before a round (0112E2), and its step (00E684) follows a script whose place is at +260 of the player's record. The
+  modes give player 2 to the computer as the round begins, with no script yet, and the step could then take its commands
+  from address 0 on: one that is no command jumped into the middle of a routine, which took three longs off the stack that
+  nobody had put there, and the frame's drawing and clock were left out. Seen with the Japanese set (`xmcotaj`), whose
+  bytes there differ; the European one was only lucky. The hook runs 0112E2 first when there is no script.
 - No readable rewrites: what the features change is done in hooks that run the game's own code unless a feature is on.
 
 ## The game's memory and routines (found by experiment)
