@@ -250,7 +250,7 @@ changed, and the test menu shows the board's own values.
 [Street Fighter Alpha 3's English Restoration](https://arcadepatches.com/sfa3-restoration/) by Steve Gordon (strygo) is the Japanese
 release with all its win quotes, rival dialogue and endings in English. Its kit makes two sets from your own `sfz3j.zip`:
 `sfa3ru.zip` (USA) and `sfz3rj.zip` (the Japanese text, with the picture fixes). Show the launcher the one you want; it is then
-in the Version list. Version rc7 is the one supported.
+in the Version list. Version rc8 is the one supported; sets made with the rc7 kit still play.
 
 ![Rival dialogue in the English Restoration](../../docs/screenshots/sfa3/restoration.png)
 

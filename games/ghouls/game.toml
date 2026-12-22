@@ -12,3 +12,4 @@ players = { max = 2, simultaneous = false, coop = false, versus = false }
 orientation = "horizontal"
 controls = { stick = "8-way", buttons = 2 }
 status = "complete"
+features = ["online", "rollback", "side-art", "crt", "save-states"]

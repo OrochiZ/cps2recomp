@@ -3009,14 +3009,14 @@
 		<rom name="sfz3j.key" size="20" crc="d30cca8d" sha1="b05869902d4d5968d5f79ed6165eb4b78e1ddcdd"/>
 	</game>
 	<game name="sfa3ru" cloneof="sfa3" romof="sfa3">
-		<description>Street Fighter Alpha 3 (USA 980904) [English Restoration rc7]</description>
+		<description>Street Fighter Alpha 3 (USA 980904) [English Restoration rc8]</description>
 		<manufacturer>Steve Gordon (strygo)</manufacturer>
-		<rom name="sz3j.03c" size="524288" crc="fe4e9a96" sha1="d97fe822c08c25d34cb16a5124be0949c9fb78ac"/>
+		<rom name="sz3j.03c" size="524288" crc="38da4992" sha1="c420eb9bb49ca413c82aad896ec1852c5f937769"/>
 		<rom name="sz3j.04c" size="524288" crc="7033f13d" sha1="21aafa502ba48bc0d2fd62e66e7168757a8cc096"/>
 		<rom name="sz3.05c" merge="sz3.05c" size="524288" crc="57fd0a40" sha1="bc2d5f4d57117bbf58b1adb088e00424ef489e92"/>
 		<rom name="sz3.06c" merge="sz3.06c" size="524288" crc="f6305f8b" sha1="3fd1ebdbad96103aca604e950b488e52460a71ec"/>
 		<rom name="sz3.07c" merge="sz3.07c" size="524288" crc="6eab0f6f" sha1="f8d093dda65cf4e8a3000dc1b96355bb03dcb495"/>
-		<rom name="sz3.08c" size="524288" crc="743184e5" sha1="fd8035d5b553f6a4a8e9be6773a54b7f1a15f09d"/>
+		<rom name="sz3.08c" size="524288" crc="e0f18e26" sha1="dd6ae513ed9f608f8f2203a3e657ddcd0dc89396"/>
 		<rom name="sz3.09c" size="524288" crc="781d244e" sha1="7c0b9afa751b68f90c2312078198a4f8728c9278"/>
 		<rom name="sz3.10b" size="524288" crc="6c9c3741" sha1="69e79c80dc9934f3ed14e385725bf7cd5d57a39c"/>
 		<rom name="sz3.13m" size="4194304" crc="1cef39bc" sha1="7deca37619cf110a2c4e14db5c1b7b81bb98c427"/>
@@ -3360,9 +3360,9 @@
 		<rom name="sfz3j.key" size="20" crc="d30cca8d" sha1="b05869902d4d5968d5f79ed6165eb4b78e1ddcdd"/>
 	</game>
 	<game name="sfz3rj" cloneof="sfa3" romof="sfa3">
-		<description>Street Fighter Zero 3 (Japan 980904) [Restoration rc7]</description>
+		<description>Street Fighter Zero 3 (Japan 980904) [Restoration rc8]</description>
 		<manufacturer>Steve Gordon (strygo)</manufacturer>
-		<rom name="sz3j.03c" size="524288" crc="17d9f938" sha1="58df740bcaf954af3121a8bffa6590bd83354786"/>
+		<rom name="sz3j.03c" size="524288" crc="8fd34f02" sha1="f1a8a5488682a0c458afcb2be6ca65137a64a426"/>
 		<rom name="sz3j.04c" size="524288" crc="44c06332" sha1="944ac05b566314dab1becfdc507483654b1180a4"/>
 		<rom name="sz3.05c" merge="sz3.05c" size="524288" crc="57fd0a40" sha1="bc2d5f4d57117bbf58b1adb088e00424ef489e92"/>
 		<rom name="sz3.06c" merge="sz3.06c" size="524288" crc="f6305f8b" sha1="3fd1ebdbad96103aca604e950b488e52460a71ec"/>
