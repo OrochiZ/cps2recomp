@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **X-Men: Children of the Atom: Juggernaut, Magneto and Akuma on the character screen** (Hidden characters, Game page:
+  **Beside the grid**). They have a row of their own under the grid, with their faces, pictures and names: move down to
+  it and press any button, no code. Start held with a punch still works, and is what the choice **Hold Start** (On, before)
+  gives alone.
 - **CPS+ 2.0 soundtracks** (by strygo, arcadepatches.com): put a game's `.cpk` packs in `soundtracks/` beside `settings.ini`, then
   choose the recording and its volume on the Sound page. The board still plays the effects.
 - **The QSound games are quieter, as the board is**: their sound came out about 6 dB too loud. A custom soundtrack is louder
