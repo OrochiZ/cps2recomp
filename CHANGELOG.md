@@ -4,7 +4,26 @@
 
 - **CPS+ 2.0 soundtracks**. Choose a recording and its volume on the Sound page. The board still plays the effects.
 - Corrected the QSound output level, which was about 6 dB too high even without a soundtrack pack.
-
+- **Street Fighter Alpha 3 English Restoration rc8** (`sfa3ru`, `sfz3rj`) is the version supported: Guy's stage shows the US
+  Mega Man sign in English. Sets made with the rc7 kit still play.
+- **Street Fighter Alpha 3 MAX rc4 and Upper rc7** (strygo's 2026-12-20 releases; `sfa3max` and `sfz3dup`, `sfa3up` and
+  `sfz3up`) are the versions supported. The sets made with the earlier kits (MAX and Double Upper rc2, Upper rc5) still play,
+  so remake them only if you want the new release. Fixes in both include the jump-turn animation of T. Hawk, Guile, Fei
+  Long and Dee Jay, Shin M. Bison's intro against Rose, the life bars' colours and Evil Ryu's ending. In the USA sets,
+  Survival shows English ordinals and CUSTOM COMBO FINISH is in English.
+  MAX also takes HBMAME's zip, as Upper and Double Upper already did.
+- **Ultra Final Fighter** (early; `games/ffightsf2`, set `ffightsf2`, a mod of Final Fight): Final Fight with the cast of
+  Ultra Street Fighter II's backport, seventeen fighters and three secret forms, for one or two players. Their own strings,
+  specials and supers, a block, a character select with eight palettes each, and their own Street Fighter II endings,
+  played from the player's own `usf2u` set. Two more versions, each with the cast and moves its game has: **Super Final
+  Fighter Turbo** (`ffightst`, from `ssf2t`) and **Super Final Fighter** (`ffights2`, from `ssf2`). The sets are made from
+  the player's own ROMs by the [Super Final Fighter](https://github.com/TimeLincoln/super-final-fighter) builder.
+- **For ports of mods** (the toolkit): a CPS-1 set with more object tiles than 16 bits can number (`gfx_map` past 0x1FFFF
+  only); a beat-'em-up's own bars over the picture (`drawnBoxes`); a button panel with a place left empty; the other sets a
+  guest's board can be (`guest_sets`), a patched set as a guest (`GAME/SET`), and a mod's own patched sets as rows.
+- **Saves and settings from before are back**: a launcher update in December kept each game's things in a new folder and
+  began with an empty one, leaving the old folder unused. The old folder is now moved in, and where the game has been
+  played since, the two are joined: nothing is written over, and a file both have is kept in `earlier/`.
 - **Super Street Fighter II Turbo: Akuma on the character screen** (Hidden characters, Game page: **Beside the grid**). He has
   his own place with his face, right of M. Bison: move there and press any button, no code. The three punches for Akuma
   and two buttons for an old version still work, and are what the choice **Buttons** (On, before) gives alone. In the

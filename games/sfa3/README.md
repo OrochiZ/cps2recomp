@@ -250,7 +250,7 @@ changed, and the test menu shows the board's own values.
 [Street Fighter Alpha 3's English Restoration](https://arcadepatches.com/sfa3-restoration/) by Steve Gordon (strygo) is the Japanese
 release with all its win quotes, rival dialogue and endings in English. Its kit makes two sets from your own `sfz3j.zip`:
 `sfa3ru.zip` (USA) and `sfz3rj.zip` (the Japanese text, with the picture fixes). Show the launcher the one you want; it is then
-in the Version list. Version rc7 is the one supported.
+in the Version list. Version rc8 is the one supported; sets made with the rc7 kit still play.
 
 ![Rival dialogue in the English Restoration](../../docs/screenshots/sfa3/restoration.png)
 
@@ -260,17 +260,21 @@ in the Version list. Version rc7 is the one supported.
 3 MAX as an arcade set: Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu, Shin Akuma, Eagle, Maki, Yun and Ingrid join the
 fighters, with Balrog, Juli and Juni on the character screen, and their stages, story scenes and endings. It plays on its
 own board, strygo's CPS+, which the port has. Its kit makes `sfa3max.zip` from your own Alpha 3 sets and discs, as its
-page says. Show the launcher that zip; it is then in the Version list. Version rc2 is the one supported. The training
+page says. Show the launcher that zip; it is then in the Version list. Version rc4 is the one supported, and a zip made
+with the rc1 or rc2 kit still plays. The training
 mode, the Alternative modes and the menus' character lists have the new fighters; the colour editor has Alpha 3's own.
 
 ![Alpha 3 MAX's character screen](../../docs/screenshots/sfa3/max-select.png)
+
+![Ingrid against Ryu in Alpha 3 MAX rc4](../../docs/screenshots/sfa3/max-fight.png)
 
 ## Street Fighter Alpha 3 Upper and Zero 3 Double Upper
 
 [Street Fighter Alpha 3 Upper](https://arcadepatches.com/sfa3-upper-cps2/) by Steve Gordon (strygo) is the NAOMI's Upper as an
 arcade set: Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu and Shin Akuma join the fighters, with stages and endings of their
-own. Its kit makes `sfa3up.zip` (USA, in English) and `sfz3up.zip` (Japan); version rc5 is the one supported. *Street Fighter
-Zero 3 Double Upper* (`sfz3dup.zip`, rc2) is Alpha 3 MAX as Japan has it, from [MAX's kit](https://arcadepatches.com/sfa3-double-upper-cps2/).
+own. Its kit makes `sfa3up.zip` (USA, in English) and `sfz3up.zip` (Japan); version rc7 is the one supported, and rc5's
+zips still play. *Street Fighter Zero 3 Double Upper* (`sfz3dup.zip`, rc4, and rc2's) is Alpha 3 MAX as Japan has it, from
+[MAX's kit](https://arcadepatches.com/sfa3-double-upper-cps2/).
 Show the launcher the zip, HBMAME's or FBNeo's; it is then in the Version list. The new fighters are in the training mode,
 the Alternative modes and the menus' character lists, as MAX's are.
 

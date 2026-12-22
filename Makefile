@@ -43,7 +43,7 @@ check-widescreen: port
 else
 
 .PHONY: check audit example smoke check-common check-socd check-run-timer clean games collection collection-app android
-check: audit check-common check-cps1-bus check-cps2-bus check-first-to check-rom-sets check-fighter-sets check-movie check-socd check-run-timer check-auto-ahead check-early-frame check-m68k smoke
+check: audit check-common check-catalog check-cps1-bus check-cps2-bus check-first-to check-rom-sets check-fighter-sets check-movie check-socd check-run-timer check-auto-ahead check-early-frame check-m68k smoke
 
 .PHONY: check-first-to
 check-first-to:
@@ -83,6 +83,11 @@ example/build/check_i18n: tools/check_i18n.cpp $(wildcard port/i18n*.h recomp-co
 check-common: example/build/check_i18n
 	@example/build/check_i18n
 	@tools/sync-common.sh --check
+
+# Every game's catalog entry (games/<id>/game.toml) is there and right: recomp-common/launcher/catalog/README.md
+.PHONY: check-catalog
+check-catalog:
+	@python3 recomp-common/launcher/catalog/check_manifest.py --require .
 
 example:
 	@$(MAKE) --no-print-directory -C example NO_APP=1

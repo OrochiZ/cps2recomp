@@ -95,6 +95,21 @@ struct GfxTable {
 };
 bool MakeGfxTable(const Board &board, GfxTable &table);
 
+// A CPS-1's object entry has 16 bits of tile, 2 MB more than a game's own graphics at the most. A set made for this port
+// whose gfx_map goes on past them has a 17th: an entry with bit 7 of its attributes, which the board has no use for, takes
+// it from bit 13 of its y (of which the board uses nine).
+inline bool MoreObjectTiles(const Board &board) {
+    for (const GfxRange &range : board.gfxMap) {
+        if ((range.kinds & GfxRange::kObjects) && range.end >= 0x20000) {
+            return true;
+        }
+    }
+    return false;
+}
+inline uint32_t MoreObjectTile(uint16_t tile, uint16_t y, uint16_t attributes) {
+    return tile | ((attributes & 0x80) && (y & 0x2000) ? 0x10000u : 0u);
+}
+
 // game.cfg's `gfx_map`: the banks' sizes (hex, up to four), "|", then kind:start-end:bank for each range, the kind
 // one of objects, scroll1, scroll2, scroll3 (hex). "": none. False if it cannot be read.
 bool ParseGfxMap(const char *text, Board &board);

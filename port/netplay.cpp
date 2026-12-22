@@ -850,6 +850,11 @@ namespace {
             }
         }
     }
+
+    // Whether this machine has the guest's set the game's play needs (Game::guestReady)
+    bool GuestReady() {
+        return !TheGame().guestReady || TheGame().guestReady();
+    }
 } // namespace
 
 bool Netplay::MatchDecides(const Feature &feature) {
@@ -1115,6 +1120,7 @@ void Netplay::Hello() {
     if (settings.watching) {
         if (watchToken.empty()) watchToken = std::to_string(NowMs()) + "-" + std::to_string(random);
         hello.Text(watchToken);
+        hello.U8(GuestReady() ? 1 : 0);
     } else {
         hello.U8(static_cast<uint8_t>(PeopleHere()));
         hello.U32(ticket);
@@ -1123,9 +1129,10 @@ void Netplay::Hello() {
         // (... and its flags: 1, Early frame on, and 4, One frame less on, for the others' network readout; 2,
         // widescreen on: the match is widescreen only when every machine has it on)
         // widescreen on: the match is widescreen only when every machine has it on; 8 and 16, the side this player
-        // wants, Preferred side: 8 player 1, 16 player 2, for the host to give (Assign: an older host leaves them be)
+        // wants, Preferred side: 8 player 1, 16 player 2, for the host to give (Assign: an older host leaves them be);
+        // 32, the guest's set the game's play needs is here
         hello.U8(static_cast<uint8_t>((settings.earlyFrame ? 1 : 0) | (settings.widescreen ? 2 : 0) | (settings.oneFrameLess ? 4 : 0) |
-                                      ((std::clamp(settings.side, 0, 2) & 3) << 3)));
+                                      ((std::clamp(settings.side, 0, 2) & 3) << 3) | (GuestReady() ? 32 : 0)));
     }
     greeting = hello.out;
 }
@@ -1791,7 +1798,7 @@ int Netplay::Waiting(Port &port, std::string &error) {
                 const uint32_t theirTicket = in.U32();
                 const int theirDelay = std::clamp<int>(in.U8(), 0, kMostAhead);
                 const int theirRunAhead = in.U8();
-                const int theirFlags = in.U8(); // (1: Early frame; 2: widescreen; 4: One frame less; 8/16: side wanted)
+                const int theirFlags = in.U8(); // (1: Early frame; 2: widescreen; 4: One frame less; 8/16: side wanted; 32: the guest's set)
                 // (in a match of two, one at each machine, whatever the other machine's People at this machine says)
                 const int bringing = needed > 2 ? theirPeople : 1;
                 std::string why;
@@ -1847,6 +1854,15 @@ int Netplay::Waiting(Port &port, std::string &error) {
                         }
                         if (widescreenOff) {
                             fprintf(stderr, "online: widescreen off for the match: %s\n", needed > 2 ? "a match of more than two" : "the other player has it off");
+                        }
+                        // (what the game's play takes of a guest: only when every machine has its set, as widescreen)
+                        if (const char *without = TheGame().withoutGuest) {
+                            const bool all = needed <= 2 && GuestReady() && (theirFlags & 32);
+                            SetFeatureForNow(without, all ? 0 : 1);
+                            if (!all) {
+                                fprintf(stderr, "online: the match is played without the guest's set: %s\n",
+                                        needed > 2 ? "a match of more than two" : GuestReady() ? "the other player does not have it" : "it is not here");
+                            }
                         }
                         Welcome(port);
                     }
@@ -3346,11 +3362,16 @@ void Netplay::WatchPacket(const uint8_t *data, size_t size, const NetAddress &fr
         const std::string version = in.Text();
         const std::string name = Printable(in.Text(), kNameMost); // (its chat lines go under it)
         const std::string token = in.Text();
+        const bool guestReady = in.U8() & 1;
         const bool invited = settings.service == "off" || std::any_of(invitedViewers.begin(), invitedViewers.end(),
             [&](const auto &v) { return v.first == token && v.second == from; });
         if (!in.ok || !invited || token.empty() || token.size() > 64) return;
         if (protocol != kProtocol || game != PlayedId() || theirs != build || version != RECOMP_VERSION) {
             Writer refuse(kRefuse); refuse.Text("Watching needs the same game and build as the players.");
+            SendTo(from, refuse.out); return;
+        }
+        if (TheGame().withoutGuest && !FeatureOn(TheGame().withoutGuest) && !guestReady) {
+            Writer refuse(kRefuse); refuse.Text("Watching this match needs the other game's ROM set that the players have.");
             SendTo(from, refuse.out); return;
         }
         if (foundViewer == viewers.end()) {

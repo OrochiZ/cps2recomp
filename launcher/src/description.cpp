@@ -62,6 +62,8 @@ struct GameInfo {
     // a collection, the set chosen for each is given to it (--guest ID=PATH); else the game looks for it beside its own.
     // None is needed to play.
     const char* guests;
+    // What it shows of them (game.cfg's guests_show: endings; "": stages), as the page of its ROM set says it
+    const char* guests_show;
     // The game it is a mod of (game.cfg's mod_of: that game's id; "": none). The launcher lists it under that game's
     // row, which opens and closes (launcher::CollectionGame::mod_of)
     const char* mod_of;
@@ -514,7 +516,11 @@ launcher::Description describe_game(const GameInfo& game) {
             }
         }
         if (!others.empty()) {
-            intro += "\n\n" + TrFormat("For extra stages, choose any of these games' ROM sets on their pages: {}.", {others});
+            // (what it shows of them: game.cfg's guests_show)
+            intro += "\n\n" + TrFormat(std::string_view(game.guests_show) == "endings"
+                                            ? "For the endings, choose any of these games' ROM sets on their pages: {}."
+                                            : "For extra stages, choose any of these games' ROM sets on their pages: {}.",
+                                        {others});
         }
 #endif
         return intro;
@@ -753,8 +759,9 @@ const launcher::Collection& launcher::describe_collection() {
         c.find_detail = "Finds each game's ROM set in a folder of them, and in the folders inside it, by the set's name (sfa2u.zip, sfa2u.7z or sfa2u.rar, say).";
 #endif
         for (const GameInfo& game : kGames) {
-            c.games.push_back({game.id, game.name, game.exe, "", describe_game(game), *game.series ? game.series : nullptr, nullptr, nullptr,
-                               nullptr, *game.mod_of ? game.mod_of : nullptr});
+            c.games.push_back({game.id, game.name, game.exe, "", describe_game(game), *game.series ? game.series : nullptr});
+            // (the rest by name: recomp-common puts new fields among them)
+            c.games.back().mod_of = *game.mod_of ? game.mod_of : nullptr;
             c.games.back().genre = *game.genre ? game.genre : nullptr;
             c.games.back().released = released_of(game);
             c.games.back().mod_author = *game.mod_author ? game.mod_author : nullptr;

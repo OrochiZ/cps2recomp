@@ -30,6 +30,9 @@ namespace {
     // them), and the online match's own (its menu, Port::OpenOnlineMenu, has those). training_mode is a session's own
     // state, which Start and Reset set: never a row.
     bool InGameMenu(const cps2recomp::Feature &feature) {
+    if (feature.flags & cps2recomp::kFeatureHidden) {
+        return false;
+    }
         const std::string name = feature.name, category = feature.category;
         if (category == "Arcade monitor") {
             return false; // (the CRT: its Settings)

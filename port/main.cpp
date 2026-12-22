@@ -1478,7 +1478,9 @@ bool Port::Init(std::string &error) {
                                     ? LoadGuest(guest, given->second, guestError)
                                     : LoadGuest(guest, folder + "/" + guest.id, guestError) || LoadGuest(guest, folder + "/" + guest.set, guestError);
             if (loaded) {
-                fprintf(stderr, "%s: the set %s too (%s)\n", GAME_NAME, guest.set, guest.name);
+                const RomSet *its = GuestRoms(guest.id); // (its own or another that will do)
+                const bool other = its && !its->set.empty() && its->set != guest.set;
+                fprintf(stderr, "%s: the set %s too (%s)\n", GAME_NAME, other ? its->set.c_str() : guest.set, other ? its->name.c_str() : guest.name);
 #ifdef GAME_GUEST_VIDEO
                 // (its board's own records: its game's instructions that write the video's registers, watched)
                 struct GuestVideo {
@@ -6743,6 +6745,9 @@ std::string MenuTextList() {
     };
     const Game &game = TheGame();
     for (const Feature &f : game.features) {
+        if (f.flags & kFeatureHidden) {
+            continue;
+        }
         add(f.category);
         add(f.title);
         add(f.description);
@@ -6778,8 +6783,8 @@ std::string LauncherFeatureList() {
     }
     RegisterPortFeatures();
     std::vector<recomp::FeatureInfo> list = FeatureList();
-    // (nor are the ones whose switch is on the launcher's first page: game.h, kFeatureFirstPage)
-    list.erase(std::remove_if(list.begin(), list.end(), [](const recomp::FeatureInfo &f) { return f.flags & kFeatureFirstPage; }), list.end());
+    // (nor are the ones whose switch is on the launcher's first page: game.h, kFeatureFirstPage; nor what is nobody's to choose, kFeatureHidden)
+    list.erase(std::remove_if(list.begin(), list.end(), [](const recomp::FeatureInfo &f) { return f.flags & (kFeatureFirstPage | kFeatureHidden); }), list.end());
     // (what the launcher shows, all else being the in-game menu's alone: what has to be set before the game starts,
     // recomp-common settings.h's kFeatureLauncher. The board's own settings are its own card on the game's page, and
     // Keyboard only is on the Controllers page: launcher/src/description.cpp)

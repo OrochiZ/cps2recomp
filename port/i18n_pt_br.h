@@ -1241,6 +1241,7 @@ inline constexpr recomp::i18n::Entry kPortuguese[] = {
     {"Open the menu with Esc, F1, the left stick button or Start and Select together.", "Abra o menu com Esc, F1, o botão do analógico esquerdo ou Start e Select juntos."},
     {"Also choose the ROM set for {} ({}) on its own page.", "Escolha também o conjunto de ROMs de {} ({}) na página do jogo."},
     {"For extra stages, choose any of these games' ROM sets on their pages: {}.", "Para adicionar cenários, escolha o conjunto de ROMs na página de um destes jogos: {}."},
+    {"For the endings, choose any of these games' ROM sets on their pages: {}.", "Para ver os finais, escolha o conjunto de ROMs na página de um destes jogos: {}."},
     {"None chosen. Choose {}.zip, .7z or .rar.", "Selecione {}.zip, .7z ou .rar."},
     {"None chosen. Drop {}.zip, .7z or .rar, or its folder, here, or choose the set.", "Arraste {}.zip, .7z, .rar ou a pasta para cá ou escolha o conjunto."},
     {"ROM SET", "CONJUNTO DE ROMS"},
