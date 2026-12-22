@@ -4,6 +4,7 @@
 #include "machine.h"
 
 #include "../runtime/state.h"
+#include "../third_party/cpsplus2_audio.h"
 
 #include <algorithm>
 #include <map>
@@ -1511,6 +1512,14 @@ void Machine::CpsPlusInject() {
 
 // The recording for the board's lines: kMusicRate's share of each line's 64 microseconds (512 of the Z80's 8 MHz),
 // rendered after the line ran, so a request the line made is heard from that line's samples on
+bool Machine::HasPackMusic() const {
+    return cpsplus && !cpsplus->host.slots.empty();
+}
+
+int Machine::CpsPlusFamily() const {
+    return !m_cps1 ? cpsplus2::CPS2 : m_classic ? cpsplus2::CPS1 : cpsplus2::CPS15;
+}
+
 void Machine::CpsPlusLine() {
     const uint64_t before = m_cpsplusLines * kMusicRate * kSoundCyclesPerLine / 8000000;
     m_cpsplusLines++;

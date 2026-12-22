@@ -5,6 +5,7 @@
 #pragma once
 
 #include "../machine/machine.h"
+#include "../third_party/cpsplus2_audio.h"
 #include "auto_ahead.h"
 #include "bezel.h"
 #include "early_frame.h"

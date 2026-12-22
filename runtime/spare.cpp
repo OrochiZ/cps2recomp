@@ -5,6 +5,7 @@
 #include "spare.h"
 
 #include "state.h"
+#include "../third_party/cpsplus2_audio.h"
 
 #include <algorithm>
 #include <cstring>

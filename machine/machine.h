@@ -19,7 +19,6 @@
 #include "../sound/z80.h"
 #include "../video/video.h"
 #include "cps1_sound.h"
-#include "../third_party/cpsplus2_audio.h"
 #include "eeprom.h"
 #include "m68k.h"
 #include "romset.h"
@@ -31,6 +30,11 @@
 #include <map>
 #include <memory>
 #include <vector>
+
+// (third_party/cpsplus2_audio.h, which brings windows.h and its macros on Windows: not for the games' sources)
+namespace cpsplus2 {
+class Session;
+}
 
 namespace cps2recomp {
 
@@ -172,12 +176,8 @@ public:
     // The device answers at 680000 and the FF0000 detector when the launcher has a namespace, also with no slot
     // admitted (D11). nullptr detaches.
     void AttachCpsPlus(cpsplus2::Session *session);
-    bool HasPackMusic() const {
-        return cpsplus && !cpsplus->host.slots.empty();
-    }
-    int CpsPlusFamily() const {
-        return !m_cps1 ? cpsplus2::CPS2 : m_classic ? cpsplus2::CPS1 : cpsplus2::CPS15;
-    }
+    bool HasPackMusic() const;
+    int CpsPlusFamily() const;
     // The recording made with the board's sound now in `audio` (left and right at kMusicRate, as floats), taken
     // out: the caller then takes `audio`. The recording made for sound taken back (audio resized: run-ahead,
     // a frame run again) goes with it.
