@@ -278,20 +278,29 @@ listing.
 
 Four CPS+ sets of strygo's, all Alpha 3's own program (Japan's) with a second ROM (`PlusSet()` in `sfa3.h`):
 
-- `sfa3max` (USA) and `sfz3dup` (Japan), rc2: MAX and Double Upper (`MaxSet()`). One program but for text and some tables: the copy
+- `sfa3max` (USA) and `sfz3dup` (Japan), rc4 (and rc2, rc1 for MAX): MAX and Double Upper (`MaxSet()`). One program but for text and some tables: the copy
   of the hit's routines (`kMaxHitCopy`), the colour table (B676A0) and the tune's place (B9A650) are the same in both.
-- `sfa3up` (USA) and `sfz3up` (Japan), rc5: Upper, which MAX is built on (`UpperSet()`). The first six of MAX's fighters, by the same
+- `sfa3up` (USA) and `sfz3up` (Japan), rc7 (and rc5): Upper, which MAX is built on (`UpperSet()`). The first six of MAX's fighters, by the same
   numbers (17, 20-24: each seen in a fight, with its name plate, 2026-12-14). The hit's routines are where the game has
   them, so the stock hooks do; the colour table is at C72124 (E2150), the tune's place is F9180 as in MAX. The
   computer's tables are in the second ROM, so `ComputerThinks` and `AnswerNow` are the game's own code there too.
 - **Two layouts.** The kits' FBNeo files are the chips one by one. HBMAME's zips have the last 32 MB of graphics in one
   `.gfx` (the eight files' 16-bit words in turn, four files to each half) and the third sample ROM in a `.snd` (its bytes
   swapped in pairs). The configs of Upper and Double Upper name both (`/gfx.N=`, `/snd=`: `RomFile::packed`, machine/romset.h),
-  and each piece is checked against its own checksum. MAX's names only FBNeo's: the `.gfx`'s checksum is still wanted.
+  and each piece is checked against its own checksum. MAX's names both since rc4 (rc1 and rc2 only FBNeo's).
 - **Checked 2026-12-14** from the HBMAME zips, all three new sets: `--cpu native` and `--cpu blocks` the same over versus (12,000
   frames), the ladder (40,000) and made-up two-player play after the versus movie (20,000, two seeds); `--video check` over
   versus; online's rollback; `check_rewrites.sh` on `sfa3up` and `sfz3dup`. Training and the endless battle in widescreen were
   looked at. MAX itself was not run again (its rc2 set is not here).
+- **rc4 and rc7 (strygo's 2026-12-20 releases, 2026-12-21)**: the sets from strygo's Drive (HBMAME). Every place the
+  sources name in the second ROM is unchanged from rc2 and rc5: MAX's copy of the hit's routines (`kMaxHitCopy`, the whole of
+  023C00-024A00 on), the tune table B9A650, the colour tables B676A0 and C72124. patched_at from `tools/patched_set.py` on the
+  two programs (sfa3u's and the set's, `--dump-program`), the same after a rebuild with it: MAX 1,347, Double Upper 1,270,
+  Upper 1,260, Zero 3 Upper 1,178. The same method on rc2 and rc5 gives their lists exactly. Checked: `--cpu native` and
+  `--cpu blocks` the same over versus (12,000), the ladder (40,000) and made-up play (20,000) on all four, and over versus on
+  rc2/rc5's zips (each loads as its own release) and the stock set. `--video check` over versus
+  on all four; `check_rewrites.sh` on `sfa3up` and `sfz3dup`; online's rollback on `sfa3max` and `sfa3up` (6,000 frames).
+  Nobody has played them by hand.
 - **The panel** (`ThePanel`): on all four, player 1's bar is in colour set 0E, tiles 55040 on (the second half of the graphics),
   and the new fighters' faces are at 55000 and 1FE00 on; before 2026-12-14 those stayed when a mode hid the panel.
 - Not done: nobody has played them by hand or heard them, and no real online match.

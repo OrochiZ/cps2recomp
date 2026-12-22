@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Street Fighter Alpha 3 MAX rc4 and Upper rc7** (strygo's 2026-12-20 releases; `sfa3max` and `sfz3dup`, `sfa3up` and
+  `sfz3up`) are the versions supported. The sets made with the earlier kits (MAX and Double Upper rc2, Upper rc5) still play,
+  so remake them only if you want the new release. Fixes in both include the jump-turn animation of T. Hawk, Guile, Fei
+  Long and Dee Jay, Shin M. Bison's intro against Rose, the life bars' colours and Evil Ryu's ending. In the USA sets,
+  Survival shows English ordinals and CUSTOM COMBO FINISH is in English.
+  MAX also takes HBMAME's zip, as Upper and Double Upper already did.
 - **Ultra Final Fighter** (early; `games/ffightsf2`, set `ffightsf2`, a mod of Final Fight): Final Fight with the cast of
   Ultra Street Fighter II's backport, seventeen fighters and three secret forms, for one or two players. Their own strings,
   specials and supers, a block, a character select with eight palettes each, and their own Street Fighter II endings,
