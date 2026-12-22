@@ -11,4 +11,5 @@ players = { max = 2, simultaneous = true, coop = true, versus = false }
 orientation = "horizontal"
 controls = { stick = "8-way", buttons = 4 }
 status = "experimental"
+features = ["online", "rollback", "soundtrack", "side-art", "modes", "hit-boxes", "stages", "crt", "save-states"]
 mod_of = "ffight"
