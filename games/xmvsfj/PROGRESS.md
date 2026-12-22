@@ -42,7 +42,8 @@ made for it: the [European port](../xmvsf/PROGRESS.md)'s sources (`sources = xmv
   Apocalypse and Akuma, 45,000 frames of made-up play in the console mode, and an endless battle (15,000).
 - EX rc3 (2026-12-22): 19 more of the translated instructions changed; the damage and character hooks' places lead to the same
   code of EX's, a few bytes on. Both sets the same by `native` and `blocks` over versus (12,000), the ladder (40,000), co-op, 2 vs 2 and
-  made-up play (20,000, and 45,000 in the console mode); `--video check` over versus; online's rollback; the colours each release
+  made-up play (20,000); 20,000 in the console mode with separate presses;
+  `--video check` over versus; online's rollback; the colours each release
   writes out. The rc2 sets over versus.
 - `--video check` found nothing over 12,000 frames of EX USA.
 - Online's rollback gives the same game on all three sets; rewind was checked on EX USA.
