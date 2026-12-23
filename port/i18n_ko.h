@@ -1130,6 +1130,7 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"STOP PLAYING", "조작 중지"},
     {"RESET", "재시작"},
     {"MENU", "메뉴"},
+    {"Loading", "불러오는 중"},
     {"SEEKING", "이동 중"},
     {"END", "끝"},
     {"STOPPED", "일시 정지"},

@@ -433,6 +433,8 @@ struct Port {
     void MatchSwitch(std::initializer_list<const char *> shown, const char *what);
     void MatchControls();
     int MatchTick();
+    // A replay's jump under way: 0 none, 1 the last picture stays up, 2 long enough for the loading screen
+    int Jumping() const;
     void MatchBar(uint32_t *px, int W, int H) const;
     void MatchZone(uint32_t *px, int W, int H, float x, float y, float w, float h, MatchReplay::Click click) const;
     MatchReplay::Click MatchUnder(float x, float y) const; // (what a click there does)

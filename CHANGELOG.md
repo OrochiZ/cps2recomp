@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A loading screen** while the game is run unseen to where something begins (straight to the title, a training session or
+  another mode's start, a viewer's stage, a long jump in a replay), in place of the game seen racing there.
 - **Super Turbo, Cammy's stage**: the lower background no longer jumps sideways for a frame now and then. The port let the
   game's mid-screen interrupt in late (docs/TIMING.md). Online, both players need this version.
 - **Custom music volume** (Sound): how loud a custom soundtrack plays beside the game's effects and voices, from 100% down to
