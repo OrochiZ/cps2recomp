@@ -16,6 +16,7 @@
 #include "controls.h"
 #include "gamepad_slots.h"
 #include "keyboard_input.h"
+#include "loading.h"
 #include "online_pad_queue.h"
 #include "socd.h"
 #include "i18n.h"
@@ -1788,11 +1789,25 @@ int RunWindowed(Port &port) {
         // (--video gpu: the game's picture drawn on the GPU from the native records, with the readouts over it, when the
         // presenter draws with SDL_GPU and the GPU can draw the frame: gpu_picture.h; else the CPU's picture)
         bool drawn = false;
+        static std::vector<uint32_t> loadingPicture;
         Arcade().WorkDone(); // (the frame run; drawing it and showing it are the presenter's, below)
         if (ran && !redone) {
             port.AutoAheadFrame(NowNs() - workFrom); // (run-ahead's Auto: the frame's work, not the wait for the screen)
         }
-        if (port.gpuWanted && presenter.UsesGpu() && !presenter.Shaded() && !turned && !port.FramedColumns() && !port.OnlineUnseen()) {
+        // The game run unseen to where something begins: the loading screen in its place (online with the menu open, the
+        // picture as before, black with the menu on it). A replay's jump: the last picture stays up, then loading
+        const int jumping = port.menu.IsOpen() ? 0 : port.Jumping();
+        if (jumping == 2 || (FastForward() && !port.connecting && !port.menu.IsOpen())) {
+            const int h = menuWantHeight ? menuWantHeight : 3 * Video::kHeight;
+            const int w = menuWantWidth ? menuWantWidth : static_cast<int>(std::lround(h * menuWhere.w / std::max(1.0f, menuWhere.h)));
+            loadingPicture.assign(static_cast<size_t>(w) * h, 0xFF000000u);
+            DrawLoading(loadingPicture.data(), w, h, port.menu.Compact(), static_cast<int>(SDL_GetTicks() / 66), recomp::Tr("Loading"));
+            presenter.Show(loadingPicture.data(), w, h, menuWhere, nullptr, false);
+            drawn = true;
+        } else if (jumping == 1) {
+            drawn = true; // (nothing presented: the last picture stays)
+        }
+        if (!drawn && port.gpuWanted && presenter.UsesGpu() && !presenter.Shaded() && !turned && !port.FramedColumns() && !port.OnlineUnseen()) {
             if (port.gpuPicture.Device() != presenter.Device()) {
                 port.gpuPicture.Close();
                 for (auto &g : port.guestPictures) {

@@ -1023,6 +1023,14 @@ void Port::MatchControls() {
 
 // A tick of a replay being played (while no side is taken): -1 the port's own tick goes on (Tick), else whether the
 // game ran
+int Port::Jumping() const {
+    const MatchReplay &r = matches;
+    if (!r.playing || r.anyTaken() || r.skip <= 0 || r.jumpSince == std::chrono::steady_clock::time_point{}) {
+        return 0;
+    }
+    return std::chrono::steady_clock::now() - r.jumpSince > std::chrono::milliseconds(200) ? 2 : 1;
+}
+
 int Port::MatchTick() {
     MatchReplay &r = matches;
     r.playTicks++;
@@ -1050,6 +1058,13 @@ int Port::MatchTick() {
     if (r.pendingSeek >= 0) {
         const int64_t to = r.pendingSeek;
         MatchSeek(to);
+    }
+    // (a jump under way, for the loading screen: Port::Jumping. Not while the timeline is held: there the places gone by
+    // are what the drag is felt by)
+    if (r.skip <= 0 || r.dragging) {
+        r.jumpSince = {};
+    } else if (r.jumpSince == std::chrono::steady_clock::time_point{}) {
+        r.jumpSince = std::chrono::steady_clock::now();
     }
     if (r.skip > 0) {
         // (on the way to a place: unheard, as many frames as a tick has time for)

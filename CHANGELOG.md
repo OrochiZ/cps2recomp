@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A loading screen** while the game is run unseen to where something begins (straight to the title, a training session or
+  another mode's start, a viewer's stage, a long jump in a replay), in place of the game seen racing there.
 - **A red close button in the launcher**, always at its top right: with a gamepad, Right along the tabs gets to it. It was
   there only in full screen, and not in Steam's game mode, so a gamepad alone could not close the launcher.
 - **Super Turbo, Cammy's stage**: the lower background no longer jumps sideways for a frame now and then. The port let the
