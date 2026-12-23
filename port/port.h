@@ -23,6 +23,7 @@
 #include "soundtrack.h"
 #include "video_record.h"
 #include "zoom.h"
+#include "../recomp-common/frame_time.h"
 #include "../recomp-common/scene_page.h"
 #include "../runtime/score_table.h"
 
@@ -710,7 +711,11 @@ struct Port {
         uint64_t from = 0;
         unsigned frames = 0;
     } fps;
-    void FrameShown(uint64_t ns);
+    // `workNs`: this machine's work on it, from the frame's top to the picture's handing over, without the waits (0: a
+    // frame not to count, stopped, slowed or fast forward): the Frame time graph's (frame_time_graph)
+    void FrameShown(uint64_t ns, uint64_t workNs);
+    recomp::FrameTimeGraph frameTime;
+    uint64_t frameTimeAt = 0; // (when the last frame counted was shown)
     // The speedrun timer (run_timer.h; the Display page's speedrun_timer: off, or the clock it shows). F4 or the page's
     // Start timer starts and stops it (and puts it on, in real time, if it was off); Shift+F4 or Reset timer sets it
     // back to nothing. Drawn at the top right under the FPS counter (Overlays), in screenshots and videos too. This

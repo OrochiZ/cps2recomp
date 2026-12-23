@@ -1789,6 +1789,7 @@ int RunWindowed(Port &port) {
         // (--video gpu: the game's picture drawn on the GPU from the native records, with the readouts over it, when the
         // presenter draws with SDL_GPU and the GPU can draw the frame: gpu_picture.h; else the CPU's picture)
         bool drawn = false;
+        uint64_t handedAt = 0; // (when the picture was made and handed to the presenter, whose waits are not work; 0: no picture of the game)
         static std::vector<uint32_t> loadingPicture;
         Arcade().WorkDone(); // (the frame run; drawing it and showing it are the presenter's, below)
         if (ran && !redone) {
@@ -1831,6 +1832,7 @@ int RunWindowed(Port &port) {
                 !cps2recomp::PictureMade() && !port.zoom.KeepsPanel()) {
                 static std::vector<uint32_t> readouts;
                 const bool isZoomed = port.Windowed(readouts, zoomed, true);
+                handedAt = NowNs();
                 drawn = presenter.ShowDrawn(
                     [&](SDL_GPUCommandBuffer *commands) { return port.gpuPicture.DrawKept(commands, readouts.data(), isZoomed); },
                     port.ShownWidth(), Video::kHeight, where, isZoomed ? &zoomed : nullptr);
@@ -1841,9 +1843,11 @@ int RunWindowed(Port &port) {
             static std::vector<uint32_t> upright;
             port.Windowed(shown, zoomed);
             TurnPicture(shown.data(), port.ShownWidth(), upright);
+            handedAt = NowNs();
             presenter.Show(upright.data(), Video::kHeight, port.ShownWidth(), where, nullptr);
         } else if (!drawn) {
             const bool isZoomed = port.Windowed(shown, zoomed);
+            handedAt = NowNs();
             if (zoomed.columns) {
                 presenter.Show(shown.data(), zoomed.width, zoomed.height, where, nullptr); // (framed: Port::Framed)
             } else {
@@ -1855,7 +1859,8 @@ int RunWindowed(Port &port) {
         const uint64_t up = Arcade().Handed();
         port.LagShown(ran, up ? up : SDL_GetTicksNS());
         if (!redone) {
-            port.FrameShown(SDL_GetTicksNS());
+            const bool atPace = handedAt && ran && !port.paused && !port.hurry && !FastForward() && !port.opt.unthrottled && port.menu.FullSpeed();
+            port.FrameShown(SDL_GetTicksNS(), atPace ? handedAt - workFrom : 0);
         }
 
         if (syncScreen && !port.opt.unthrottled && !FastForward()) {
