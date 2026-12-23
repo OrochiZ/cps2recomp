@@ -1620,7 +1620,6 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"That key opens the menu.", "메뉴를 여는 키입니다."},
     {"That button opens the menu.", "메뉴를 여는 버튼입니다."},
     {"The left stick moves {} already. To make a lever the d-pad: the launcher's Controllers, Set up buttons.", "왼쪽 스틱으로 이미 {} 입력이 가능합니다. 레버를 방향 패드로 사용하려면 런처에서 컨트롤러의 버튼 설정을 여세요."},
-    {"The left stick always moves the player and can't be given to an action: press a button.", "왼쪽 스틱은 이동 전용입니다. 버튼을 누르세요."},
     {"no key", "키 없음"},
     {"no button", "버튼 없음"},
     {"Player 1 controls", "1P 조작 설정"},
