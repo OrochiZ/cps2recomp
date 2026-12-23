@@ -12,7 +12,8 @@
 # Every game, and the collection (one launcher for all of them):
 #   make games          build every game whose ROM set is in rom/<id>/
 #   make collection     the collection's launcher, with the games built beside it (build/collection/)
-#   make collection-app macOS app bundle of the collection (build/collection/<Name>.app)
+#   make launcher       the collection's launcher alone, beside the games already built (no games built first)
+#   make collection-app macOS app bundle of the collection (build/collection/<Name>.app); make app is the same
 #   make android        the Android app of the collection (build/release/CPS2Recomp-android.apk: tools/release/android.sh)
 #
 # The toolkit's own checks, none of which needs a game:
@@ -42,7 +43,7 @@ check-widescreen: port
 
 else
 
-.PHONY: check audit example smoke check-common check-socd check-run-timer clean games collection collection-app android
+.PHONY: check audit example smoke check-common check-socd check-run-timer clean games launcher collection collection-app app android
 check: audit check-common check-catalog check-cps1-bus check-cps2-bus check-first-to check-rom-sets check-fighter-sets check-movie check-socd check-run-timer check-auto-ahead check-early-frame check-m68k smoke
 
 .PHONY: check-first-to
@@ -106,8 +107,14 @@ games:
 collection: games
 	@tools/collection.sh
 
+launcher:
+	@tools/collection.sh
+
 collection-app: collection
 	@tools/make_app.sh --collection
+
+# (the name the other ports' Makefiles give it)
+app: collection-app
 
 android:
 	@tools/release/android.sh

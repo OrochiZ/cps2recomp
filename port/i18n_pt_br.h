@@ -95,6 +95,8 @@ inline constexpr recomp::i18n::Entry kPortuguese[] = {
     {"The board's music, or an installed CPS+ soundtrack pack in its place. The sound effects and voices are the board's. A game with its own music menu can change it too.", "A música da placa, ou no lugar dela um pacote de trilha sonora CPS+ instalado. Os efeitos e as vozes são os da placa. Um jogo com seu próprio menu de música também pode mudá-la."},
     {"How loud a CPS+ soundtrack pack plays beside the board's sound.", "O volume de um pacote de trilha sonora CPS+ junto ao som da placa."},
     {"Custom soundtrack", "Trilha sonora personalizada"},
+    {"Custom music volume", "Volume da música personalizada"},
+    {"How loud your own music plays beside the game's sound effects and voices, on top of any volume in soundtrack.ini.", "O volume da sua própria música junto aos efeitos sonoros e às vozes do jogo, além do volume indicado em soundtrack.ini."},
     {"Damage gauges", "Barras de dano"},
     {"Damage level", "Nível de dano"},
     {"Darkstalkers' stages", "Cenários de Darkstalkers"},

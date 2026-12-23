@@ -14,6 +14,9 @@ That is all it takes: **a folder of music plays as a playlist**, in place of all
 another in their names' order (`2 ...` before `10 ...`), and from the first again after the last. Choose **On,
 shuffled** for a random order.
 
+If your music drowns out the voices and effects, turn down **Custom music volume** on the same Sound tab: it changes only
+your own music, at once, and each game keeps its own.
+
 **To replace particular songs** instead, name each file after the piece of music it replaces: `ryu.flac`,
 `player_select.ogg`, `ken_ending.mp3`. **[Every game's songs](SONGS.md)** lists the names, game by game (Street
 Fighter Alpha 2 has 59: each character's theme, each ending, the staff rolls, the title and the screens between

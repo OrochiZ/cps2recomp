@@ -242,7 +242,8 @@ new `<set>.cfg`, and the one it replaces stays, renamed `<set>-rcN.cfg` (the sam
 still, and one made with the new kit plays at once. The program takes the release whose program files are there
 (`LoadRomSet`, `SetsThere`: listed once, by the name of the one there); `patched_at` is all of theirs together. Game
 code for a release (a hook on code only it has) must do nothing on the others. `docs/VERSIONS.md` lists the older
-ones beside the latest; `dat/cps2recomp.dat` has the latest only.
+ones beside the latest; `dat/cps2recomp.dat` has the latest only. If the new kit gives the set another name, `rom_set` stays
+(the player's settings and saves are under it) and `also_named` has the new one, by which the launcher finds the zip too.
 
 `patched_at` lists the translated instructions the patch changes. The translator (`tools/recomp.py --patches`) puts a
 check before each: with a patched set the interpreter does the block from there to its end, as `--cpu blocks` would, and

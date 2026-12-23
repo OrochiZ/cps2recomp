@@ -40,7 +40,7 @@ void RegisterAcolytes(); // acolytes.cpp
 // starts; a block starting after the divs (where nothing is done) lets it take this one where the board does, as
 // Marvel Super Heroes' has to (the same routine there, 00134E).
 static void RandomNumberAsTheBoardDoes() {
-    AddHook(HookAt(0x001342), "AfterRandomDivide", [](M68K &) { return false; });
+    AddHook(HookAt(xmcota::At(0x001342)), "AfterRandomDivide", [](M68K &) { return false; });
 }
 
 void RegisterStages(); // stages.cpp
@@ -53,12 +53,12 @@ void RegisterGame() {
     RegisterChoosing();
     // (the model viewer: the camera's way chosen at 06EB84 across and 06EC84 down; the characters are about twice as
     // tall as the Alpha games')
-    marvel::RegisterModel(HookAt(0x06EB84), 80, HookAt(0x06EC84));
+    marvel::RegisterModel(HookAt(xmcota::At(0x06EB84)), 80, HookAt(xmcota::At(0x06EC84)));
     RegisterColours();
     RegisterBattle();
     // (widescreen: the camera kept between its ends by each stage's routine, xmcota.h's kCameraKept; a character kept
     // inside the picture at 00A302)
-    marvel::RegisterWidescreen(0, HookAt(0x00A302));
+    marvel::RegisterWidescreen(0, HookAt(xmcota::At(0x00A302)));
     RegisterCoins();
     RegisterCheats();
     RegisterTitle();
