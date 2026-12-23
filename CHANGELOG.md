@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A red close button in the launcher**, always at its top right: with a gamepad, Right along the tabs gets to it. It was
+  there only in full screen, and not in Steam's game mode, so a gamepad alone could not close the launcher.
 - **Super Turbo, Cammy's stage**: the lower background no longer jumps sideways for a frame now and then. The port let the
   game's mid-screen interrupt in late (docs/TIMING.md). Online, both players need this version.
 - **Custom music volume** (Sound): how loud a custom soundtrack plays beside the game's effects and voices, from 100% down to
