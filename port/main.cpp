@@ -7707,6 +7707,7 @@ int main(int argc, char **argv) {
             if (static const char *shots = getenv("CPS2RECOMP_TICK_SHOTS"); shots) {
                 static const uint64_t until = getenv("CPS2RECOMP_TICK_SHOTS_TO") ? strtoull(getenv("CPS2RECOMP_TICK_SHOTS_TO"), nullptr, 10) : 0;
                 std::vector<uint32_t> shown;
+                p.FrameShown(port::NowNs(), port::NowNs() - workFrom); // (the FPS counter's and the Frame time graph's)
                 p.Shown(shown);
                 char path[512];
                 snprintf(path, sizeof(path), "%s%06llu.png", shots, static_cast<unsigned long long>(p.tick));
