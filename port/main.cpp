@@ -1063,6 +1063,13 @@ void RegisterPortFeatures() {
                                   "screen's 59.6). Fewer means this machine is not keeping up (run-ahead's frames, a heavy shader, "
                                   "a slow processor). The game's own slowdown is not counted here (the board's screen goes on at "
                                   "its rate); slow motion and fast forward are said at the bottom."});
+    // (Port::FrameShown, recomp-common/frame_time.h)
+    TheGame().features.push_back({"frame_time_graph", "Display", "Frame time graph",
+                                  "In the top right corner: how long this machine works on each frame, in milliseconds, as bars "
+                                  "against the time the board's screen gives one (the line, 16.8 ms): green with time to spare, "
+                                  "yellow, then red where frames begin to drop. The FPS counter shows a frame once it is late; "
+                                  "this shows how near it is. It is the processor's time: where the graphics chip is what falls "
+                                  "behind, the late frame is marked red over the line."});
     // (speedrun_timer: Port::TimerStartStop, run_timer.h; its own page under Display, off until chosen there)
     TheGame().pages.push_back({"Speedrun timer", "Display", "A stopwatch on the picture, for timing a run."});
     TheGame().features.push_back({"speedrun_timer", "Speedrun timer", "Timer",
@@ -3226,6 +3233,16 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         }
         fpsY += 10;
     }
+    // The Frame time graph (Display; recomp-common/frame_time.h), under it
+    if (notices && FeatureOn("frame_time_graph")) {
+        using Graph = recomp::FrameTimeGraph;
+        const int x = W - 1 - Graph::kSmallWidth;
+        frameTime.DrawSmall({px, W, H}, static_cast<float>(x), fpsY, onlineOpacity.panel, onlineOpacity.ink);
+        if (panels) {
+            panels->push_back({x, static_cast<int>(fpsY), Graph::kSmallWidth, Graph::kSmallHeight});
+        }
+        fpsY += Graph::kSmallHeight + 3;
+    }
     // The speedrun timer (Display; run_timer.h), under it: white while it counts, yellow stopped with a time to read,
     // grey before it has any. Not one of the notices: a video of a run has its time on it.
     if (TimerOn()) {
@@ -4996,7 +5013,16 @@ void Port::LagPressed(uint64_t ns) {
     }
 }
 
-void Port::FrameShown(uint64_t ns) {
+void Port::FrameShown(uint64_t ns, uint64_t workNs) {
+    if (workNs) {
+        // (Early frame starts a frame up to one before its turn, so the next comes late by the clock and is not: no gaps told)
+        const double gapMs = frameTimeAt && !FeatureOn("early_frame") ? static_cast<double>(ns - frameTimeAt) / 1e6 : 0;
+        frameTime.Frame(static_cast<double>(workNs) / 1e6, 1000.0 / Machine::kFramesPerSecond, gapMs);
+        frameTimeAt = ns;
+    } else {
+        frameTime.Frame(0, 0);
+        frameTimeAt = 0;
+    }
     if (!fps.from || ns < fps.from) {
         fps.from = ns;
         fps.frames = 0;
