@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Super Turbo, Cammy's stage**: the lower background no longer jumps sideways for a frame now and then. The port let the
+  game's mid-screen interrupt in late (docs/TIMING.md). Online, both players need this version.
 - **Custom music volume** (Sound): how loud a custom soundtrack plays beside the game's effects and voices, from 100% down to
   off, changed as you play and kept for each game. It is on top of any `volume` in `soundtrack.ini`.
 - **X-Men: Children of the Atom: Juggernaut, Magneto and Akuma on the character screen** (Hidden characters, Game page:

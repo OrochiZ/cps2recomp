@@ -379,12 +379,30 @@ void Machine::RunLine() {
     // (the CPU stops a little after the time it is given, and the next line is that much shorter for it)
     const uint64_t start = m_lineStart;
     m_lineStart += static_cast<uint64_t>(m_cyclesPerLine * cpuSpeed);
+    // (Translated code lets an interrupt in only between blocks, up to 800 clocks late where one multiplies or divides, and
+    // a game's raster interrupt can have less than that to spare: Super Turbo's, on Cammy's stage, left its split out for a
+    // frame. So from the line before a raster interrupt until it comes, the 68000 is run an instruction at a time.)
+    const bool exact = cpuMode != M68K::Mode::Check;
     if (raster) {
-        cpu.Run(start + static_cast<uint64_t>(m_rasterCounter[2]) * 4, cpuMode);
+        const uint64_t due = start + static_cast<uint64_t>(m_rasterCounter[2]) * 4;
+        cpu.dueAt = exact ? due : 0;
+        cpu.Run(due, exact ? M68K::Mode::Interpreter : cpuMode);
+        cpu.dueAt = 0;
         m_rasterInterrupt = true;
         UpdateInterruptLevel();
     }
-    cpu.Run(m_lineStart, cpuMode);
+    // (not over the vertical blank's start, where a frame ends and a state is kept)
+    const bool rasterNext = exact && !m_cps1 && m_line + 1 < kLines && m_line + 1 != kBlankingLine &&
+                            (m_rasterCounter[0] == 1 || m_rasterCounter[1] == 1);
+    if (rasterNext) {
+        cpu.dueAt = m_lineStart + static_cast<uint64_t>(m_rasterReload[2]) * 4;
+        cpu.Run(m_lineStart, M68K::Mode::Interpreter);
+        cpu.dueAt = 0;
+    } else {
+        cpu.Run(m_lineStart, cpuMode);
+        cpu.cycles += cpu.owed;
+        cpu.owed = 0;
+    }
 
     RunSound(kSoundCyclesPerLine);
     if (HasPackMusic()) {

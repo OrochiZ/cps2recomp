@@ -462,10 +462,16 @@ bool RunHook(M68K &c, uint32_t address) {
         CheckRewrite(c, hook);
         return true;
     }
+    const uint64_t before = c.cycles;
     c.nativeWrites++;
     hook.rewrite(c);
     c.nativeWrites--;
     c.cycles += hook.cycles ? hook.cycles : kRewriteCycles;
+    if (c.dueAt && c.cycles > c.dueAt) {
+        const uint64_t at = std::max(before, c.dueAt);
+        c.owed += c.cycles - at;
+        c.cycles = at;
+    }
     Return(c);
     ArmWait(c);
     return true;
