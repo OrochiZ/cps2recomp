@@ -1620,7 +1620,6 @@ inline constexpr recomp::i18n::Entry kPortuguese[] = {
     {"That key opens the menu.", "Essa tecla abre o menu."},
     {"That button opens the menu.", "Esse botão abre o menu."},
     {"The left stick moves {} already. To make a lever the d-pad: the launcher's Controllers, Set up buttons.", "O analógico esquerdo já controla {}. Para usar a alavanca como direcional, vá a Controles > Configurar botões no inicializador."},
-    {"The left stick always moves the player and can't be given to an action: press a button.", "O analógico esquerdo serve apenas para se mover. Pressione um botão."},
     {"no key", "sem tecla"},
     {"no button", "sem botão"},
     {"Player 1 controls", "Controles de J1"},

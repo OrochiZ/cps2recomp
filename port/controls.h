@@ -48,6 +48,10 @@ public:
         Refused,   // one that cannot be bound (said: why): still listening
         Already,   // the left stick pushed the way the direction waiting goes: it moves it already, left as it was (said)
     };
+    // (called as a row begins to listen: a stick pushed already is no answer)
+    void Listening() {
+        m_sticks.Begin();
+    }
     Heard Listen(const SDL_Event &event, int player, int action, bool &taken, std::string &said) {
         taken = true;
         switch (event.type) {
@@ -79,18 +83,17 @@ public:
             BindPad(player, action, {event.gbutton.button, -1});
             return Heard::Bound;
         case SDL_EVENT_GAMEPAD_AXIS_MOTION: {
-            // (the left stick, an arcade stick's lever as SDL reads many: it always moves the player, and a binding is a
-            // button or a trigger, so a direction waiting is told it has it already; any other push is no answer.
-            // recomp-common's bindings.h. Before, a lever pushed here was not heard at all.)
-            const int stick = recomp::LeftStickAnswer(event.gaxis, m_table.table, action);
-            if (stick > 0) {
+            // (a stick pushed one way is taken as a button is. But the left stick's own way for the direction waiting (an
+            // arcade stick's lever as SDL reads many) moves it already: said so, and the binding is left as it is, so
+            // the d-pad goes on working. recomp-common's bindings.h)
+            if (const int way = m_sticks.Event(event.gaxis); way >= 0) {
+                if (!recomp::StickMovesAlready(m_bindings, m_table.table, player, action, way)) {
+                    BindPad(player, action, {-1, way});
+                    return Heard::Bound;
+                }
                 said = recomp::i18n::TrFormat("The left stick moves {} already. To make a lever the d-pad: the launcher's Controllers, Set up buttons.",
                                               {recomp::Tr(ActionTitle(action))});
                 return Heard::Already;
-            }
-            if (stick < 0) {
-                said = "The left stick always moves the player and can't be given to an action: press a button.";
-                return Heard::Refused;
             }
             if ((event.gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || event.gaxis.axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) &&
                 event.gaxis.value > recomp::kTriggerPressed) {
@@ -133,6 +136,9 @@ public:
         }
         if (input.axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) {
             return "RT";
+        }
+        if (const char *stick = recomp::StickInputTitle(input.axis)) {
+            return stick;
         }
         switch (input.button) {
         case SDL_GAMEPAD_BUTTON_SOUTH: return "A (bottom)";
@@ -198,6 +204,7 @@ private:
         settings.save();
     }
 
+    recomp::StickPushes m_sticks; // (while a row listens)
     Bindings &m_bindings;
     const BoundTable &m_table;
     std::string m_settingsPath;

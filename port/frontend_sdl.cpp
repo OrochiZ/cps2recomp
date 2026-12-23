@@ -170,6 +170,9 @@ namespace {
         return button == SDL_GAMEPAD_BUTTON_DPAD_UP || button == SDL_GAMEPAD_BUTTON_DPAD_DOWN || button == SDL_GAMEPAD_BUTTON_DPAD_LEFT ||
                button == SDL_GAMEPAD_BUTTON_DPAD_RIGHT;
     }
+    bool LeftStick(int axis) {
+        return recomp::IsStickInput(axis) && recomp::StickInputAxis(axis) <= SDL_GAMEPAD_AXIS_LEFTY;
+    }
     bool KeyZoomHeld(const bool *keys) {
         return ZoomShortcutsOn() && keys[SDL_SCANCODE_LSHIFT] && !KeyBound(SDL_SCANCODE_LSHIFT);
     }
@@ -179,20 +182,19 @@ namespace {
         const bool zoomHeld = ZoomHeld(gp);
         for (int action = 0; action < Table().table.count; action++) {
             const PadInput input = g_bindings.pad[player][action];
-            if (zoomHeld && (Shoulder(input.button) || DPad(input.button))) {
+            if (zoomHeld && (Shoulder(input.button) || DPad(input.button) || LeftStick(input.axis))) {
                 continue;
             }
-            if ((input.button >= 0 && SDL_GetGamepadButton(gp, static_cast<SDL_GamepadButton>(input.button))) ||
-                (input.axis >= 0 && SDL_GetGamepadAxis(gp, static_cast<SDL_GamepadAxis>(input.axis)) > kDead)) {
+            if (recomp::PadInputHeld(gp, input)) {
                 pad |= Table().bits[action];
             }
         }
-        const int x = zoomHeld ? 0 : SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFTX);
-        const int y = zoomHeld ? 0 : SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFTY);
-        if (x < -kDead) pad |= kLeft;
-        if (x > kDead) pad |= kRight;
-        if (y < -kDead) pad |= kUp;
-        if (y > kDead) pad |= kDown;
+        // (the left stick, but for a way of it given to something: recomp-common's bindings.h)
+        const recomp::StickHeld stick = zoomHeld ? recomp::StickHeld() : recomp::LeftStickHeld(gp, g_bindings, Table().table, player);
+        if (stick.left) pad |= kLeft;
+        if (stick.right) pad |= kRight;
+        if (stick.up) pad |= kUp;
+        if (stick.down) pad |= kDown;
         return pad;
     }
 

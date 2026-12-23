@@ -539,6 +539,7 @@ void Menu::StartListening(int player, int action) {
     m_listening = true;
     m_bindPlayer = player;
     m_bindAction = action;
+    controls->Listening();
     m_menu.Note(recomp::i18n::TrFormat("Press a key or gamepad button for player {}'s {}   Esc: unchanged   Backspace: no key",
                                         {std::to_string(player + 1), recomp::Tr(controls->ActionTitle(action))}));
 }
