@@ -289,7 +289,8 @@ place. Back, or the screen's **Menu**, opens the in-game menu.
   another game's set. A current MAME set, non-merged, is the surest. A set whose program is right
   but has another dump of a graphics or samples file still plays, with a warning. **Other regions** of the same release work too for many games, played as the board plays in
   that region, and so do strygo's patches from [arcadepatches.com](https://arcadepatches.com/): **[every region and patch
-  supported](docs/VERSIONS.md)**. Other revisions don't work: each port is made from one version's program.
+  supported](docs/VERSIONS.md)**. For QSound exactly as the chip makes it, keep `qsound.zip` or `qsound_hle.zip` (the
+  chip's own program, `dl-1425.bin`) beside your sets, unless they have that file already. Other revisions don't work: each port is made from one version's program.
   Vampire Savior Definitive needs both `vsavj` and `vsav2`, and shows the first
   Darkstalkers', Night Warriors', Alpha's, Alpha 2's, Alpha 3's, Super Turbo's, Super Gem Fighter's, Cyberbots' and five Marvel
   games' stages with `dstlk`, `nwarr`, `sfa`, `sfa2u`, `sfa3u`, `ssf2xjr1`, `msh`, `xmvsf`, `mshvsf`, `mvsc`, `xmcota`,

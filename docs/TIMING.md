@@ -153,7 +153,7 @@ Puzzle Fighter II Turbo jumped into what the translator had taken for data): the
   milliseconds after a write, by an amount that differs from chip to chip, so a board's own timing differs a little
   there (the game writes it at a coin, at the end of a game and in the test menu).
 - **The sound side**: the Z80 and the QSound are the port's as always. jtcps2 cannot run its QSound without the
-  chip's own program (not part of a ROM set), so for the comparison its QSound said it was always ready; the port's
+  chip's own program (not in every ROM set), so for the comparison its QSound said it was always ready; the port's
   kept its own timing (the game sees the sound side only in how soon the Z80 takes its requests).
 - Street Fighter Alpha 2 was compared with jtcps2 and Hyper Fighting with jtcps1 and a board; the other games have the same
   boards and chips, and the same rules. The CPS-1 with QSound (Cadillacs and Dinosaurs, Warriors of Fate, The Punisher) was

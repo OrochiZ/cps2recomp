@@ -45,7 +45,7 @@ BSD-3-Clause there; the notice above covers the same terms, with these authors):
 
 | Here | After | What |
 | --- | --- | --- |
-| `sound/qsound.cpp`, `qsound.h` | `src/devices/sound/qsoundhle.cpp`, by superctr and Valley Bell | What the QSound chip's program does with its registers: the voices, the echo, the two start-up states. Written again with this project's names; the pan curve is this project's own. |
+| `sound/qsound.cpp`, `qsound.h` | `src/devices/sound/qsoundhle.cpp`, by superctr and Valley Bell | What the QSound chip's program does with its registers: the voices, the echo, the filters and delays of its output, the two start-up states. Written again with this project's names, and corrected against the program itself; its tables are read from the player's own `dl-1425.bin`, and the pan curve used without it is this project's own. |
 | `machine/romset.cpp`: `Unshuffle`, `DecodeKey` | `src/mame/capcom/cps2.cpp` | How the graphics ROMs' address lines are untangled, and the layout of a key file (about thirty lines). |
 
 The rest of the machine (`machine/`, `video/`, `sound/z80.cpp`) is this project's code. It uses

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **QSound as the chip makes it.** On the board every voice goes through the chip's own filters and delays, which is what
+  gives QSound its wide stereo; the port only panned it between left and right. With the chip's program (`dl-1425.bin`, in
+  many ROM sets, or in a `qsound.zip` or `qsound_hle.zip` beside yours) the sound is now the same as that program's, sample
+  for sample. Without it the panning is as before. In every QSound game the echo is one sample longer, as on the chip. Save
+  states from before still load.
 - **The sticks can be given to any action**: each way of the right stick, and of the left one, in the launcher's
   Controllers page and in the game's own Set up buttons. The right stick was not heard at all. A way of the left stick
   given to something does that alone, so a stick can be turned a quarter for a screen held upright.

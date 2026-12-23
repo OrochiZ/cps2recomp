@@ -149,6 +149,8 @@ struct RomSet {
     std::vector<uint8_t> soundProgram;
     // The QSound chip's samples: signed bytes
     std::vector<uint8_t> samples;
+    // The QSound chip's own program (dl-1425.bin), or empty: not asked for, as many collections leave it out (sound/qsound.h)
+    std::vector<uint8_t> soundChip;
 
     // Which set it is (RomList::set, or one of its others: its set, and the name ROM collections give it; "" for the
     // set's own)
