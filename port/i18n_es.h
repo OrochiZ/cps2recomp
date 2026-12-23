@@ -1130,6 +1130,7 @@ inline constexpr recomp::i18n::Entry kSpanish[] = {
     {"STOP PLAYING", "DEJAR DE JUGAR"},
     {"RESET", "REINICIAR"},
     {"MENU", "MENÚ"},
+    {"Loading", "Cargando"},
     {"SEEKING", "BUSCANDO"},
     {"END", "FIN"},
     {"STOPPED", "EN PAUSA"},
