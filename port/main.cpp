@@ -1102,6 +1102,10 @@ void RegisterPortFeatures() {
     TheGame().pages.push_back({"Scene export", "Game",
                                "The picture taken apart: each of the board's layers by itself, as pictures with nothing where a "
                                "layer has nothing, for one frame or a few seconds."});
+    TheGame().commands.push_back({"scene_view_3d", "Scene export", "View in 3D",
+                                  "The picture as it is now as flat cut-outs at their own depths, to turn, pull apart and "
+                                  "photograph, here in the game's window. The game waits. Not online.",
+                                  nullptr});
     TheGame().commands.push_back({"scene_save", "Scene export", "Save scene",
                                   "Saves the picture as it is now, and each of the board's layers by itself (its three scroll "
                                   "screens and its objects, which hold the fighters, the panel and parts of stages) with nothing "
@@ -2185,6 +2189,10 @@ void Port::MenuAct(Menu::Action action) {
     case Menu::Action::Command:
         if (menu.Command() < TheGame().commands.size() && !strcmp(TheGame().commands[menu.Command()].name, "button_setup")) {
             buttonSetupAsked = true; // (over the menu, which stays open: back to it after)
+            return;
+        }
+        if (menu.Command() < TheGame().commands.size() && !strcmp(TheGame().commands[menu.Command()].name, "scene_view_3d")) {
+            OpenView3D(); // (likewise)
             return;
         }
         RunCommand(menu.Command());
@@ -3708,6 +3716,35 @@ static std::string SceneName() {
 void Port::SaveScene() {
     shotSaid = SaidOfScene(scene.Save(*machine, PlayerFolder() + "exports/scenes/", SceneName()));
     shotTicks = kSpeedTicks;
+}
+
+void Port::OpenView3D() {
+    if (net) {
+        menu.Note(recomp::Tr("Not during an online match.")); // (the game goes on there: it cannot wait)
+        return;
+    }
+    EarlySettle();
+    SceneExport::Scene now;
+    if (!SceneExport::Take(*machine, now)) {
+        menu.Note(recomp::Tr("NO SCENE TO SAVE YET"));
+        return;
+    }
+    view3d.photo = [this](const std::vector<uint32_t> &pixels, int width, int height) { return SavePhoto(pixels, width, height); };
+    view3d.Open(std::move(now), Turned());
+}
+
+std::string Port::SavePhoto(const std::vector<uint32_t> &pixels, int width, int height) {
+    const std::string folder = PlayerFolder() + "screenshots/";
+    SDL_CreateDirectory(folder.c_str());
+    const std::string base = SceneName() + " 3D";
+    std::string name = base;
+    for (int n = 2; std::filesystem::exists(TextPath(folder + name + ".png")); n++) {
+        name = base + " " + std::to_string(n);
+    }
+    if (!WritePng((folder + name + ".png").c_str(), pixels.data(), static_cast<uint32_t>(width), static_cast<uint32_t>(height))) {
+        return recomp::Tr("SCREENSHOT NOT SAVED");
+    }
+    return "screenshots/" + name + ".png";
 }
 
 void Port::SceneClip() {
@@ -6923,6 +6960,8 @@ void Usage() {
             "  --hash-no-sound        ... and without the sound side, as online play's (to compare a match's --record)\n"
             "  --hash-game            ... without the Z80 and its own memory (to compare --sound driver and z80)\n"
 "  --renderer sdl|gpu     how the picture gets to the window: SDL's GPU API unless said (or not there)\n"
+            "  --view3d-test PREFIX   (headless) the run's last picture's View in 3D, drawn by the GPU with no window:\n"
+            "                         PREFIX-front.png, -parts.png, -layers.png and -list.png (--present-size as below)\n"
             "  --present-test F.png   (headless) the run's last picture drawn by the GPU path, no window, as the\n"
             "                         Display page has it (896x672 at 4:3)\n"
             "  --present-size WxH     ... in a window this big\n"
@@ -7101,6 +7140,8 @@ bool ParseArgs(int argc, char **argv, port::Options &o) {
             o.hashPicture = true;
         } else if (a == "--renderer") {
             o.renderer = next();
+        } else if (a == "--view3d-test") {
+            o.view3dTest = next();
         } else if (a == "--present-test") {
             o.presentTest = next();
         } else if (a == "--present-size") {
@@ -7720,6 +7761,50 @@ int main(int argc, char **argv) {
                 music.insert(music.end(), musicMade.begin(), musicMade.end());
             }
             p.machine->audio.clear();
+        }
+        if (!p.opt.view3dTest.empty()) {
+            // (from the front, which is to be the game's own picture; turned, by parts and by the board's layers; and with
+            // the list; how long each took is on stderr)
+            const bool turned = port::Turned();
+            const int across = turned ? +Video::kHeight : p.ShownWidth(), lines = turned ? p.ShownWidth() : +Video::kHeight;
+            const int h = p.opt.presentHeight > 0 ? p.opt.presentHeight : 672;
+            const int w = p.opt.presentWidth > 0 ? p.opt.presentWidth
+                                                 : static_cast<int>(std::lround(h * port::PictureShape(across, lines, port::DisplayShape(), 4.0f / 3.0f)));
+            const SDL_FRect where = port::FitPicture(w, h, across, lines, port::DisplayShape(), port::DisplayScaling());
+            port::SceneExport::Scene scene;
+            uint64_t from = 0, best = UINT64_MAX;
+            bool good = SDL_Init(SDL_INIT_VIDEO);
+            for (int n = 0; n < 10 && good; n++) { // (the quickest of ten: what one costs, for a view that moves)
+                from = port::NowNs();
+                good = port::SceneExport::Take(*p.machine, scene);
+                best = std::min(best, port::NowNs() - from);
+            }
+            fprintf(stderr, "view3d: scene taken in %.2f ms, %zu layers, %zu parts\n", static_cast<double>(best) / 1e6,
+                    scene.layers.size(), scene.parts.size());
+            if (good) {
+                p.view3d.Open(std::move(scene), turned);
+            }
+            const struct {
+                const char *name;
+                float yaw, pitch, spread;
+                bool parts, list;
+            } kShots[] = {{"front", 0, 0, 1, true, false},
+                          {"parts", 0.6f, -0.25f, 1.5f, true, false},
+                          {"layers", -0.6f, -0.25f, 1.5f, false, false},
+                          {"list", 0.42f, -0.16f, 1, true, true}};
+            for (const auto &shot : kShots) {
+                std::vector<uint32_t> drawn;
+                p.view3d.Place(shot.yaw, shot.pitch, shot.spread, shot.parts);
+                from = port::NowNs();
+                good = good && p.view3d.Picture(nullptr, w, h, where, shot.list, drawn);
+                fprintf(stderr, "view3d: %s drawn in %.2f ms\n", shot.name, static_cast<double>(port::NowNs() - from) / 1e6);
+                good = good && WritePng((p.opt.view3dTest + "-" + shot.name + ".png").c_str(), drawn.data(), static_cast<uint32_t>(w), static_cast<uint32_t>(h));
+            }
+            if (!good) {
+                fprintf(stderr, "--view3d-test: %s\n", p.view3d.Error().empty() ? "no scene" : p.view3d.Error().c_str());
+                result = 1;
+            }
+            p.view3d.Close();
         }
         if (!p.opt.presentTest.empty()) {
             // (the picture the run ended on, through the GPU path and read back: what a window would show)

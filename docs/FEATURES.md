@@ -284,6 +284,15 @@ each frame's layers in `scene.json`; the files are written by threads beside the
 
 The stage viewer's **Save whole stage** puts a stage together from one end to the other ([more](MODES.md#stage-viewer)).
 
+**View in 3D** (`port/view3d.h`, the same page, every game) shows the picture as it is now in the game's own window as the
+diorama below shows a saved scene: flat cut-outs, each further back and larger by as much, so that from the front it is the
+game's picture at any spread. It opens over the menu, so the game waits, and is not there during an online match. The
+layers are the parts in a fighting game's round, or the board's (X or Tab changes over); each can be hidden. Controls are
+listed in the view, for a gamepad, the keyboard and the mouse. A photo (RB or F12) is written in `screenshots/` at twice the
+window's size, without the list. It is drawn with SDL's GPU API in the window's own frame; with a shader preset or SDL's
+renderer, on a GPU device of its own and read back. Without the GPU API there is no view. `--view3d-test PREFIX`
+(headless) writes the last picture's view from the front and turned, and says how long the scene and each view took.
+
 **The scene diorama** (`tools/diorama/diorama.html`, issue #380) shows what these save as cut-outs at their own depths:
 the in-game menu's **Capture > Saved scenes** lists the game's, and the launcher's **Tools** tab every game's; choosing one
 opens it in the browser (the game waits in its menu). A page opened from the disk can read no other file, so the scene is

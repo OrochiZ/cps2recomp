@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **View in 3D** (Capture, Scene export; every game, not online): the picture as it is now taken apart into flat cut-outs at
+  their own depths, in the game's own window: turn it, move it, pull it apart, hide a layer, take a photo. In a fight the
+  layers are the stage, each fighter and the panel, or the board's own. No browser, and nothing saved but the photos.
 - **Mono sound** (Sound): left and right played together, the same in both ears, so that with one earbud in nothing is
   missed. Recordings stay stereo.
 - Opening a game executable without arguments uses the launcher’s saved ROM path and settings. If the set is missing, the launcher opens that game’s setup page.
