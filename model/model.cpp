@@ -535,7 +535,7 @@ namespace {
             }
         } else if (!p.shown) {
             if (ui.hintFor) {
-                p.hints = {{buttons.hide.bit ? buttons.hide.name : buttons.move.name, "Panel"}, {"<>", ui.paused ? "Frame" : "Animation"},
+                p.hints = {{buttons.hide.bit ? buttons.hide.name : buttons.move.name, "Show the panel"}, {"<>", ui.paused ? "Frame" : "Animation"},
                            {"^v", "Size"}, {buttons.pause.name, ui.paused ? "Play" : "Pause"}};
             }
             if (g.named > 0 && g.choice && p.note.empty()) {
