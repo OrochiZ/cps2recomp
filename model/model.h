@@ -31,6 +31,9 @@
 
 namespace cps2recomp::model {
 
+// What a game's animationAt says of a place in a list that is empty, or that the viewer passes over: the list goes on after it
+constexpr uint32_t kEmptyPlace = 1;
+
 struct Description {
     // --- the menu ---
     const char *page = "Model viewer", *parent = "Alternative modes";
@@ -49,7 +52,7 @@ struct Description {
     // --- the animations ---
     // The "Animation" choice: standing, then `lists` lists of up to `perList`, named by a letter and a number (A34)
     int lists = 3, perList = 256;
-    // Where animation `index` of list `list` of a character (by its number) begins (0: it has none of that number)
+    // Where animation `index` of list `list` of a character (by its number) begins (0: the list is over; kEmptyPlace: nothing there)
     uint32_t (*animationAt)(Machine &machine, int character, int list, int index) = nullptr;
     // Whether an address is a frame (none: every address the game gives is)
     bool (*isFrame)(Machine &machine, uint32_t frame) = nullptr;

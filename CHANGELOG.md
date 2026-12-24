@@ -7,9 +7,10 @@
   whole animation from it. Start hands you the character, and Start again gives the panel back. White, black, grey and green
   backgrounds. The whole character is always seen (Stage in front is gone), and the viewer starts afresh each time. The
   character stays in the middle while an animation plays.
-- **Model viewer, Night Warriors and the X-Men and Marvel games**: Play all no longer goes on to things that are not
-  animations, one of which made the character disappear for good. In Night Warriors a throw no longer carries the character
-  away, nor does the round end under it.
+- **Model viewer, the Darkstalkers and the X-Men and Marvel games**: Play all no longer goes on to things that are not
+  animations, which made the character disappear for good or ended the round. Darkstalkers' Demitri had no animations at all.
+  In Darkstalkers and Night Warriors a throw no longer carries the character away. In Vampire Hunter 2 four of Demitri's,
+  which reset the game, are left out.
 - **Armored Warriors, model viewer**: on Stage 1 (1) it opens once the mech has landed, not with some fifteen seconds of empty
   space first.
 - **View in 3D** (Capture, Scene export; every game, not online): the picture as it is now taken apart into flat cut-outs at

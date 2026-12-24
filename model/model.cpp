@@ -152,7 +152,7 @@ namespace {
     // (one that does not start with a frame is passed over: the character has not got it)
     uint32_t AnimationAt(Machine &machine, int character, int choice) {
         const uint32_t first = choice ? g_d.animationAt(machine, character, (choice - 1) / g_d.perList, (choice - 1) % g_d.perList) : 0;
-        return first && IsFrame(machine, first) ? first : 0;
+        return first && first != kEmptyPlace && IsFrame(machine, first) ? first : 0;
     }
     bool Has(Machine &machine, int character, int choice) {
         return choice >= 1 && choice < g_choices && (choice - 1) % g_d.perList < Count(machine, character, (choice - 1) / g_d.perList) &&
@@ -230,7 +230,7 @@ namespace {
     }
     // A list of animations by its letter: A to Z, then AA, AB... (a game with more than 26 of them)
     std::string ListName(int list) {
-        return list < 26 ? std::string(1, static_cast<char>('A' + list)) : std::string("A") + static_cast<char>('A' + list - 26);
+        return list < 26 ? std::string(1, static_cast<char>('A' + list)) : std::string{static_cast<char>('A' + list / 26 - 1), static_cast<char>('A' + list % 26)};
     }
     std::string AnimationName(int choice) {
         return ListName((choice - 1) / g_d.perList) + std::to_string((choice - 1) % g_d.perList);

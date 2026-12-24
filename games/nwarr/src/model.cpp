@@ -43,7 +43,6 @@ namespace {
     constexpr uint16_t kFollowed = 0x8000, kHolds = 0x4000;
     constexpr int kHeldShown = 30; // frames a picture the game holds is shown before the animation starts again
     constexpr uint32_t kTimer = 0x0E, kWord = 0x26, kPicture = 0x2C;
-    constexpr uint32_t kThrowing = 0x4C; // byte: the player has hold of the other (02 in a throw)
 
     struct State {
         bool on = false;
@@ -80,7 +79,7 @@ namespace {
         return (static_cast<uint32_t>(machine.Fetch16(at)) << 16) | machine.Fetch16(at + 2);
     }
     bool InRom(uint32_t address) {
-        return address >= 0x100000 && address < 0x400000 && !(address & 1);
+        return address >= family::kAnimationsFrom && address < 0x400000 && !(address & 1);
     }
     // Is this an animation's frame? (It is shown for a while, and its picture is one: its first word, how it is made up,
     // is 04, 08, 0C or 10 and a low number. What some lists lead to has none of that, and drawing it holds the game up.)
@@ -129,8 +128,15 @@ namespace {
         if (std::any_of(lists.begin(), lists.end(), [&](uint32_t other) { return other > at && other <= here; })) {
             return 0;
         }
+        // (nor does it go on past where the first of its own animations is)
+        for (uint32_t place = at; place <= here; place += 2) {
+            const uint32_t frame = at + Read16(machine, place);
+            if (frame > at && frame <= here) {
+                return 0;
+            }
+        }
         const uint16_t offset = Read16(machine, here);
-        return offset && IsFrame(machine, at + offset) ? at + offset : 0; // (0: a place left empty)
+        return offset && IsFrame(machine, at + offset) ? at + offset : model::kEmptyPlace;
     }
     int FrameTime(Machine &machine, uint32_t frame) {
         const uint16_t word = Read16(machine, frame);
@@ -157,7 +163,7 @@ namespace {
         SetRam32(Player(0) + kPicture, Read32(machine, frame + kFramePicture));
         SetRam16(Player(0) + kTimer, 0x1FFF);
         // (a throw's frame takes hold of the second player from any distance, and the game would then move the two)
-        SetRam8(Player(0) + kThrowing, 0);
+        SetRam8(Player(0) + family::kThrowing, 0);
     }
 
     // Objects by what they are: player 1's own five sets

@@ -99,19 +99,44 @@ namespace {
         const uint32_t picture = Read32(machine, frame + kFramePicture);
         return InExtra(frame) ? InRom(ExtraBase() + picture) : InRom(picture);
     }
+    // The frame after a frame, by what follows it: the next, a jump to the frame a long names, or the end (0)
+    uint32_t NextFrame(Machine &machine, uint32_t frame) {
+        const uint8_t follows = machine.Read8(frame + kFrameEnd);
+        return follows & 0x80 ? ReadAddress(machine, frame + kFrameJump) : follows & 0x40 ? 0 : frame + kFrameBytes;
+    }
     // Where an animation of the character's starts (0: there is none of that number)
     uint32_t AnimationAt(Machine &machine, int character, int table, int number) {
         const uint32_t list = ReadAddress(machine, kAnimationTables[table] + static_cast<uint32_t>(character) * 4);
         if (!InRom(list)) {
             return 0;
         }
-        const uint32_t frame = list + machine.Read16(list + static_cast<uint32_t>(number) * 2);
-        return IsFrame(machine, frame) ? frame : 0;
-    }
-    // The frame after a frame, by what follows it: the next, a jump to the frame a long names, or the end (0)
-    uint32_t NextFrame(Machine &machine, uint32_t frame) {
-        const uint8_t follows = machine.Read8(frame + kFrameEnd);
-        return follows & 0x80 ? ReadAddress(machine, frame + kFrameJump) : follows & 0x40 ? 0 : frame + kFrameBytes;
+        // (a list ends where the first of its animations is, or another of the character's lists: what is read past its end
+        // leads to no animation, and one such lost Vampire Hunter 2's round)
+        const uint32_t here = list + static_cast<uint32_t>(number) * 2;
+        for (const uint32_t other : kAnimationTables) {
+            const uint32_t begins = ReadAddress(machine, other + static_cast<uint32_t>(character) * 4);
+            if (begins > list && begins <= here) {
+                return 0;
+            }
+        }
+        for (uint32_t at = list; at <= here; at += 2) {
+            const uint32_t frame = list + machine.Read16(at);
+            if (frame > list && frame <= here) {
+                return 0;
+            }
+        }
+        const uint32_t frame = list + machine.Read16(here);
+        if (frame == list || !IsFrame(machine, frame)) {
+            return 0;
+        }
+        if (family::kThrowResets) { // (family.h)
+            for (uint32_t at = frame, n = 0; at && n < 64 && IsFrame(machine, at); at = NextFrame(machine, at), n++) {
+                if (machine.Read8(at + 0x0C) == 0xFF) {
+                    return model::kEmptyPlace;
+                }
+            }
+        }
+        return frame;
     }
     void ShowFrame(Machine &machine, uint32_t frame) {
         if (!frame) {
