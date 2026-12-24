@@ -17,6 +17,7 @@
 #include "rewind.h"
 #include "run_timer.h"
 #include "scene.h"
+#include "view3d.h"
 #include "art_scan.h"
 #include "side_art.h"
 #include "gpu_picture.h"
@@ -114,6 +115,8 @@ struct Options {
     std::string ramLog;       // --ram-log
     std::string renderer;     // --renderer sdl|gpu (gpu unless said)
     std::string shader;       // --shader FILE.slangp: that shader preset, whatever the Display page's Shader says (shading.h)
+    bool play3d = false;      // --play-3d: Play in 3D from the start
+    std::string view3dTest;   // --view3d-test PREFIX: the last picture's View in 3D, from the front and turned (view3d.h)
     std::string presentTest;  // --present-test FILE.png: the last picture drawn by the GPU path with no window
     int presentWidth = 0, presentHeight = 0; // --present-size WxH: the window it is drawn in
     uint64_t presentEvery = 0;  // --present-every N:PREFIX: ... every N frames (the zoom followed every frame)
@@ -230,6 +233,12 @@ struct Port {
     // of a few seconds (again: stopped there)
     SceneExport scene;
     void SaveScene();
+    // View in 3D (view3d.h), the Scene export page's: the picture now as cut-outs in the game's window, over the menu,
+    // which stays open; its photos go where screenshots do (SavePhoto: what to say of one)
+    View3D view3d;
+    void OpenView3D();
+    void Play3D(bool on);
+    std::string SavePhoto(const std::vector<uint32_t> &pixels, int width, int height);
     void SceneClip();
     // Those saved, on the menu's Saved scenes page (SceneMenuRows, before it opens); one chosen is put in a page with the
     // scene viewer on a thread (OpenScene; recomp-common's scene_page.h), and true with the page's path once, when it is

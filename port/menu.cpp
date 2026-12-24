@@ -62,7 +62,7 @@ namespace {
         static const char *const kOrder[] = {
             "free_play", "run_ahead", "early_frame", "one_frame_less", "rewind", "rewind_countdown", "practice_point", "rapid_fire",                                   // Game
             "display_shader", "display_shape", "display_scaling", "overlay_opacity", "custom_colours", "widescreen_walls", "input_lag", "fps_counter", "frame_time_graph", "speedrun_timer", // Display
-            "cpsplus_soundtrack", "cpsplus_volume", "custom_soundtrack", "custom_soundtrack_volume", "sound_filter",                                                                  // Sound
+            "cpsplus_soundtrack", "cpsplus_volume", "custom_soundtrack", "custom_soundtrack_volume", "mono_sound", "sound_filter",                                                                  // Sound
             "hit_boxes", "frame_data", "frame_meter", "input_display", "damage_readout", "health_refill", "gauge_refill",
             "restart_at", "frame_log",                                                                            // Training
         };
@@ -332,6 +332,10 @@ void Menu::Configure(bool withStates) {
         }
         if (timerRunning && !strcmp(command.name, "timer_start")) {
             config.commands.push_back({command.category, "Stop timer", "Stops the speedrun timer with its time kept on the picture."});
+            continue;
+        }
+        if (playing3d && !strcmp(command.name, "scene_play_3d")) {
+            config.commands.push_back({command.category, "Stop playing in 3D", "The game's own flat picture again."});
             continue;
         }
         if (recordingClip && !strcmp(command.name, "scene_clip")) {

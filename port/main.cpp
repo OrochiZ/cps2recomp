@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of cps2recomp.
 //
 // The port's entry point: reads the ROM set, runs the game, shows and plays what it makes.
+#include "../recomp-common/start_launcher.h"
 #include "game_info.h"
 
 #include "../runtime/game.h"
@@ -1102,6 +1103,15 @@ void RegisterPortFeatures() {
     TheGame().pages.push_back({"Scene export", "Game",
                                "The picture taken apart: each of the board's layers by itself, as pictures with nothing where a "
                                "layer has nothing, for one frame or a few seconds."});
+    TheGame().commands.push_back({"scene_view_3d", "Scene export", "View in 3D",
+                                  "The picture as it is now as flat cut-outs at their own depths, to turn, pull apart and "
+                                  "photograph, here in the game's window. The game waits. Not online.",
+                                  nullptr});
+    TheGame().commands.push_back({"scene_play_3d", "Scene export", "Play in 3D",
+                                  "The game played as flat cut-outs at their own depths, seen a little from one side, the health "
+                                  "bars kept flat where the game tells them apart. To choose the angle, View in 3D, then Start or "
+                                  "P. Only the picture is changed. Not online.",
+                                  nullptr});
     TheGame().commands.push_back({"scene_save", "Scene export", "Save scene",
                                   "Saves the picture as it is now, and each of the board's layers by itself (its three scroll "
                                   "screens and its objects, which hold the fighters, the panel and parts of stages) with nothing "
@@ -1265,6 +1275,11 @@ void RegisterPortFeatures() {
                                   "board's own amplifier took some of it away). Soft takes off the harshest of it; Softer, "
                                   "more, for a warmer sound. Off: the sound as the chip makes it.",
                                   0, {"Off", "Soft", "Softer"}});
+    // (mono_sound: port/mono_sound.h, in the frontend, as the filter)
+    TheGame().features.push_back({"mono_sound", "Sound", "Mono sound",
+                                  "Left and right played together, the same in both ears, so that with one earbud in you hear everything (many "
+                                  "games send some sounds to one side only). Off: stereo, as the board plays it.",
+                                  0, {}});
     // (custom_soundtrack: soundtrack.h; for a game whose sources say where its sound program's songs are)
     if (TheGame().songCount) {
         TheGame().features.push_back({"custom_soundtrack", "Sound", "Custom soundtrack",
@@ -2186,6 +2201,10 @@ void Port::MenuAct(Menu::Action action) {
             buttonSetupAsked = true; // (over the menu, which stays open: back to it after)
             return;
         }
+        if (menu.Command() < TheGame().commands.size() && !strcmp(TheGame().commands[menu.Command()].name, "scene_view_3d")) {
+            OpenView3D(); // (likewise)
+            return;
+        }
         RunCommand(menu.Command());
         menu.Close();
         return;
@@ -2236,6 +2255,10 @@ void Port::RunCommand(size_t index) {
     }
     if (index < commands.size() && !strcmp(commands[index].name, "scene_save")) {
         SaveScene();
+        return;
+    }
+    if (index < commands.size() && !strcmp(commands[index].name, "scene_play_3d")) {
+        Play3D(!view3d.Playing());
         return;
     }
     if (index < commands.size() && !strcmp(commands[index].name, "scene_clip")) {
@@ -3707,6 +3730,44 @@ static std::string SceneName() {
 void Port::SaveScene() {
     shotSaid = SaidOfScene(scene.Save(*machine, PlayerFolder() + "exports/scenes/", SceneName()));
     shotTicks = kSpeedTicks;
+}
+
+void Port::OpenView3D() {
+    if (net) {
+        menu.Note(recomp::Tr("Not during an online match.")); // (the game goes on there: it cannot wait)
+        return;
+    }
+    EarlySettle();
+    SceneExport::Scene now;
+    if (!SceneExport::Take(*machine, now)) {
+        menu.Note(recomp::Tr("NO SCENE TO SAVE YET"));
+        return;
+    }
+    view3d.photo = [this](const std::vector<uint32_t> &pixels, int width, int height) { return SavePhoto(pixels, width, height); };
+    view3d.Open(std::move(now), Turned());
+}
+
+void Port::Play3D(bool on) {
+    if (on && !net) {
+        view3d.Play();
+    } else {
+        view3d.Stop();
+    }
+    menu.playing3d = view3d.Playing();
+}
+
+std::string Port::SavePhoto(const std::vector<uint32_t> &pixels, int width, int height) {
+    const std::string folder = PlayerFolder() + "screenshots/";
+    SDL_CreateDirectory(folder.c_str());
+    const std::string base = SceneName() + " 3D";
+    std::string name = base;
+    for (int n = 2; std::filesystem::exists(TextPath(folder + name + ".png")); n++) {
+        name = base + " " + std::to_string(n);
+    }
+    if (!WritePng((folder + name + ".png").c_str(), pixels.data(), static_cast<uint32_t>(width), static_cast<uint32_t>(height))) {
+        return recomp::Tr("SCREENSHOT NOT SAVED");
+    }
+    return "screenshots/" + name + ".png";
 }
 
 void Port::SceneClip() {
@@ -6922,6 +6983,9 @@ void Usage() {
             "  --hash-no-sound        ... and without the sound side, as online play's (to compare a match's --record)\n"
             "  --hash-game            ... without the Z80 and its own memory (to compare --sound driver and z80)\n"
 "  --renderer sdl|gpu     how the picture gets to the window: SDL's GPU API unless said (or not there)\n"
+            "  --play-3d              (a window) Play in 3D from the start\n"
+            "  --view3d-test PREFIX   (headless) the run's last picture's View in 3D, drawn by the GPU with no window:\n"
+            "                         PREFIX-front.png, -parts.png, -layers.png, -list.png, -play.png (--present-size as below)\n"
             "  --present-test F.png   (headless) the run's last picture drawn by the GPU path, no window, as the\n"
             "                         Display page has it (896x672 at 4:3)\n"
             "  --present-size WxH     ... in a window this big\n"
@@ -7100,6 +7164,10 @@ bool ParseArgs(int argc, char **argv, port::Options &o) {
             o.hashPicture = true;
         } else if (a == "--renderer") {
             o.renderer = next();
+        } else if (a == "--play-3d") {
+            o.play3d = true;
+        } else if (a == "--view3d-test") {
+            o.view3dTest = next();
         } else if (a == "--present-test") {
             o.presentTest = next();
         } else if (a == "--present-size") {
@@ -7285,53 +7353,6 @@ bool ParseArgs(int argc, char **argv, port::Options &o) {
     return true;
 }
 
-// The game's program opened by itself, with nothing to say what to play (a double click on it rather than on
-// the launcher): the launcher beside it is started instead, straight into the game if the player has chosen
-// their ROM set in it before (its --play), or at its first page to choose one. The launcher is the game's own, or
-// the collection's (cps2recomp-launcher: then at this game's page, or --play ID). True: it was started.
-#ifndef __ANDROID__
-bool StartLauncher() {
-    const char *base = SDL_GetBasePath();
-    if (!base) {
-        return false;
-    }
-    const char *kExe = port::kExeSuffix;
-    std::string launcher = std::string(base) + GAME_ID "-launcher" + kExe;
-    std::error_code missing;
-    bool collection = false;
-    if (!std::filesystem::exists(launcher, missing)) {
-        launcher = std::string(base) + "cps2recomp-launcher" + kExe;
-        collection = true;
-        if (!std::filesystem::exists(launcher, missing)) {
-            return false;
-        }
-    }
-    bool setUp = false;
-    // (the launcher's own folder and file; the collection's keeps each game's file in a section of its own. In
-    // portable mode the folder is in user/ beside the launcher, as the launcher has it: recomp-common/folders.h)
-    const std::string name = recomp::FolderName(collection ? "CPS-2 Recomp" : GAME_NAME);  // (as the launcher names it)
-    std::filesystem::path folder = recomp::PortableFolder(base);
-    if (!folder.empty()) {
-        folder /= std::filesystem::u8path(name);
-    } else if (char *pref = SDL_GetPrefPath("", name.c_str())) {
-        folder = pref;
-        SDL_free(pref);
-    }
-    if (!folder.empty()) {
-        recomp::Ini prefs(folder / "launcher.ini");
-        prefs.load();
-        setUp = !prefs.get(collection ? "game." GAME_ID : "game", "rom").empty();
-    }
-    const char *own[] = {launcher.c_str(), setUp ? "--play" : nullptr, nullptr};
-    const char *theirs[] = {launcher.c_str(), setUp ? "--play" : "--page", GAME_ID, nullptr};
-    SDL_Process *process = SDL_CreateProcess(collection ? theirs : own, false);
-    if (!process) {
-        return false;
-    }
-    SDL_DestroyProcess(process); // (only SDL's record of it: the launcher goes on)
-    return true;
-}
-#endif
 
 // --make-side-art FOLDER (side_art.h): the run is the moments': headless and silent, from the power on with the board
 // as a new one has it and no settings of the player's, widescreen off, the moments' features and controls (a movie
@@ -7560,7 +7581,7 @@ int main(int argc, char **argv) {
 #ifdef __ANDROID__
     port::StartOnAndroid();
 #else
-    if (argc == 1 && StartLauncher()) {
+    if (recomp::StartLauncher(argc, GAME_ID, "cps2recomp-launcher")) {
         return 0;
     }
 #endif
@@ -7766,6 +7787,66 @@ int main(int argc, char **argv) {
                 music.insert(music.end(), musicMade.begin(), musicMade.end());
             }
             p.machine->audio.clear();
+        }
+        if (!p.opt.view3dTest.empty()) {
+            // (from the front, which is to be the game's own picture; turned, by parts and by the board's layers; and with
+            // the list; how long each took is on stderr)
+            const bool turned = port::Turned();
+            const int across = turned ? +Video::kHeight : p.ShownWidth(), lines = turned ? p.ShownWidth() : +Video::kHeight;
+            const int h = p.opt.presentHeight > 0 ? p.opt.presentHeight : 672;
+            const int w = p.opt.presentWidth > 0 ? p.opt.presentWidth
+                                                 : static_cast<int>(std::lround(h * port::PictureShape(across, lines, port::DisplayShape(), 4.0f / 3.0f)));
+            const SDL_FRect where = port::FitPicture(w, h, across, lines, port::DisplayShape(), port::DisplayScaling());
+            port::SceneExport::Scene scene;
+            uint64_t from = 0, best = UINT64_MAX;
+            bool good = SDL_Init(SDL_INIT_VIDEO);
+            for (int n = 0; n < 10 && good; n++) { // (the quickest of ten: what one costs, for a view that moves)
+                from = port::NowNs();
+                good = port::SceneExport::Take(*p.machine, scene);
+                best = std::min(best, port::NowNs() - from);
+            }
+            fprintf(stderr, "view3d: scene taken in %.2f ms, %zu layers, %zu parts\n", static_cast<double>(best) / 1e6,
+                    scene.layers.size(), scene.parts.size());
+            if (good) {
+                p.view3d.Open(std::move(scene), turned);
+            }
+            const struct {
+                const char *name;
+                float yaw, pitch, spread;
+                bool parts, list;
+            } kShots[] = {{"front", 0, 0, 1, true, false},
+                          {"parts", 0.6f, -0.25f, 1.5f, true, false},
+                          {"layers", -0.6f, -0.25f, 1.5f, false, false},
+                          {"list", 0.42f, -0.16f, 1, true, true}};
+            for (const auto &shot : kShots) {
+                std::vector<uint32_t> drawn;
+                p.view3d.Place(shot.yaw, shot.pitch, shot.spread, shot.parts);
+                from = port::NowNs();
+                good = good && p.view3d.Picture(nullptr, w, h, where, shot.list, drawn);
+                fprintf(stderr, "view3d: %s drawn in %.2f ms\n", shot.name, static_cast<double>(port::NowNs() - from) / 1e6);
+                good = good && WritePng((p.opt.view3dTest + "-" + shot.name + ".png").c_str(), drawn.data(), static_cast<uint32_t>(w), static_cast<uint32_t>(h));
+            }
+            // (as played: a scene taken and drawn each frame, the quickest of ten)
+            best = UINT64_MAX;
+            std::vector<uint32_t> played;
+            p.view3d.Place(0.28f, -0.12f, 1, true);
+            p.view3d.Play();
+            for (int n = 0; n < 10 && good; n++) {
+                from = port::NowNs();
+                port::SceneExport::Scene next;
+                good = port::SceneExport::Take(*p.machine, next);
+                p.view3d.SetScene(std::move(next));
+                good = good && p.view3d.Picture(nullptr, w, h, where, true, played);
+                best = std::min(best, port::NowNs() - from);
+            }
+            fprintf(stderr, "view3d: playing, a frame in %.2f ms (read back too)\n", static_cast<double>(best) / 1e6);
+            good = good && WritePng((p.opt.view3dTest + "-play.png").c_str(), played.data(), static_cast<uint32_t>(w), static_cast<uint32_t>(h));
+            p.view3d.Stop();
+            if (!good) {
+                fprintf(stderr, "--view3d-test: %s\n", p.view3d.Error().empty() ? "no scene" : p.view3d.Error().c_str());
+                result = 1;
+            }
+            p.view3d.Close();
         }
         if (!p.opt.presentTest.empty()) {
             // (the picture the run ended on, through the GPU path and read back: what a window would show)
