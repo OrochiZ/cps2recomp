@@ -566,6 +566,7 @@ int RunWindowed(Port &port) {
         SDL_GetWindowSize(window, &width, &at.height);
         at.maximized = SDL_GetWindowFlags(window) & SDL_WINDOW_MAXIMIZED;
         const bool fullscreen = IsFullScreen(window);
+        port.view3d.Release();
         port.gpuPicture.Close(); // (its resources are the presenter's device's)
         for (auto &g : port.guestPictures) {
             g.picture->Close();
@@ -885,9 +886,44 @@ int RunWindowed(Port &port) {
         return ev.type == SDL_EVENT_KEY_UP || ev.type == SDL_EVENT_GAMEPAD_BUTTON_UP || ev.type == SDL_EVENT_GAMEPAD_AXIS_MOTION ||
                ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN || ev.type == SDL_EVENT_MOUSE_BUTTON_UP || ev.type == SDL_EVENT_TEXT_INPUT;
     };
+    // View in 3D's picture, or Play in 3D's: in the presenter's own frame where it draws with SDL_GPU, else (a shader
+    // preset, SDL's renderer) drawn apart and shown as a picture. False: it could not be drawn (View3D::Error)
+    auto show3D = [&](bool turned) {
+        int w = 0, h = 0;
+        presenter.Size(w, h);
+        if (w <= 0 || h <= 0) {
+            return true; // (no window to draw in now)
+        }
+        const int across = turned ? +Video::kHeight : port.ShownWidth(), lines = turned ? port.ShownWidth() : +Video::kHeight;
+        const SDL_FRect place = FitPicture(w, h, across, lines, DisplayShape(), DisplayScaling());
+        const SDL_FRect whole{0, 0, static_cast<float>(w), static_cast<float>(h)};
+        SDL_GPUDevice *const device = presenter.Shaded() ? nullptr : presenter.Device();
+        port.view3d.TakePhoto(device, w, h, place);
+        if (!device) {
+            static std::vector<uint32_t> view;
+            if (!port.view3d.Picture(nullptr, w, h, place, true, view)) {
+                return false;
+            }
+            presenter.Show(view.data(), w, h, whole, nullptr, false);
+            return true;
+        }
+        bool good = true;
+        presenter.ShowDrawn(
+            [&](SDL_GPUCommandBuffer *commands) {
+                SDL_GPUTexture *drawn = port.view3d.Draw(commands, device, w, h, place);
+                good = drawn != nullptr;
+                return drawn;
+            },
+            w, h, whole);
+        return good;
+    };
+    if (port.opt.play3d) {
+        port.Play3D(true);
+    }
     while (running && !port.quit && (port.opt.frames == 0 || port.frame < port.opt.frames)) {
         SDL_Event ev;
         const bool menuWasOpen = port.menu.IsOpen() || port.leaving;
+        const bool viewWasOpen = port.view3d.IsOpen(); // (what closes it is not also a press in the menu under it)
         idleMouse.Frame(menuWasOpen || crtPicture.IsOpen() || buttonSetup.IsOpen());
         syncGamepads();
         if (port.typing && (!port.net || port.connecting)) {
@@ -900,6 +936,13 @@ int RunWindowed(Port &port) {
                 continue;
             }
             if (touch.Event(ev)) {
+                continue;
+            }
+            if (port.view3d.IsOpen() && port.view3d.Event(ev, window)) {
+                if (port.view3d.TakePlay()) {
+                    port.Play3D(true);
+                    port.menu.Close(); // (what is held is not the game's until let go: menuWasOpen)
+                }
                 continue;
             }
             if (crtPicture.IsOpen() && crtEvent(ev)) {
@@ -1336,7 +1379,7 @@ int RunWindowed(Port &port) {
             menuNow |= (previousPad & kRight) ? recomp::kMenuRight : 0;
             menuNow |= touch.Menu();
             unsigned menuPressed = menuRepeat.Step(menuNow);
-            if (menuChord.held || buttonSetup.IsOpen()) {
+            if (menuChord.held || buttonSetup.IsOpen() || viewWasOpen) {
                 menuPressed = 0;
             }
             // (a key or button just bound, or the one that answered: not also a press of the menu's, till let go)
@@ -1622,6 +1665,9 @@ int RunWindowed(Port &port) {
         if (buttonSetup.IsOpen() && !(port.net ? port.menu.OnlineOpen() : port.menu.IsOpen())) {
             buttonSetup = recomp::sdl::ButtonSetup(); // (the menu gone from under it: a match begun, say)
         }
+        if (port.view3d.IsOpen() && (!port.menu.IsOpen() || port.net)) {
+            port.view3d.Close(); // (the menu closed under it: Start and Select together, say)
+        }
         if (again && (crtPicture.IsOpen() || port.menu.IsOpen())) {
             again = false; // (the menu came first: the frame is what it is)
             port.EarlySettle();
@@ -1641,6 +1687,21 @@ int RunWindowed(Port &port) {
         }
         if (port.menu.IsOpen() && !port.net) {
             onlinePads.Clear();
+            // View in 3D, in the menu's place while it is open
+            if (port.view3d.IsOpen()) {
+                port.view3d.Step();
+                const bool shown3d = show3D(turned);
+                if (!shown3d) {
+                    fprintf(stderr, "View in 3D: %s\n", port.view3d.Error().c_str());
+                    port.view3d.Close();
+                    port.menu.Note(recomp::Tr("This graphics driver can't draw it."));
+                }
+                menuDirty = true;
+                SDL_Delay(4);
+                nextFrame = SDL_GetTicksNS();
+                Arcade().Menu();
+                continue;
+            }
             // The game's picture as it was, with the menu over it (online, the game goes on, the menu drawn on its picture:
             // Port::Shown)
             if (menuBase.empty()) {
@@ -1826,6 +1887,27 @@ int RunWindowed(Port &port) {
         } else if (jumping == 1) {
             drawn = true; // (nothing presented: the last picture stays)
         }
+        // (Play in 3D: the frame just run taken apart and shown so; not online, nor where there is no scene to take)
+        if (port.view3d.Playing() && port.net) {
+            port.Play3D(false);
+        }
+        if (!drawn && port.view3d.Playing()) {
+            SceneExport::Scene now;
+            if ((ran || !port.view3d.HasScene()) && SceneExport::Take(*port.machine, now)) {
+                port.view3d.SetScene(std::move(now));
+            }
+            if (port.view3d.HasScene()) {
+                port.view3d.SetTurned(turned);
+                port.view3d.Step(false);
+                handedAt = NowNs();
+                drawn = show3D(turned);
+                if (!drawn) {
+                    fprintf(stderr, "Play in 3D: %s\n", port.view3d.Error().c_str());
+                    port.Play3D(false);
+                    port.Said(recomp::Tr("This graphics driver can't draw it."));
+                }
+            }
+        }
         if (!drawn && port.gpuWanted && presenter.UsesGpu() && !presenter.Shaded() && !turned && !port.FramedColumns() && !port.OnlineUnseen()) {
             if (port.gpuPicture.Device() != presenter.Device()) {
                 port.gpuPicture.Close();
@@ -1959,6 +2041,7 @@ int RunWindowed(Port &port) {
         HandFrontToLauncher();
 #endif
     }
+    port.view3d.Release();
     port.gpuPicture.Close();
     for (auto &g : port.guestPictures) {
         g.picture->Close();

@@ -334,6 +334,10 @@ void Menu::Configure(bool withStates) {
             config.commands.push_back({command.category, "Stop timer", "Stops the speedrun timer with its time kept on the picture."});
             continue;
         }
+        if (playing3d && !strcmp(command.name, "scene_play_3d")) {
+            config.commands.push_back({command.category, "Stop playing in 3D", "The game's own flat picture again."});
+            continue;
+        }
         if (recordingClip && !strcmp(command.name, "scene_clip")) {
             config.commands.push_back({command.category, "Stop recording", "Ends the clip being recorded here; its frames so far are kept."});
             continue;
