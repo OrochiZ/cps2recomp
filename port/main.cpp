@@ -1106,6 +1106,11 @@ void RegisterPortFeatures() {
                                   "The picture as it is now as flat cut-outs at their own depths, to turn, pull apart and "
                                   "photograph, here in the game's window. The game waits. Not online.",
                                   nullptr});
+    TheGame().commands.push_back({"scene_play_3d", "Scene export", "Play in 3D",
+                                  "The game played as flat cut-outs at their own depths, seen a little from one side, the health "
+                                  "bars kept flat where the game tells them apart. To choose the angle, View in 3D, then Start or "
+                                  "P. Only the picture is changed. Not online.",
+                                  nullptr});
     TheGame().commands.push_back({"scene_save", "Scene export", "Save scene",
                                   "Saves the picture as it is now, and each of the board's layers by itself (its three scroll "
                                   "screens and its objects, which hold the fighters, the panel and parts of stages) with nothing "
@@ -2245,6 +2250,10 @@ void Port::RunCommand(size_t index) {
     }
     if (index < commands.size() && !strcmp(commands[index].name, "scene_save")) {
         SaveScene();
+        return;
+    }
+    if (index < commands.size() && !strcmp(commands[index].name, "scene_play_3d")) {
+        Play3D(!view3d.Playing());
         return;
     }
     if (index < commands.size() && !strcmp(commands[index].name, "scene_clip")) {
@@ -3731,6 +3740,15 @@ void Port::OpenView3D() {
     }
     view3d.photo = [this](const std::vector<uint32_t> &pixels, int width, int height) { return SavePhoto(pixels, width, height); };
     view3d.Open(std::move(now), Turned());
+}
+
+void Port::Play3D(bool on) {
+    if (on && !net) {
+        view3d.Play();
+    } else {
+        view3d.Stop();
+    }
+    menu.playing3d = view3d.Playing();
 }
 
 std::string Port::SavePhoto(const std::vector<uint32_t> &pixels, int width, int height) {
@@ -6960,8 +6978,9 @@ void Usage() {
             "  --hash-no-sound        ... and without the sound side, as online play's (to compare a match's --record)\n"
             "  --hash-game            ... without the Z80 and its own memory (to compare --sound driver and z80)\n"
 "  --renderer sdl|gpu     how the picture gets to the window: SDL's GPU API unless said (or not there)\n"
+            "  --play-3d              (a window) Play in 3D from the start\n"
             "  --view3d-test PREFIX   (headless) the run's last picture's View in 3D, drawn by the GPU with no window:\n"
-            "                         PREFIX-front.png, -parts.png, -layers.png and -list.png (--present-size as below)\n"
+            "                         PREFIX-front.png, -parts.png, -layers.png, -list.png, -play.png (--present-size as below)\n"
             "  --present-test F.png   (headless) the run's last picture drawn by the GPU path, no window, as the\n"
             "                         Display page has it (896x672 at 4:3)\n"
             "  --present-size WxH     ... in a window this big\n"
@@ -7140,6 +7159,8 @@ bool ParseArgs(int argc, char **argv, port::Options &o) {
             o.hashPicture = true;
         } else if (a == "--renderer") {
             o.renderer = next();
+        } else if (a == "--play-3d") {
+            o.play3d = true;
         } else if (a == "--view3d-test") {
             o.view3dTest = next();
         } else if (a == "--present-test") {
@@ -7800,6 +7821,22 @@ int main(int argc, char **argv) {
                 fprintf(stderr, "view3d: %s drawn in %.2f ms\n", shot.name, static_cast<double>(port::NowNs() - from) / 1e6);
                 good = good && WritePng((p.opt.view3dTest + "-" + shot.name + ".png").c_str(), drawn.data(), static_cast<uint32_t>(w), static_cast<uint32_t>(h));
             }
+            // (as played: a scene taken and drawn each frame, the quickest of ten)
+            best = UINT64_MAX;
+            std::vector<uint32_t> played;
+            p.view3d.Place(0.28f, -0.12f, 1, true);
+            p.view3d.Play();
+            for (int n = 0; n < 10 && good; n++) {
+                from = port::NowNs();
+                port::SceneExport::Scene next;
+                good = port::SceneExport::Take(*p.machine, next);
+                p.view3d.SetScene(std::move(next));
+                good = good && p.view3d.Picture(nullptr, w, h, where, true, played);
+                best = std::min(best, port::NowNs() - from);
+            }
+            fprintf(stderr, "view3d: playing, a frame in %.2f ms (read back too)\n", static_cast<double>(best) / 1e6);
+            good = good && WritePng((p.opt.view3dTest + "-play.png").c_str(), played.data(), static_cast<uint32_t>(w), static_cast<uint32_t>(h));
+            p.view3d.Stop();
             if (!good) {
                 fprintf(stderr, "--view3d-test: %s\n", p.view3d.Error().empty() ? "no scene" : p.view3d.Error().c_str());
                 result = 1;

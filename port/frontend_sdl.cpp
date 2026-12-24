@@ -886,6 +886,40 @@ int RunWindowed(Port &port) {
         return ev.type == SDL_EVENT_KEY_UP || ev.type == SDL_EVENT_GAMEPAD_BUTTON_UP || ev.type == SDL_EVENT_GAMEPAD_AXIS_MOTION ||
                ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN || ev.type == SDL_EVENT_MOUSE_BUTTON_UP || ev.type == SDL_EVENT_TEXT_INPUT;
     };
+    // View in 3D's picture, or Play in 3D's: in the presenter's own frame where it draws with SDL_GPU, else (a shader
+    // preset, SDL's renderer) drawn apart and shown as a picture. False: it could not be drawn (View3D::Error)
+    auto show3D = [&](bool turned) {
+        int w = 0, h = 0;
+        presenter.Size(w, h);
+        if (w <= 0 || h <= 0) {
+            return true; // (no window to draw in now)
+        }
+        const int across = turned ? +Video::kHeight : port.ShownWidth(), lines = turned ? port.ShownWidth() : +Video::kHeight;
+        const SDL_FRect place = FitPicture(w, h, across, lines, DisplayShape(), DisplayScaling());
+        const SDL_FRect whole{0, 0, static_cast<float>(w), static_cast<float>(h)};
+        SDL_GPUDevice *const device = presenter.Shaded() ? nullptr : presenter.Device();
+        port.view3d.TakePhoto(device, w, h, place);
+        if (!device) {
+            static std::vector<uint32_t> view;
+            if (!port.view3d.Picture(nullptr, w, h, place, true, view)) {
+                return false;
+            }
+            presenter.Show(view.data(), w, h, whole, nullptr, false);
+            return true;
+        }
+        bool good = true;
+        presenter.ShowDrawn(
+            [&](SDL_GPUCommandBuffer *commands) {
+                SDL_GPUTexture *drawn = port.view3d.Draw(commands, device, w, h, place);
+                good = drawn != nullptr;
+                return drawn;
+            },
+            w, h, whole);
+        return good;
+    };
+    if (port.opt.play3d) {
+        port.Play3D(true);
+    }
     while (running && !port.quit && (port.opt.frames == 0 || port.frame < port.opt.frames)) {
         SDL_Event ev;
         const bool menuWasOpen = port.menu.IsOpen() || port.leaving;
@@ -905,6 +939,10 @@ int RunWindowed(Port &port) {
                 continue;
             }
             if (port.view3d.IsOpen() && port.view3d.Event(ev, window)) {
+                if (port.view3d.TakePlay()) {
+                    port.Play3D(true);
+                    port.menu.Close(); // (what is held is not the game's until let go: menuWasOpen)
+                }
                 continue;
             }
             if (crtPicture.IsOpen() && crtEvent(ev)) {
@@ -1649,35 +1687,10 @@ int RunWindowed(Port &port) {
         }
         if (port.menu.IsOpen() && !port.net) {
             onlinePads.Clear();
-            // View in 3D, in the menu's place while it is open: in the presenter's own frame where it draws with SDL_GPU,
-            // else (a shader preset, SDL's renderer) drawn apart and shown as a picture
+            // View in 3D, in the menu's place while it is open
             if (port.view3d.IsOpen()) {
                 port.view3d.Step();
-                int w = 0, h = 0;
-                presenter.Size(w, h);
-                const int across = turned ? +Video::kHeight : port.ShownWidth(), lines = turned ? port.ShownWidth() : +Video::kHeight;
-                const SDL_FRect place = FitPicture(w, h, across, lines, DisplayShape(), DisplayScaling()), whole{0, 0, static_cast<float>(w), static_cast<float>(h)};
-                SDL_GPUDevice *const device = presenter.Shaded() ? nullptr : presenter.Device();
-                bool shown3d = w <= 0 || h <= 0; // (no window to draw in now: tried again)
-                if (!shown3d) {
-                    port.view3d.TakePhoto(device, w, h, place);
-                    if (device) {
-                        shown3d = true;
-                        presenter.ShowDrawn(
-                            [&](SDL_GPUCommandBuffer *commands) {
-                                SDL_GPUTexture *drawn = port.view3d.Draw(commands, device, w, h, place);
-                                shown3d = drawn != nullptr;
-                                return drawn;
-                            },
-                            w, h, whole);
-                    } else {
-                        static std::vector<uint32_t> view;
-                        shown3d = port.view3d.Picture(nullptr, w, h, place, true, view);
-                        if (shown3d) {
-                            presenter.Show(view.data(), w, h, whole, nullptr, false);
-                        }
-                    }
-                }
+                const bool shown3d = show3D(turned);
                 if (!shown3d) {
                     fprintf(stderr, "View in 3D: %s\n", port.view3d.Error().c_str());
                     port.view3d.Close();
@@ -1873,6 +1886,27 @@ int RunWindowed(Port &port) {
             drawn = true;
         } else if (jumping == 1) {
             drawn = true; // (nothing presented: the last picture stays)
+        }
+        // (Play in 3D: the frame just run taken apart and shown so; not online, nor where there is no scene to take)
+        if (port.view3d.Playing() && port.net) {
+            port.Play3D(false);
+        }
+        if (!drawn && port.view3d.Playing()) {
+            SceneExport::Scene now;
+            if ((ran || !port.view3d.HasScene()) && SceneExport::Take(*port.machine, now)) {
+                port.view3d.SetScene(std::move(now));
+            }
+            if (port.view3d.HasScene()) {
+                port.view3d.SetTurned(turned);
+                port.view3d.Step(false);
+                handedAt = NowNs();
+                drawn = show3D(turned);
+                if (!drawn) {
+                    fprintf(stderr, "Play in 3D: %s\n", port.view3d.Error().c_str());
+                    port.Play3D(false);
+                    port.Said(recomp::Tr("This graphics driver can't draw it."));
+                }
+            }
         }
         if (!drawn && port.gpuWanted && presenter.UsesGpu() && !presenter.Shaded() && !turned && !port.FramedColumns() && !port.OnlineUnseen()) {
             if (port.gpuPicture.Device() != presenter.Device()) {

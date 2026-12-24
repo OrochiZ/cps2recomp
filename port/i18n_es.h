@@ -1810,6 +1810,11 @@ inline constexpr recomp::i18n::Entry kSpanish[] = {
     {"RB / F12: photo", "RB / F12: foto"},
     {"LB / H: hide this list", "LB / H: ocultar esta lista"},
     {"B / Esc: back", "B / Esc: volver"},
+    {"Play in 3D", "Jugar en 3D"},
+    {"Stop playing in 3D", "Dejar de jugar en 3D"},
+    {"The game's own flat picture again.", "De nuevo la imagen plana del juego."},
+    {"Start / P: play in 3D", "Start / P: jugar en 3D"},
+    {"The game played as flat cut-outs at their own depths, seen a little from one side, the health bars kept flat where the game tells them apart. To choose the angle, View in 3D, then Start or P. Only the picture is changed. Not online.", "El juego como recortes planos, cada uno a su profundidad, visto un poco de lado, con las barras de vida planas donde el juego las distingue. Para elegir el ángulo: Ver en 3D y luego Start o P. Solo cambia la imagen. No en línea."},
 };
 
 } // namespace port

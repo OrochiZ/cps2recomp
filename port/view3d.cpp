@@ -48,8 +48,7 @@ View3D::~View3D() {
 void View3D::Open(SceneExport::Scene &&scene, bool turned) {
     m_open = true;
     m_turned = turned;
-    m_parts = !scene.parts.empty();
-    m_hidden.clear();
+    m_playAsked = false;
     m_panel = true;
     m_said.clear();
     m_saidAt = 0;
@@ -58,26 +57,58 @@ void View3D::Open(SceneExport::Scene &&scene, bool turned) {
     m_photo = false;
     m_stepped = 0;
     m_chosenAt = 0;
-    m_now = Camera();
-    m_to = Camera();
-    m_to.yaw = 0.42f; // (eased to: Step)
-    m_to.pitch = -0.16f; // (from a little above)
-    m_to.zoom = 1.12f;
+    if (!m_playing) { // (playing: from where it is seen now)
+        m_hidden.clear();
+        m_wantParts = true;
+        m_now = Camera();
+        m_to = Camera();
+        m_to.yaw = 0.42f;    // (eased to: Step)
+        m_to.pitch = -0.16f; // (from a little above)
+        m_to.zoom = 1.12f;
+    }
     SetScene(std::move(scene));
     m_chosen = std::max(0, static_cast<int>(Layers().size()) - 1);
 }
 
 void View3D::SetScene(SceneExport::Scene &&scene) {
     m_scene = std::move(scene);
-    m_parts = m_parts && !m_scene.parts.empty();
+    m_parts = m_wantParts && !m_scene.parts.empty();
+    m_hadParts = m_hadParts || !m_scene.parts.empty();
     m_sheetsOld = true;
     m_chosen = std::clamp(m_chosen, 0, std::max(0, static_cast<int>(Layers().size()) - 1));
 }
 
 void View3D::Close() {
     m_open = false;
-    Release();
-    m_scene = SceneExport::Scene();
+    if (!m_playing) {
+        Release();
+        m_scene = SceneExport::Scene();
+    }
+}
+
+void View3D::Play() {
+    if (!m_open && !m_playing) { // (from the menu's row, no camera chosen: turned a little)
+        m_hidden.clear();
+        m_wantParts = true;
+        m_now = m_to = Camera();
+        m_to.yaw = 0.28f;
+        m_to.pitch = -0.12f;
+        m_to.zoom = 1.08f;
+    }
+    if (!m_playing) {
+        m_hadParts = false;
+        m_stepped = 0;
+    }
+    m_error.clear();
+    m_open = false;
+    m_playing = true;
+}
+
+void View3D::Stop() {
+    m_playing = false;
+    if (!m_open) {
+        Close();
+    }
 }
 
 void View3D::Place(float yaw, float pitch, float spread, bool parts) {
@@ -86,17 +117,20 @@ void View3D::Place(float yaw, float pitch, float spread, bool parts) {
     m_to.pitch = pitch;
     m_to.spread = spread;
     m_now = m_to;
+    m_wantParts = parts;
     m_parts = parts && HasParts();
     m_sheetsOld = true;
 }
 
-std::vector<const SceneExport::Layer *> View3D::Layers() const {
-    std::vector<const SceneExport::Layer *> all;
+std::vector<View3D::Listed> View3D::Layers() const {
+    std::vector<Listed> all;
+    int place = 0;
     for (const auto *list : {m_parts ? &m_scene.parts : &m_scene.layers, &m_scene.overlays}) {
         for (const SceneExport::Layer &layer : *list) {
             if (!layer.empty) {
-                all.push_back(&layer);
+                all.push_back({&layer, place});
             }
+            place++;
         }
     }
     return all;
@@ -143,7 +177,7 @@ void View3D::Choose(int by) {
 void View3D::Toggle() {
     const auto layers = Layers();
     if (m_chosen < static_cast<int>(layers.size())) {
-        const std::string &name = layers[static_cast<size_t>(m_chosen)]->name;
+        const std::string &name = layers[static_cast<size_t>(m_chosen)].layer->name;
         if (!m_hidden.erase(name)) {
             m_hidden.insert(name);
         }
@@ -153,7 +187,7 @@ void View3D::Toggle() {
 
 void View3D::Swap() {
     if (HasParts()) {
-        m_parts = !m_parts;
+        m_parts = m_wantParts = !m_parts;
         m_sheetsOld = true;
         m_chosen = std::max(0, static_cast<int>(Layers().size()) - 1);
         m_chosenAt = 0;
@@ -191,6 +225,7 @@ bool View3D::Event(const SDL_Event &event, SDL_Window *window) {
         case SDL_SCANCODE_EQUALS: m_to.spread += 0.1f; break;
         case SDL_SCANCODE_TAB: Swap(); break;
         case SDL_SCANCODE_R: case SDL_SCANCODE_HOME: Front(); break;
+        case SDL_SCANCODE_P: m_playAsked = m_playAsked || !event.key.repeat; break;
         case SDL_SCANCODE_H: m_panel = !m_panel; break;
         case SDL_SCANCODE_F12: m_photo = m_photo || !event.key.repeat; break;
         default: break;
@@ -203,6 +238,7 @@ bool View3D::Event(const SDL_Event &event, SDL_Window *window) {
         case SDL_GAMEPAD_BUTTON_EAST: Close(); break;
         case SDL_GAMEPAD_BUTTON_WEST: Swap(); break;
         case SDL_GAMEPAD_BUTTON_NORTH: Front(); break;
+        case SDL_GAMEPAD_BUTTON_START: m_playAsked = true; break;
         case SDL_GAMEPAD_BUTTON_DPAD_UP: Choose(1); break;
         case SDL_GAMEPAD_BUTTON_DPAD_DOWN: Choose(-1); break;
         case SDL_GAMEPAD_BUTTON_DPAD_LEFT: m_to.spread -= 0.2f; break;
@@ -239,13 +275,13 @@ bool View3D::Event(const SDL_Event &event, SDL_Window *window) {
     }
 }
 
-void View3D::Step() {
+void View3D::Step(bool controls) {
     const uint64_t now = SDL_GetTicksNS();
     const float seconds = m_stepped ? std::min(0.1f, static_cast<float>(now - m_stepped) * 1e-9f) : 0.0f;
     m_stepped = now;
     float turnX = 0, turnY = 0, moveX = 0, moveY = 0, zoom = 0;
     int count = 0;
-    if (const bool *keys = SDL_GetKeyboardState(&count); keys && count > SDL_SCANCODE_UP) {
+    if (const bool *keys = SDL_GetKeyboardState(&count); controls && keys && count > SDL_SCANCODE_UP) {
         auto held = [&](SDL_Scancode more, SDL_Scancode less) { return static_cast<float>(keys[more]) - static_cast<float>(keys[less]); };
         turnX += held(SDL_SCANCODE_RIGHT, SDL_SCANCODE_LEFT);
         turnY += held(SDL_SCANCODE_DOWN, SDL_SCANCODE_UP);
@@ -254,7 +290,7 @@ void View3D::Step() {
         zoom += held(SDL_SCANCODE_Q, SDL_SCANCODE_E);
     }
     int pads = 0;
-    if (SDL_JoystickID *ids = SDL_GetGamepads(&pads)) {
+    if (SDL_JoystickID *ids = controls ? SDL_GetGamepads(&pads) : nullptr) {
         for (int n = 0; n < pads; n++) {
             SDL_Gamepad *pad = SDL_GetGamepadFromID(ids[n]); // (those the port has opened)
             if (!pad) {
@@ -278,9 +314,11 @@ void View3D::Step() {
     m_to.y += moveY * seconds * m_to.zoom;
     m_to.zoom *= std::exp(zoom * seconds * 1.4f);
     Limit();
+    // (playing, a menu or a screen between rounds of a game that gives its parts: from the front, to be read)
+    const Camera to = m_playing && !m_open && m_hadParts && m_scene.parts.empty() ? Camera() : m_to;
     const float ease = 1.0f - std::exp(-seconds * 12.0f);
     for (float Camera::*part : {&Camera::yaw, &Camera::pitch, &Camera::zoom, &Camera::x, &Camera::y, &Camera::spread}) {
-        m_now.*part += (m_to.*part - m_now.*part) * ease;
+        m_now.*part += (to.*part - m_now.*part) * ease;
     }
 }
 
@@ -351,10 +389,10 @@ bool View3D::Ready(SDL_GPUDevice *device) {
 void View3D::Release() {
     if (m_device) {
         for (Sheet &sheet : m_sheets) {
-            SDL_ReleaseGPUTexture(m_device, sheet.texture);
+            Drop(sheet);
         }
-        SDL_ReleaseGPUTexture(m_device, m_backdrop.texture);
-        SDL_ReleaseGPUTexture(m_device, m_panelSheet.texture);
+        Drop(m_backdrop);
+        Drop(m_panelSheet);
         SDL_ReleaseGPUTexture(m_device, m_target);
         SDL_ReleaseGPUSampler(m_device, m_sampler);
         SDL_ReleaseGPUGraphicsPipeline(m_device, m_pipeline);
@@ -372,9 +410,15 @@ void View3D::Release() {
     m_sheetsOld = true;
 }
 
+void View3D::Drop(Sheet &sheet) {
+    SDL_ReleaseGPUTexture(m_device, sheet.texture);
+    SDL_ReleaseGPUTransferBuffer(m_device, sheet.transfer);
+    sheet = Sheet();
+}
+
 bool View3D::Upload(SDL_GPUCopyPass *copy, Sheet &sheet, const uint32_t *pixels, int width, int height, bool opaque) {
     if (!sheet.texture || sheet.width != width || sheet.height != height) {
-        SDL_ReleaseGPUTexture(m_device, sheet.texture);
+        Drop(sheet);
         SDL_GPUTextureCreateInfo info = {};
         info.type = SDL_GPU_TEXTURETYPE_2D;
         info.format = kFormat;
@@ -383,16 +427,16 @@ bool View3D::Upload(SDL_GPUCopyPass *copy, Sheet &sheet, const uint32_t *pixels,
         info.height = static_cast<Uint32>(height);
         info.layer_count_or_depth = 1;
         info.num_levels = 1;
-        sheet = {SDL_CreateGPUTexture(m_device, &info), width, height};
+        SDL_GPUTransferBufferCreateInfo size = {};
+        size.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+        size.size = static_cast<Uint32>(width) * static_cast<Uint32>(height) * 4;
+        sheet = {SDL_CreateGPUTexture(m_device, &info), width, height, SDL_CreateGPUTransferBuffer(m_device, &size)};
     }
-    SDL_GPUTransferBufferCreateInfo size = {};
-    size.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-    size.size = static_cast<Uint32>(width) * static_cast<Uint32>(height) * 4;
-    SDL_GPUTransferBuffer *transfer = sheet.texture ? SDL_CreateGPUTransferBuffer(m_device, &size) : nullptr;
-    uint32_t *to = transfer ? static_cast<uint32_t *>(SDL_MapGPUTransferBuffer(m_device, transfer, false)) : nullptr;
+    SDL_GPUTransferBuffer *transfer = sheet.texture ? sheet.transfer : nullptr;
+    uint32_t *to = transfer ? static_cast<uint32_t *>(SDL_MapGPUTransferBuffer(m_device, transfer, true)) : nullptr;
     if (!to) {
         m_error = SDL_GetError();
-        SDL_ReleaseGPUTransferBuffer(m_device, transfer);
+        Drop(sheet);
         return false;
     }
     for (size_t n = 0; n < static_cast<size_t>(width) * height; n++) {
@@ -411,7 +455,6 @@ bool View3D::Upload(SDL_GPUCopyPass *copy, Sheet &sheet, const uint32_t *pixels,
     region.h = static_cast<Uint32>(height);
     region.d = 1;
     SDL_UploadToGPUTexture(copy, &from, &region, true);
-    SDL_ReleaseGPUTransferBuffer(m_device, transfer); // (let go once the copy is done)
     return true;
 }
 
@@ -445,8 +488,8 @@ void View3D::DrawPanel(int height, std::vector<uint32_t> &pixels, int &w, int &h
     }
     const auto layers = Layers();
     for (size_t n = layers.size(); n-- > 0;) {
-        const bool hidden = m_hidden.count(layers[n]->name) != 0;
-        rows.push_back({std::string(static_cast<int>(n) == m_chosen ? "> " : "  ") + Title(layers[n]->name) +
+        const bool hidden = m_hidden.count(layers[n].layer->name) != 0;
+        rows.push_back({std::string(static_cast<int>(n) == m_chosen ? "> " : "  ") + Title(layers[n].layer->name) +
                             (hidden ? std::string("  (") + recomp::Tr("hidden") + ")" : ""),
                         hidden ? off : static_cast<int>(n) == m_chosen ? head : word});
     }
@@ -461,7 +504,7 @@ void View3D::DrawPanel(int height, std::vector<uint32_t> &pixels, int &w, int &h
     if (HasParts()) {
         rows.push_back({recomp::Tr("X / Tab: other layers"), dim});
     }
-    for (const char *one : {"Y / R: from the front", "RB / F12: photo", "LB / H: hide this list", "B / Esc: back"}) {
+    for (const char *one : {"Start / P: play in 3D", "Y / R: from the front", "RB / F12: photo", "LB / H: hide this list", "B / Esc: back"}) {
         rows.push_back({recomp::Tr(one), dim});
     }
     float wide = 0;
@@ -482,6 +525,7 @@ bool View3D::Paint(SDL_GPUCommandBuffer *commands, SDL_GPUTexture *target, int w
     std::vector<uint32_t> list;
     int listWidth = 0, listHeight = 0;
     const bool said = m_saidAt && SDL_GetTicks() - m_saidAt < kSaidMs;
+    panel = panel && m_open; // (playing: the game's own picture alone)
     if (panel && m_panel) {
         DrawPanel(height, list, listWidth, listHeight);
     } else if (panel && said) {
@@ -497,11 +541,11 @@ bool View3D::Paint(SDL_GPUCommandBuffer *commands, SDL_GPUTexture *target, int w
         bool sent = true;
         if (m_sheetsOld) {
             for (size_t n = layers.size(); n < m_sheets.size(); n++) {
-                SDL_ReleaseGPUTexture(m_device, m_sheets[n].texture);
+                Drop(m_sheets[n]);
             }
             m_sheets.resize(layers.size());
             for (size_t n = 0; n < layers.size() && sent; n++) {
-                sent = Upload(copy, m_sheets[n], layers[n]->pixels.data(), m_scene.width, m_scene.height, false);
+                sent = Upload(copy, m_sheets[n], layers[n].layer->pixels.data(), m_scene.width, m_scene.height, false);
             }
             sent = sent && Upload(copy, m_backdrop, &m_scene.backdrop, 1, 1, true);
             m_sheetsOld = !sent;
@@ -520,12 +564,10 @@ bool View3D::Paint(SDL_GPUCommandBuffer *commands, SDL_GPUTexture *target, int w
     const float w = static_cast<float>(width), h = static_cast<float>(height);
     const float far = h / 2 / std::tan(kFov / 2);
     const float gap = kGap * std::max(where.w, where.h) * m_now.spread;
-    size_t boards = 0; // (the overlays go half a gap apart, in front of the rest)
-    for (const auto *layer : layers) {
-        boards += layer->board != "overlay";
-    }
-    auto depthOf = [&](size_t n) {
-        return n < boards ? static_cast<float>(boards - 1 - n) * gap : -static_cast<float>(n - boards + 1) * gap * 0.5f;
+    const int boards = static_cast<int>((m_parts ? m_scene.parts : m_scene.layers).size());
+    auto depthOf = [&](size_t n) { // (the overlays go half a gap apart, in front of the rest)
+        const int place = layers[n].place;
+        return static_cast<float>(boards - 1 - place) * gap * (place < boards ? 1.0f : 0.5f);
     };
     const float back = static_cast<float>(boards) * gap; // (the backdrop's)
     const float middle = boards ? static_cast<float>(boards - 1) * gap / 2 : 0;
@@ -550,9 +592,15 @@ bool View3D::Paint(SDL_GPUCommandBuffer *commands, SDL_GPUTexture *target, int w
         float depth;
         int layer; // (-1: the backdrop)
     };
+    std::vector<size_t> flat; // (playing: the panel and the readout, flat on the screen, to be read)
     std::vector<Plane> planes{{back, -1}};
     for (size_t n = 0; n < layers.size(); n++) {
-        if (!m_hidden.count(layers[n]->name)) {
+        if (m_hidden.count(layers[n].layer->name)) {
+            continue;
+        }
+        if (m_playing && !m_open && (layers[n].layer->name == "part-panel" || layers[n].layer->name == "overlay-hud")) {
+            flat.push_back(n);
+        } else {
             planes.push_back({depthOf(n), static_cast<int>(n)});
         }
     }
@@ -577,6 +625,15 @@ bool View3D::Paint(SDL_GPUCommandBuffer *commands, SDL_GPUTexture *target, int w
         corners(plane.depth, at);
         Quad(commands, pass, plane.layer < 0 ? m_backdrop : m_sheets[static_cast<size_t>(plane.layer)], at,
              flash && plane.layer != m_chosen ? 0.35f : 1.0f);
+    }
+    for (const size_t n : flat) {
+        Vec4 at[4];
+        for (int c = 0; c < 4; c++) {
+            const float u = static_cast<float>(c & 1), v = static_cast<float>(c >> 1);
+            const float across = m_turned ? v : u, down = m_turned ? 1 - u : v;
+            at[c] = {(where.x + across * where.w) * 2 / w - 1, 1 - (where.y + down * where.h) * 2 / h, 0.5f, 1};
+        }
+        Quad(commands, pass, m_sheets[n], at, 1);
     }
     if (!list.empty()) {
         const float margin = 8.0f * static_cast<float>(std::max(1, height / 480));

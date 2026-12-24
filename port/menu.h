@@ -101,6 +101,7 @@ public:
     bool hosting = false; // (a match hosted from the Online page, waited for: its row is Stop hosting)
     bool recordingVideo = false; // (a video being recorded: the Video page's Record video row is Stop recording)
     bool timerRunning = false;   // (the speedrun timer counting: the Display page's Start timer row is Stop timer)
+    bool playing3d = false;     // (Play in 3D on: its row is Stop playing in 3D)
     bool recordingClip = false; // (a scene clip being recorded: the Scene export page's Record clip row is Stop recording)
     // The Replays tab (the port's match replays, match_replay.h), for a game that keeps them: its rows after the game's
     // commands, a title and what each says, set before the menu is opened (onOpen); Action::Replay with Replay(): which

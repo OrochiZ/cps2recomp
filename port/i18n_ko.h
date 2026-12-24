@@ -1810,6 +1810,11 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"RB / F12: photo", "RB / F12: 사진"},
     {"LB / H: hide this list", "LB / H: 이 목록 숨기기"},
     {"B / Esc: back", "B / Esc: 뒤로"},
+    {"Play in 3D", "3D로 플레이"},
+    {"Stop playing in 3D", "3D 플레이 끝내기"},
+    {"The game's own flat picture again.", "게임 본래의 평면 화면으로 돌아갑니다."},
+    {"Start / P: play in 3D", "Start / P: 3D로 플레이"},
+    {"The game played as flat cut-outs at their own depths, seen a little from one side, the health bars kept flat where the game tells them apart. To choose the angle, View in 3D, then Start or P. Only the picture is changed. Not online.", "게임을 각각의 깊이에 놓인 평면 조각으로, 약간 옆에서 보며 플레이합니다. 게임이 구분해 주는 경우 체력 바는 평면으로 유지됩니다. 각도를 고르려면 3D로 보기에서 Start 또는 P를 누르세요. 화면만 바뀝니다. 온라인에서는 사용할 수 없습니다."},
 };
 
 } // namespace port

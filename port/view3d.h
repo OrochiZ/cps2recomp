@@ -12,7 +12,10 @@
 // read back (Picture), for a shader preset's OpenGL window and SDL's renderer.
 //
 // It opens over the menu, which stays open under it, so the game stands still and hears none of its controls. SetScene
-// may be given another scene at any time, the camera and what is hidden kept, so a moving one needs nothing more here.
+// may be given another scene at any time, the camera and what is hidden kept.
+//
+// Play in 3D (Start or P in it, or the menu's own row): the game goes on, each of its frames shown so, from where the
+// camera was left. The controls are the game's then. Only the drawing is changed: nothing of the game's is written.
 #pragma once
 
 #include "scene.h"
@@ -35,13 +38,31 @@ public:
     void Open(SceneExport::Scene &&scene, bool turned);
     void SetScene(SceneExport::Scene &&scene);
     void Close();
+    // Play in 3D: begun (the view itself closed, its camera kept) and ended
+    void Play();
+    void Stop();
+    bool Playing() const {
+        return m_playing;
+    }
+    // Whether Start or P was pressed in the view: true once
+    bool TakePlay() {
+        const bool asked = m_playAsked;
+        m_playAsked = false;
+        return asked;
+    }
+    void SetTurned(bool turned) {
+        m_turned = turned;
+    }
+    bool HasScene() const {
+        return m_scene.width > 0;
+    }
     bool IsOpen() const {
         return m_open;
     }
     // An event while it is open: true if it was the view's (all but the window's own, and full screen's keys)
     bool Event(const SDL_Event &event, SDL_Window *window);
     // Each time round while open: the sticks, triggers and keys held, and the camera's easing
-    void Step();
+    void Step(bool controls = true);
     // The view for a `width` x `height` window whose game picture is at `where`: drawn in `commands`, its texture (none:
     // it could not be, `Error` says why)
     SDL_GPUTexture *Draw(SDL_GPUCommandBuffer *commands, SDL_GPUDevice *device, int width, int height, const SDL_FRect &where);
@@ -70,11 +91,16 @@ private:
     struct Sheet { // (a cut-out's picture on the GPU)
         SDL_GPUTexture *texture = nullptr;
         int width = 0, height = 0;
+        SDL_GPUTransferBuffer *transfer = nullptr; // (kept: a moving scene sends its pixels every frame)
     };
     struct Vec4 {
         float x, y, z, w;
     };
-    std::vector<const SceneExport::Layer *> Layers() const; // (those listed, back to front: the board's or the parts, then the overlays)
+    struct Listed {
+        const SceneExport::Layer *layer;
+        int place; // (how many of the scene's are behind it, the empty ones counted, so that none moves as another empties)
+    };
+    std::vector<Listed> Layers() const; // (those listed, back to front: the board's or the parts, then the overlays)
     static std::string Title(const std::string &name);
     void Front();
     void Choose(int by);
@@ -84,12 +110,15 @@ private:
     bool Ready(SDL_GPUDevice *device);
     bool Upload(SDL_GPUCopyPass *copy, Sheet &sheet, const uint32_t *pixels, int width, int height, bool opaque);
     bool Paint(SDL_GPUCommandBuffer *commands, SDL_GPUTexture *target, int width, int height, const SDL_FRect &where, bool panel);
+    void Drop(Sheet &sheet);
     void Quad(SDL_GPUCommandBuffer *commands, SDL_GPURenderPass *pass, const Sheet &sheet, const Vec4 *corners, float bright);
     void DrawPanel(int height, std::vector<uint32_t> &pixels, int &w, int &h) const;
     SDL_GPUTexture *Target(int width, int height) const;
 
-    bool m_open = false, m_turned = false;
+    bool m_open = false, m_turned = false, m_playing = false, m_playAsked = false;
+    bool m_hadParts = false; // (playing: the game gives its parts in a round, so with none it is in a menu: from the front)
     SceneExport::Scene m_scene;
+    bool m_wantParts = true; // (the player's choice, kept while the game has none to give)
     bool m_parts = false;  // (the parts listed, not the board's layers)
     bool m_panel = true;   // (the list and the controls shown)
     int m_chosen = 0;      // (of Layers)
