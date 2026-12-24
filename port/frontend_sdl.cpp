@@ -23,6 +23,7 @@
 #include "port.h"
 #include "png_write.h"
 #include "present.h"
+#include "mono_sound.h"
 #include "sound_filter.h"
 #include "touch.h"
 
@@ -593,6 +594,8 @@ int RunWindowed(Port &port) {
     int audioDropped = 0;
     // (--mute starts with no sound; the menu's Sound row switches it on, so the device is opened all the same)
     SDL_AudioStream *audio = nullptr;
+    std::vector<int16_t> heard; // (Mono sound's: mono_sound.h)
+    std::vector<float> musicHeard;
     SoundFilter soundFilter; // (the menu's Sound filter: sound_filter.h)
     port.menu.muted = port.opt.mute;
     bool silent = false;
@@ -1728,7 +1731,14 @@ int RunWindowed(Port &port) {
                 audioLeast = 1;
             }
             soundFilter.Apply(made.data(), made.size() / 2, FeatureValue("sound_filter"), QSound::kSampleRate);
-            SDL_PutAudioStreamData(audio, made.data(), static_cast<int>(made.size() * sizeof(int16_t)));
+            // (Mono sound: what is heard only, not the video being recorded)
+            const bool mono = FeatureValue("mono_sound") != 0;
+            if (mono) {
+                heard.assign(made.begin(), made.end());
+                MixToMono(heard.data(), heard.size() / 2);
+            }
+            const std::vector<int16_t> &out = mono ? heard : made;
+            SDL_PutAudioStreamData(audio, out.data(), static_cast<int>(out.size() * sizeof(int16_t)));
         }
         // (the video being recorded: the game's sound as heard, the sound filter's and all; the soundtrack's below)
         const bool recording = ran && !redone && port.recorder.Recording();
@@ -1777,7 +1787,13 @@ int RunWindowed(Port &port) {
                 }
                 const double ratio = (1.0 + std::clamp((waiting - kAudioWaiting) * 0.5, -0.02, 0.02)) * pace;
                 SDL_SetAudioStreamFrequencyRatio(music, static_cast<float>(ratio));
-                SDL_PutAudioStreamData(music, musicMade.data(), static_cast<int>(musicMade.size() * sizeof(float)));
+                const bool mono = FeatureValue("mono_sound") != 0;
+                if (mono) {
+                    musicHeard.assign(musicMade.begin(), musicMade.end());
+                    MixToMono(musicHeard.data(), musicHeard.size() / 2);
+                }
+                const std::vector<float> &out = mono ? musicHeard : musicMade;
+                SDL_PutAudioStreamData(music, out.data(), static_cast<int>(out.size() * sizeof(float)));
             }
         }
 

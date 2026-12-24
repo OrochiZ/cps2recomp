@@ -335,6 +335,7 @@ inline constexpr recomp::i18n::Entry kPortuguese[] = {
     {"Size", "Tamanho"},
     {"Soft", "Suave"},
     {"Softer", "Mais suave"},
+    {"Mono sound", "Som mono"},
     {"Sound filter", "Filtro de som"},
     {"Softens the board's sound: the sound chip's samples are played without smoothing, which leaves a hiss and grit in the treble that headphones and good speakers bring out (the board's own amplifier took some of it away). Soft takes off the harshest of it; Softer, more, for a warmer sound. Off: the sound as the chip makes it.", "Suaviza o som da placa: as amostras do chip de som são tocadas sem suavização, o que deixa um chiado e uma aspereza nos agudos que fones de ouvido e bons alto-falantes realçam (o próprio amplificador da placa tirava parte disso). Suave tira o mais áspero; Mais suave, mais, para um som mais quente. Desligado: o som como o chip o faz."},
     {"Softens throws", "Suaviza agarrões"},

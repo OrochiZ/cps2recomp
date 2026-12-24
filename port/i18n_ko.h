@@ -335,6 +335,7 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"Size", "사이즈"},
     {"Soft", "부드럽게"},
     {"Softer", "더 부드러움"},
+    {"Mono sound", "모노 사운드"},
     {"Sound filter", "소리 필터"},
     {"Softens the board's sound: the sound chip's samples are played without smoothing, which leaves a hiss and grit in the treble that headphones and good speakers bring out (the board's own amplifier took some of it away). Soft takes off the harshest of it; Softer, more, for a warmer sound. Off: the sound as the chip makes it.", "보드의 소리를 부드럽게 함: 사운드 칩의 샘플이 매끄럽지 않게 재생되어, 고주파에서 흐릿하고 거친 소리가 헤드폰 및 좋은 스피커에서 드러남(보드 자체의 앰프가 일부를 제거함). 소프트는 가장 뚜렷한 소리를 제거하고, 더 소프트, 더 많이, 따뜻한 소리로. 오프: 칩이 원래 만든 소리 그대로."},
     {"Softens throws", "던지기 부드럽게"},
