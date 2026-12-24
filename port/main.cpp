@@ -1265,6 +1265,11 @@ void RegisterPortFeatures() {
                                   "board's own amplifier took some of it away). Soft takes off the harshest of it; Softer, "
                                   "more, for a warmer sound. Off: the sound as the chip makes it.",
                                   0, {"Off", "Soft", "Softer"}});
+    // (mono_sound: port/mono_sound.h, in the frontend, as the filter)
+    TheGame().features.push_back({"mono_sound", "Sound", "Mono sound",
+                                  "Left and right played together, the same in both ears, so that with one earbud in you hear everything (many "
+                                  "games send some sounds to one side only). Off: stereo, as the board plays it.",
+                                  0, {}});
     // (custom_soundtrack: soundtrack.h; for a game whose sources say where its sound program's songs are)
     if (TheGame().songCount) {
         TheGame().features.push_back({"custom_soundtrack", "Sound", "Custom soundtrack",
