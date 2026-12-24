@@ -128,7 +128,7 @@ have. Each has a page with a Start row and its own choices, and runs until anoth
 | Training mode | A fight with no clock that nobody loses, and the aids above |
 | Attract mode | The game's own show on a loop: everything, the introduction only, or one demonstration fight after another |
 | Stage viewer | Any of the 26 stages with nobody on it and no panel, scrolled with the stick or by itself, with any tune; "Infinite" scrolls through every stage in turn |
-| Model viewer | One character by itself, on a stage or on plain white or black, from a quarter of its size to 25 times. It stands and moves with your controls, or goes through any of its animations (named A0, B12, C3... as the game's own four lists number them; left and right step through them), over and over or all of them one after another (Play all), at full speed or in slow motion |
+| Model viewer | One character by itself, on a stage or a plain colour, from a quarter of its size to 25 times. It stands and moves with your controls, or goes through any of its animations, played or a frame at a time, from a panel beside it, and is saved as pictures or an animated GIF |
 | Colour editor | Change a character's colours while you watch: [custom colours](#custom-colours) |
 | Survival | One computer opponent after another on the health you have left. How many can you beat? |
 | Dramatic battle | The board's own hidden fight, with no code: the next game begun is two fighters against one of the computer's. Two players fight side by side; alone, the computer plays your partner. Or 2 vs 2, all four on screen at once: players 1 and 2 against two of the computer's, player 1 and the computer against player 2 and the computer, or players 1 and 2 against players 3 and 4 (online, four people) |

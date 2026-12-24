@@ -628,16 +628,17 @@ namespace {
     }
 
     // Objects by what they are: for the frame's own picture, the stage's alone (notTheStage); for the character's, the
-    // fighters' sets that touch player 1 (model::Description::nearestOnly); for the picture as the board would show it,
-    // everything but the panel and the second player's sets
+    // fighters' sets that touch player 1 (model::Description::nearestOnly)
     bool IsModel(uint32_t tile, uint16_t attributes) {
         const unsigned set = attributes & 0x1F;
         return set >= e.player1Set && set < e.player1Set + static_cast<unsigned>(e.palettes) && !e.thePanel(tile, attributes);
     }
-    bool InAFight(uint32_t tile, uint16_t attributes) {
-        const unsigned set = attributes & 0x1F;
-        return !e.thePanel(tile, attributes) && !(set >= e.player2Set && set < e.player2Set + static_cast<unsigned>(e.palettes)) &&
-               set != e.shadowSet;
+
+    // The character in the middle of the stage: the camera's middle, and the picture's
+    void Centre() {
+        int left = 0, right = 0;
+        e.cameraEnds(Ram8(e.stage), left, right);
+        SetRam32(Player(0) + e.x, static_cast<uint32_t>((left + right) / 2 + e.pictureLeft + 0xC0) << 16);
     }
 
     void StartModel(Machine &machine) {
@@ -724,10 +725,7 @@ void ModelBeforeFrame(Machine &machine) {
         if (modes::ToRound(machine, g.frames)) {
             g.starting = false;
             Fast(false);
-            // (the character in the middle of the stage: the camera's middle, and the picture's)
-            int left = 0, right = 0;
-            e.cameraEnds(Ram8(e.stage), left, right);
-            SetRam32(Player(0) + e.x, static_cast<uint32_t>((left + right) / 2 + e.pictureLeft + 0xC0) << 16);
+            Centre();
         } else if (g.frames > kStartMost) {
             End();
         }
@@ -775,16 +773,13 @@ void ModelState(Archive &ar) {
 void RegisterModel(uint32_t cameraWayAt, int largeLift, uint32_t cameraWayDownAt) {
     model::Description d;
     d.page = kModel;
-    d.pageWords = "One character by itself, on a stage or on white or black, at any size, standing or going through any of its "
+    d.pageWords = "One character by itself, on a stage or a plain colour, at any size, standing or going through any of its "
                   "animations.";
     d.resetWords = "Puts every choice of this page back: the first character and stage, its own size, standing, full speed, "
                    "repeating at once, one animation only. (While viewing, the viewer goes to that character and stage.)";
-    d.animationWords = "What the character does: stands as in a fight, moved with player 1's controls, or goes through one of its "
-                       "animations over and over. They are named by the game's groups of them and a number (A34); the ones a "
-                       "character has not got are passed over. While one is showing, left and right go to the one before and the "
-                       "one after, and its name is shown.";
-    d.foregroundWords = "What the stage has in front of the fighters: in front of the character too, as in a fight, or behind it so "
-                        "that all of it is seen. In front only at the character's own size, and not in the colour editor.";
+    d.animationWords = "What the character does: stands as in a fight or goes through one of its animations over and "
+                       "over. They are named by the game's groups of them and a number (A34); the ones a character "
+                       "has not got are passed over.";
     d.characters = e.characterNames;
     if (!e.viewerOrder.empty()) {
         d.characters.clear();
@@ -807,9 +802,9 @@ void RegisterModel(uint32_t cameraWayAt, int largeLift, uint32_t cameraWayDownAt
     d.showFrame = ShowFrame;
     d.animationChoice = colours::EditorAnimation;
     d.isModel = IsModel;
-    d.inAFight = InAFight;
     d.nearestOnly = true;
     d.largeLift = largeLift;
+    d.centre = [](Machine &) { Centre(); };
     d.anchor = [](Machine &, int &x, int &y) {
         const uint32_t camera = e.cameraRecord();
         x = Word(Player(0) + e.x) - Word(camera + e.cameraX) - e.pictureLeft;

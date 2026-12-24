@@ -392,6 +392,16 @@ bool FastForward() {
     return g_fastForward;
 }
 
+namespace {
+    std::string g_buttonNames;
+}
+void SetButtonNames(const std::string &names) {
+    g_buttonNames = names;
+}
+const std::string &ButtonNames() {
+    return g_buttonNames;
+}
+
 bool RunningAhead() {
     return g_runningAhead;
 }

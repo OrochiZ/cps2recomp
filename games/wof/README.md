@@ -55,7 +55,7 @@ about a second. No key is in this repository.
   - **Stage viewer**: each round's scenery with nobody on it, only the stage and its music, scrolled with the stick or
     by itself (slow, medium, fast), or every round in turn: all nine rounds and each place they go on to (round 7's
     three ships and the hold, rounds 8 and 9 after their first fights), the two bonus rounds and the last fight.
-  - **Model viewer**: Portor, Kassar, Subutai, Kadan or Abaka by themselves, on a scene or on white or black, from a
+  - **Model viewer**: Portor, Kassar, Subutai, Kadan or Abaka by themselves, on a scene or a plain colour, from a
     quarter of their size to 25 times, moved with your controls or going through any of their animations, in slow
     motion if you like.
 - **Custom soundtrack**: your own music files in place of the board's music ([how](../../docs/SOUNDTRACK.md));

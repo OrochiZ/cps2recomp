@@ -19,12 +19,10 @@ board does not have. Each mode has a page there with a Start row and its choices
   notices, the introduction, the title, two fights and the rankings. Start or a coin ends it.
 - **Stage viewer**: the stage chosen with nobody on it and no panel. The stage's own pieces move
   as in a fight. Left and right scroll it, or it scrolls by itself from end to end and back.
-- **Model viewer**: one character by itself, on a stage or on plain white or black, with no panel. It
-  stands as in a fight, and player 1's controls move it; or it goes through one of its animations over
-  and over (they are named by the game's three lists of them and a number: A34. Left and right go to the one
-  before and the one after, and the name is shown for two seconds when it changes). Drawn from a quarter of its size to 25 times, at full
-  speed or in slow motion, an animation starting again at once or after up to ten seconds. "Reset
-  options" puts the page's choices back.
+- **Model viewer**: one character by itself, on a stage or a plain colour, from a quarter of its size to 25 times, with a
+  panel beside it worked by player 1's controls: its animations (named by the game's three lists of them and a number:
+  A34), played, stepped a frame at a time or all in turn, and saved as pictures. Start hands you the character, and gives
+  the panel back.
 - **Colour editor**: the model viewer's character with a panel at the right, worked with player 1's
   controls (up and down choose a row, left and right change it): the character, background and size,
   what it does (its own Animation choice: standing in the game's idle unless changed, or any of its
@@ -69,13 +67,12 @@ board does not have. Each mode has a page there with a Start row and its choices
 | Stage viewer: Scrolling | `viewer_scroll` | How the viewer moves across the stage. Choices: With the stick, Slow (a pixel every four frames), Medium, Fast (a pixel a frame). |
 | Stage viewer: Music | `viewer_music` | The tune that plays in the viewer. Choices: The stage's own, any stage's, Character select. |
 | Model viewer: Character | `model_character` | Who is shown. Changing it while viewing goes to the new one. |
-| Model viewer: Background | `model_background` | Any of the twelve stages, White or Black. |
-| Model viewer: Stage in front | `model_foreground` | In front (what the stage has in front of the fighters stays in front of the character, as in a fight: only at the character's own size, and not in the colour editor) or Behind. |
+| Model viewer: Background | `model_background` | Any of the twelve stages, White, Black, Grey or Green. |
 | Model viewer: Size | `model_size` | Choices: 1x, 1.5x, 2x, 3x, 4x, 6x, 8x, 12x, 16x, 25x, 0.25x, 0.5x, 0.75x. |
-| Model viewer: Animation | `model_animation` | Standing (you control it), or one of the character's animations, named by the game's list and a number: A0 to A255, B0 to B255, C0 to C255 (a character has fewer; the ones it has not got are passed over). |
-| Model viewer: Speed | `model_speed` | Full, 1/2, 1/4 or 1/8: slow motion for the viewer (the menu's own speed slows it further). |
+| Model viewer: Animation | `model_animation` | Standing, or one of the character's animations, named by the game's list and a number: A0 to A255, B0 to B255, C0 to C255 (a character has fewer; the ones it has not got are passed over). |
+| Model viewer: Speed | `model_speed` | Full, 1/2, 1/4 or 1/8: the animations, and the game while you play as the character. |
 | Model viewer: Repeat after | `model_repeat` | How long an animation's last frame is held before it starts again: at once, or 1 to 10 seconds. |
-| Model viewer: Play all | `model_all` | Every animation the character has, one after another: each shown once (its last frame held for "Repeat after"), then the next, round from the last to the first. Left and right still step through them. |
+| Model viewer: Play all | `model_all` | Every animation the character has, one after another, from the one chosen. |
 
 ## Game
 

@@ -105,8 +105,14 @@ the floor 1) and its place in `stage.png`. **Show stages folder** opens `exports
 
 ### Model viewer
 
-One character by itself at any size, on a stage or on plain white or black, moved with your controls or going through
-its animations.
+One character by itself at any size, on a stage or a plain colour (white, black, grey or green), going through its
+animations or moved with your controls.
+
+A panel beside the character has everything on it: the character, background, size and animation, the frame shown (step
+through them one at a time, each with how long the game shows it), Play all, the speed, and the two saves. Up and down
+choose a line, left and right change it. The bar under it shows where in the animation it is. The first attack pauses,
+the second held with the stick moves the view, the third puts it back, and a kick hides the panel. **Start** hands you the
+character, and Start again gives the panel back.
 
 **Save picture** saves the character as shown, by itself on a see-through background, as a PNG. **Save animation**
 saves every frame of the animation shown in a folder of its own: each frame as a PNG, a sheet of all of them, a looping

@@ -11,7 +11,7 @@
 //
 // A character's animations are in lists (006B02: its table of them, a long a list, from the table at 006B70 by the
 // character's number, kept at +1C8; 0051B8 starts one: the list's word of how far on the animation is, by its number).
-// The lists follow their table, so it is as long as the gap to the first. An animation is frames of 0x20 bytes: a word
+// The lists follow their table, which so goes on to the lowest of them. An animation is frames of 0x20 bytes: a word
 // of how many frames of the game it is shown for (the low 13 bits), whose top bit says what follows it (with the next
 // bit too: nothing, it stays; else a jump, to the frame the long 0x20 on names; 005344), a word to +26, the long of its
 // picture (to +2C), and the numbers of its boxes (+10 on). Showing one is putting its frame in the player's record each
@@ -23,7 +23,9 @@
 #include "session.h"
 #include "state.h"
 
+#include <algorithm>
 #include <iterator>
+#include <vector>
 
 namespace cps2recomp {
 
@@ -83,22 +85,41 @@ namespace {
     bool IsFrame(Machine &machine, uint32_t frame) {
         return InRom(frame) && (Read16(machine, frame) & 0x1FFF) != 0 && InRom(Read32(machine, frame + kFramePicture));
     }
+    // Where the lists of a character's table begin. The table goes on up to the lowest of them.
+    const std::vector<uint32_t> &ListsOf(Machine &machine, uint32_t table) {
+        static uint32_t of = 0;
+        static std::vector<uint32_t> lists;
+        if (table != of) {
+            of = table;
+            lists.clear();
+            uint32_t lowest = table + kMostLists * 4;
+            for (uint32_t at = table; at < lowest; at += 4) {
+                lists.push_back(Read32(machine, at));
+                if (InRom(lists.back()) && lists.back() > table) {
+                    lowest = std::min(lowest, lists.back());
+                }
+            }
+        }
+        return lists;
+    }
     // Where an animation of the character's starts (0: there is none of that number)
     uint32_t AnimationAt(Machine &machine, int character, int list, int number) {
         const uint32_t table = TableOf(machine, character);
         if (!InRom(table)) {
             return 0;
         }
-        const uint32_t first = Read32(machine, table);
-        if (!InRom(first) || first <= table || static_cast<uint32_t>(list) >= (first - table) / 4) {
+        const std::vector<uint32_t> &lists = ListsOf(machine, table);
+        const uint32_t at = static_cast<size_t>(list) < lists.size() ? lists[static_cast<size_t>(list)] : 0;
+        if (!InRom(at)) {
             return 0;
         }
-        const uint32_t at = Read32(machine, table + static_cast<uint32_t>(list) * 4);
-        const uint32_t next = static_cast<uint32_t>(list) + 1 < (first - table) / 4 ? Read32(machine, table + static_cast<uint32_t>(list + 1) * 4) : 0;
-        if (!InRom(at) || (next > at && static_cast<uint32_t>(number) >= (next - at) / 2)) {
+        // (a list goes on to the nearest that begins after it, which need not be the next in the table: past its end is
+        // another list, and what its words lead to is no animation. One such held the game up for good.)
+        const uint32_t here = at + static_cast<uint32_t>(number) * 2;
+        if (std::any_of(lists.begin(), lists.end(), [&](uint32_t other) { return other > at && other <= here; })) {
             return 0;
         }
-        const uint32_t frame = at + Read16(machine, at + static_cast<uint32_t>(number) * 2);
+        const uint32_t frame = at + Read16(machine, here);
         return IsFrame(machine, frame) ? frame : 0;
     }
     int FrameTime(Machine &machine, uint32_t frame) {
@@ -127,16 +148,15 @@ namespace {
         SetRam16(Player(0) + kTimer, 0x1FFF);
     }
 
-    // Objects by what they are: player 1's own five sets; and for the picture as the board would show it, everything
-    // but the panel and the second player
-    unsigned g_firstSet = 0x09, g_secondSet = 0x0E;
+    // Objects by what they are: player 1's own five sets
+    unsigned g_firstSet = 0x09;
     bool IsModel(uint32_t tile, uint16_t attributes) {
         const unsigned set = attributes & 0x1F;
         return set >= g_firstSet && set < g_firstSet + 5 && !ThePanel(tile, attributes);
     }
-    bool InAFight(uint32_t tile, uint16_t attributes) {
-        const unsigned set = attributes & 0x1F;
-        return !(ThePanel(tile, attributes) || (set >= g_secondSet && set < g_secondSet + 5));
+
+    void Centre() {
+        SetRam16(Player(0) + kX, static_cast<uint16_t>((kStageLeft + kStageRight) / 2));
     }
 
     void StartModel(Machine &machine) {
@@ -186,7 +206,7 @@ void ModelBeforeFrame(Machine &machine) {
             g.starting = false;
             Fast(false);
             // (the character in the middle of the stage)
-            SetRam16(Player(0) + kX, static_cast<uint16_t>((kStageLeft + kStageRight) / 2));
+            Centre();
         } else if (g.frames > kStartMost) {
             End();
         }
@@ -235,16 +255,13 @@ void ModelState(Archive &ar) {
 void RegisterModel() {
     model::Description d;
     d.page = kModel;
-    d.pageWords = "One character by itself, on a stage or on white or black, at any size, standing or going through any of its "
+    d.pageWords = "One character by itself, on a stage or a plain colour, at any size, standing or going through any of its "
                   "animations.";
     d.resetWords = "Puts every choice of this page back: the first character and stage, its own size, standing, full speed, "
                    "repeating at once, one animation only. (While viewing, the viewer goes to that character and stage.)";
-    d.animationWords = "What the character does: stands as in a fight, moved with player 1's controls, or goes through one of its "
-                       "animations over and over. They are named by the game's list of them and a number (A3); the ones a "
-                       "character has not got are passed over. While one is showing, left and right go to the one before and the "
-                       "one after, and its name is shown.";
-    d.foregroundWords = "What the stage has in front of the fighters: in front of the character too, as in a fight, or behind it so "
-                        "that all of it is seen. In front only at the character's own size, and not in the colour editor.";
+    d.animationWords = "What the character does: stands as in a fight or goes through one of its animations over and "
+                       "over. They are named by the game's list of them and a number (A3); the ones a character has "
+                       "not got are passed over.";
     d.characters = {std::begin(kCharacterNames) + 1, std::end(kCharacterNames)};
     d.numbers = {std::begin(kCharacterNumbers), std::end(kCharacterNumbers)};
     d.stages = {std::begin(kStageNames), std::end(kStageNames)};
@@ -261,11 +278,10 @@ void RegisterModel() {
     d.showFrame = ShowFrame;
     d.animationChoice = colours::EditorAnimation;
     d.isModel = IsModel;
-    d.inAFight = InAFight;
     d.beforeCompose = [](Machine &) {
         g_firstSet = Ram8(Player(0) + kColourSet) & 0x1F;
-        g_secondSet = Ram8(Player(1) + kColourSet) & 0x1F;
     };
+    d.centre = [](Machine &) { Centre(); };
     d.anchor = [](Machine &, int &x, int &y) {
         x = static_cast<int16_t>(Ram16(Player(0) + kX)) - static_cast<int16_t>(Ram16(kCameraX));
         y = 196 - (static_cast<int16_t>(Ram16(Player(0) + kY)) - static_cast<int16_t>(kGround) - static_cast<int16_t>(Ram16(kCameraY)));

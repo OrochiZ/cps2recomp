@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A better model viewer**: it is worked from a panel beside the character, with your controller. Step through an animation
+  a frame at a time (each with how long the game shows it), move the view, hide the panel, and save the picture or the
+  whole animation from it. Start hands you the character, and Start again gives the panel back. White, black, grey and green
+  backgrounds. The whole character is always seen (Stage in front is gone), and the viewer starts afresh each time. The
+  character stays in the middle while an animation plays.
+- **Night Warriors, model viewer**: Play all no longer goes on to things that are not animations, one of which made the
+  character disappear for good.
 - **Mono sound** (Sound): left and right played together, the same in both ears, so that with one earbud in nothing is
   missed. Recordings stay stereo.
 - Opening a game executable without arguments uses the launcher’s saved ROM path and settings. If the set is missing, the launcher opens that game’s setup page.
