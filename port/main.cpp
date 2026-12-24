@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of cps2recomp.
 //
 // The port's entry point: reads the ROM set, runs the game, shows and plays what it makes.
+#include "../recomp-common/start_launcher.h"
 #include "game_info.h"
 
 #include "../runtime/game.h"
@@ -7280,53 +7281,6 @@ bool ParseArgs(int argc, char **argv, port::Options &o) {
     return true;
 }
 
-// The game's program opened by itself, with nothing to say what to play (a double click on it rather than on
-// the launcher): the launcher beside it is started instead, straight into the game if the player has chosen
-// their ROM set in it before (its --play), or at its first page to choose one. The launcher is the game's own, or
-// the collection's (cps2recomp-launcher: then at this game's page, or --play ID). True: it was started.
-#ifndef __ANDROID__
-bool StartLauncher() {
-    const char *base = SDL_GetBasePath();
-    if (!base) {
-        return false;
-    }
-    const char *kExe = port::kExeSuffix;
-    std::string launcher = std::string(base) + GAME_ID "-launcher" + kExe;
-    std::error_code missing;
-    bool collection = false;
-    if (!std::filesystem::exists(launcher, missing)) {
-        launcher = std::string(base) + "cps2recomp-launcher" + kExe;
-        collection = true;
-        if (!std::filesystem::exists(launcher, missing)) {
-            return false;
-        }
-    }
-    bool setUp = false;
-    // (the launcher's own folder and file; the collection's keeps each game's file in a section of its own. In
-    // portable mode the folder is in user/ beside the launcher, as the launcher has it: recomp-common/folders.h)
-    const std::string name = recomp::FolderName(collection ? "CPS-2 Recomp" : GAME_NAME);  // (as the launcher names it)
-    std::filesystem::path folder = recomp::PortableFolder(base);
-    if (!folder.empty()) {
-        folder /= std::filesystem::u8path(name);
-    } else if (char *pref = SDL_GetPrefPath("", name.c_str())) {
-        folder = pref;
-        SDL_free(pref);
-    }
-    if (!folder.empty()) {
-        recomp::Ini prefs(folder / "launcher.ini");
-        prefs.load();
-        setUp = !prefs.get(collection ? "game." GAME_ID : "game", "rom").empty();
-    }
-    const char *own[] = {launcher.c_str(), setUp ? "--play" : nullptr, nullptr};
-    const char *theirs[] = {launcher.c_str(), setUp ? "--play" : "--page", GAME_ID, nullptr};
-    SDL_Process *process = SDL_CreateProcess(collection ? theirs : own, false);
-    if (!process) {
-        return false;
-    }
-    SDL_DestroyProcess(process); // (only SDL's record of it: the launcher goes on)
-    return true;
-}
-#endif
 
 // --make-side-art FOLDER (side_art.h): the run is the moments': headless and silent, from the power on with the board
 // as a new one has it and no settings of the player's, widescreen off, the moments' features and controls (a movie
@@ -7555,7 +7509,7 @@ int main(int argc, char **argv) {
 #ifdef __ANDROID__
     port::StartOnAndroid();
 #else
-    if (argc == 1 && StartLauncher()) {
+    if (recomp::StartLauncher(argc, GAME_ID, "cps2recomp-launcher")) {
         return 0;
     }
 #endif
