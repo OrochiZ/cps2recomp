@@ -90,14 +90,21 @@ namespace {
         const uint32_t own = InExtra(address) ? address - ExtraBase() : address;
         return own >= At(0x100000) && own < 0x400000 && !(address & 1);
     }
-    // Is this an animation's frame? (Its picture is somewhere in the ROM, and it is shown for a while.) A frame of
+    // Is this an animation's frame? (Its picture is one, somewhere in the ROM, and it is shown for a while.) A frame of
     // another set's names its picture as that set does (where it is there)
     bool IsFrame(Machine &machine, uint32_t frame) {
         if (!InRom(frame) || machine.Read8(frame) == 0) {
             return false;
         }
         const uint32_t picture = Read32(machine, frame + kFramePicture);
-        return InExtra(frame) ? InRom(ExtraBase() + picture) : InRom(picture);
+        const uint32_t at = InExtra(frame) ? ExtraBase() + picture : picture;
+        if (!InRom(at)) {
+            return false;
+        }
+        // (every picture's first word, how it is made up, is 0002, or 000A and a low number: what a few places in the lists lead
+        // to has none, and playing one lost the round)
+        const uint16_t kind = machine.Read16(at);
+        return kind == 0x0002 || (kind == 0x000A && machine.Read16(at + 2) < 0x40);
     }
     // The frame after a frame, by what follows it: the next, a jump to the frame a long names, or the end (0)
     uint32_t NextFrame(Machine &machine, uint32_t frame) {
@@ -127,7 +134,7 @@ namespace {
         }
         const uint32_t frame = list + machine.Read16(here);
         if (frame == list || !IsFrame(machine, frame)) {
-            return 0;
+            return model::kEmptyPlace;
         }
         if (family::kThrowResets) { // (family.h)
             for (uint32_t at = frame, n = 0; at && n < 64 && IsFrame(machine, at); at = NextFrame(machine, at), n++) {
