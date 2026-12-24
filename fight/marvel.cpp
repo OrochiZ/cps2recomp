@@ -593,15 +593,55 @@ namespace {
         return InRom(frame) && InRom(Read32(machine, frame + e.framePictureAt) & e.framePictureMask) &&
                (machine.Read16(frame + e.frameTimeAt) & 0x7FFF) != 0;
     }
+    // How many animations each group of a character has. Nothing in the ROM says it: the groups' own table goes on to the
+    // lowest group, and a group's to the next group or to the first of its frames, whichever is nearer. (Past that its
+    // words are other things, and what they lead to is no animation, though it may look like one: some, shown, bring
+    // the game down.)
+    const std::vector<int> &GroupSizes(Machine &machine, uint32_t list) {
+        static uint32_t of = 0;
+        static std::vector<int> sizes;
+        if (list == of) {
+            return sizes;
+        }
+        of = list;
+        std::vector<uint32_t> groups;
+        uint32_t lowest = list + 0x10000;
+        for (uint32_t at = list; at < lowest && static_cast<int>(groups.size()) < e.groups; at += 2) {
+            const uint16_t offset = machine.Read16(at);
+            groups.push_back(list + offset);
+            if (offset) {
+                lowest = std::min(lowest, groups.back());
+            }
+        }
+        sizes.clear();
+        for (const uint32_t group : groups) {
+            uint32_t end = group + static_cast<uint32_t>(e.perGroup) * 2;
+            for (const uint32_t other : groups) {
+                end = other > group ? std::min(end, other) : end;
+            }
+            int size = 0;
+            for (uint32_t at = group; at < end; at += 2, size++) {
+                const uint32_t frame = group + machine.Read16(at);
+                end = frame > group ? std::min(end, frame) : end;
+            }
+            sizes.push_back(size);
+        }
+        return sizes;
+    }
     // Where an animation of the character's starts (by its number in the menu: its word `character` is twice it)
     uint32_t AnimationAt(Machine &machine, int character, int group, int number) {
         const uint32_t list = Read32(machine, e.animationLists + static_cast<uint32_t>(character) * 4);
         if (!InRom(list)) {
             return 0;
         }
+        const std::vector<int> &sizes = GroupSizes(machine, list);
+        if (static_cast<size_t>(group) >= sizes.size() || number >= sizes[static_cast<size_t>(group)]) {
+            return 0;
+        }
         const uint32_t groupAt = list + machine.Read16(list + static_cast<uint32_t>(group) * 2);
-        const uint32_t frame = groupAt + machine.Read16(groupAt + static_cast<uint32_t>(number) * 2);
-        return IsFrame(machine, frame) ? frame : 0;
+        const uint16_t offset = machine.Read16(groupAt + static_cast<uint32_t>(number) * 2);
+        const uint32_t frame = groupAt + offset;
+        return offset && IsFrame(machine, frame) ? frame : 0; // (0: a place left empty)
     }
     int FrameTime(Machine &machine, uint32_t frame) {
         return machine.Read16(frame + e.frameTimeAt) & 0x7FFF;

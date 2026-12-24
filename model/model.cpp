@@ -320,6 +320,10 @@ namespace {
         if (g.choice) {
             g_d.showFrame(machine, g.frames[static_cast<size_t>(g.frame)].at);
             machine.players[0] = 0; // (the controls would start moves of the game's own)
+            // (some frames move the character, clean off the stage in a few: it stays in the middle)
+            if (g_d.centre && !editing) {
+                g_d.centre(machine);
+            }
         }
     }
 

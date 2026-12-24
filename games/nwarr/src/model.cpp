@@ -43,6 +43,7 @@ namespace {
     constexpr uint16_t kFollowed = 0x8000, kHolds = 0x4000;
     constexpr int kHeldShown = 30; // frames a picture the game holds is shown before the animation starts again
     constexpr uint32_t kTimer = 0x0E, kWord = 0x26, kPicture = 0x2C;
+    constexpr uint32_t kThrowing = 0x4C; // byte: the player has hold of the other (02 in a throw)
 
     struct State {
         bool on = false;
@@ -81,9 +82,18 @@ namespace {
     bool InRom(uint32_t address) {
         return address >= 0x100000 && address < 0x400000 && !(address & 1);
     }
-    // Is this an animation's frame? (Its picture is somewhere in the ROM, and it is shown for a while.)
+    // Is this an animation's frame? (It is shown for a while, and its picture is one: its first word, how it is made up,
+    // is 04, 08, 0C or 10 and a low number. What some lists lead to has none of that, and drawing it holds the game up.)
     bool IsFrame(Machine &machine, uint32_t frame) {
-        return InRom(frame) && (Read16(machine, frame) & 0x1FFF) != 0 && InRom(Read32(machine, frame + kFramePicture));
+        if (!InRom(frame) || (Read16(machine, frame) & 0x1FFF) == 0) {
+            return false;
+        }
+        const uint32_t picture = Read32(machine, frame + kFramePicture);
+        if (!InRom(picture)) {
+            return false;
+        }
+        const uint16_t kind = Read16(machine, picture);
+        return (kind & 0xE3FC) == 0 ? kind >= 0x0400 : (kind & 0xFFFC) == 0x1000;
     }
     // Where the lists of a character's table begin. The table goes on up to the lowest of them.
     const std::vector<uint32_t> &ListsOf(Machine &machine, uint32_t table) {
@@ -119,8 +129,8 @@ namespace {
         if (std::any_of(lists.begin(), lists.end(), [&](uint32_t other) { return other > at && other <= here; })) {
             return 0;
         }
-        const uint32_t frame = at + Read16(machine, here);
-        return IsFrame(machine, frame) ? frame : 0;
+        const uint16_t offset = Read16(machine, here);
+        return offset && IsFrame(machine, at + offset) ? at + offset : 0; // (0: a place left empty)
     }
     int FrameTime(Machine &machine, uint32_t frame) {
         const uint16_t word = Read16(machine, frame);
@@ -146,6 +156,8 @@ namespace {
         SetRam16(Player(0) + kWord, Read16(machine, frame + kFrameWord));
         SetRam32(Player(0) + kPicture, Read32(machine, frame + kFramePicture));
         SetRam16(Player(0) + kTimer, 0x1FFF);
+        // (a throw's frame takes hold of the second player from any distance, and the game would then move the two)
+        SetRam8(Player(0) + kThrowing, 0);
     }
 
     // Objects by what they are: player 1's own five sets
@@ -215,6 +227,8 @@ void ModelBeforeFrame(Machine &machine) {
     machine.players[1] = 0;
     // (the second player far off to the right, never drawn)
     SetRam16(Player(1) + kX, static_cast<uint16_t>(Ram16(Player(0) + kX) + 0x300));
+    // (nor beaten, by the attacks shown: the round would be over)
+    SetRam16(Player(1) + kHealth, kHealthFull);
     if (colours::EditorAnimation()) {
         model::Scan(machine);
     }
