@@ -3186,7 +3186,9 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         if (notices && FeatureOn("online_stats") && net->MatchSaid() && !waiting) {
             int count = 0, most = 0;
             net->MatchRollbacks(count, most);
-            readout.push_back({"PING " + std::to_string(net->MatchPing()) + "  JIT " + std::to_string(net->MatchJitter()) + "  RB " +
+            char jitter[16];
+            snprintf(jitter, sizeof(jitter), "%.1f", net->MatchJitter());
+            readout.push_back({"PING " + std::to_string(net->MatchPing()) + "  JIT " + jitter + "  RB " +
                                    std::to_string(most) + "F " + std::to_string(count) + "/S" + (net->MatchRelayed() ? "  RELAY" : ""),
                                {255, 255, 255, onlineOpacity.ink}});
             std::string each;
