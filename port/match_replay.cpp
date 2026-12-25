@@ -1203,9 +1203,11 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
     const Canvas c{px, W, H};
     // On a CRT the menu's compact look, and here: the larger letters, fewer words, and nothing in the picture's edges,
     // which a television hides
-    const bool big = menu.Compact() || CompactMenuChosen();
+    const bool crt = menu.Compact() || CompactMenuChosen();
+    // (the larger letters everywhere they fit: not across a vertical game's picture)
+    const bool big = crt || W >= 320;
     const Letters letters{c, big};
-    const float width = static_cast<float>(W), sideEdge = big ? std::round(width * 0.05f) : 8, lowEdge = big ? 12.0f : 0.0f;
+    const float width = static_cast<float>(W), sideEdge = crt ? std::round(width * 0.05f) : 8, lowEdge = crt ? 12.0f : 0.0f;
     const int barChoice = FeatureValue("replay_bar"); // (0 shows itself as it is used, 1 always, 2 never)
     // (the frame data and its meter are along the bottom: the bar then goes up, under the life bars, out of their way)
     const bool high = FeatureValue("frame_meter") || FeatureValue("frame_data");

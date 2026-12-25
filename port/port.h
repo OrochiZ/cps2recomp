@@ -560,6 +560,8 @@ struct Port {
     }
     bool typing = false;
     std::string typed;
+    int spectatorsLast = 0;       // (how many watch, as last told the players, and till when it is said)
+    uint64_t spectatorsUntil = 0;
     uint64_t chatHintUntil = 0; // (how to chat, said under the chat for a while as a match begins)
     void Say();       // (the typed line: sent, and said with the rest)
     void HearChat();  // (the other side's lines that have come)
