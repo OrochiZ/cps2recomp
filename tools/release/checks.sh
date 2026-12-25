@@ -106,10 +106,17 @@ GAMES=$(for game in $GAMES; do
     t=$( [ -f "$TIMES" ] && awk -v g="$game" '$1 == g { t = $2 } END { print t }' "$TIMES")
     printf '%s %s\n' "${t:-999999}" "$game"
 done | sort -rn | cut -d' ' -f2)
-# (each step's line as it ends, kept for the summary)
-printf '%s\n' $GAMES | xargs -P "${JOBS:-3}" -n 1 "$0" --game | tee "$LOGS/steps.txt"
-failed=$(sed -n 's/^\([^ ]*\) \([^:]*\): FAILED.*/\1:\2/p' "$LOGS/steps.txt" | tr '\n' ' ')
-skipped=$(grep -c ': skipped' "$LOGS/steps.txt")
+# (each step's line as it ends, kept for the summary: not in build/, which can be cleaned while a long run goes on)
+STEPS=$(mktemp "${TMPDIR:-/tmp}/checks-steps.XXXXXX") || exit 1
+trap 'rm -f "$STEPS"' EXIT
+printf '%s\n' $GAMES | xargs -P "${JOBS:-3}" -n 1 "$0" --game | tee "$STEPS"
+failed=$(sed -n 's/^\([^ ]*\) \([^:]*\): FAILED.*/\1:\2/p' "$STEPS" | tr '\n' ' ')
+# (every game ends with its online step: one without its line was cut short, and is no pass)
+for game in $GAMES; do
+    grep -qE "^$game (online: |rom: FAILED)" "$STEPS" || failed="$failed$game:unfinished "
+done
+mkdir -p "$LOGS" && cp "$STEPS" "$LOGS/steps.txt"
+skipped=$(grep -c ': skipped' "$STEPS")
 [ "$skipped" -gt 0 ] && echo "$skipped steps skipped: passed before with the same inputs (ALL=1 runs them)"
 if make check > "$LOGS/repository.log" 2>&1; then echo "make check: passed"; else echo "make check: FAILED"; failed="$failed check"; fi
 if [ -n "$failed" ]; then
