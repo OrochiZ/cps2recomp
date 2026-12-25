@@ -252,7 +252,7 @@ build/mvsc/mvsc --rom rom/mvsc --join 127.0.0.1:7845 --net-service off   # (the 
 
 **Online > Network stats** puts the match's numbers at the bottom, above the game's gauges, in place of Ping and Input
 delay. **Simple** is one line: the ping and JIT, its jitter (how far each packet's time there and back is from the usual,
-on average). **Detailed** adds the rollbacks of the last whole second (the most frames one went back, and how many), and on
+on average, to a tenth of a ms). **Detailed** adds the rollbacks of the last whole second (the most frames one went back, and how many), and on
 a second line each machine's players with their input delay, run-ahead and Early frame (said in the hello; ? until known),
 with **1F LESS** in the games with One frame less when it is on (each player's own).
 **N SPECTATORS** shows there for the players for five seconds as someone starts or stops watching, Network stats or not.
@@ -322,7 +322,8 @@ match's code is Extra large, or Large where that does not fit. The letters are i
 - **The games are checked against each other**: every second each machine sends a fingerprint of the game (the
   joining machines to the host, the host to each); if they ever differ, the match stops and says so (a desync, which
   should not happen).
-- **Ping** at the bottom of the screen estimates the longest route to another player. A guest's estimate includes
+- **Ping** at the bottom of the screen estimates the longest route to another player: the network's time there and back
+  alone, each packet timed as it comes, not when the next frame reads it. A guest's estimate includes
   its link to the host and the host's longest link to another guest. **Show direct link RTT** adds the measured
   packet round trip for each connected machine, labelled by its players. Hosts see one reading per guest. Guests
   see their host connection. The input delay can appear beside the ping ("DELAY 2"; "DELAY 0 (2)" when the other player's is not yours). Use **Online → Ping** and **Input delay**,

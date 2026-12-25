@@ -3030,7 +3030,9 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
             *text = 0;
         }
         if (stats) {
-            std::string lines = "PING " + std::to_string(net->MatchPing()) + "  JIT " + std::to_string(net->MatchJitter());
+            char jitter[16];
+            snprintf(jitter, sizeof(jitter), "%.1f", net->MatchJitter());
+            std::string lines = "PING " + std::to_string(net->MatchPing()) + "  JIT " + jitter;
             if (stats > 1) {
                 int count = 0, most = 0;
                 net->MatchRollbacks(count, most);

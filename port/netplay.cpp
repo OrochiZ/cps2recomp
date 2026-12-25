@@ -10,6 +10,7 @@
 #include <fcntl.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
@@ -351,6 +352,8 @@ using SocketHandle = int;
 #endif
 
 UdpSocket::~UdpSocket() {
+    closing = true;
+    if (reader.joinable()) reader.join(); // (it looks every 20 ms)
     if (handle != -1) {
         closesocket(static_cast<SocketHandle>(handle));
     }
@@ -417,6 +420,7 @@ bool UdpSocket::Open(int port, std::string &error) {
     fcntl(s, F_SETFL, fcntl(s, F_GETFL, 0) | O_NONBLOCK);
 #endif
     handle = static_cast<intptr_t>(s);
+    reader = std::thread([this] { Reader(); });
     return true;
 }
 
@@ -495,7 +499,51 @@ void UdpSocket::Send(const NetAddress &to, const uint8_t *data, size_t size) {
     }
 }
 
+void UdpSocket::Reader() {
+    const SocketHandle s = static_cast<SocketHandle>(handle);
+    uint8_t data[2048];
+    while (!closing) {
+#ifdef _WIN32
+        WSAPOLLFD wait{s, POLLRDNORM, 0};
+        const int ready = WSAPoll(&wait, 1, 20);
+#else
+        pollfd wait{s, POLLIN, 0};
+        const int ready = poll(&wait, 1, 20);
+#endif
+        if (ready <= 0) {
+            if (ready < 0) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            continue;
+        }
+        int got;
+        {
+            const std::lock_guard<std::mutex> hold(lock);
+            NetAddress from;
+            got = Read(data, sizeof(data), from);
+            if (got >= 0) {
+                if (came.size() >= kCameMost) came.pop_front(); // (nobody reading: the oldest go)
+                came.push_back({NowMs(), from, std::vector<uint8_t>(data, data + got)});
+            }
+        }
+        if (got < 0) std::this_thread::sleep_for(std::chrono::milliseconds(1)); // (Receive had it first, or an error)
+    }
+}
+
 int UdpSocket::Receive(uint8_t *data, size_t size, NetAddress &from) {
+    const std::lock_guard<std::mutex> hold(lock);
+    if (came.empty()) {
+        arrived = NowMs();
+        return Read(data, size, from);
+    }
+    const Came &first = came.front();
+    const size_t got = std::min(size, first.data.size());
+    memcpy(data, first.data.data(), got);
+    from = first.from;
+    arrived = first.at;
+    came.pop_front();
+    return static_cast<int>(got);
+}
+
+int UdpSocket::Read(uint8_t *data, size_t size, NetAddress &from) {
     sockaddr_storage address{};
     socklen_t length = sizeof(address);
     const int got = static_cast<int>(recvfrom(static_cast<SocketHandle>(handle), reinterpret_cast<char *>(data), static_cast<int>(size), 0,
@@ -689,12 +737,17 @@ void RelaySocket::SendRaw(const NetAddress &to, const uint8_t *data, size_t size
 }
 
 int RelaySocket::Late(UdpSocket &socket, std::deque<Slow> &slow, uint64_t ms, uint8_t *data, size_t size, NetAddress &from) {
-    if (!ms) return socket.Receive(data, size, from);
+    if (!ms) {
+        const int got = socket.Receive(data, size, from);
+        arrived = socket.Arrived();
+        return got;
+    }
     for (int got; (got = socket.Receive(data, size, from)) >= 0;) {
-        slow.push_back({NowMs() + ms, from, std::vector<uint8_t>(data, data + got)});
+        slow.push_back({socket.Arrived() + ms, from, std::vector<uint8_t>(data, data + got)});
     }
     if (slow.empty() || slow.front().due > NowMs()) return -1;
     from = slow.front().from;
+    arrived = slow.front().due;
     const int got = static_cast<int>(slow.front().data.size());
     memcpy(data, slow.front().data.data(), slow.front().data.size());
     slow.pop_front();
@@ -2351,7 +2404,8 @@ void Netplay::SendChat(uint64_t now) {
 }
 
 int Netplay::LinkPing(const Link &link) const {
-    return std::max(0, static_cast<int>(std::lround(link.ping - 1000.0 / Machine::kFramesPerSecond)));
+    // (each packet timed as it came: Take. No two machines are 0 ms apart: under one, as on one network, is 1)
+    return link.ping < 0 ? 0 : std::max(1, static_cast<int>(std::lround(link.ping)));
 }
 
 int Netplay::Ping() const {
@@ -2379,12 +2433,12 @@ int Netplay::DirectRtt(int machine) const {
     return -1;
 }
 
-int Netplay::Jitter() const {
+double Netplay::Jitter() const {
     double most = 0;
     for (const Link &link : links) {
         most = std::max(most, link.jitter);
     }
-    return static_cast<int>(std::lround(most));
+    return std::round(most * 10) / 10;
 }
 
 void Netplay::RollbackSecond(uint64_t now) {
@@ -2535,7 +2589,7 @@ void Netplay::End(const std::string &why, bool failure, const Link *from) {
     }
 }
 
-void Netplay::Take(Link &link, const uint8_t *data, size_t size) {
+void Netplay::Take(Link &link, const uint8_t *data, size_t size, uint64_t arrived) {
     Reader in(data, size);
     const uint64_t now = NowMs();
     if (settings.watching && data[4] == kWatchControls) {
@@ -2573,6 +2627,8 @@ void Netplay::Take(Link &link, const uint8_t *data, size_t size) {
                 earlies[m] = each[m * 3 + 2] == 255 ? -1 : each[m * 3 + 2] & 1;
                 lesses[m] = each[m * 3 + 2] == 255 ? -1 : (each[m * 3 + 2] >> 1) & 1;
             }
+            const int tenths = static_cast<int8_t>(in.U8());
+            if (in.ok) matchJitter += tenths / 10.0; // (a host from before it says whole ms alone)
         }
         return;
     }
@@ -2747,9 +2803,10 @@ void Netplay::Take(Link &link, const uint8_t *data, size_t size) {
     if (!freshTiming) return;
     link.theirAhead = theirs;
     link.echo = sentAt;
-    link.echoAt = now;
+    const uint64_t came = arrived ? arrived : now;
+    link.echoAt = came; // (so what this machine says it held it for has the wait for its frame in it)
     if (echoed) {
-        const double rtt = static_cast<double>(static_cast<uint32_t>(static_cast<uint32_t>(now) - echoed - held));
+        const double rtt = static_cast<double>(static_cast<uint32_t>(static_cast<uint32_t>(came) - echoed - held));
         if (rtt < 10000) {
             if (link.ping >= 0) link.jitter = link.jitter * 0.9 + std::abs(rtt - link.ping) * 0.1;
             link.ping = link.ping >= 0 ? link.ping * 0.9 + rtt * 0.1 : rtt;
@@ -2817,7 +2874,7 @@ bool Netplay::Ready(uint64_t frame) {
             link->lastHeard = NowMs(); // (the start not there yet: sent again below)
             continue;
         }
-        Take(*link, packet, static_cast<size_t>(got));
+        Take(*link, packet, static_cast<size_t>(got), socket.Arrived());
     }
     now = NowMs(); // (after what came, each heard at its own time)
     // (each machine reached through this side's relay: told so every 2 seconds, so its RELAY tag shows too)
@@ -3458,7 +3515,9 @@ void Netplay::WatchSend() {
         int count = 0, most = 0;
         Rollbacks(count, most);
         said.U16(static_cast<uint16_t>(std::clamp(Ping(), 0, 65535)));
-        said.U16(static_cast<uint16_t>(std::clamp(Jitter(), 0, 65535)));
+        const double jitter = std::clamp(Jitter(), 0.0, 60000.0);
+        const long wholeJitter = std::lround(jitter);
+        said.U16(static_cast<uint16_t>(wholeJitter));
         said.U8(Relayed() ? 1 : 0);
         said.U8(static_cast<uint8_t>(std::clamp(count, 0, 255)));
         said.U8(static_cast<uint8_t>(std::clamp(most, 0, 255)));
@@ -3468,6 +3527,8 @@ void Netplay::WatchSend() {
             said.U8(static_cast<uint8_t>(aheads[m] < 0 ? 255 : aheads[m]));
             said.U8(static_cast<uint8_t>(earlies[m] < 0 ? 255 : earlies[m] | (lesses[m] > 0 ? 2 : 0)));
         }
+        // (last, so that a spectator from before it reads the rest: the jitter's tenths over or under its whole ms)
+        said.U8(static_cast<uint8_t>(static_cast<int8_t>(std::lround(jitter * 10) - wholeJitter * 10)));
     }
     for (auto it = viewers.begin(); it != viewers.end();) {
         Viewer &v = *it;

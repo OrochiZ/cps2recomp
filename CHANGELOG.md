@@ -12,6 +12,9 @@
 - **Network stats take up less room**: Simple is one line at the bottom, the ping and how much it varies (JIT). Detailed adds
   rollbacks and each player's delay and run-ahead, in words. The spectator count shows for a few seconds as someone comes
   or goes, not all match.
+- **The online ping is the real one**: it could say 0 ms between players near each other, and be up to a frame (17 ms) off
+  for anyone, as each packet was timed when the game next read it. It is now timed as it comes.
+- **Network stats** show the jitter to a tenth of a millisecond.
 - **A better model viewer**: it is worked from a panel beside the character, with your controller. Step through an animation
   a frame at a time (each with how long the game shows it), move the view, hide the panel, and save the picture or the
   whole animation from it. Start hands you the character, and Start again gives the panel back. White, black, grey and green

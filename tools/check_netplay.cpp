@@ -112,6 +112,38 @@ struct NetplayTest {
         client.Take(client.links[0], packet.data(), packet.size());
     }
 
+    // A packet read late (a frame reads what came during the one before) keeps the time it came: the ping is the
+    // network's alone, and never 0
+    static void ArrivalTimes() {
+        using namespace std::chrono;
+        const auto ms = [] { return static_cast<uint64_t>(duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count()); };
+        UdpSocket from, to;
+        std::string error;
+        NetAddress address, sender;
+        Require(from.Open(0, error) && to.Open(0, error), "arrival sockets: " + error);
+        Require(UdpSocket::Resolve("127.0.0.1", to.LocalPort(), address, error), "arrival address: " + error);
+        const uint8_t one[] = {1}, two[] = {2, 2};
+        uint8_t got[16];
+        const uint64_t sent = ms();
+        from.Send(address, one, sizeof(one));
+        std::this_thread::sleep_for(milliseconds(120));
+        from.Send(address, two, sizeof(two));
+        std::this_thread::sleep_for(milliseconds(120));
+        const uint64_t read = ms();
+        Require(to.Receive(got, sizeof(got), sender) == 1 && to.Arrived() >= sent && to.Arrived() + 180 < read,
+                "a packet read late lost the time it came");
+        Require(to.Receive(got, sizeof(got), sender) == 2 && to.Arrived() >= sent + 119 && to.Arrived() + 60 < read,
+                "the second packet's time or order is wrong");
+        Require(to.Receive(got, sizeof(got), sender) == -1, "a packet came twice");
+        Netplay host(Settings(true));
+        Netplay::Link link;
+        Require(host.LinkPing(link) == 0, "a ping before any was measured");
+        link.ping = 0.2;
+        Require(host.LinkPing(link) == 1, "a measured ping shown as 0");
+        link.ping = 10.4;
+        Require(host.LinkPing(link) == 10, "a ping shown with something taken off");
+    }
+
     static void ReopeningPackets() {
         Netplay host(Settings(true));
         UdpSocket receiver;
@@ -1564,6 +1596,8 @@ struct NetplayTest {
             for (int player = 0; player < 4; ++player) input.players[player] = InputAt(player, frame - viewer.start);
             input.hash = frame * 7;
         }
+        Require(!host.links.empty(), "the spectated host has no player");
+        host.links[0].jitter = 3.68; // (said to a tenth: 4 ms less 3 tenths)
         host.WatchSend();
         const auto packet = Receive(receiver, 1)[0];
         Require(packet[4] == kWatchControls, "spectator did not receive confirmed inputs");
@@ -1579,7 +1613,8 @@ struct NetplayTest {
         watch.watchToken = viewer.token;
         watch.Take(watch.links[0], packet.data(), packet.size());
         Require(watch.watchUpTo == host.confirmed, "late spectator did not advance to confirmed frame");
-        Require(watch.MatchSaid() && watch.MatchPing() == host.Ping() && watch.DelayOf(0) == 1 && watch.DelayOf(3) == 4 &&
+        Require(watch.MatchSaid() && watch.MatchPing() == host.Ping() && std::abs(watch.MatchJitter() - 3.7) < 0.001 &&
+                    watch.DelayOf(0) == 1 && watch.DelayOf(3) == 4 &&
                     watch.AheadOf(2) == 2 && watch.AheadOf(3) == -1 && watch.EarlyOf(1) == 1 && watch.EarlyOf(2) == 0 &&
                     watch.OneLessOf(2) == 1 && watch.OneLessOf(1) == 0,
                 "spectator did not take the match's readout sent with the controls");
@@ -1743,6 +1778,7 @@ struct NetplayTest {
 
     static void Run() {
         for (const auto &[name, run] : std::initializer_list<std::pair<const char *, void (*)()>>{
+                 {"a packet read late keeps the time it came, and no ping of 0", ArrivalTimes},
                  {"reopening host packets (loopback UDP)", ReopeningPackets},
                  {"intentional leave and reconnect fallback", LeaveKinds},
                  {"reordered/repeated end messages", EndOrdering},
