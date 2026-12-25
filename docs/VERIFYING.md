@@ -122,6 +122,14 @@ against the board itself (jtcps2, simulated) is in [TIMING.md](TIMING.md).
 - `work/<id>/program.lst`: the disassembly of everything the translator decoded (`>` marks a
   block's start).
 
+## The QSound chip (`tools/reference/qsound`)
+
+`sound/qsound.cpp` does what the program inside the chip does, and with that program's own tables (`dl-1425.bin`, read from
+the player's ROM set when it is there) its output is meant to be the same, sample for sample. `compare.sh` proves it for a
+game: it plays the game, keeps every write to the chip and when it came, and gives them to both `sound/qsound.cpp` and the
+chip's program run on a model of its DSP (jotego's jtdsp16, not in this repository; `build.sh`). It needs Verilator, the
+player's own set and `dl-1425.bin`.
+
 ## The sound driver (`--sound`, `make check-sound`)
 
 Capcom's QSound driver is one program in several versions. For version 2.01b (April 1996) the
