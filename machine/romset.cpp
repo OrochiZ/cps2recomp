@@ -917,6 +917,22 @@ bool ReadRomSet(const std::string &path, const RomList &list, RomSet &set, std::
     if (set.differing.size() > differingPictures) {
         set.differingSamples = static_cast<uint32_t>(crc32(0, set.samples.data(), static_cast<uInt>(set.samples.size())));
     }
+
+    // The QSound chip's program: in the set, or beside it in the set of its own that collections have for it
+    set.soundChip.clear();
+    if (list.board.qsound && !listOnly) {
+        RomFile chip;
+        chip.name = "dl-1425.bin";
+        chip.crc = 0xD6CF5EF5;
+        std::string none; // (its absence is no error)
+        bool there = readFile(chip, none);
+        for (const char *name : {"qsound", "qsound_hle"}) {
+            there = there || ReadFile(PlacesBeside(path, name), chip, data, none);
+        }
+        if (there && data.size() == 0x6000) {
+            set.soundChip = data;
+        }
+    }
     return true;
 }
 } // namespace

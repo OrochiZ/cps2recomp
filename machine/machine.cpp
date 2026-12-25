@@ -37,7 +37,7 @@ namespace {
 Machine::Machine(const RomSet &roms)
     : cpu(*this)
     , soundCpu(*this)
-    , qsound(roms.samples.data(), roms.samples.size())
+    , qsound(roms.samples.data(), roms.samples.size(), roms.soundChip)
     , video(Video::Sources{})
     , ram(0x10000)
     , videoRam(0x30000)

@@ -13,6 +13,11 @@
   which reset the game, are left out.
 - **Armored Warriors, model viewer**: on Stage 1 (1) it opens once the mech has landed, not with some fifteen seconds of empty
   space first.
+- **QSound as the chip makes it.** On the board every voice goes through the chip's own filters and delays, which is what
+  gives QSound its wide stereo; the port only panned it between left and right. With the chip's program (`dl-1425.bin`, in
+  many ROM sets, or in a `qsound.zip` or `qsound_hle.zip` beside yours) the sound is now the same as that program's, sample
+  for sample. Without it the panning is as before. In every QSound game the echo is one sample longer, as on the chip. Save
+  states from before still load.
 - **View in 3D** (Capture, Scene export; every game, not online): the picture as it is now taken apart into flat cut-outs at
   their own depths, in the game's own window: turn it, move it, pull it apart, hide a layer, take a photo. In a fight the
   layers are the stage, each fighter and the panel, or the board's own. No browser, and nothing saved but the photos.
