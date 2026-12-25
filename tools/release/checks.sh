@@ -23,7 +23,7 @@
 # widescreen checks ran at the end with nothing beside them, an hour more than the checks need.
 #   ALL=1 tools/release/checks.sh       every step, passed before or not
 #
-# Every game's code must have been found first (work/<id>/entries.txt: make GAME=<id> explore, or
+# Every game's code must have been found first (games/<id>/entries.txt, or work/<id>/'s: make GAME=<id> explore, or
 # tools/seed_entries.sh from a tree where it was): a tree without it translates from guesses, and check and
 # check-blocks fail for that alone. The checks stop at once if a game has none.
 set -u
@@ -94,7 +94,7 @@ fi
 GAMES="${GAMES:-$(cd games && for cfg in */game.cfg; do printf '%s ' "${cfg%/game.cfg}"; done)}"
 unexplored=""
 for game in $GAMES; do
-    [ -d "rom/$game" ] && [ ! -s "work/$game/entries.txt" ] && unexplored="$unexplored $game"
+    [ -d "rom/$game" ] && [ ! -s "work/$game/entries.txt" ] && [ ! -s "games/$game/entries.txt" ] && unexplored="$unexplored $game"
 done
 if [ -n "$unexplored" ]; then
     echo "error: no code found yet for:$unexplored (work/<id>/entries.txt). For each:" >&2
@@ -106,10 +106,17 @@ GAMES=$(for game in $GAMES; do
     t=$( [ -f "$TIMES" ] && awk -v g="$game" '$1 == g { t = $2 } END { print t }' "$TIMES")
     printf '%s %s\n' "${t:-999999}" "$game"
 done | sort -rn | cut -d' ' -f2)
-# (each step's line as it ends, kept for the summary)
-printf '%s\n' $GAMES | xargs -P "${JOBS:-3}" -n 1 "$0" --game | tee "$LOGS/steps.txt"
-failed=$(sed -n 's/^\([^ ]*\) \([^:]*\): FAILED.*/\1:\2/p' "$LOGS/steps.txt" | tr '\n' ' ')
-skipped=$(grep -c ': skipped' "$LOGS/steps.txt")
+# (each step's line as it ends, kept for the summary: not in build/, which can be cleaned while a long run goes on)
+STEPS=$(mktemp "${TMPDIR:-/tmp}/checks-steps.XXXXXX") || exit 1
+trap 'rm -f "$STEPS"' EXIT
+printf '%s\n' $GAMES | xargs -P "${JOBS:-3}" -n 1 "$0" --game | tee "$STEPS"
+failed=$(sed -n 's/^\([^ ]*\) \([^:]*\): FAILED.*/\1:\2/p' "$STEPS" | tr '\n' ' ')
+# (every game ends with its online step: one without its line was cut short, and is no pass)
+for game in $GAMES; do
+    grep -qE "^$game (online: |rom: FAILED)" "$STEPS" || failed="$failed$game:unfinished "
+done
+mkdir -p "$LOGS" && cp "$STEPS" "$LOGS/steps.txt"
+skipped=$(grep -c ': skipped' "$STEPS")
 [ "$skipped" -gt 0 ] && echo "$skipped steps skipped: passed before with the same inputs (ALL=1 runs them)"
 if make check > "$LOGS/repository.log" 2>&1; then echo "make check: passed"; else echo "make check: FAILED"; failed="$failed check"; fi
 if [ -n "$failed" ]; then

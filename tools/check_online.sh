@@ -73,6 +73,7 @@
 # SEATS=FRAME:LAYOUT (a match of four, or of two): the host changes the seats at FRAME (issue #448: --net-command
 # FRAME:seats=LAYOUT, e.g. 1200:1.0.3.2 swaps the sides at four machines, 1200:1.0 at two); every machine must make it, the same frame, and the logs and the
 # replay of the host's record still be the same.
+# LIMIT=SECONDS: how long the match may take before it is stopped and has failed (FRAMES / 6 + 120 unless said).
 #
 #   [ARCADE=1] [FOUR=1 | MACHINES=3|4 | PEOPLE=1,2,1] [FIRST_TO=0|3|5|10] [WATCH=1] [SEATS=FRAME:LAYOUT] [BALL=FRAME[:SEED]]
 #     [WIDESCREEN=H:J] [WIDE_SET=FRAME:0|1] [PICK_FIRST=1] [JOIN_ROM=<set>]
@@ -321,9 +322,37 @@ if [ "$watch" = 1 ]; then
 fi
 set -- host $joiners
 [ "$watch" = 1 ] && set -- "$@" watch
-for pid in $pids; do
-    wait "$pid" || { echo "FAILED: the $1 stopped"; tail -3 "$work/online-$1.err"; status=1; }
-    shift
+names=("$@")
+# (a machine that failed leaves the host waiting for another player, for ever: the others have 20 seconds more, and all
+# of them LIMIT seconds, ten times what the frames take at the board's pace and two minutes)
+limit=${LIMIT:-$((frames / 6 + 120))}
+deadline=$((SECONDS + limit))
+why="not done after $limit seconds"
+running=($pids)
+while [ "${#running[@]}" -gt 0 ]; do
+    for i in "${!running[@]}"; do
+        pid=${running[$i]}
+        name=${names[$i]}
+        if kill -0 "$pid" 2> /dev/null; then
+            [ "$SECONDS" -lt "$deadline" ] && continue
+            echo "FAILED: the $name stopped by this check: $why"
+            kill -9 "$pid" 2> /dev/null || true
+            wait "$pid" 2> /dev/null || true
+        elif wait "$pid"; then
+            unset "running[$i]"
+            continue
+        else
+            echo "FAILED: the $name stopped"
+            if [ "$deadline" -gt $((SECONDS + 20)) ]; then
+                deadline=$((SECONDS + 20))
+                why="still going 20 seconds after the $name failed"
+            fi
+        fi
+        tail -3 "$work/online-$name.err"
+        status=1
+        unset "running[$i]"
+    done
+    [ "${#running[@]}" -gt 0 ] && sleep 0.2
 done
 pids=
 if [ -n "$first_to" ]; then
