@@ -23,7 +23,7 @@
 # widescreen checks ran at the end with nothing beside them, an hour more than the checks need.
 #   ALL=1 tools/release/checks.sh       every step, passed before or not
 #
-# Every game's code must have been found first (work/<id>/entries.txt: make GAME=<id> explore, or
+# Every game's code must have been found first (games/<id>/entries.txt, or work/<id>/'s: make GAME=<id> explore, or
 # tools/seed_entries.sh from a tree where it was): a tree without it translates from guesses, and check and
 # check-blocks fail for that alone. The checks stop at once if a game has none.
 set -u
@@ -94,7 +94,7 @@ fi
 GAMES="${GAMES:-$(cd games && for cfg in */game.cfg; do printf '%s ' "${cfg%/game.cfg}"; done)}"
 unexplored=""
 for game in $GAMES; do
-    [ -d "rom/$game" ] && [ ! -s "work/$game/entries.txt" ] && unexplored="$unexplored $game"
+    [ -d "rom/$game" ] && [ ! -s "work/$game/entries.txt" ] && [ ! -s "games/$game/entries.txt" ] && unexplored="$unexplored $game"
 done
 if [ -n "$unexplored" ]; then
     echo "error: no code found yet for:$unexplored (work/<id>/entries.txt). For each:" >&2
