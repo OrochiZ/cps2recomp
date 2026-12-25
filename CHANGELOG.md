@@ -4,6 +4,7 @@
 
 - **The online ping is the real one**: it could say 0 ms between players near each other, and be up to a frame (17 ms) off
   for anyone, as each packet was timed when the game next read it. It is now timed as it comes.
+- **Network stats** show the jitter to a tenth of a millisecond.
 - **A better model viewer**: it is worked from a panel beside the character, with your controller. Step through an animation
   a frame at a time (each with how long the game shows it), move the view, hide the panel, and save the picture or the
   whole animation from it. Start hands you the character, and Start again gives the panel back. White, black, grey and green

@@ -364,14 +364,14 @@ public:
     // How steady the packets' time there and back is (ms: how far each differs from the usual, on average; the most of
     // any machine this one plays with); and the rollbacks of the last whole second: how many, and the most frames one
     // went back
-    int Jitter() const;
+    double Jitter() const; // (ms, to a tenth)
     void Rollbacks(int &count, int &most);
     // The match's readout for Network stats: this machine's own (Ping, Jitter, Rollbacks, Relayed); a spectator's, the
     // host's as it sends it with the controls (from a host from before it, never: MatchSaid false), with each machine's
     // DelayOf, AheadOf, EarlyOf and OneLessOf as the host has them
     bool MatchSaid() const { return !settings.watching || matchSaid; }
     int MatchPing() const { return settings.watching ? matchPing : Ping(); }
-    int MatchJitter() const { return settings.watching ? matchJitter : Jitter(); }
+    double MatchJitter() const { return settings.watching ? matchJitter : Jitter(); }
     bool MatchRelayed() const { return settings.watching ? matchRelayed : Relayed(); }
     void MatchRollbacks(int &count, int &most) {
         if (settings.watching) {
@@ -651,7 +651,8 @@ private:
     int spectatorsSaid = 0;     // (joining: the host's spectators, as its controls last said: SpectatorCount)
     // (watching: the match's readout as the host last sent it with the controls: MatchSaid and the rest)
     bool matchSaid = false;
-    int matchPing = 0, matchJitter = 0, matchRollCount = 0, matchRollMost = 0;
+    int matchPing = 0, matchRollCount = 0, matchRollMost = 0;
+    double matchJitter = 0;
     bool matchRelayed = false;
     bool widescreenOff = false; // (hosting: widescreen off for the match, a joining machine having it off: WidescreenOff)
     uint64_t rollbackSecond = 0;              // (Rollbacks: the second counted, its rollbacks and their most frames,

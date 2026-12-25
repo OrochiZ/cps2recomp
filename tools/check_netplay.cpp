@@ -1559,6 +1559,8 @@ struct NetplayTest {
             for (int player = 0; player < 4; ++player) input.players[player] = InputAt(player, frame - viewer.start);
             input.hash = frame * 7;
         }
+        Require(!host.links.empty(), "the spectated host has no player");
+        host.links[0].jitter = 3.68; // (said to a tenth: 4 ms less 3 tenths)
         host.WatchSend();
         const auto packet = Receive(receiver, 1)[0];
         Require(packet[4] == kWatchControls, "spectator did not receive confirmed inputs");
@@ -1574,7 +1576,8 @@ struct NetplayTest {
         watch.watchToken = viewer.token;
         watch.Take(watch.links[0], packet.data(), packet.size());
         Require(watch.watchUpTo == host.confirmed, "late spectator did not advance to confirmed frame");
-        Require(watch.MatchSaid() && watch.MatchPing() == host.Ping() && watch.DelayOf(0) == 1 && watch.DelayOf(3) == 4 &&
+        Require(watch.MatchSaid() && watch.MatchPing() == host.Ping() && std::abs(watch.MatchJitter() - 3.7) < 0.001 &&
+                    watch.DelayOf(0) == 1 && watch.DelayOf(3) == 4 &&
                     watch.AheadOf(2) == 2 && watch.AheadOf(3) == -1 && watch.EarlyOf(1) == 1 && watch.EarlyOf(2) == 0 &&
                     watch.OneLessOf(2) == 1 && watch.OneLessOf(1) == 0,
                 "spectator did not take the match's readout sent with the controls");

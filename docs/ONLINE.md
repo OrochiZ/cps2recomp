@@ -244,7 +244,7 @@ build/mvsc/mvsc --rom rom/mvsc --join 127.0.0.1:7845 --net-service off   # (the 
 ```
 
 **Online > Network stats** puts the match's numbers at the top right, under the strip: the ping and its jitter (how far
-each packet's time there and back is from the usual, on average), each machine's players with its input delay,
+each packet's time there and back is from the usual, on average, to a tenth of a ms), each machine's players with its input delay,
 run-ahead and Early frame (said in the hello; ? until known), with **1F LESS** on or off in the games with One frame
 less (each player's own), and the rollbacks of the last whole second: the most frames one went back, and how many.
 When anyone is watching, **N SPECTATORS** shows at the top right for the players, Network stats or not.

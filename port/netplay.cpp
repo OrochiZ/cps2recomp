@@ -2433,12 +2433,12 @@ int Netplay::DirectRtt(int machine) const {
     return -1;
 }
 
-int Netplay::Jitter() const {
+double Netplay::Jitter() const {
     double most = 0;
     for (const Link &link : links) {
         most = std::max(most, link.jitter);
     }
-    return static_cast<int>(std::lround(most));
+    return std::round(most * 10) / 10;
 }
 
 void Netplay::RollbackSecond(uint64_t now) {
@@ -2627,6 +2627,8 @@ void Netplay::Take(Link &link, const uint8_t *data, size_t size, uint64_t arrive
                 earlies[m] = each[m * 3 + 2] == 255 ? -1 : each[m * 3 + 2] & 1;
                 lesses[m] = each[m * 3 + 2] == 255 ? -1 : (each[m * 3 + 2] >> 1) & 1;
             }
+            const int tenths = static_cast<int8_t>(in.U8());
+            if (in.ok) matchJitter += tenths / 10.0; // (a host from before it says whole ms alone)
         }
         return;
     }
@@ -3513,7 +3515,9 @@ void Netplay::WatchSend() {
         int count = 0, most = 0;
         Rollbacks(count, most);
         said.U16(static_cast<uint16_t>(std::clamp(Ping(), 0, 65535)));
-        said.U16(static_cast<uint16_t>(std::clamp(Jitter(), 0, 65535)));
+        const double jitter = std::clamp(Jitter(), 0.0, 60000.0);
+        const long wholeJitter = std::lround(jitter);
+        said.U16(static_cast<uint16_t>(wholeJitter));
         said.U8(Relayed() ? 1 : 0);
         said.U8(static_cast<uint8_t>(std::clamp(count, 0, 255)));
         said.U8(static_cast<uint8_t>(std::clamp(most, 0, 255)));
@@ -3523,6 +3527,8 @@ void Netplay::WatchSend() {
             said.U8(static_cast<uint8_t>(aheads[m] < 0 ? 255 : aheads[m]));
             said.U8(static_cast<uint8_t>(earlies[m] < 0 ? 255 : earlies[m] | (lesses[m] > 0 ? 2 : 0)));
         }
+        // (last, so that a spectator from before it reads the rest: the jitter's tenths over or under its whole ms)
+        said.U8(static_cast<uint8_t>(static_cast<int8_t>(std::lround(jitter * 10) - wholeJitter * 10)));
     }
     for (auto it = viewers.begin(); it != viewers.end();) {
         Viewer &v = *it;
