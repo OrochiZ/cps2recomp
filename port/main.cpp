@@ -3171,18 +3171,6 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                 x += recomp::text::SmallTextWidth(lines[n].first.c_str(), 1) + gap;
             }
         }
-        // (the small readouts at the top right: letters with a shadow, no box behind them, so the health bars under them
-        // still show, as Fightcade's do)
-        const auto shadowed = [&](float x, float y, recomp::text::Color colour, const std::string &text, bool large) {
-            const recomp::text::Color shadow{0, 0, 0, onlineOpacity.ink};
-            if (large) {
-                canvas.Text(x + 1, y + 1, 1, 0, shadow, text.c_str());
-                canvas.Text(x, y, 1, 0, colour, text.c_str());
-            } else {
-                canvas.SmallText(x + 1, y + 1, 1, shadow, text.c_str());
-                canvas.SmallText(x, y, 1, colour, text.c_str());
-            }
-        };
         // (the spectators watching, when there are any: at the top right, under the names)
         // The network readout (online_stats), in the small letters, two short lines so as to cover little of the health
         // bars: the ping, its jitter and the last second's rollbacks (the most frames one went back, and how many); then
@@ -3214,20 +3202,29 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         if (!watchers.empty() && notices) {
             readout.push_back({watchers, {255, 210, 80, onlineOpacity.ink}}); // (the spectators watching, when there are any)
         }
-        float readY = strip || !hidden ? fpsY : 1.0f;
+        float readY = strip || !hidden ? fpsY : 0.0f;
         for (size_t n = 0; n < readout.size(); n++) {
             const std::string &text = readout[n].first;
             // (Network stats text: the usual letters where the line fits the picture in them)
             const bool large = FeatureValue("online_stats_letters") == 1 && recomp::text::TextWidth(text.c_str(), 1) + 6 <= W;
             const float width = large ? recomp::text::TextWidth(text.c_str(), 1) : recomp::text::SmallTextWidth(text.c_str(), 1) - 1;
             const float x = W - 3 - width;
-            const int tall = large ? 10 : 6;
+            const int tall = large ? 11 : kNamesHeight;
             // (the first along the top edge, where the strip leaves room for it and nothing else is there)
             const bool top = n == 0 && !large && strip && topRightFree && width + 8 <= room[1];
-            const float y = top ? 1.0f : readY;
-            shadowed(x, y, readout[n].second, text, large);
+            const float y = top ? 0.0f : readY;
+            // (on the names' panel, as solid as Overlay opacity says, so it reads over the health bars)
+            canvas.Fill(x - 3, y, width + 6, static_cast<float>(tall), {20, 22, 30, onlineOpacity.panel});
+            const recomp::text::Color shadow{0, 0, 0, onlineOpacity.ink}; // (and a shadow: the panel lets bright letters of the game's through)
+            if (large) {
+                canvas.Text(x + 1, y + 3, 1, 0, shadow, text.c_str());
+                canvas.Text(x, y + 2, 1, 0, readout[n].second, text.c_str());
+            } else {
+                canvas.SmallText(x + 1, y + 2, 1, shadow, text.c_str());
+                canvas.SmallText(x, y + 1, 1, readout[n].second, text.c_str());
+            }
             if (panels) {
-                panels->push_back({static_cast<int>(x), static_cast<int>(y), static_cast<int>(width) + 2, tall});
+                panels->push_back({static_cast<int>(x) - 3, static_cast<int>(y), static_cast<int>(width) + 7, tall});
             }
             if (!top) {
                 readY += static_cast<float>(tall);
