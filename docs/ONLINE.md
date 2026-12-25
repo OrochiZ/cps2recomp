@@ -309,7 +309,8 @@ When anyone is watching, **N SPECTATORS** shows at the top right for the players
 - **The games are checked against each other**: every second each machine sends a fingerprint of the game (the
   joining machines to the host, the host to each); if they ever differ, the match stops and says so (a desync, which
   should not happen).
-- **Ping** at the bottom of the screen estimates the longest route to another player. A guest's estimate includes
+- **Ping** at the bottom of the screen estimates the longest route to another player: the network's time there and back
+  alone, each packet timed as it comes, not when the next frame reads it. A guest's estimate includes
   its link to the host and the host's longest link to another guest. **Show direct link RTT** adds the measured
   packet round trip for each connected machine, labelled by its players. Hosts see one reading per guest. Guests
   see their host connection. The input delay can appear beside the ping ("DELAY 2"; "DELAY 0 (2)" when the other player's is not yours). Use **Online → Ping** and **Input delay**,

@@ -30,12 +30,15 @@
 #include "turn.h"
 
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <cstdlib>
 #include <deque>
 #include <future>
 #include <map>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -69,6 +72,9 @@ public:
     void Send(const NetAddress &to, const uint8_t *data, size_t size);
     // A packet that has come (its size), or -1 for none yet
     int Receive(uint8_t *data, size_t size, NetAddress &from);
+    // When the packet last received came to this machine (NowMs's clock), not when the game read it: a frame reads what
+    // came during the one before, so the ping would have up to a frame of waiting at each end in it
+    uint64_t Arrived() const { return arrived; }
     bool Six() const { return six; }
     // (a name for the log: the first send the system refused is said, with why)
     const char *name = "the game's";
@@ -77,6 +83,21 @@ private:
     intptr_t handle = -1;
     bool six = false; // (IPv6, and IPv4 through it)
     bool sendRefusedSaid = false;
+    // The packets as they come, each with its time: a thread of the socket's own takes them from the system (Receive
+    // takes them too, so that none waits for the thread)
+    struct Came {
+        uint64_t at;
+        NetAddress from;
+        std::vector<uint8_t> data;
+    };
+    static constexpr size_t kCameMost = 4096;
+    std::thread reader;
+    std::atomic<bool> closing{false};
+    std::mutex lock; // (came, and the order of the system's packets)
+    std::deque<Came> came;
+    uint64_t arrived = 0;
+    int Read(uint8_t *data, size_t size, NetAddress &from); // (from the system: -1 for none)
+    void Reader();
 };
 
 // The match's socket: a UdpSocket, and the relay when there is one (port/turn.h). Packets to a peer go to it directly,
@@ -109,6 +130,7 @@ public:
     // Whether the packet last received came through the relay; and a peer heard both ways kept on the relay, or not: the
     // way it answers by is one that reaches it, which a packet heard from it straight doesn't say
     bool CameRelayed() const { return cameRelayed; }
+    uint64_t Arrived() const { return arrived; } // (when it came: UdpSocket::Arrived)
     void Keep(const NetAddress &peer, bool onRelay);
 
 private:
@@ -125,6 +147,7 @@ private:
     std::vector<NetAddress> direct, relayed; // (peers heard directly, and through the relay)
     std::vector<NetAddress> kept; // (those kept on the relay though heard directly too: Keep)
     bool cameRelayed = false;
+    uint64_t arrived = 0;
     bool OnRelay(const NetAddress &peer) const;
     void Tick();
     struct Slow {
@@ -135,7 +158,7 @@ private:
     std::vector<NetAddress> sentTo;
     void SendRaw(const NetAddress &to, const uint8_t *data, size_t size);
     std::deque<Slow> slowDirect, slowRelay; // (CPS2RECOMP_NET_WAYS, tests)
-    static int Late(UdpSocket &socket, std::deque<Slow> &slow, uint64_t ms, uint8_t *data, size_t size, NetAddress &from);
+    int Late(UdpSocket &socket, std::deque<Slow> &slow, uint64_t ms, uint8_t *data, size_t size, NetAddress &from);
 };
 
 class Netplay {
@@ -750,7 +773,7 @@ private:
     void SendInputs(uint64_t now);
     void SendInputs(Link &link);
     void Pump();
-    void Take(Link &link, const uint8_t *data, size_t size);
+    void Take(Link &link, const uint8_t *data, size_t size, uint64_t arrived = 0); // (when it came to this machine; 0: now)
     void End(const std::string &why, bool failure, const Link *from);
     void Run(Port &port, uint64_t at, bool drawing);
     std::array<uint16_t, 4> shownWith{}; // (ShownFrame: Machine::kMaxPlayers, netplay.cpp)
