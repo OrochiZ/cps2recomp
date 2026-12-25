@@ -319,6 +319,11 @@ int ProgramEnded(); // (-1: not asked)
 void AskNextGame(int64_t tick);
 int64_t NextGameAsked();
 
+// What the game calls its buttons, first to last, a bar between them (game.cfg's `buttons`; "": the six of a fighting
+// game), said by the port, for the game's sources that name them (the model viewer's panel)
+void SetButtonNames(const std::string &names);
+const std::string &ButtonNames();
+
 // The readout: lines of text the game's sources want shown over the picture while it plays (a training
 // display and the like). The port draws each as a small panel.
 struct HudLine {

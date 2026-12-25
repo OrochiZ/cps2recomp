@@ -115,7 +115,7 @@ time, no stun).
 | Training mode | A fight with no clock that nobody loses, and the aids above |
 | Attract mode | The game's own show on a loop: everything, the introduction only, or one demonstration fight after another |
 | Stage viewer | Any of the eighteen stages with nobody on it and no panel, scrolled with the stick or by itself, with any tune; "Infinite" scrolls through every stage in turn |
-| Model viewer | One character by itself (any of the 28), on a stage or on plain white or black, from a quarter of its size to 25 times, standing and moving with your controls or going through any of its animations, at full speed or in slow motion |
+| Model viewer | One character by itself (any of the 28), on a stage or a plain colour, from a quarter of its size to 25 times, standing and moving with your controls or going through any of its animations a frame at a time, from a panel beside it |
 | Colour editor | Change a character's colours while you watch: custom colours, below |
 | Survival | One computer opponent after another on the health you have left. How many can you beat? |
 | Dramatic battle | The board's own hidden fight, with no code: a switch on the page makes the next game begun two fighters against one of the computer's. Two players fight side by side; alone, the computer plays your partner |

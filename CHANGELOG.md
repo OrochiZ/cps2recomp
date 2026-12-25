@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **A better model viewer**: it is worked from a panel beside the character, with your controller. Step through an animation
+  a frame at a time (each with how long the game shows it), move the view, hide the panel, and save the picture or the
+  whole animation from it. Start hands you the character, and Start again gives the panel back. White, black, grey and green
+  backgrounds. The whole character is always seen (Stage in front is gone), and the viewer starts afresh each time. The
+  character stays in the middle while an animation plays.
+- **Model viewer, the Darkstalkers and the X-Men and Marvel games**: Play all no longer goes on to things that are not
+  animations, which made the character disappear for good or ended the round. Darkstalkers' Demitri had no animations at all.
+  In Darkstalkers and Night Warriors a throw no longer carries the character away. In Vampire Hunter 2 four of Demitri's,
+  which reset the game, are left out.
+- **Armored Warriors, model viewer**: on Stage 1 (1) it opens once the mech has landed, not with some fifteen seconds of empty
+  space first.
 - **QSound as the chip makes it.** On the board every voice goes through the chip's own filters and delays, which is what
   gives QSound its wide stereo; the port only panned it between left and right. With the chip's program (`dl-1425.bin`, in
   many ROM sets, or in a `qsound.zip` or `qsound_hle.zip` beside yours) the sound is now the same as that program's, sample

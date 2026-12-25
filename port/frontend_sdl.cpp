@@ -17,6 +17,8 @@
 #include "gamepad_slots.h"
 #include "keyboard_input.h"
 #include "loading.h"
+#include "../model/model.h"
+#include "../model/model_panel.h"
 #include "online_pad_queue.h"
 #include "socd.h"
 #include "i18n.h"
@@ -758,6 +760,7 @@ int RunWindowed(Port &port) {
     std::vector<uint32_t> touchPicture;
     // (online in the window look: the menu over the game, which goes on, drawn at the screen's size on the overlay)
     std::vector<uint32_t> onlineMenuPicture, onlineMenuWhite;
+    std::string modelPanelKey; // (what the model viewer's panel on the overlay shows)
     int onlineMenuWidth = 0, onlineMenuHeight = 0;
     Uint64 onlineMenuNext = 0;
     bool onlineMenuShown = false;
@@ -1579,6 +1582,7 @@ int RunWindowed(Port &port) {
         if (touch.TakePicture(touchPicture, touchWidth, touchHeight)) {
             touchKeptWidth = touchWidth;
             touchKeptHeight = touchHeight;
+            modelPanelKey.clear(); // (drawn with them)
             if (!onlineMenuShown) {
                 presenter.SetOverlay(touchPicture.empty() ? nullptr : touchPicture.data(), touchWidth, touchHeight);
             }
@@ -1588,6 +1592,10 @@ int RunWindowed(Port &port) {
         // board's size (Port::Overlays); in the window look over it, at the screen's size, on the overlay: drawn over
         // black and over white, the two telling each pixel's alpha, a few times a second for what it shows that changes)
         const bool onlineWindowMenu = port.net && port.menu.OnlineOpen() && !port.menu.Compact();
+        // The model viewer's panel, at the screen's size too (drawn again when what it shows changes), with the touch
+        // controls where it is not
+        const bool modelPanel = !onlineWindowMenu && !port.menu.IsOpen() && !FastForward() && !port.PanelOnPicture() &&
+                                cps2recomp::model::ShownPanel().Any();
         if (onlineWindowMenu) {
             const float scale = std::min(1.0f, 1080.0f / static_cast<float>(std::max(1, height)));
             const int ow = std::max(1, static_cast<int>(width * scale)), oh = std::max(1, static_cast<int>(height * scale));
@@ -1612,10 +1620,30 @@ int RunWindowed(Port &port) {
                 presenter.SetOverlay(onlineMenuPicture.data(), ow, oh);
                 onlineMenuShown = true;
             }
+            modelPanelKey.clear();
             menuPlace = {0, 0, static_cast<float>(width), static_cast<float>(height), ow, oh};
+        } else if (modelPanel) {
+            const float scale = std::min(1.0f, 1080.0f / static_cast<float>(std::max(1, height)));
+            const int ow = std::max(1, static_cast<int>(width * scale)), oh = std::max(1, static_cast<int>(height * scale));
+            const std::string key = cps2recomp::model::ShownPanel().Key() + "|" + std::to_string(ow) + "x" + std::to_string(oh) + "|" +
+                                    std::to_string(where.x) + "," + std::to_string(where.y) + "," + std::to_string(where.w);
+            if (key != modelPanelKey) {
+                modelPanelKey = key;
+                port.ModelPanelOverlay(onlineMenuPicture, ow, oh, {where.x * scale, where.y * scale, where.w * scale, where.h * scale});
+                for (int y = 0; y < oh && !touchPicture.empty(); y++) {
+                    const uint32_t *from = &touchPicture[static_cast<size_t>(y * touchKeptHeight / oh) * touchKeptWidth];
+                    uint32_t *to = &onlineMenuPicture[static_cast<size_t>(y) * ow];
+                    for (int x = 0; x < ow; x++) {
+                        to[x] = to[x] >> 24 ? to[x] : from[x * touchKeptWidth / ow];
+                    }
+                }
+                presenter.SetOverlay(onlineMenuPicture.data(), ow, oh);
+            }
+            onlineMenuShown = true;
         } else {
             if (onlineMenuShown) {
                 onlineMenuShown = false;
+                modelPanelKey.clear();
                 presenter.SetOverlay(touchPicture.empty() ? nullptr : touchPicture.data(), touchKeptWidth, touchKeptHeight);
             }
             if (port.menu.IsOpen() && port.net) {

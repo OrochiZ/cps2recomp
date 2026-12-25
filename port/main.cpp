@@ -23,6 +23,8 @@
 #include "../shmup/shmup.h"
 #include "png_write.h"
 #include "../model/image_files.h"
+#include "../model/model.h"
+#include "../model/model_panel.h"
 #include "present.h"
 #include "gpu_picture.h"
 #include "../runtime/spare.h"
@@ -771,6 +773,9 @@ static void SideArtBlurFeature() {
 #endif
 
 void RegisterPortFeatures() {
+#ifdef GAME_BUTTONS
+    SetButtonNames(GAME_BUTTONS);
+#endif
     // Match replays (match_replay.h), for a game that says when a round is fought: the Replays tab's switch, and the
     // Replay viewer page's switches for the training readouts while one is watched (each the readout's own choices)
     if (TheGame().fighting) {
@@ -2808,10 +2813,64 @@ void Port::Shown(std::vector<uint32_t> &pixels, std::vector<SDL_Rect> *panels, b
     }
 }
 
+bool Port::PanelOnPicture() const {
+    return (opt.headless && !opt.windowShotEvery) || menu.Compact();
+}
+
+void Port::WindowShot(const std::string &path) const {
+    std::vector<uint32_t> pixels;
+    uint32_t width = 0, height = 0;
+    constexpr int kTall = 1080;
+    MenuPicture(pixels, width, height, port::Turned() ? kTall * 4 / 3 : kTall * 4 / 3 * ShownWidth() / Video::kWidth, kTall);
+    if (!PanelOnPicture()) {
+        DrawModelPanel(pixels.data(), static_cast<int>(width), static_cast<int>(height), false);
+    }
+    WritePng(path.c_str(), pixels.data(), width, height);
+}
+
+void Port::DrawModelPanel(uint32_t *px, int W, int H, bool crt) const {
+    // (its rows' and buttons' words in the player's language; what the rows are at are the game's own names)
+    model::Panel panel = model::ShownPanel();
+    panel.title = recomp::Tr(panel.title);
+    for (model::Panel::Row &row : panel.rows) {
+        row.name = recomp::Tr(row.name);
+    }
+    for (model::Panel::Hint &hint : panel.hints) {
+        hint.what = recomp::Tr(hint.what);
+    }
+    panel.Draw(px, W, H, crt);
+}
+
+void Port::ModelPanelOverlay(std::vector<uint32_t> &pixels, int width, int height, const SDL_FRect &where) const {
+    pixels.assign(static_cast<size_t>(width) * height, 0);
+    const int left = static_cast<int>(std::lround(where.x)), top = static_cast<int>(std::lround(where.y));
+    const int across = static_cast<int>(std::lround(where.w)), down = static_cast<int>(std::lround(where.h));
+    if (across <= 0 || down <= 0) {
+        return;
+    }
+    // (over black and over white, the two telling each pixel's alpha)
+    std::vector<uint32_t> black(static_cast<size_t>(across) * down, 0xFF000000u), white(black.size(), 0xFFFFFFFFu);
+    DrawModelPanel(black.data(), across, down, false);
+    DrawModelPanel(white.data(), across, down, false);
+    for (int y = std::max(0, -top); y < std::min(down, height - top); y++) {
+        for (int x = std::max(0, -left); x < std::min(across, width - left); x++) {
+            const size_t from = static_cast<size_t>(y) * across + x;
+            const uint32_t through = ((white[from] >> 8) & 0xFF) - ((black[from] >> 8) & 0xFF); // (how much of what is under shows)
+            pixels[static_cast<size_t>(top + y) * width + left + x] = (255 - std::min(255u, through)) << 24 | (black[from] & 0xFFFFFFu);
+        }
+    }
+}
+
 void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, bool notices, unsigned hudParts, bool waiting) const {
     const bool liveOnline = net && !connecting;
     const HudOpacity &onlineOpacity = OverlayOpacity(); // (the name is from when it was online's alone)
     DrawHud(px, W, H, panels, hudParts, &onlineOpacity);
+    if ((hudParts & port::kHudText) && notices && PanelOnPicture() && model::ShownPanel().Any()) {
+        DrawModelPanel(px, W, H, true);
+        if (panels) {
+            panels->push_back({0, 0, W, H});
+        }
+    }
     if (hudParts & port::kHudText) {
         MatchBar(px, W, H); // (a match replay being watched: where it is, and its controls)
         // (... and a replay of an online set: its score as it stood at this frame, as online play drew it)
@@ -4644,6 +4703,7 @@ void Port::Step(const uint16_t *players) {
     ApplyBoardOptions(*machine);
     ApplyCheats();
     if (TheGame().beforeFrame) {
+        model::PanelOnPicture(PanelOnPicture());
         TheGame().beforeFrame(*machine);
     }
     // (the zoom by distance leaves the game's panel where it is: the frame drawn with it apart, zoom.h)
@@ -6746,6 +6806,11 @@ void Port::RunFrame() {
         Shown(shown);
         WritePng(shot, shown.data(), ShownWidth(), Video::kHeight);
     }
+    if (opt.windowShotEvery && frame % opt.windowShotEvery == 0 && frame >= opt.shotsFrom) {
+        char shot[512];
+        snprintf(shot, sizeof(shot), "%s%06llu.png", opt.windowShotPrefix.c_str(), static_cast<unsigned long long>(frame));
+        WindowShot(shot);
+    }
     // (--video gpu-check: the frame the GPU kept, drawn with the readouts over it, as the window would show it, against
     // the CPU's picture with the readouts: gpu_picture.h)
     if (g_gpuPicture && g_gpuPicture->CanDrawKept() && !PictureMade()) {
@@ -6974,6 +7039,8 @@ void Usage() {
             "  --headless             no window, no sound, as fast as it goes\n"
             "  --frames N             stop after N frames\n"
             "  --shot-every N:PFX     write PFX<frame>.png every N frames (--shots-from F: from frame F on)\n"
+            "  --window-shots N:PFX   (with --headless) the picture 1080 lines tall in the arcade's shape, the model viewer's\n"
+            "                         panel on it as a window shows it, as PFX<frame>.png every N frames\n"
             "  --hash-log FILE        a line per frame with a hash of the game's state\n"
             "  --hash-picture         ... of the picture only (to compare runs whose timing is not the same)\n"
             "  --hash-no-picture      ... of all but the picture (--rollback-test then draws only the frames shown)\n"
@@ -7148,6 +7215,11 @@ bool ParseArgs(int argc, char **argv, port::Options &o) {
             const size_t colon = v.find(':');
             o.shotEvery = strtoull(v.c_str(), nullptr, 10);
             o.shotPrefix = colon == std::string::npos ? "shot_" : v.substr(colon + 1);
+        } else if (a == "--window-shots") {
+            const std::string v = next();
+            const size_t colon = v.find(':');
+            o.windowShotEvery = strtoull(v.c_str(), nullptr, 10);
+            o.windowShotPrefix = colon == std::string::npos ? "window_" : v.substr(colon + 1);
         } else if (a == "--hash-log") {
             o.hashLog = next();
         } else if (a == "--hash-no-sound") {

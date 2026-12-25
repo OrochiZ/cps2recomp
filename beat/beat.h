@@ -122,6 +122,7 @@ bool StageViewer();
 int ViewedStage(); // (the stage the viewer is showing or getting to, from 0)
 bool ModelViewer();
 bool ModelShown(); // (the model viewer is seen: its character is in the picture and ready)
+void CentreModel(); // (the model viewer's Centre: its character back in the middle)
 int ViewedCharacter(); // (the character the viewer is showing, from 0)
 // The stage or the model viewer: a game begun unseen at a stage of the viewer's (ViewedStage), with the players
 // out of harm and the enemies standing still and unseen

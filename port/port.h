@@ -70,6 +70,8 @@ struct Options {
     std::string moviePlay;     // input movie to replay
     std::string movieRecord;   // input movie to write
     std::string matchPlay;     // --match-replay FILE: a match replay (match_replay.h) played from the first frame
+    uint64_t windowShotEvery = 0;
+    std::string windowShotPrefix;
     std::string shotPrefix;    // PNG prefix for --shot-every
     std::string hashLog;       // per-frame state hash log
     std::string recordEntries; // entries file to add to (tools/recomp.py reads it)
@@ -370,6 +372,13 @@ struct Port {
     void Shown(std::vector<uint32_t> &pixels, std::vector<SDL_Rect> *panels = nullptr, bool over = false, uint32_t base = 0,
                bool boxes = true, bool notices = true) const;
     // Draw the requested game HUD parts, then the notices and online overlays on either the board or the framed court.
+    // The model viewer's panel (model/model_panel.h) over a picture of this size; and as an overlay of `width` x `height` with
+    // the picture at `where` (each colour multiplied by its alpha: Presenter::SetOverlay). It is drawn on the board's own
+    // picture (Overlays) where the menu is, and with no window (its pictures); else over the window, at the screen's size
+    bool PanelOnPicture() const;
+    void WindowShot(const std::string &path) const; // (--window-shots)
+    void DrawModelPanel(uint32_t *px, int W, int H, bool crt) const;
+    void ModelPanelOverlay(std::vector<uint32_t> &pixels, int width, int height, const SDL_FRect &where) const;
     void Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, bool notices, unsigned hudParts, bool waiting) const;
     // The readouts alone (all Shown draws over the game's picture), for the GPU's picture (gpu_picture.h): red, green,
     // blue, alpha bytes, the colours times the alpha; from Shown over black and over white, whose difference is what

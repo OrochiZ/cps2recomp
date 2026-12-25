@@ -43,7 +43,7 @@ program; what the program expects of the board is code written for this project,
   demonstrations or the mechs' and pilots' files, with its sound on; **score attack**, one player and one credit from
   stage 1 on the board's own settings, the best score kept; the **stage viewer**, each part of the seven stages with
   nobody on it, scrolled with the stick or by itself (Infinite: every part in turn); the **model viewer**, Blodia,
-  Reptos, Guldin or Fordy by themselves, on a part of a stage or on white or black, from a quarter of their size to
+  Reptos, Guldin or Fordy by themselves, on a part of a stage or a plain colour, from a quarter of their size to
   25 times, moved with your controls or going through any of their animations, in slow motion if you like.
 - **Rapid fire**: a button held down is pressed again and again, for the first button (Attack) or for all of them.
 - **Cheats**: infinite health, infinite lives, infinite time (the stage's clock stands still).

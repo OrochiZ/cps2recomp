@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of cps2recomp.
 #include "beat.h"
+#include "model.h"
 
 #include "state.h"
 
@@ -414,11 +415,9 @@ void BeforeFrame(Machine &machine) {
                 Fast(false);
             }
             g_d.view(machine, g.stage, -1, -1);
-            // (in the middle until player 1 moves it while it stands; while an animation is shown, its controls are
-            // the viewer's and it stays there)
-            const bool animated = FeatureValue("model_animation") != 0 || FeatureValue("model_all") != 0;
-            g.moved = g.moved || (!animated && (machine.players[0] & (kLeft | kRight | kUp | kDown)));
-            if (g_d.centre && (animated || !g.moved)) {
+            // (in the middle until player 1, given its controls, moves it; while an animation is shown it stays there)
+            g.moved = g.moved || (model::Playing() && (machine.players[0] & (kLeft | kRight | kUp | kDown)));
+            if (g_d.centre && (model::Animated() || !g.moved)) {
                 g_d.centre();
             }
             ModelBeforeFrame(machine);
@@ -464,6 +463,10 @@ namespace {
         SetBoxes(shown);
     }
 } // namespace
+
+void CentreModel() {
+    g.moved = false;
+}
 
 void Frame(Machine &machine) {
     if (g.mode == Mode::Attract && g.starting) {

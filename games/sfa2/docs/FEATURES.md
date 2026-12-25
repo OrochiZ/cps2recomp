@@ -19,10 +19,10 @@ another is started or with the menu's Reset.
 - **Attract mode**: the game's own show on a loop with no coin in, even with free play on.
 - **Stage viewer**: any of the eighteen stages with nobody on it and no panel, scrolled with the stick
   or by itself, with any tune; "Infinite" scrolls through every stage in turn.
-- **Model viewer**: one character by itself, on a stage or plain white or black, from a quarter of its
-  size to 25 times. It stands as in a fight and player 1's controls move it, or it goes through one of
-  its animations over and over (named by the game's three lists and a number: A34; left and right go
-  to the one before and after), or through all of them in turn (Play all).
+- **Model viewer**: one character by itself, on a stage or a plain colour, from a quarter of its size to 25 times,
+  with a panel beside it worked by player 1's controls: its animations (named by the game's three lists and a number:
+  A34), played, stepped a frame at a time or all in turn (Play all), and saved as pictures. Start hands you the
+  character, and gives the panel back. The choices are for the session: the viewer starts at the first each time.
 - **Colour editor**: the model viewer's character with a panel worked by player 1's controls: the
   set of colours (P, K, PP, KK, AUTOP, AUTOK), its line (the character's own colours or an effect's;
   choosing one shows an animation that uses it, found by running each animation on a copy of the
@@ -76,13 +76,12 @@ another is started or with the menu's Reset.
 | Feature | Name in `settings.ini` | What it does |
 | --- | --- | --- |
 | Character | `model_character` | Who is shown. Changing it while viewing goes to the new one. Choices: Ryu, Ken ... Evil Ryu (24). |
-| Background | `model_background` | What is behind the character: one of the stages, or plain white or black. Changing it while viewing goes to the new one. Choices: Ryu's (moonlit snow), Ken's (the yacht) ... Black (20). |
-| Stage in front | `model_foreground` | What the stage has in front of the fighters: in front of the character too, as in a fight, or behind it so that all of it is seen. In front only at the character's own size, and not in the colour editor. Choices: In front, Behind. |
+| Background | `model_background` | What is behind the character: one of the stages, or a plain colour. Changing it while viewing goes to the new one. Choices: Ryu's (moonlit snow), Ken's (the yacht) ... Green (22). |
 | Size | `model_size` | How large the character is drawn, from a quarter of its own size to 25 times. Choices: 1x, 1.5x ... 0.75x (13). |
-| Animation | `model_animation` | What the character does: stands as in a fight, moved with player 1's controls, or goes through one of its animations over and over. They are named by the game's three lists of them and a number (A34); the ones a character has not got are passed over. While one is showing, left and right go to the one before and the one after, and its name is shown. Choices: Standing (you control it), A0 ... C255 (769). |
-| Speed | `model_speed` | How fast the viewer runs: slow motion for looking at an animation frame by frame. (The menu's own speed, and the - and = keys, slow it further.) Choices: Full, 1/2, 1/4, 1/8. |
+| Animation | `model_animation` | What the character does: stands as in a fight or goes through one of its animations over and over. They are named by the game's three lists of them and a number (A34); the ones a character has not got are passed over. Choices: Standing, A0 ... C255 (769). |
+| Speed | `model_speed` | How fast the animations go, and the game while you play as the character. Choices: Full, 1/2, 1/4, 1/8. |
 | Repeat after | `model_repeat` | How long an animation's last frame is held before it starts again. Choices: At once, 1 second, 2 seconds, 3 seconds, 4 seconds, 5 seconds, 6 seconds, 7 seconds, 8 seconds, 9 seconds, 10 seconds. |
-| Play all | `model_all` | Goes through all of the character's animations, one after another: each is shown once (and its last frame held for "Repeat after") and then the next starts, round from the last to the first. Left and right still step through them. |
+| Play all | `model_all` | Every animation the character has, one after another, from the one chosen. |
 
 ## Board
 
