@@ -673,7 +673,7 @@ int RunWindowed(Port &port) {
     auto toggleMenu = [&]() {
         if (port.net) {
             // (online: the game goes on for both players; Esc gives up a wait, and in a match opens the match's own menu
-            // over it, pressed twice, or asks whether to leave when there is nothing to choose: Port::OpenOnlineMenu)
+            // over it, pressed twice (once watching), or asks whether to leave when there is nothing to choose: Port::OpenOnlineMenu)
             if (port.connecting && !port.net->Arcade()) {
                 port.LeaveOnline();
             } else if (port.menu.IsOpen() || port.leaving) {

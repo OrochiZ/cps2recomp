@@ -87,9 +87,14 @@ namespace port {
 namespace {
     // The Overlay opacity: everything the port draws over the picture (labels keep brighter ink than their backplates on
     // busy stages)
-    constexpr HudOpacity kOverlayOpacity[] = {{112, 232}, {64, 190}, {220, 255}};
+    constexpr HudOpacity kOverlayOpacity[] = {{170, 232}, {64, 190}, {220, 255}};
     const HudOpacity &OverlayOpacity() {
         return kOverlayOpacity[std::clamp(FeatureValue("overlay_opacity"), 0, 2)];
+    }
+    // Overlay text (and, after "Same as overlay text", Chat text): the sizes in the order of the choices, the first the usual
+    constexpr overlay::Size kOverlaySizes[] = {overlay::Size::Medium, overlay::Size::Large, overlay::Size::ExtraLarge, overlay::Size::Small};
+    overlay::Size OverlaySize() {
+        return kOverlaySizes[std::clamp(FeatureValue("overlay_text"), 0, 3)];
     }
     constexpr HudOpacity kSpectatingOpacity = {48, 110}; // (the spectator's label: there, but out of the way)
     // The modes played online (battle::StartOnline; 3 the training session, session::StartSession), by number, and
@@ -1059,6 +1064,10 @@ void RegisterPortFeatures() {
                                   "How solid the port's overlays are: online names and stats, training readouts, the "
                                   "modes' counters. The game's own graphics are unchanged.",
                                   0, {"Soft", "Faint", "High contrast"}});
+    TheGame().features.push_back({"overlay_text", "Display", "Overlay text",
+                                  "The size of what the port writes over the game: online names, network stats, notices, the FPS "
+                                  "counter and the timer. A line that doesn't fit is drawn smaller. A match's code is never smaller than Large.",
+                                  0, {"Medium", "Large", "Extra large", "Small"}});
     TheGame().features.push_back({"input_lag", "Display", "Input lag readout",
                                   "At the bottom of the picture: how many frames the game itself takes to show a press (found in a "
                                   "fight, by running the next frames with and without one), online the match's input delay, what "
@@ -1097,10 +1106,10 @@ void RegisterPortFeatures() {
                                   "The host sees its highest estimated ping to a guest. A guest sees the estimate to the farthest player through the host.",
                                   kFeatureEnhanced});
     TheGame().features.push_back({"online_stats", "Online", "Network stats",
-                                  "Online, small text at the top right: PING and JIT (its jitter) in ms, RB the last second's rollbacks "
-                                  "(the most frames one went back, and how many), then each player's D input delay and A run-ahead, "
-                                  "and EF Early frame and 1F One frame less when on. Spectators see the match's.",
-                                  kFeatureEnhanced});
+                                  "Online, at the bottom of the picture. Simple: the ping and JIT, how much it varies, in ms. Detailed adds the "
+                                  "last second's rollbacks (the most frames one went back, and how many) and each player's input delay "
+                                  "and run-ahead. Shown in place of Ping and Input delay. Spectators see the match's.",
+                                  kFeatureEnhanced, {"Off", "Simple", "Detailed"}});
     TheGame().features.push_back({"online_link_rtt", "Online", "Show direct link RTT",
                                   "Show the measured round-trip time to each directly connected machine, labelled by player number. Guests see their link to the host.",
                                   0});
@@ -1173,9 +1182,8 @@ void RegisterPortFeatures() {
                                   nullptr});
     // (names: shown unless hidden, whatever the preset, so a switch that hides them)
     TheGame().features.push_back({"online_chat_letters", "Online", "Chat text",
-                                  "The size of the chat's letters on the picture. Small fits about half as much again on a line; "
-                                  "a line too long for the picture goes on to the next either way.",
-                                  0, {"Small", "Normal"}});
+                                  "The size of the chat's letters on the picture. A line too long for the picture goes on to the next.",
+                                  0, {"Same as overlay text", "Medium", "Large", "Extra large", "Small"}});
     // (each player's own, and the host's for the match: Netplay::SpectatorChat)
     TheGame().features.push_back({"online_chat_private", "Online", "Hide chat from spectators",
                                   "In matches you host, spectators don't get the chat: only the players see it.", 0});
@@ -2883,7 +2891,8 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                     if (names[side].empty()) names[side] = "Player " + std::to_string(side + 1);
                 }
             }
-            DrawSetStrip(px, W, H, onlineOpacity, set.Score(0, matches.at), set.target, set.Score(1, matches.at), names, panels);
+            overlay::Size size = OverlaySize();
+            DrawSetStrip(px, W, H, onlineOpacity, set.Score(0, matches.at), set.target, set.Score(1, matches.at), names, size, panels);
         }
         if (!caption.empty()) {
             // (--keys T: a caption, for videos of features)
@@ -2893,40 +2902,58 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
             canvas.Text((W - width) / 2, 8, 1, 0, {255, 255, 255, 255}, caption.c_str());
         }
     }
-    const int bottomInset = liveOnline ? TheGame().onlineBottomInset : 0;
-    // A line above the native gauges, in the middle (up pixels higher); how much higher the next one goes.
-    // (small: the smaller font, kSmallFont, in a lower box: online's lines, as the names along the top)
-    auto status = [&](const char *text, int up, HudOpacity opacity = OverlayOpacity(), bool small = false) {
-        const int height = small ? 8 : 14;
+    // (above the game's own gauges in a match: as tall as a fighting game's usually are in the middle, or, for the tag team
+    // battle's, as the game says)
+    constexpr int kGauges = 16;
+    const int bottomInset = !liveOnline ? 0 : tag::Chosen() != tag::kOff && TheGame().onlineBottomInset ? TheGame().onlineBottomInset : TheGame().fighting ? kGauges : 0;
+    // A line above the native gauges, in the middle (up pixels higher), in the Overlay text size or `least`, smaller where
+    // it does not fit the picture, and then on more lines (a '\n' in it begins one, all in one size); `lit`, the part of it in yellow. How much higher the next goes.
+    auto status = [&](const std::string &text, int up, HudOpacity opacity = OverlayOpacity(), overlay::Size least = overlay::Size::Small,
+                      const std::string &lit = "") {
+        const int room = W - 10;
+        std::vector<std::string> parts, lines;
+        std::istringstream in(text);
+        overlay::Size size = std::max(OverlaySize(), least);
+        for (std::string part; std::getline(in, part);) {
+            size = overlay::Fitting(part, size, room);
+            parts.push_back(part);
+        }
+        for (const std::string &part : parts) {
+            for (std::string &line : overlay::Lines(part, size, room)) lines.push_back(std::move(line));
+        }
+        const int tall = overlay::LineHeight(size), height = static_cast<int>(lines.size()) * tall;
         if (!notices) {
-            return height; // (a video's picture: Port::VideoFrame)
+            return height + 1; // (a video's picture: Port::VideoFrame)
         }
         const recomp::text::Canvas canvas{px, W, H};
-        const std::string plain = small ? SmallHudName(text) : text;
-        text = plain.c_str();
-        const float width = small ? recomp::text::SmallTextWidth(text, 1) - 1 : recomp::text::TextWidth(text, 1);
-        const float x = (W - width) / 2, y = static_cast<float>(H - 11 - bottomInset - up);
-        if (small) {
-            canvas.Fill(x - 2, y + 3, width + 4, 7, {20, 22, 30, opacity.panel});
-            canvas.SmallText(x, y + 4, 1, {255, 255, 255, opacity.ink}, text);
-            if (panels) {
-                panels->push_back({static_cast<int>(x) - 2, static_cast<int>(y) + 3, static_cast<int>(width) + 5, 7});
+        int y = H - 1 - bottomInset - up - height;
+        for (const std::string &line : lines) {
+            const int width = overlay::Width(line, size), x = (W - width) / 2;
+            canvas.Fill(static_cast<float>(x - 3), static_cast<float>(y), static_cast<float>(width + 6), static_cast<float>(tall), {20, 22, 30, opacity.panel});
+            const size_t from = lit.empty() ? std::string::npos : line.find(lit);
+            const std::string before = line.substr(0, from), after = from == std::string::npos ? "" : line.substr(from + lit.size());
+            const auto wide = [&](const std::string &part) { return part.empty() ? 0 : overlay::Width(part, size) + 1; };
+            overlay::Draw(canvas, static_cast<float>(x), static_cast<float>(y), size, {255, 255, 255, opacity.ink}, before);
+            if (from != std::string::npos) {
+                overlay::Draw(canvas, static_cast<float>(x + wide(before)), static_cast<float>(y), size, {255, 210, 80, opacity.ink}, lit);
+                overlay::Draw(canvas, static_cast<float>(x + wide(before) + wide(lit)), static_cast<float>(y), size, {255, 255, 255, opacity.ink}, after);
             }
-            return height;
+            if (panels) {
+                panels->push_back({x - 3, y, width + 6, tall});
+            }
+            y += tall;
         }
-        canvas.Fill(x - 3, y - 2, width + 6, 12, {20, 22, 30, opacity.panel});
-        canvas.Text(x, y, 1, 0, {255, 255, 255, opacity.ink}, text);
-        if (panels) {
-            panels->push_back({static_cast<int>(x) - 3, static_cast<int>(y) - 2, static_cast<int>(width) + 7, 12});
-        }
-        return height;
+        return height + 1;
     };
+    // (a match's code is read out or typed elsewhere: as large as fits)
+    constexpr overlay::Size kCode = overlay::Size::ExtraLarge;
     // Stopped or fast-forwarded: said at the bottom all the while (stopped, with the frame's number, for counting
     // frames by stepping); slowed or sped up, for a few seconds after the speed changes (speedTicks)
     const bool hurried = hurry && !paused && !MultiGame().empty();
     const bool watching = matches.playing && !matches.anyTaken(); // (the replay's bar says it)
     const bool unseen = OnlineUnseen();
     const bool told = !watching && (unseen || paused || hurried || (!menu.FullSpeed() && speedTicks > 0));
+    int said = 0; // (how high the lines said so far reach)
     if (told) {
         char text[64];
         if (unseen) {
@@ -2943,23 +2970,25 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                 snprintf(text, sizeof(text), recomp::Tr("SPEED x%g"), static_cast<double>(rate.frames) / rate.ticks);
             }
         }
-        status(text, 0);
+        said += status(text, 0);
     }
     // (online: the ping and the input delay, as the Display page has them, or that the other side has gone quiet; and
     // above, until this side's player has pressed Start, that it lets them in)
-    int said = told ? 14 : 0; // (how high the lines said so far reach)
     if (const std::string line = LagLine(); !line.empty()) {
-        said += status(line.c_str(), said, OverlayOpacity(), true);
+        said += status(line.c_str(), said);
     }
     // (hosting from the in-game menu, the game the player's own meanwhile: the match's code; or why it stopped)
     if (waitingHost) {
         const std::string code = waitingHost->code;
-        said += status(code.empty() ? recomp::Tr("HOSTING") : recomp::i18n::TrFormat(waitingHost->Listed() ? "HOSTING  CODE {}  IN THE LOBBY" : "HOSTING  CODE {}", {code}).c_str(), said, OverlayOpacity(), true);
+        if (!code.empty() && waitingHost->Listed()) {
+            said += status(recomp::Tr("IN THE LOBBY"), said);
+        }
+        said += status(code.empty() ? std::string(recomp::Tr("HOSTING")) : recomp::i18n::TrFormat("HOSTING  CODE {}", {code}), said, OverlayOpacity(), code.empty() ? overlay::Size::Small : kCode, code);
         if (!waitingHost->lan.empty() && waitingHost->Invited().empty()) {
-            said += status(recomp::i18n::TrFormat("ON THIS NETWORK {}", {waitingHost->lan}).c_str(), said, OverlayOpacity(), true);
+            said += status(recomp::i18n::TrFormat("ON THIS NETWORK {}", {waitingHost->lan}).c_str(), said);
         }
     } else if (tick < hostNoteUntil) {
-        said += status(hostNote.c_str(), said, OverlayOpacity(), true);
+        said += status(hostNote.c_str(), said);
     }
     if (net && !connecting) {
         char text[64] = "";
@@ -2967,7 +2996,7 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
             snprintf(text, sizeof(text), "%s", recomp::Tr(net->Machines() > 2 ? "WAITING FOR THE OTHER PLAYERS" : "WAITING FOR THE OTHER PLAYER"));
         } else if (net->Watching()) {
             // (a spectator: no ping or delay of its own to care about; the label, dim, where they would be)
-            said += status(recomp::Tr("SPECTATING"), said, kSpectatingOpacity, true);
+            said += status(recomp::Tr("SPECTATING"), said, kSpectatingOpacity);
         } else {
             // (the delay: this machine's, and the others' after it where any is not the same: "DELAY 0 (2)")
             std::string delays = "DELAY " + std::to_string(net->Delay());
@@ -2992,8 +3021,42 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                 snprintf(text, sizeof(text), "RELAY");
             }
         }
+        // (Network stats: the match's ping and jitter on a line; Detailed adds the last second's rollbacks (the most frames
+        // one went back, and how many) and, under it, each machine's players with their input delay, run-ahead, and Early
+        // frame and One frame less when on. A spectator sees the match's, as the host sends it (Netplay::MatchSaid). In
+        // place of the ping and the delay above)
+        const int stats = !waiting && net->MatchSaid() ? FeatureValue("online_stats") : 0;
+        if (stats) {
+            *text = 0;
+        }
+        if (stats) {
+            char jitter[16];
+            snprintf(jitter, sizeof(jitter), "%.1f", net->MatchJitter());
+            std::string lines = "PING " + std::to_string(net->MatchPing()) + "  JIT " + jitter;
+            if (stats > 1) {
+                int count = 0, most = 0;
+                net->MatchRollbacks(count, most);
+                lines += "  ROLLBACK " + std::to_string(most) + "F x" + std::to_string(count);
+            }
+            lines += net->MatchRelayed() ? "  RELAY" : "";
+            for (int m = 0; stats > 1 && m < net->Machines(); ++m) {
+                lines += m && W >= 320 ? "   " : "\n"; // (a machine a line on an upright game's narrow picture)
+                for (int person = 0; person < net->People(m); ++person) {
+                    lines += (person ? "+P" : "P") + std::to_string(net->Player(m, person) + 1);
+                }
+                const int ahead = net->AheadOf(m);
+                lines += " DELAY " + std::to_string(net->DelayOf(m)) + " AHEAD " + (ahead < 0 ? std::string("?") : std::to_string(ahead)) +
+                         (net->EarlyOf(m) > 0 ? " EARLY" : "") + (net->OneLessOf(m) > 0 ? " 1F LESS" : "");
+            }
+            said += status(lines, said, onlineOpacity);
+        }
         if (*text) {
-            said += status(text, said, waiting ? HudOpacity{220, 255} : onlineOpacity, true);
+            said += status(text, said, waiting ? HudOpacity{220, 255} : onlineOpacity);
+        }
+        // (the spectators, for a few seconds as one comes or goes)
+        if (!waiting && tick < spectatorsUntil) {
+            const std::string watchers = spectatorsLast ? std::to_string(spectatorsLast) + (spectatorsLast == 1 ? " SPECTATOR" : " SPECTATORS") : "NO SPECTATORS";
+            said += status(watchers, said, onlineOpacity, overlay::Size::Small, watchers);
         }
         if (notices && !net->Watching() && FeatureOn("online_link_rtt")) {
             std::string routes = "RTT";
@@ -3007,10 +3070,10 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                 const int rtt = net->DirectRtt(m);
                 routes += rtt < 0 ? " --" : " " + std::to_string(rtt) + " ms";
             }
-            said += status(routes.c_str(), said, onlineOpacity, true);
+            said += status(routes, said, onlineOpacity);
         }
         if (!cameIn) {
-            said += status(recomp::Tr("PRESS START TO JOIN"), said, OverlayOpacity(), true);
+            said += status(recomp::Tr("PRESS START TO JOIN"), said);
         }
         if (tick < menuAskUntil) {
             said += status(recomp::Tr("PRESS AGAIN FOR THE MENU"), said, HudOpacity{220, 255});
@@ -3018,34 +3081,37 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         if (net->Set().Winner() >= 0) {
             const std::string result = std::string(tag::Chosen() == tag::kOff ? "PLAYER " : "TEAM ") + std::to_string(net->Set().Winner() + 1) + " WINS THE FT" +
                                        std::to_string(net->Set().Target()) + " SET";
-            said += status(result.c_str(), said, OverlayOpacity(), true);
+            said += status(result.c_str(), said);
             if (const int closing = net->SetClosingIn()) {
                 const std::string countdown = "CLOSING IN " + std::to_string(closing) + "...";
-                said += status(countdown.c_str(), said, OverlayOpacity(), true);
+                said += status(countdown.c_str(), said);
             }
         }
     }
     // (--net-arcade: the host playing while it waits; the wait, and the match's code to give, at the bottom)
     if (net && connecting && net->Arcade()) {
         if (net->Found()) {
-            said += status(recomp::Tr("A CHALLENGER IS COMING"), said, OverlayOpacity(), true);
+            said += status(recomp::Tr("A CHALLENGER IS COMING"), said);
         } else {
             static const char *const kDots[] = {"   ", ".  ", ".. ", "..."};
             const std::string waiting = std::string(recomp::Tr("WAITING FOR A CHALLENGER")) + kDots[(tick / 30) % 4];
-            said += status(waiting.c_str(), said, OverlayOpacity(), true);
+            said += status(waiting.c_str(), said);
             if (!net->code.empty()) {
-                const std::string code = "MATCH CODE " + net->code + (net->Listed() ? "   IN THE LOBBY" : "");
-                said += status(code.c_str(), said, OverlayOpacity(), true);
+                if (net->Listed()) {
+                    said += status(recomp::Tr("IN THE LOBBY"), said);
+                }
+                const std::string code = "MATCH CODE " + net->code;
+                said += status(code, said, OverlayOpacity(), kCode, net->code);
                 if (!net->Invited().empty()) {
                     std::string invited = InvitationLine(*net);
                     for (char &c : invited) {
                         c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
                     }
-                    said += status(invited.c_str(), said, OverlayOpacity(), true);
+                    said += status(invited.c_str(), said);
                 }
             }
             if (net->Hosting() && !net->lan.empty() && net->Invited().empty()) {
-                said += status(("ON THIS NETWORK " + net->lan).c_str(), said, OverlayOpacity(), true);
+                said += status(("ON THIS NETWORK " + net->lan).c_str(), said);
             }
         }
     }
@@ -3078,26 +3144,24 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     }
     // (the FPS counter's line at the top right: below what online draws there, the names and the network readout)
     float fpsY = 2;
-    constexpr int kNamesHeight = 7; // (the names' line: the small letters, clear of the life bars under it)
+    int namesTall = overlay::LineHeight(OverlaySize()); // (the names' line)
     // (online: each player's name along the top, on their side, and a win streak of two or more)
     if (net && !connecting) {
-        fpsY = kNamesHeight + 1;
         const recomp::text::Canvas canvas{px, W, H};
-        auto under = [&](int side, float y, const std::string &text, recomp::text::Color colour) {
-            const float width = recomp::text::SmallTextWidth(text.c_str(), 1) - 1;
-            const float x = side == 0 ? 10.0f : W - 10.0f - width;
-            canvas.Fill(x - 3, y, width + 6, kNamesHeight, {20, 22, 30, onlineOpacity.panel});
+        auto under = [&](int side, float y, overlay::Size size, const std::string &text, recomp::text::Color colour) {
+            const int width = overlay::Width(text, size), tall = overlay::LineHeight(size), x = side == 0 ? 10 : W - 10 - width;
+            canvas.Fill(static_cast<float>(x - 3), y, static_cast<float>(width + 6), static_cast<float>(tall), {20, 22, 30, onlineOpacity.panel});
             colour.a = onlineOpacity.ink;
-            canvas.SmallText(x, y + 1, 1, colour, text.c_str());
+            overlay::Draw(canvas, static_cast<float>(x), y, size, colour, text);
             if (panels) {
-                panels->push_back({static_cast<int>(x) - 3, static_cast<int>(y), static_cast<int>(width) + 7, kNamesHeight});
+                panels->push_back({x - 3, static_cast<int>(y), width + 6, tall});
             }
         };
         // Each teammate keeps their player number; first-to scores remain team scores.
         const bool teams = tag::Chosen() != tag::kOff;
         const bool hidden = FeatureOn("online_hide_names");
         int room[2] = {W / 2, W - W / 2};
-        bool topRightFree = true; // (nothing along the top edge's right side: names or a streak; the readout may go there)
+        overlay::Size namesSize = OverlaySize();
         // (the score: a set's, or in Casual the games each side has won, in a fighting game: FirstTo::Counting)
         const bool strip = net->Set().Counting();
         if (strip) {
@@ -3109,10 +3173,12 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                 }
             }
             const auto [x0, x1] = DrawSetStrip(px, W, H, onlineOpacity, net->Set().Score(0), net->Set().Target(), net->Set().Score(1),
-                                               names, panels);
+                                               names, namesSize, panels);
+            namesTall = overlay::LineHeight(namesSize);
             room[0] = x0;
             room[1] = W - x1;
         }
+        fpsY = static_cast<float>(namesTall + 1);
         // (each side's names, where the score's strip hasn't them, and its win streak: one line a side along the top)
         for (int side = 0; side < 2 && !hidden; side++) {
             const bool showStreak = streak[side] >= 2 && !FeatureOn("online_hide_streak");
@@ -3139,24 +3205,34 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
             }
             // One line a side along the top edge (in the first-to strip when there is one), each part in its colour
             const size_t originalSize = lines.size();
-            const float gap = static_cast<float>(FitHudNames(lines, showStreak ? streak[side] : 0, room[side] - 14));
+            overlay::Size size = namesSize;
+            const auto across = [&](overlay::Size in) {
+                int width = 0;
+                for (const auto &line : lines) width += overlay::Width(line.first, in) + 1 + 2 * overlay::CharWidth(in);
+                return width - 2 * overlay::CharWidth(in);
+            };
+            while (size != overlay::Size::Small && !lines.empty() && across(size) > room[side] - 14) {
+                size = static_cast<overlay::Size>(static_cast<int>(size) - 1);
+            }
+            const int cell = overlay::CharWidth(size);
+            const float gap = static_cast<float>(FitHudNames(lines, showStreak ? streak[side] : 0, room[side] - 14, cell));
             const bool streakBelow = lines.size() < originalSize;
             if (streakBelow) {
-                under(side, kNamesHeight, "W" + std::to_string(streak[side]), {255, 210, 80, 255});
-                if (side == 1) fpsY = 2 * kNamesHeight + 1;
+                under(side, static_cast<float>(namesTall), size, "W" + std::to_string(streak[side]), {255, 210, 80, 255});
+                if (side == 1) fpsY = static_cast<float>(namesTall + overlay::LineHeight(size) + 1);
             }
             float width = 0;
             for (size_t n = 0; n < lines.size(); n++) {
-                width += (n ? gap : 0) + recomp::text::SmallTextWidth(lines[n].first.c_str(), 1);
+                width += (n ? gap : 0) + static_cast<float>(overlay::Width(lines[n].first, size) + 1);
             }
             if (lines.empty()) {
                 continue;
             }
-            topRightFree = topRightFree && side == 0;
             float x = side == 0 ? 10.0f : W - 10.0f - width;
-            canvas.Fill(x - 3, 0, width + 6, kNamesHeight, {20, 22, 30, onlineOpacity.panel});
+            const int tall = overlay::LineHeight(size);
+            canvas.Fill(x - 3, 0, width + 6, static_cast<float>(tall), {20, 22, 30, onlineOpacity.panel});
             if (panels) {
-                panels->push_back({static_cast<int>(x) - 3, 0, static_cast<int>(width) + 7, kNamesHeight});
+                panels->push_back({static_cast<int>(x) - 3, 0, static_cast<int>(width) + 7, tall});
             }
             for (size_t n = 0; n < lines.size(); n++) {
                 const bool isStreak = showStreak && !streakBelow && n + 1 == lines.size();
@@ -3164,110 +3240,31 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                                                    : lines[n].second ? recomp::text::Color{255, 255, 255, 255}
                                                                      : recomp::text::Color{150, 150, 160, 255};
                 colour.a = onlineOpacity.ink;
-                canvas.SmallText(x, 1, 1, colour, lines[n].first.c_str());
-                x += recomp::text::SmallTextWidth(lines[n].first.c_str(), 1) + gap;
+                overlay::Draw(canvas, x, 0, size, colour, lines[n].first);
+                x += static_cast<float>(overlay::Width(lines[n].first, size) + 1) + gap;
             }
         }
-        // (the small readouts at the top right: letters with a shadow, no box behind them, so the health bars under them
-        // still show, as Fightcade's do)
-        const auto shadowed = [&](float x, float y, recomp::text::Color colour, const std::string &text) {
-            canvas.SmallText(x + 1, y + 1, 1, {0, 0, 0, onlineOpacity.ink}, text.c_str());
-            canvas.SmallText(x, y, 1, colour, text.c_str());
-        };
-        // (the spectators watching, when there are any: at the top right, under the names)
-        // The network readout (online_stats), in the small letters, two short lines so as to cover little of the health
-        // bars: the ping, its jitter and the last second's rollbacks (the most frames one went back, and how many); then
-        // each machine's players with their input delay (D), run-ahead (A), and Early frame (EF) and One frame less (1F)
-        // when on, and the spectators. A spectator sees the match's, as the host sends it (Netplay::MatchSaid). The first
-        // line goes along the top edge, right of the score's strip, when that is free; the rest under the strip.
-        const int spectators = !net->Watching() && !waiting ? net->SpectatorCount() : 0;
-        const std::string watchers = spectators <= 0 ? "" : std::to_string(spectators) + (spectators == 1 ? " SPECTATOR" : " SPECTATORS");
-        std::vector<std::pair<std::string, recomp::text::Color>> readout;
-        if (notices && FeatureOn("online_stats") && net->MatchSaid() && !waiting) {
-            int count = 0, most = 0;
-            net->MatchRollbacks(count, most);
-            char jitter[16];
-            snprintf(jitter, sizeof(jitter), "%.1f", net->MatchJitter());
-            readout.push_back({"PING " + std::to_string(net->MatchPing()) + "  JIT " + jitter + "  RB " +
-                                   std::to_string(most) + "F " + std::to_string(count) + "/S" + (net->MatchRelayed() ? "  RELAY" : ""),
-                               {255, 255, 255, onlineOpacity.ink}});
-            std::string each;
-            for (int m = 0; m < net->Machines(); ++m) {
-                std::string who;
-                for (int person = 0; person < net->People(m); ++person) {
-                    who += (person ? "+P" : "P") + std::to_string(net->Player(m, person) + 1);
-                }
-                const int ahead = net->AheadOf(m), early = net->EarlyOf(m), less = net->OneLessOf(m);
-                each += (each.empty() ? "" : "   ") + who + (m == net->Local() && !net->Watching() ? " YOU" : "") + " D" +
-                        std::to_string(net->DelayOf(m)) + " A" + (ahead < 0 ? std::string("?") : std::to_string(ahead)) +
-                        (early > 0 ? " EF" : "") + (less > 0 ? " 1F" : "");
-            }
-            readout.push_back({each, {255, 255, 255, onlineOpacity.ink}});
-        }
-        if (!watchers.empty() && notices) {
-            readout.push_back({watchers, {255, 210, 80, onlineOpacity.ink}}); // (the spectators watching, when there are any)
-        }
-        float readY = strip || !hidden ? fpsY : 1.0f;
-        for (size_t n = 0; n < readout.size(); n++) {
-            const std::string &text = readout[n].first;
-            const float width = recomp::text::SmallTextWidth(text.c_str(), 1) - 1;
-            const float x = W - 3 - width;
-            // (the first along the top edge, where the strip leaves room for it and nothing else is there)
-            const bool top = n == 0 && strip && topRightFree && width + 8 <= room[1];
-            const float y = top ? 1.0f : readY;
-            shadowed(x, y, readout[n].second, text);
-            if (panels) {
-                panels->push_back({static_cast<int>(x), static_cast<int>(y), static_cast<int>(width) + 2, 6});
-            }
-            if (!top) {
-                readY += 6;
-            }
-        }
-        if (!readout.empty()) {
-            fpsY = std::max(fpsY, readY + 1);
-        }
-        // The chat: its lines at the left, above the super gauges, the newest lowest, and the line being typed under them
-        float y = H - 44.0f;
-        if (bottomInset) y = std::min(y, static_cast<float>(H - 11 - bottomInset - said));
-        // (the letters: the usual, or the small ones, Chat text; a line too long for the picture, 4:3 above all, goes on
-        // to the next at a word, its first part highest: they are drawn going up)
-        const bool small = FeatureValue("online_chat_letters") == 0;
-        const float step = small ? 9 : 12, chatRoom = static_cast<float>(W) - 26;
-        const auto widthOf = [&](const std::string &text) {
-            return small ? recomp::text::SmallTextWidth(text.c_str(), 1) : recomp::text::TextWidth(text.c_str(), 1);
-        };
+        // The chat: its lines at the left, above the gauges and the lines in the middle, the newest lowest, and the line being
+        // typed under them, in Chat text's size. A line too long for the picture, 4:3 above all, goes on to the next at a word,
+        // set in a little, its first part highest: they are drawn going up.
+        const overlay::Size chatSize = FeatureValue("online_chat_letters") ? kOverlaySizes[std::clamp(FeatureValue("online_chat_letters") - 1, 0, 3)] : OverlaySize();
+        const int chatTall = overlay::LineHeight(chatSize), chatRoom = W - 26;
+        int y = std::min(H - 37, H - 3 - bottomInset - said);
         auto one = [&](const std::string &text, recomp::text::Color colour) {
-            const float width = widthOf(text);
-            canvas.Fill(7, y - 2, width + 6, step, {20, 22, 30, onlineOpacity.panel});
+            const int width = overlay::Width(text, chatSize);
+            y -= chatTall;
+            canvas.Fill(7, static_cast<float>(y), static_cast<float>(width + 6), static_cast<float>(chatTall), {20, 22, 30, onlineOpacity.panel});
             colour.a = onlineOpacity.ink;
-            if (small) {
-                canvas.SmallText(10, y, 1, colour, text.c_str());
-            } else {
-                canvas.Text(10, y, 1, 0, colour, text.c_str());
-            }
+            overlay::Draw(canvas, 10, static_cast<float>(y), chatSize, colour, text);
             if (panels) {
-                panels->push_back({7, static_cast<int>(y) - 2, static_cast<int>(width) + 7, static_cast<int>(step)});
+                panels->push_back({7, y, width + 6, chatTall});
             }
-            y -= step;
         };
         auto line = [&](const std::string &text, recomp::text::Color colour) {
-            std::vector<std::string> lines;
-            std::string rest = text;
-            while (widthOf(rest) > chatRoom && rest.size() > 1) {
-                size_t cut = rest.size();
-                while (cut > 1 && widthOf(rest.substr(0, cut)) > chatRoom) {
-                    cut--;
-                }
-                const size_t space = rest.rfind(' ', cut);
-                if (space != std::string::npos && space > cut / 2) {
-                    cut = space;
-                }
-                lines.push_back(rest.substr(0, cut));
-                rest = "  " + rest.substr(cut < rest.size() && rest[cut] == ' ' ? cut + 1 : cut); // (set in a little)
-            }
-            lines.push_back(rest);
-            for (auto it = lines.rbegin(); it != lines.rend(); ++it) {
-                one(*it, colour);
+            const int in = 2 * overlay::CharWidth(chatSize);
+            const std::vector<std::string> lines = overlay::Lines(text, chatSize, overlay::Width(text, chatSize) <= chatRoom ? chatRoom : chatRoom - in);
+            for (size_t n = lines.size(); n-- > 0;) {
+                one((n ? "  " : "") + lines[n], colour);
             }
         };
         // (and under them, what the keys and buttons are: while a line is typed, and for a while as a match begins)
@@ -3308,29 +3305,37 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
             }
         }
     }
-    // The FPS counter (Display): the frames handed to the screen a second (Port::FrameShown), in the small letters
+    // The FPS counter (Display): the frames handed to the screen a second (Port::FrameShown)
     if (notices && FeatureOn("fps_counter")) {
         const recomp::text::Canvas canvas{px, W, H};
         char text[16];
         snprintf(text, sizeof(text), "%.0f FPS", fps.rate);
-        const float width = recomp::text::SmallTextWidth(text, 1) - 1;
-        const float x = W - 3 - width;
-        canvas.Fill(x - 2, fpsY, width + 4, 7, {20, 22, 30, onlineOpacity.panel});
-        canvas.SmallText(x, fpsY + 1, 1, {255, 255, 255, onlineOpacity.ink}, text);
+        const overlay::Size size = OverlaySize();
+        const int width = overlay::Width(text, size), tall = overlay::LineHeight(size), x = W - 4 - width;
+        canvas.Fill(static_cast<float>(x - 3), fpsY, static_cast<float>(width + 6), static_cast<float>(tall), {20, 22, 30, onlineOpacity.panel});
+        overlay::Draw(canvas, static_cast<float>(x), fpsY, size, {255, 255, 255, onlineOpacity.ink}, text);
         if (panels) {
-            panels->push_back({static_cast<int>(x) - 2, static_cast<int>(fpsY), static_cast<int>(width) + 5, 7});
+            panels->push_back({x - 3, static_cast<int>(fpsY), width + 6, tall});
         }
-        fpsY += 10;
+        fpsY += static_cast<float>(tall + 1);
     }
     // The Frame time graph (Display; recomp-common/frame_time.h), under it
     if (notices && FeatureOn("frame_time_graph")) {
         using Graph = recomp::FrameTimeGraph;
         const int x = W - 1 - Graph::kSmallWidth;
-        frameTime.DrawSmall({px, W, H}, static_cast<float>(x), fpsY, onlineOpacity.panel, onlineOpacity.ink);
+        // (recomp-common's graph, its words in the smallest of the overlay's sizes in place of its own smaller letters)
+        constexpr int kGraph = 21; // (the rows of the graph, the words' under them)
+        const recomp::text::Canvas canvas{px, W, H};
+        const int top = static_cast<int>(fpsY);
+        frameTime.DrawSmall({px, W, std::min(H, top + kGraph)}, static_cast<float>(x), static_cast<float>(top), onlineOpacity.panel, onlineOpacity.ink);
+        const int foot = top + kGraph, wordsTall = overlay::LineHeight(overlay::Size::Small);
+        canvas.Fill(static_cast<float>(x), static_cast<float>(foot), Graph::kSmallWidth, static_cast<float>(wordsTall), {20, 22, 30, onlineOpacity.panel});
+        overlay::Draw(canvas, static_cast<float>(x + 2), static_cast<float>(foot), overlay::Size::Small, {255, 255, 255, onlineOpacity.ink},
+                      frameTime.Words((Graph::kSmallWidth - 4) / overlay::CharWidth(overlay::Size::Small), Graph::kSmallWidth - 4));
         if (panels) {
-            panels->push_back({x, static_cast<int>(fpsY), Graph::kSmallWidth, Graph::kSmallHeight});
+            panels->push_back({x, static_cast<int>(fpsY), Graph::kSmallWidth, kGraph + wordsTall});
         }
-        fpsY += Graph::kSmallHeight + 3;
+        fpsY += static_cast<float>(kGraph + wordsTall + 3);
     }
     // The speedrun timer (Display; run_timer.h), under it: white while it counts, yellow stopped with a time to read,
     // grey before it has any. Not one of the notices: a video of a run has its time on it.
@@ -3339,21 +3344,21 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         const uint64_t now = static_cast<uint64_t>(std::chrono::steady_clock::now().time_since_epoch() / std::chrono::nanoseconds(1));
         const RunTimer::Clock clock = FeatureValue("speedrun_timer") == 2 ? RunTimer::Clock::Game : RunTimer::Clock::Real;
         const std::string text = RunTimer::Text(timer.Hundredths(clock, now, Machine::kFramesPerSecond));
-        const float width = recomp::text::TextWidth(text.c_str(), 1);
-        const float x = W - 5 - width;
+        const overlay::Size size = OverlaySize();
+        const int width = overlay::Width(text, size), tall = overlay::LineHeight(size), x = W - 4 - width;
         recomp::text::Color colour = timer.Running() ? recomp::text::Color{255, 255, 255, 255}
                                      : timer.Clear() ? recomp::text::Color{150, 150, 160, 255}
                                                      : recomp::text::Color{255, 210, 80, 255};
         colour.a = onlineOpacity.ink;
-        canvas.Fill(x - 3, fpsY - 2, width + 6, 12, {20, 22, 30, onlineOpacity.panel});
-        canvas.Text(x, fpsY, 1, 0, colour, text.c_str());
+        canvas.Fill(static_cast<float>(x - 3), fpsY, static_cast<float>(width + 6), static_cast<float>(tall), {20, 22, 30, onlineOpacity.panel});
+        overlay::Draw(canvas, static_cast<float>(x), fpsY, size, colour, text);
         if (panels) {
-            panels->push_back({static_cast<int>(x) - 3, static_cast<int>(fpsY) - 2, static_cast<int>(width) + 7, 12});
+            panels->push_back({x - 3, static_cast<int>(fpsY), width + 6, tall});
         }
     }
     // (online: the menu (Port::OpenOnlineMenu), in the middle, over the game, which goes on; the port's own, not the
-    // readout, which the game's sources set every frame. Esc's question when there is no match to choose for (watching,
-    // --net-arcade's wait: whether to stop hosting, the game stopped meanwhile)
+    // readout, which the game's sources set every frame. Esc's question when there is no match to choose for
+    // (--net-arcade's wait: whether to stop hosting, the game stopped meanwhile)
     if (net && menu.OnlineOpen() && notices && menu.Compact()) { // (the window look: over it, frontend_sdl.cpp)
         if (!onlinePanel(px, W, H)) {
             menu.Draw(px, W, H);
@@ -3364,7 +3369,7 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     } else if (net && leaving) {
         const recomp::text::Canvas canvas{px, W, H};
         const bool hosting = connecting;
-        const char *question = net->Watching() ? "Stop watching?" : hostedFromMenu ? "Leave the match?" : hosting ? "Stop hosting and quit?" : "Leave the match?";
+        const char *question = hostedFromMenu ? "Leave the match?" : hosting ? "Stop hosting and quit?" : "Leave the match?";
         const char *confirm = hostedFromMenu ? "Confirm (A, Enter): play alone" : hosting ? "Confirm (A, Enter): quit" : "Confirm (A, Enter): leave";
         const struct {
             const char *text;
@@ -5285,6 +5290,10 @@ void Port::HearChat() {
         AddChat((name.empty() ? (net->Machines() > 2 ? "Player " + std::to_string(net->Player(machine, 0) + 1) : "Them") : name) + ": " + line,
                         tick + kChatTicks, false);
     }
+    if (net && !connecting && !net->Watching() && net->SpectatorCount() != spectatorsLast) {
+        spectatorsLast = net->SpectatorCount();
+        spectatorsUntil = tick + 300; // (five seconds)
+    }
     while (!chat.empty() && (chat.size() > kChatLines || chat.front().until <= tick)) {
         chat.pop_front();
     }
@@ -5726,7 +5735,7 @@ void Port::OnlineEvent(int player, int side, const std::string &text, uint64_t e
 
 bool Port::MenuAsked() {
     if (!net || connecting || net->Watching() || tick < menuAskUntil) {
-        menuAskUntil = 0; // (waiting or watching there is no menu, only the question whether to leave)
+        menuAskUntil = 0; // (waiting there is only the question whether to leave; watching, no controls for the menu to take)
         return true;
     }
     menuAskUntil = tick + 120;
@@ -5736,13 +5745,15 @@ bool Port::MenuAsked() {
 void Port::OpenOnlineMenu() {
     leaving = false;
     menuAskUntil = 0;
-    if (!net || connecting || net->Watching()) {
-        // (watching, or a host waiting: no match to choose for, only Esc's question: Confirm leaves, Back stays)
+    if (!net || connecting) {
+        // (a host waiting: no match to choose for, only Esc's question: Confirm leaves, Back stays)
         leaving = true;
         return;
     }
     const int me = net->Local();
-    const bool host = net->Hosting(), two = net->Players() == 2;
+    // (watching: how this screen shows the match, and its sound; nothing in the menu reaches the players)
+    const bool watching = net->Watching();
+    const bool host = net->Hosting(), two = !watching && net->Players() == 2;
     const int running = OnlineSetupScan(UINT64_MAX).mode; // (the mode the host last started: 0 Versus)
     Menu::Online online;
     onlineActions.clear();
@@ -5838,7 +5849,7 @@ void Port::OpenOnlineMenu() {
     }
     // (this player's own buttons, at any time: the panel over this menu, which stays open, as alone; frontend_sdl.cpp)
     for (const auto &command : TheGame().commands) {
-        if (!strcmp(command.name, "button_setup")) {
+        if (!watching && !strcmp(command.name, "button_setup")) {
             onlineActions.push_back([this] { buttonSetupAsked = true; });
             online.commands.push_back({Menu::kOnlinePage, command.title,
                                        std::string(recomp::Tr(command.description)) + " " +
@@ -5931,9 +5942,19 @@ void Port::OpenOnlineMenu() {
         }
     }
     // (how this player's screen shows the match: the network's readings on a page of their own)
-    online.pages.push_back({"Network stats", Menu::kOnlinePage, "The ping, the input delay and the connection's readings on your screen.", true});
-    for (const char *key : {"online_stats", "online_ping", "online_link_rtt", "online_delay", "online_wait_input"}) {
-        if (const Feature *feature = FindFeature(key)) row(*feature, "Network stats", OnlineRow::Own, 0);
+    if (watching) {
+        // (a spectator's first page: what the port draws over the match. Its own ping, delay and waits are nothing here:
+        // Network stats has the match's)
+        online.tab = "Overlay";
+        online.description = "What is drawn over the match on your screen. The match goes on; the players see none of this.";
+        for (const char *key : {"online_stats", "overlay_text", "online_chat_letters", "overlay_opacity", "online_hide_names", "online_hide_streak"}) {
+            if (const Feature *feature = FindFeature(key)) row(*feature, Menu::kOnlinePage, OnlineRow::Own, 0);
+        }
+    } else {
+        online.pages.push_back({"Network stats", Menu::kOnlinePage, "The ping, the input delay and the connection's readings on your screen.", true});
+        for (const char *key : {"online_stats", "online_ping", "online_link_rtt", "online_delay", "online_wait_input"}) {
+            if (const Feature *feature = FindFeature(key)) row(*feature, "Network stats", OnlineRow::Own, 0);
+        }
     }
     // (the spectators' chat: who is sent it is the host's to say; whether it shows, each player's)
     for (const char *key : {"online_chat_private", "online_mute_spectators"}) {
@@ -5942,7 +5963,7 @@ void Port::OpenOnlineMenu() {
             row(*feature, Menu::kOnlinePage, OnlineRow::Own, 0);
         }
     }
-    // (online_hide_names, online_hide_streak, online_chat_letters: the launcher's Online page alone)
+    // (online_hide_names, online_hide_streak, online_chat_letters: for a player, the launcher's Online page alone)
     // The rules the host selected before the match, shown only where they are in play: a rule that is off, or one that only
     // matters inside another that is off, is nothing to see (and nothing either player can change here)
     const bool tagOn = FindFeature(tag::kFeature) && FeatureSetting(tag::kFeature) != 0;
@@ -6009,6 +6030,14 @@ void Port::OpenOnlineMenu() {
                 continue;
             }
             const std::string page = pageOf(feature);
+            // (watching: the picture and the sound alone, without what needs controls; the opacity is on the first page)
+            if (watching) {
+                const auto under = std::find_if(TheGame().pages.begin(), TheGame().pages.end(), [&](const Page &p) { return page == p.name; });
+                const std::string top = under != TheGame().pages.end() && *under->parent ? under->parent : page;
+                if ((top != "Display" && top != "Sound") || name == "input_lag" || name == "zoom_shortcuts" || name == "overlay_opacity" || name == "overlay_text") {
+                    continue;
+                }
+            }
             if (std::find(pages.begin(), pages.end(), page) == pages.end()) {
                 pages.push_back(page);
                 std::string parent = Menu::kOnlinePage, description = "Your own: only your screen and speakers change.";
@@ -6021,7 +6050,8 @@ void Port::OpenOnlineMenu() {
                 if (page == kInputLatencyPage) description = "Run-ahead and early frame: yours alone, on your machine. The other player's game is the same.";
                 online.pages.push_back({page, parent, description, true});
             }
-            row(feature, page, OnlineRow::Own, 0, {}, std::string(recomp::Tr(feature.description)) + " " + recomp::Tr("Yours alone: the other player's isn't changed."));
+            row(feature, page, OnlineRow::Own, 0, {},
+                watching ? std::string() : std::string(recomp::Tr(feature.description)) + " " + recomp::Tr("Yours alone: the other player's isn't changed."));
         }
     }
     online.value = [this](size_t row) {
@@ -6055,6 +6085,10 @@ void Port::OpenOnlineMenu() {
     online.leave = net->Hosting() && hostedFromMenu ? "Leave the match (play alone)" : "Leave the match";
     online.leaveDescription = net->Hosting() && hostedFromMenu ? "Ends the match for both: your own game comes back, still hosted."
                                                                : "Ends the match for both players.";
+    if (watching) {
+        online.leave = "Stop watching";
+        online.leaveDescription = "The match goes on without you. You can watch it again from the lobby.";
+    }
     menu.OpenOnline(std::move(online));
 }
 
@@ -6255,6 +6289,8 @@ void Port::Matched() {
     onlineChanged = false;
     net->BeginSet();
     chatHintUntil = tick + kChatTicks;
+    spectatorsLast = 0;
+    spectatorsUntil = 0;
     // (widescreen turned off for the match: said, so that the 4:3 picture is not taken for a fault)
     if (net->WidescreenOff()) {
         AddChat(recomp::Tr("Widescreen is off for this match: it is on only when every player has it on."), tick + kChatTicks, false);
@@ -6508,9 +6544,18 @@ void Port::RunFrame() {
                 MenuAct(MenuTestKey(key));
             }
             if (second != std::string::npos) {
+                // (as the window has it: the menu at the screen's size over the picture; compact, on the picture itself)
                 std::vector<uint32_t> pixels;
-                Shown(pixels);
-                WritePng(opt.menuTest.substr(second + 1).c_str(), pixels.data(), static_cast<uint32_t>(ShownWidth()), Video::kHeight);
+                uint32_t width = static_cast<uint32_t>(ShownWidth()), height = Video::kHeight;
+                if (menu.OnlineOpen() && !menu.Compact()) {
+                    int wantWidth = 0, wantHeight = 0;
+                    if (const char *size = getenv("CPS2RECOMP_MENU_SIZE")) sscanf(size, "%dx%d", &wantWidth, &wantHeight);
+                    MenuPicture(pixels, width, height, wantWidth, wantHeight);
+                    menu.Draw(pixels.data(), static_cast<int>(width), static_cast<int>(height));
+                } else {
+                    Shown(pixels);
+                }
+                WritePng(opt.menuTest.substr(second + 1).c_str(), pixels.data(), width, height);
             }
             opt.menuTest.clear();
         }
@@ -6973,7 +7018,7 @@ std::string LauncherFeatureList() {
     // recomp-common settings.h's kFeatureLauncher. The board's own settings are its own card on the game's page, and
     // Keyboard only is on the Controllers page: launcher/src/description.cpp)
     static const char *const kInLauncher[] = {
-        "window_size", "display_drawn", "display_vsync", "display_borderless", "overlay_opacity",                //  the window and how it is drawn
+        "window_size", "display_drawn", "display_vsync", "display_borderless", "overlay_opacity", "overlay_text",                //  the window and how it is drawn
         "crt_output", "crt_display",                                                 // the arcade monitor's mode
         "online_first_to", "online_unlisted", "online_host_delay", "online_people", "online_side", // set before hosting or joining
         "online_chat_private", "online_mute_spectators",              // the spectators' chat (and the match's menu)

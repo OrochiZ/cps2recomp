@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **A menu while watching a match**: Esc (or the gamepad's menu button) opens a menu for spectators, where it only asked
+  whether to stop: Network stats (the match's ping), text sizes, overlay opacity, names, chat, the picture and the sound.
+  Only your own screen changes, and the match goes on.
+- **The text over the game is larger, and you choose its size**: online names, network stats, notices, the FPS counter and
+  the timer were in tiny letters. **Overlay text** (Display) has Small, Medium (the usual), Large and Extra large, all made
+  of the game's own pixels, so they read on a CRT too. Every letter has a dark outline and the panels are a little darker.
+  A match's code is always Large or more. Chat text has the same sizes.
+- **Network stats take up less room**: Simple is one line at the bottom, the ping and how much it varies (JIT). Detailed adds
+  rollbacks and each player's delay and run-ahead, in words. The spectator count shows for a few seconds as someone comes
+  or goes, not all match.
 - **The online ping is the real one**: it could say 0 ms between players near each other, and be up to a frame (17 ms) off
   for anyone, as each packet was timed when the game next read it. It is now timed as it comes.
 - **Network stats** show the jitter to a tenth of a millisecond.

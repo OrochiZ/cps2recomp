@@ -12,6 +12,7 @@
 
 #include <atomic>
 #include <iostream>
+#include <map>
 #include <stdexcept>
 
 namespace {
@@ -668,9 +669,44 @@ struct NetplayTest {
         Require(host.Ready(boundary), "new real input failed to release the prediction stall");
     }
 
+    // (the overlay's text: nothing drawn outside its line's box but an accent, lines broken to fit, and no two of a match
+    // code's characters alike)
+    static void OverlayText() {
+        using namespace overlay;
+        for (int n = 0; n < kSizes; n++) {
+            const Size size = static_cast<Size>(n);
+            constexpr int kWide = 40, kHigh = 40, kTop = 10;
+            const std::string letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz";
+            std::map<std::vector<uint32_t>, char> seen;
+            for (char letter : letters) {
+                std::vector<uint32_t> px(kWide * kHigh, 0xFF808080u);
+                Draw({px.data(), kWide, kHigh}, 4, kTop, size, {255, 255, 255, 255}, std::string(1, letter));
+                for (int i = 0; i < kWide * kHigh; i++) {
+                    Require(px[i] == 0xFF808080u || (i / kWide >= kTop && i / kWide < kTop + LineHeight(size) + 1 && i % kWide >= 3 && i % kWide < 4 + CharWidth(size)),
+                            "an overlay letter is drawn outside its cell");
+                }
+                const auto [at, fresh] = seen.insert({px, letter});
+                Require(fresh, (std::string("two overlay letters look the same: ") + letter + " " + at->second).c_str());
+            }
+            const std::string text = "MATCH CODE K7QX2B   ON THIS NETWORK 203.0.113.200:7845";
+            for (int room : {90, 214, 374}) {
+                std::string joined;
+                for (const std::string &line : Lines(text, size, room)) {
+                    Require(!line.empty() && (Width(line, size) <= room), "an overlay line is wider than its room");
+                    joined += line;
+                }
+                std::string bare = text;
+                std::erase(bare, ' ');
+                std::erase(joined, ' ');
+                Require(joined == bare, "breaking an overlay line lost some of it");
+            }
+        }
+    }
+
     static void TopHudNames() {
         using Labels = std::vector<std::pair<std::string, bool>>;
         using namespace recomp::text;
+        constexpr int kCell = overlay::CharWidth(overlay::Size::Small);
         const Labels names{{"P1 ABCDEFGHIJKLMNOP", true}, {"P3 ÉéÇçÑßÉéÇçÑßÉéÇç", false}};
         for (int width : {224, 384, 512}) {
             for (int scorePixels : {0, 24, 36}) { // half-width of the reserved casual / FT5 / FT10 strip
@@ -678,9 +714,9 @@ struct NetplayTest {
                     Labels row = names;
                     if (wins) row.push_back({"STREAK " + std::to_string(wins), true});
                     const int budget = width / 2 - scorePixels - 14;
-                    const int gap = FitHudNames(row, wins, budget);
+                    const int gap = FitHudNames(row, wins, budget, kCell);
                     int drawn = (static_cast<int>(row.size()) - 1) * gap;
-                    for (const auto &part : row) drawn += static_cast<int>(SmallTextWidth(part.first.c_str(), 1));
+                    for (const auto &part : row) drawn += static_cast<int>(Count(part.first.data(), part.first.size())) * kCell;
                     Require(drawn <= budget, "top name panel covers the other team or the first-to score");
                     for (size_t i = 0; i < names.size(); ++i) {
                         const auto &original = names[i].first;
@@ -695,10 +731,11 @@ struct NetplayTest {
         }
         Labels shortNames{{"P1 AB", true}, {"P3 CD", false}, {"STREAK 2", true}};
         const auto original = shortNames;
-        Require(FitHudNames(shortNames, 2, 180) == 2 * kSmallCharWidth && shortNames == original,
+        Require(FitHudNames(shortNames, 2, 180, kCell) == 2 * kCell && shortNames == original,
                 "a short row lost its original labels or spacing");
         Require(SmallHudName("Zoé Ñandú ß 7") == "ZoE NandU S 7",
-                "an accented letter was lost in the small letters");
+                "an accented letter was lost in the names along the top");
+        OverlayText();
     }
 
     static void WindowStallInputs() {
