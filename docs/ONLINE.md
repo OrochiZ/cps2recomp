@@ -157,9 +157,15 @@ a moment behind the players, from the host's game as all players' controls have 
 comes along too.
 
 A viewer's controls never reach the match, and the players never wait for a viewer. Up to eight can watch; one
-who falls too far behind is let go and can choose Watch again. Esc asks **Stop watching?**; leaving changes nothing for
+who falls too far behind is let go and can choose Watch again. Leaving changes nothing for
 the players. A match that isn't in the lobby can't be watched by code. From a terminal: `--net-spectators` when hosting,
 `--watch CODE` to watch (or `--watch ADDRESS:PORT`, with `--net-service off`, on the same network).
+
+Esc (or the gamepad's menu button), pressed once, opens a spectator's own menu over the match, which goes on: **Overlay**
+(Network stats, with the match's ping, and the size of its text; Chat text; Overlay opacity; Hide names; Hide online win
+streak; Mute spectators), the **Display** and **Sound** options that are each player's own, Mute, and **Stop watching**.
+All of it changes the spectator's screen and speakers only: nothing is sent to the players. The choices are kept, as the
+launcher's are.
 
 ## The match's menu
 
@@ -171,7 +177,8 @@ player has the page of the mode being played, while it is played. On the Online 
 Versus** (while a mode is played) and **Swap sides**, either player's **Pick characters again**, a **Network stats**
 page (the network readout, Ping, Show direct link RTT, the input delay readout, Input during network waits), and
 Hide names and Hide online win streak. Back goes to the menu's first page: the Online match page,
-Mute, Resume and **Leave the match**. Watching, or waiting for a player, Esc only asks whether to leave.
+Mute, Resume and **Leave the match**. Waiting for a player, Esc only asks whether to leave;
+watching, it opens [the spectator's menu](#watching-a-match).
 
 The host's menu open pauses the game for both players (in a game with Ball battle or the tag team battle; otherwise
 while a mode is played); the other player's pauses it for both while a mode is played (not in Versus, where it opens
@@ -247,6 +254,7 @@ build/mvsc/mvsc --rom rom/mvsc --join 127.0.0.1:7845 --net-service off   # (the 
 each packet's time there and back is from the usual, on average), each machine's players with its input delay,
 run-ahead and Early frame (said in the hello; ? until known), with **1F LESS** on or off in the games with One frame
 less (each player's own), and the rollbacks of the last whole second: the most frames one went back, and how many.
+**Network stats text** makes its letters Small (as it was) or Normal.
 When anyone is watching, **N SPECTATORS** shows at the top right for the players, Network stats or not.
 
 ## How it connects
@@ -353,7 +361,7 @@ When anyone is watching, **N SPECTATORS** shows at the top right for the players
   (docs/FEATURES.md), so nothing changes for the other player. It helps with an input delay of 0; with one, a press shows
   when it would without it.
 - **Leaving a match**: Esc, or the gamepad's menu button, pressed twice, opens the in-game menu over the game (which goes on): its
-  first page's **Leave the match** leaves. Watching, Esc asks **Stop watching?**: Confirm leaves, Back stays.
+  first page's **Leave the match** leaves. Watching, one press opens the menu, and **Stop watching** leaves.
 - **Off during a match**: the cheats (on both sides, for a fair match), the in-game menu's other pages, save states, pause, the speed, the training mode and the
   other modes (endless battle, ring out, the viewers); in two-person matches, Ball battle and the tag team battle
   can be started from their pages on the menu's Online match page (above). A match ends when any player closes their game.

@@ -94,8 +94,8 @@ void Menu::OpenOnline(Online online) {
     // and one for each of its pages under it (a mode's own page, Network stats)
     config.bar = {{recomp::MenuRow::Mute}, {recomp::MenuRow::Action, kLeave, online.leave, online.leaveDescription}};
     config.groups = {{{recomp::MenuRow::Page, 0, kOnlinePage}}, {{recomp::MenuRow::Resume}}}; // (not shown when tabbed)
-    config.pages.push_back({kOnlinePage, "", "The match's modes and your own picks for them.", false});
-    config.tabs.push_back({"Match", {kOnlinePage}});
+    config.pages.push_back({kOnlinePage, "", online.description, false});
+    config.tabs.push_back({online.tab, {kOnlinePage}});
     for (recomp::MenuPage page : online.pages) {
         if (page.parent == kOnlinePage) {
             config.tabs.push_back({page.name, {page.name}});

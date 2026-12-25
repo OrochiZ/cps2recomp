@@ -60,6 +60,8 @@ public:
         std::function<int(size_t feature)> value;
         std::function<void(size_t feature, int value)> setValue;
         std::string leave, leaveDescription;
+        // (the first tab, kOnlinePage's: a spectator's is named for what it has)
+        std::string tab = "Match", description = "The match's modes and your own picks for them.";
     };
     static constexpr const char *kOnlinePage = "Online match";
     void OpenOnline(Online online);

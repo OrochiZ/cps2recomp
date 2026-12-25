@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A menu while watching a match**: Esc (or the gamepad's menu button) opens a menu for spectators, where it only asked
+  whether to stop: Network stats (the match's ping), text sizes, overlay opacity, names, chat, the picture and the sound.
+  Only your own screen changes, and the match goes on.
+- **Network stats text** (Online): the network stats in larger letters, for players and spectators.
 - **A better model viewer**: it is worked from a panel beside the character, with your controller. Step through an animation
   a frame at a time (each with how long the game shows it), move the view, hide the panel, and save the picture or the
   whole animation from it. Start hands you the character, and Start again gives the panel back. White, black, grey and green

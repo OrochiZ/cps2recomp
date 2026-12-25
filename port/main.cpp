@@ -1101,6 +1101,9 @@ void RegisterPortFeatures() {
                                   "(the most frames one went back, and how many), then each player's D input delay and A run-ahead, "
                                   "and EF Early frame and 1F One frame less when on. Spectators see the match's.",
                                   kFeatureEnhanced});
+    TheGame().features.push_back({"online_stats_letters", "Online", "Network stats text",
+                                  "The size of the network stats' letters on the picture. A line too long for it in the normal size stays small.",
+                                  0, {"Small", "Normal"}});
     TheGame().features.push_back({"online_link_rtt", "Online", "Show direct link RTT",
                                   "Show the measured round-trip time to each directly connected machine, labelled by player number. Guests see their link to the host.",
                                   0});
@@ -3170,9 +3173,15 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         }
         // (the small readouts at the top right: letters with a shadow, no box behind them, so the health bars under them
         // still show, as Fightcade's do)
-        const auto shadowed = [&](float x, float y, recomp::text::Color colour, const std::string &text) {
-            canvas.SmallText(x + 1, y + 1, 1, {0, 0, 0, onlineOpacity.ink}, text.c_str());
-            canvas.SmallText(x, y, 1, colour, text.c_str());
+        const auto shadowed = [&](float x, float y, recomp::text::Color colour, const std::string &text, bool large) {
+            const recomp::text::Color shadow{0, 0, 0, onlineOpacity.ink};
+            if (large) {
+                canvas.Text(x + 1, y + 1, 1, 0, shadow, text.c_str());
+                canvas.Text(x, y, 1, 0, colour, text.c_str());
+            } else {
+                canvas.SmallText(x + 1, y + 1, 1, shadow, text.c_str());
+                canvas.SmallText(x, y, 1, colour, text.c_str());
+            }
         };
         // (the spectators watching, when there are any: at the top right, under the names)
         // The network readout (online_stats), in the small letters, two short lines so as to cover little of the health
@@ -3208,17 +3217,20 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         float readY = strip || !hidden ? fpsY : 1.0f;
         for (size_t n = 0; n < readout.size(); n++) {
             const std::string &text = readout[n].first;
-            const float width = recomp::text::SmallTextWidth(text.c_str(), 1) - 1;
+            // (Network stats text: the usual letters where the line fits the picture in them)
+            const bool large = FeatureValue("online_stats_letters") == 1 && recomp::text::TextWidth(text.c_str(), 1) + 6 <= W;
+            const float width = large ? recomp::text::TextWidth(text.c_str(), 1) : recomp::text::SmallTextWidth(text.c_str(), 1) - 1;
             const float x = W - 3 - width;
+            const int tall = large ? 10 : 6;
             // (the first along the top edge, where the strip leaves room for it and nothing else is there)
-            const bool top = n == 0 && strip && topRightFree && width + 8 <= room[1];
+            const bool top = n == 0 && !large && strip && topRightFree && width + 8 <= room[1];
             const float y = top ? 1.0f : readY;
-            shadowed(x, y, readout[n].second, text);
+            shadowed(x, y, readout[n].second, text, large);
             if (panels) {
-                panels->push_back({static_cast<int>(x), static_cast<int>(y), static_cast<int>(width) + 2, 6});
+                panels->push_back({static_cast<int>(x), static_cast<int>(y), static_cast<int>(width) + 2, tall});
             }
             if (!top) {
-                readY += 6;
+                readY += static_cast<float>(tall);
             }
         }
         if (!readout.empty()) {
@@ -3350,8 +3362,8 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         }
     }
     // (online: the menu (Port::OpenOnlineMenu), in the middle, over the game, which goes on; the port's own, not the
-    // readout, which the game's sources set every frame. Esc's question when there is no match to choose for (watching,
-    // --net-arcade's wait: whether to stop hosting, the game stopped meanwhile)
+    // readout, which the game's sources set every frame. Esc's question when there is no match to choose for
+    // (--net-arcade's wait: whether to stop hosting, the game stopped meanwhile)
     if (net && menu.OnlineOpen() && notices && menu.Compact()) { // (the window look: over it, frontend_sdl.cpp)
         if (!onlinePanel(px, W, H)) {
             menu.Draw(px, W, H);
@@ -3362,7 +3374,7 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     } else if (net && leaving) {
         const recomp::text::Canvas canvas{px, W, H};
         const bool hosting = connecting;
-        const char *question = net->Watching() ? "Stop watching?" : hostedFromMenu ? "Leave the match?" : hosting ? "Stop hosting and quit?" : "Leave the match?";
+        const char *question = hostedFromMenu ? "Leave the match?" : hosting ? "Stop hosting and quit?" : "Leave the match?";
         const char *confirm = hostedFromMenu ? "Confirm (A, Enter): play alone" : hosting ? "Confirm (A, Enter): quit" : "Confirm (A, Enter): leave";
         const struct {
             const char *text;
@@ -5724,7 +5736,7 @@ void Port::OnlineEvent(int player, int side, const std::string &text, uint64_t e
 
 bool Port::MenuAsked() {
     if (!net || connecting || net->Watching() || tick < menuAskUntil) {
-        menuAskUntil = 0; // (waiting or watching there is no menu, only the question whether to leave)
+        menuAskUntil = 0; // (waiting there is only the question whether to leave; watching, no controls for the menu to take)
         return true;
     }
     menuAskUntil = tick + 120;
@@ -5734,13 +5746,15 @@ bool Port::MenuAsked() {
 void Port::OpenOnlineMenu() {
     leaving = false;
     menuAskUntil = 0;
-    if (!net || connecting || net->Watching()) {
-        // (watching, or a host waiting: no match to choose for, only Esc's question: Confirm leaves, Back stays)
+    if (!net || connecting) {
+        // (a host waiting: no match to choose for, only Esc's question: Confirm leaves, Back stays)
         leaving = true;
         return;
     }
     const int me = net->Local();
-    const bool host = net->Hosting(), two = net->Players() == 2;
+    // (watching: how this screen shows the match, and its sound; nothing in the menu reaches the players)
+    const bool watching = net->Watching();
+    const bool host = net->Hosting(), two = !watching && net->Players() == 2;
     const int running = OnlineSetupScan(UINT64_MAX).mode; // (the mode the host last started: 0 Versus)
     Menu::Online online;
     onlineActions.clear();
@@ -5836,7 +5850,7 @@ void Port::OpenOnlineMenu() {
     }
     // (this player's own buttons, at any time: the panel over this menu, which stays open, as alone; frontend_sdl.cpp)
     for (const auto &command : TheGame().commands) {
-        if (!strcmp(command.name, "button_setup")) {
+        if (!watching && !strcmp(command.name, "button_setup")) {
             onlineActions.push_back([this] { buttonSetupAsked = true; });
             online.commands.push_back({Menu::kOnlinePage, command.title,
                                        std::string(recomp::Tr(command.description)) + " " +
@@ -5929,9 +5943,19 @@ void Port::OpenOnlineMenu() {
         }
     }
     // (how this player's screen shows the match: the network's readings on a page of their own)
-    online.pages.push_back({"Network stats", Menu::kOnlinePage, "The ping, the input delay and the connection's readings on your screen.", true});
-    for (const char *key : {"online_stats", "online_ping", "online_link_rtt", "online_delay", "online_wait_input"}) {
-        if (const Feature *feature = FindFeature(key)) row(*feature, "Network stats", OnlineRow::Own, 0);
+    if (watching) {
+        // (a spectator's first page: what the port draws over the match. Its own ping, delay and waits are nothing here:
+        // Network stats has the match's)
+        online.tab = "Overlay";
+        online.description = "What is drawn over the match on your screen. The match goes on; the players see none of this.";
+        for (const char *key : {"online_stats", "online_stats_letters", "online_chat_letters", "overlay_opacity", "online_hide_names", "online_hide_streak"}) {
+            if (const Feature *feature = FindFeature(key)) row(*feature, Menu::kOnlinePage, OnlineRow::Own, 0);
+        }
+    } else {
+        online.pages.push_back({"Network stats", Menu::kOnlinePage, "The ping, the input delay and the connection's readings on your screen.", true});
+        for (const char *key : {"online_stats", "online_stats_letters", "online_ping", "online_link_rtt", "online_delay", "online_wait_input"}) {
+            if (const Feature *feature = FindFeature(key)) row(*feature, "Network stats", OnlineRow::Own, 0);
+        }
     }
     // (the spectators' chat: who is sent it is the host's to say; whether it shows, each player's)
     for (const char *key : {"online_chat_private", "online_mute_spectators"}) {
@@ -5940,7 +5964,7 @@ void Port::OpenOnlineMenu() {
             row(*feature, Menu::kOnlinePage, OnlineRow::Own, 0);
         }
     }
-    // (online_hide_names, online_hide_streak, online_chat_letters: the launcher's Online page alone)
+    // (online_hide_names, online_hide_streak, online_chat_letters: for a player, the launcher's Online page alone)
     // The rules the host selected before the match, shown only where they are in play: a rule that is off, or one that only
     // matters inside another that is off, is nothing to see (and nothing either player can change here)
     const bool tagOn = FindFeature(tag::kFeature) && FeatureSetting(tag::kFeature) != 0;
@@ -6007,6 +6031,14 @@ void Port::OpenOnlineMenu() {
                 continue;
             }
             const std::string page = pageOf(feature);
+            // (watching: the picture and the sound alone, without what needs controls; the opacity is on the first page)
+            if (watching) {
+                const auto under = std::find_if(TheGame().pages.begin(), TheGame().pages.end(), [&](const Page &p) { return page == p.name; });
+                const std::string top = under != TheGame().pages.end() && *under->parent ? under->parent : page;
+                if ((top != "Display" && top != "Sound") || name == "input_lag" || name == "zoom_shortcuts" || name == "overlay_opacity") {
+                    continue;
+                }
+            }
             if (std::find(pages.begin(), pages.end(), page) == pages.end()) {
                 pages.push_back(page);
                 std::string parent = Menu::kOnlinePage, description = "Your own: only your screen and speakers change.";
@@ -6019,7 +6051,8 @@ void Port::OpenOnlineMenu() {
                 if (page == kInputLatencyPage) description = "Run-ahead and early frame: yours alone, on your machine. The other player's game is the same.";
                 online.pages.push_back({page, parent, description, true});
             }
-            row(feature, page, OnlineRow::Own, 0, {}, std::string(recomp::Tr(feature.description)) + " " + recomp::Tr("Yours alone: the other player's isn't changed."));
+            row(feature, page, OnlineRow::Own, 0, {},
+                watching ? std::string() : std::string(recomp::Tr(feature.description)) + " " + recomp::Tr("Yours alone: the other player's isn't changed."));
         }
     }
     online.value = [this](size_t row) {
@@ -6053,6 +6086,10 @@ void Port::OpenOnlineMenu() {
     online.leave = net->Hosting() && hostedFromMenu ? "Leave the match (play alone)" : "Leave the match";
     online.leaveDescription = net->Hosting() && hostedFromMenu ? "Ends the match for both: your own game comes back, still hosted."
                                                                : "Ends the match for both players.";
+    if (watching) {
+        online.leave = "Stop watching";
+        online.leaveDescription = "The match goes on without you. You can watch it again from the lobby.";
+    }
     menu.OpenOnline(std::move(online));
 }
 
@@ -6506,9 +6543,18 @@ void Port::RunFrame() {
                 MenuAct(MenuTestKey(key));
             }
             if (second != std::string::npos) {
+                // (as the window has it: the menu at the screen's size over the picture; compact, on the picture itself)
                 std::vector<uint32_t> pixels;
-                Shown(pixels);
-                WritePng(opt.menuTest.substr(second + 1).c_str(), pixels.data(), static_cast<uint32_t>(ShownWidth()), Video::kHeight);
+                uint32_t width = static_cast<uint32_t>(ShownWidth()), height = Video::kHeight;
+                if (menu.OnlineOpen() && !menu.Compact()) {
+                    int wantWidth = 0, wantHeight = 0;
+                    if (const char *size = getenv("CPS2RECOMP_MENU_SIZE")) sscanf(size, "%dx%d", &wantWidth, &wantHeight);
+                    MenuPicture(pixels, width, height, wantWidth, wantHeight);
+                    menu.Draw(pixels.data(), static_cast<int>(width), static_cast<int>(height));
+                } else {
+                    Shown(pixels);
+                }
+                WritePng(opt.menuTest.substr(second + 1).c_str(), pixels.data(), width, height);
             }
             opt.menuTest.clear();
         }
@@ -6976,7 +7022,7 @@ std::string LauncherFeatureList() {
         "online_first_to", "online_unlisted", "online_host_delay", "online_people", "online_side", // set before hosting or joining
         "online_chat_private", "online_mute_spectators",              // the spectators' chat (and the match's menu)
         "online_hide_names", "online_hide_streak", "online_chat_letters", // how a match shows (port/menu.cpp: launcher only)
-        "online_ping", "online_stats", "online_link_rtt", "online_delay", "online_wait_input",  // the match's readouts (and its own menu)
+        "online_ping", "online_stats", "online_stats_letters", "online_link_rtt", "online_delay", "online_wait_input",  // the match's readouts (and its own menu)
         // (set once: the in-game menu leaves them to the launcher, port/menu.cpp's InGameMenu)
         "socd", "slowdown", "hidden_characters", "skip_intro", "export_svg", "video_size", "video_replay", "scene_clip_length",
         "model_export_size",
